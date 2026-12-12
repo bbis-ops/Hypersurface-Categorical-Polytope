@@ -76,11 +76,12 @@ def test_theorem_3_proves_every_recorded_verdict_of_the_quadratic_form_law():
 
 
 def test_theorem_3_decides_the_whole_quadratic_family_in_thirteen_sign_cells():
-    # The finite reduction still needs zero/sign checks of the face parts. Here
-    # every face part is a monomial except the form at the weight (1, 1), which is
-    # x1^2 (t z^2 + u z - 1) with z = x0/x1 > 0. Its sign and positive roots, like
-    # the supports, depend only on the signs of t, u and u^2 + 4t, and so does
-    # decide(). One exact point per sign cell therefore covers every real (t, u).
+    # The finite reduction still needs zero/sign checks of the face parts. Those of
+    # the base do not depend on (t, u), and every face part of G is a monomial
+    # except G itself, at the weight (1, 1): x1^2 (t z^2 + u z - 1) with
+    # z = x0/x1 > 0. Its sign and positive roots, like the supports, depend only on
+    # the signs of t, u and u^2 + 4t, and so does decide(). One exact point per
+    # sign cell therefore covers every real (t, u).
     base = {(4, 0): Q(1), (0, 4): Q(1)}
     points = [(1, -1), (1, 0), (1, 1), (0, 0), (0, 1), (0, -1), (-1, 0),
               (-1, 1), (Q(-1, 4), 1), (Q(-1, 8), 1), (-1, -1), (Q(-1, 4), -1), (Q(-1, 8), -1)]
@@ -99,7 +100,10 @@ def test_theorem_3_decides_the_whole_quadratic_family_in_thirteen_sign_cells():
 
 
 def test_theorem_3_gives_the_curved_sextic_exponent_4_where_the_face_gives_6():
-    # The input that contradicts the unabsorbed-fastest-channel rule.
+    # The input that contradicts the unabsorbed-fastest-channel rule. t enters
+    # only as the coefficient of x1^5, so the signs and zeros of the face parts,
+    # and with them decide(), depend on t only through its sign: these points
+    # cover every t != 0.
     for t in (Q(-1, 2), Q(1, 8), Q(7, 8), Q(1)):
         gain = {(3, 0): Q(-1), (1, 3): Q(1), (0, 5): t}
         assert check.decide(X6Y6, gain) == ("law", Q(3, 4))

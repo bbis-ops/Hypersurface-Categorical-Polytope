@@ -75,6 +75,29 @@ def test_theorem_3_proves_every_recorded_verdict_of_the_quadratic_form_law():
         assert check.decide(base, {(2, 0): -u * u / 4, (1, 1): u, (0, 2): Q(-1)})[0] == "unresolved"
 
 
+def test_theorem_3_decides_the_whole_quadratic_family_in_thirteen_sign_cells():
+    # The finite reduction still needs zero/sign checks of the face parts. Here
+    # every face part is a monomial except the form at the weight (1, 1), which is
+    # x1^2 (t z^2 + u z - 1) with z = x0/x1 > 0. Its sign and positive roots, like
+    # the supports, depend only on the signs of t, u and u^2 + 4t, and so does
+    # decide(). One exact point per sign cell therefore covers every real (t, u).
+    base = {(4, 0): Q(1), (0, 4): Q(1)}
+    points = [(1, -1), (1, 0), (1, 1), (0, 0), (0, 1), (0, -1), (-1, 0),
+              (-1, 1), (Q(-1, 4), 1), (Q(-1, 8), 1), (-1, -1), (Q(-1, 4), -1), (Q(-1, 8), -1)]
+    sign = lambda x: (x > 0) - (x < 0)
+    cells = set()
+    for t, u in ((Q(t), Q(u)) for t, u in points):
+        cells.add((sign(t), sign(u), sign(u * u + 4 * t)))
+        status, q = check.decide(base, {m: c for m, c in {(2, 0): t, (1, 1): u, (0, 2): Q(-1)}.items() if c})
+        if u > 0 and u * u == -4 * t:
+            assert status == "unresolved", (t, u)  # the curve, where G <= 0
+        elif t > 0 or (u > 0 and u * u > -4 * t):
+            assert (status, q) == ("law", Q(1, 2)), (t, u)  # gamma = 2, as the rule says
+        else:
+            assert (status, q) == ("zero", None), (t, u)  # zero response, as the rule says
+    assert len(cells) == 13  # every realizable sign pattern of (t, u, u^2 + 4t)
+
+
 def test_theorem_3_gives_the_curved_sextic_exponent_4_where_the_face_gives_6():
     # The input that contradicts the unabsorbed-fastest-channel rule.
     for t in (Q(-1, 2), Q(1, 8), Q(7, 8), Q(1)):

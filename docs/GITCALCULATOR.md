@@ -503,12 +503,17 @@ on the orthant with $u \gt 0$. The conjecture predicts zero response there, and
 no certified bound finds any response.
 [Theorem 3](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) of the feasible-germ note
 decides those cells as well: it proves the law at every $(t, u)$ off the curve
-$u^2 = -4t$, $u \gt 0$. On that curve $G = -(x_1 - u x_0/2)^2 \le 0$, so the
-response is zero, as the law says. Given Theorem 3, the law holds on the whole
-family. The note has not been independently reviewed, so the calculator does not
-use the theorem and the record keeps those cells consistent;
-[a test](../tests/test_feasible_germ_check.py) checks that Theorem 3 agrees with
-every recorded verdict.
+$u^2 = -4t$, $u \gt 0$. Its finite reduction still needs zero and sign checks of
+the face parts on the open quadrant. Every face part here is a monomial except
+the form itself, $x_1^2(tz^2 + uz - 1)$ with $z = x_0/x_1$, whose sign and
+positive roots depend only on the signs of $t$, $u$ and $u^2 + 4t$, so one exact
+check in each of the 13 resulting cells covers the family. On the curve
+$G = -(x_1 - u x_0/2)^2 \le 0$, so the response is zero, as the law says. Given
+Theorem 3, the law holds on the whole family. The note has not been
+independently reviewed, so the calculator does not use the theorem and the
+record keeps those cells consistent;
+[the tests](../tests/test_feasible_germ_check.py) check every sign cell and
+every recorded verdict exactly.
 
 Rows four to six come from issues
 [#31](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/issues/31),

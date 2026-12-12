@@ -2,7 +2,7 @@
   "schema": "gitcalculator.conjecture.v1",
   "name": "quadratic-form-law",
   "title": "Positivity on the orthant decides the quadratic form",
-  "statement": "On the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, the response is $\\Theta(s^2)$ exactly when the form $t c_0^2 + u c_0 c_1 - c_1^2$ is positive somewhere on the open orthant, that is when $t \\gt 0$, or $u \\gt 0$ and $u^2 \\gt -4t$. Otherwise the response is zero. The certificate's sufficient tests decide only part of this window; certified bounds test the rest. Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md` proves the law at every $(t, u)$ off the curve $u^2 = -4t$, $u \\gt 0$, including the 9 inputs below that the certificate cannot decide. On that curve $G = -(x_1 - u x_0/2)^2 \\le 0$, so the response is zero, as the law says. The theorem has not been independently reviewed and the calculator does not use it, so those inputs stay consistent here.",
+  "statement": "On the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, the response is $\\Theta(s^2)$ exactly when the form $t c_0^2 + u c_0 c_1 - c_1^2$ is positive somewhere on the open orthant, that is when $t \\gt 0$, or $u \\gt 0$ and $u^2 \\gt -4t$. Otherwise the response is zero. The certificate's sufficient tests decide only part of this window; certified bounds test the rest. Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md` proves the law at every $(t, u)$ off the curve $u^2 = -4t$, $u \\gt 0$, including the 9 inputs below that the certificate cannot decide. Its finite reduction still needs zero and sign checks of the face parts. Here the only one that is not a monomial is the form itself, whose sign and zeros on the open quadrant depend only on the signs of $t$, $u$ and $u^2 + 4t$, so one exact check in each of the 13 sign cells covers the family. On that curve $G = -(x_1 - u x_0/2)^2 \\le 0$, so the response is zero, as the law says. The theorem has not been independently reviewed and the calculator does not use it, so those inputs stay consistent here.",
   "rule": "if(t > 0 or (u > 0 and u*u > -4*t), 2, none)",
   "corpus": {
     "kind": "family",
@@ -663,8 +663,8 @@
     }
   ],
   "recorded_with": {
-    "commit": "43da0c98cf82022c4b8926cd2e8bdc6175d525b3",
-    "short": "43da0c9",
+    "commit": "2c21b1000bbcb4c7e9d5feb424a856d1a386e4d5",
+    "short": "2c21b10",
     "code_id": "code-51ea683f6e91",
     "calculator_id": "calc-d3770f8a5e11"
   }

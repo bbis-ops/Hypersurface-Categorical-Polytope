@@ -2,6 +2,7 @@
 
 from fractions import Fraction as Q
 import importlib.util
+import json
 from math import inf
 from pathlib import Path
 import random
@@ -48,6 +49,66 @@ def test_the_cone_and_the_base_condition():
 def test_three_variables_find_the_curved_channel():
     base = {(6, 0, 0): Q(1), (0, 6, 0): Q(1), (0, 0, 6): Q(1)}
     assert check.decide(base, {(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == ("law", Q(2, 3))
+
+
+def _recorded(name):
+    path = SCRIPT.parents[1] / "conjectures" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_theorem_3_proves_every_recorded_verdict_of_the_quadratic_form_law():
+    # F = -(x0^4 + x1^4) and G = t x0^2 + u x0 x1 - x1^2 on the square; see
+    # docs/GITCALCULATOR.md, "How a law gets sharpened".
+    base = {(4, 0): Q(1), (0, 4): Q(1)}
+    record = _recorded("quadratic-form-law")
+    for item in record["instances"]:
+        t, u = Q(item["params"]["t"]), Q(item["params"]["u"])
+        gain = {m: c for m, c in {(2, 0): t, (1, 1): u, (0, 2): Q(-1)}.items() if c}
+        status, q = check.decide(base, gain)
+        assert status in ("law", "zero"), item["label"]
+        assert ("none" if status == "zero" else str(1 / (1 - q))) == item["prediction"], item["label"]
+    # Theorem 3 also decides the inputs that no theorem of the calculator decides.
+    assert sum(1 for item in record["instances"] if not item["established"]) == 9
+    # It abstains on the curve u^2 = -4t, u > 0, where G = -(x1 - u x0/2)^2 <= 0
+    # and the response is zero without it.
+    for u in (Q(1, 6), Q(1, 2), Q(1)):
+        assert check.decide(base, {(2, 0): -u * u / 4, (1, 1): u, (0, 2): Q(-1)})[0] == "unresolved"
+
+
+def test_theorem_3_decides_the_whole_quadratic_family_in_thirteen_sign_cells():
+    # The finite reduction still needs zero/sign checks of the face parts. Those of
+    # the base do not depend on (t, u), and every face part of G is a monomial
+    # except G itself, at the weight (1, 1): x1^2 (t z^2 + u z - 1) with
+    # z = x0/x1 > 0. Its sign and positive roots, like the supports, depend only on
+    # the signs of t, u and u^2 + 4t, and so does decide(). One exact point per
+    # sign cell therefore covers every real (t, u).
+    base = {(4, 0): Q(1), (0, 4): Q(1)}
+    points = [(1, -1), (1, 0), (1, 1), (0, 0), (0, 1), (0, -1), (-1, 0),
+              (-1, 1), (Q(-1, 4), 1), (Q(-1, 8), 1), (-1, -1), (Q(-1, 4), -1), (Q(-1, 8), -1)]
+    sign = lambda x: (x > 0) - (x < 0)
+    cells = set()
+    for t, u in ((Q(t), Q(u)) for t, u in points):
+        cells.add((sign(t), sign(u), sign(u * u + 4 * t)))
+        status, q = check.decide(base, {m: c for m, c in {(2, 0): t, (1, 1): u, (0, 2): Q(-1)}.items() if c})
+        if u > 0 and u * u == -4 * t:
+            assert status == "unresolved", (t, u)  # the curve, where G <= 0
+        elif t > 0 or (u > 0 and u * u > -4 * t):
+            assert (status, q) == ("law", Q(1, 2)), (t, u)  # gamma = 2, as the rule says
+        else:
+            assert (status, q) == ("zero", None), (t, u)  # zero response, as the rule says
+    assert len(cells) == 13  # every realizable sign pattern of (t, u, u^2 + 4t)
+
+
+def test_theorem_3_gives_the_curved_sextic_exponent_4_where_the_face_gives_6():
+    # The input that contradicts the unabsorbed-fastest-channel rule. t enters
+    # only as the coefficient of x1^5, so the signs and zeros of the face parts,
+    # and with them decide(), depend on t only through its sign: these points
+    # cover every t != 0.
+    for t in (Q(-1, 2), Q(1, 8), Q(7, 8), Q(1)):
+        gain = {(3, 0): Q(-1), (1, 3): Q(1), (0, 5): t}
+        assert check.decide(X6Y6, gain) == ("law", Q(3, 4))
+        assert check.part(gain, (3, 2)) == (9, {(3, 0): Q(-1), (1, 3): Q(1)})
+        assert check.part(gain, (6, 1)) == (5, {(0, 5): t})  # the face x0 = 0: q = 5/6
 
 
 def test_face_signs_in_two_variables_are_exact():

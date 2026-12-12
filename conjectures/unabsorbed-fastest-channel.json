@@ -2,7 +2,7 @@
   "schema": "gitcalculator.conjecture.v1",
   "name": "unabsorbed-fastest-channel",
   "title": "The fastest channel wins where the loss cannot absorb it",
-  "statement": "If $v$ is the only maximizer of $F$ on $P$ (Hypothesis 0), and either the principal part is diagonal (Hypothesis 2) or every mixed monomial of $D$ has weighted degree at least 1, then $\\gamma = \\min(\\gamma_{\\mathrm{face}}, \\gamma_{\\mathrm{V.22}})$. It combines the guard of issue #31 with the refinement found on issue #33, after `loss-absorption` refuted the version with Hypothesis 0 alone.",
+  "statement": "If $v$ is the only maximizer of $F$ on $P$ (Hypothesis 0), and either the principal part is diagonal (Hypothesis 2) or every mixed monomial of $D$ has weighted degree at least 1, then $\\gamma = \\min(\\gamma_{\\mathrm{face}}, \\gamma_{\\mathrm{V.22}})$. It combines the guard of issue #31 with the refinement found on issue #33, after `loss-absorption` refuted the version with Hypothesis 0 alone. It is false: on the curved sextic $F = -(x_0^6 + x_1^6)$, $G = -x_0^3 + x_0 x_1^3 + t x_1^5$ with $t \\gt 0$, recorded as `unabsorbed-curved-sextic`, it claims $\\gamma = 6$ while $\\Delta(s) \\ge s^4/4096$. Where V.22 is not licensed, `min` falls back to the face and repeats the claim that `signed-sharp` refutes. No preset is such an input, so this trial survives.",
   "rule": "if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)",
   "corpus": {
     "kind": "presets"
@@ -253,9 +253,9 @@
     }
   ],
   "recorded_with": {
-    "commit": "21b8347be8c6c8d06e5c5b29c1d48421b5f4dff1",
-    "short": "21b8347",
-    "code_id": "code-23ad9e729a48",
+    "commit": "43da0c98cf82022c4b8926cd2e8bdc6175d525b3",
+    "short": "43da0c9",
+    "code_id": "code-51ea683f6e91",
     "calculator_id": "calc-d3770f8a5e11"
   }
 }

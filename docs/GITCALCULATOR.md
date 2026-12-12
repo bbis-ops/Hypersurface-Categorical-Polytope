@@ -484,8 +484,8 @@ Lemma 2, V.22, or [Lemma A](FORMAL_LOSS_ABSORPTION.md).
 
 ### How a law gets sharpened
 
-The six recorded conjectures in [`conjectures/`](../conjectures/) trace one
-line of thought on the presets.
+The seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
+line of thought, on the presets and on two families.
 
 | Conjecture | Rule | Outcome |
 | :--- | :--- | :--- |
@@ -493,15 +493,30 @@ line of thought on the presets.
 | Least positive monomial | `1/(1 - min_positive_q)` | Refuted three times by the V.22 theorem: signed terms and curved channels matter |
 | The fastest channel wins | `min(face_gamma, curved_gamma)` | Agrees with all eight theorems that decide an input. Contradicted at `tied-maximizers`, whose rival maximizer gives $\Delta(s) \ge 10^{-3}$ at $s = 10^{-3}$, witnessed by the point $(1, 0)$. Refuted by Lemma A at `loss-absorption` |
 | The fastest channel wins at an isolated maximizer | `if(isolated, min(face_gamma, curved_gamma), unknown)` | Refuted by Lemma A at `loss-absorption`: isolation alone does not stop the loss from absorbing the gain |
-| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Survives. 8 inputs agree with theorems, and `cross-term`, which no theorem decides, is consistent with certified bounds |
-| Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Survives on a $6 \times 6$ grid of the quadratic-form family. 27 inputs agree with theorems, and 9 that the certificate cannot decide are consistent with certified bounds |
+| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Survives on the presets: 8 inputs agree with theorems, and `cross-term`, which no theorem decides, is consistent with certified bounds. False all the same, as the last row shows |
+| Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Survives on a $6 \times 6$ grid of the quadratic-form family. 27 inputs agree with theorems, and 9 that the certificate cannot decide are consistent with certified bounds. Theorem 3 of the feasible-germ note proves it everywhere except on one curve, where the response is trivially zero |
+| The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Contradicted at all 4 inputs: the rule claims $\gamma=6$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, so the law is false |
 
-The last law reaches past the certificate. The certificate's sufficient tests
-refuse the cells where the form $t c_0^2 + u c_0 c_1 - c_1^2$ is negative on the
-orthant with $u \gt 0$. The conjecture predicts zero response there, and no
-certified bound finds any response.
+The quadratic-form law reaches past the certificate. The certificate's sufficient
+tests refuse the cells where the form $t c_0^2 + u c_0 c_1 - c_1^2$ is negative
+on the orthant with $u \gt 0$. The conjecture predicts zero response there, and
+no certified bound finds any response.
+[Theorem 3](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) of the feasible-germ note
+decides those cells as well: it proves the law at every $(t, u)$ off the curve
+$u^2 = -4t$, $u \gt 0$. Its finite reduction still needs zero and sign checks of
+the face parts on the open quadrant. Those of the base do not depend on $(t, u)$,
+and every face part of $G$ is a monomial except $G$ itself,
+$x_1^2(tz^2 + uz - 1)$ with $z = x_0/x_1$, whose sign and positive roots depend
+only on the signs of $t$, $u$ and $u^2 + 4t$. So one exact check in each of the
+13 resulting cells covers the family. On the curve
+$G = -(x_1 - u x_0/2)^2 \le 0$, so the response is zero, as the law says. Given
+Theorem 3, the law holds on the whole family. The note has not been
+independently reviewed, so the calculator does not use the theorem and the
+record keeps those cells consistent;
+[the tests](../tests/test_feasible_germ_check.py) check every sign cell and
+every recorded verdict exactly.
 
-The last three rows come from issues
+Rows four to six come from issues
 [#31](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/issues/31),
 [#32](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/issues/32)
 and [#33](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/issues/33).
@@ -513,6 +528,20 @@ response is zero. That input became Lemma A, the counter-argument
 `loss-absorption`, and the fourteenth preset, which now refutes the rule. The
 refinement `if(isolated and not principal and loss_mixed_q >= 1, face_gamma, unknown)`
 abstains there, and `cross-term` keeps it alive.
+
+The combined rule of row five fails off the presets. Where V.22 is not licensed,
+`min` skips `curved_gamma` and returns the face exponent, which repeats the claim
+that the counter-argument `signed-sharp` refutes. On $F=-(x_0^6+x_1^6)$ with
+$G=-x_0^3+x_0x_1^3+tx_1^5$ and $t \gt 0$, the vertex is isolated, the principal
+part is diagonal, and the term $tx_1^5$ gives $\gamma=6$. The signed term
+$x_0x_1^3$ sits below that face and opens a curved channel: at
+$x=(s/16, s^{2/3}/4)$,
+$F+sG = s^4/2048 - s^6/16^6 + ts^{13/3}/1024$, so $\Delta(s) \ge s^4/4096$ for
+$0 \lt s \le 1$, and $\Theta(s^6)$ is false. Theorem 3 gives $\gamma=4$, at the
+weight $(3,2)$; $t$ enters its sign checks only through its sign, so one exact
+check covers every $t \gt 0$. The last row records the trial: the calculator
+finds the rule contradicted at every input, its strongest verdict where none of
+its theorems decides the input.
 
 ### Recording and sharing
 

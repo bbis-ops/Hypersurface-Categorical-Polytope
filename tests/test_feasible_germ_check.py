@@ -1,0 +1,111 @@
+"""The exact pieces of the feasible-germ comparison script, and its quick run."""
+
+from fractions import Fraction as Q
+import importlib.util
+from math import inf
+from pathlib import Path
+import random
+
+import pytest
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "feasible_germ_check.py"
+_spec = importlib.util.spec_from_file_location("feasible_germ_check_under_test", SCRIPT)
+check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check)
+
+X6Y6 = {(6, 0): Q(1), (0, 6): Q(1)}
+AUDIT = {(2, 0): Q(-1), (1, 2): Q(1)}
+
+
+def family(kappa):
+    return {(2, 0): Q(-1), (1, 2): Q(1), (0, 4): -kappa, (0, 5): Q(1)}
+
+
+def test_the_audit_example_is_decided_by_an_off_face_weight():
+    assert check.decide(X6Y6, AUDIT) == ("law", Q(2, 3))
+    assert check.part(AUDIT, (1, 1)) == (2, {(2, 0): Q(-1)})
+    assert check.part(AUDIT, (2, 1)) == (4, AUDIT)
+
+
+def test_the_coefficient_family_has_three_regimes_with_the_same_signs():
+    assert check.decide(X6Y6, family(Q(1, 5))) == ("law", Q(2, 3))
+    assert check.decide(X6Y6, family(Q(1, 4)))[0] == "unresolved"
+    assert check.decide(X6Y6, family(Q(3, 10)))[0] == "zero"
+
+
+def test_the_cone_and_the_base_condition():
+    simplex = {(4, 0): Q(1), (0, 2): Q(1)}
+    box = {(2, 0): Q(1), (1, 1): Q(2), (0, 2): Q(1), (4, 0): Q(1)}
+    diagonal_zero = {(2, 0): Q(1), (1, 1): Q(-2), (0, 2): Q(1), (4, 0): Q(1)}
+    gain = {(1, 0): Q(1)}
+    assert check.decide(simplex, gain) == ("law", Q(1, 4))
+    assert check.decide(box, gain) == ("law", Q(1, 2))
+    assert check.decide(diagonal_zero, gain) == ("base", Q(1, 2))
+    assert check.decide({(2, 0): Q(1), (0, 6): Q(1)}, AUDIT) == ("law", Q(5, 6))
+
+
+def test_three_variables_find_the_curved_channel():
+    base = {(6, 0, 0): Q(1), (0, 6, 0): Q(1), (0, 0, 6): Q(1)}
+    assert check.decide(base, {(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == ("law", Q(2, 3))
+
+
+def test_face_signs_in_two_variables_are_exact():
+    square = {(2, 0): Q(1), (1, 1): Q(-2), (0, 2): Q(1)}
+    assert check.face_signs_2d(square) == (True, True)
+    assert check.face_signs_2d({m: -c for m, c in square.items()}) == (False, True)
+    # Positive only through an interior coefficient, with two simple zeros.
+    assert check.face_signs_2d({(2, 0): Q(-1), (1, 1): Q(3), (0, 2): Q(-1)}) == (True, True)
+    # Negative definite: no zero on the open quadrant.
+    assert check.face_signs_2d({(2, 0): Q(-1), (1, 1): Q(1), (0, 2): Q(-1)}) == (False, False)
+
+
+def test_face_signs_in_three_variables_abstain_when_unsure():
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, None)
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-2)}) == (False, False)
+    # The positive coefficient is not at a vertex, so the test does not decide.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(3), (0, 2, 0): Q(-1)}) is None
+
+
+def test_squarefree_factors_and_sturm_counts():
+    # (z - 1)^2 (z + 2) = z^3 - 3z + 2
+    p = [Q(2), Q(-3), Q(0), Q(1)]
+    factors = check.squarefree_factors(p)
+    assert factors == [([Q(2), Q(1)], 1), ([Q(-1), Q(1)], 2)]
+    assert check.positive_roots(p) == 1
+
+
+def test_the_exact_linear_program():
+    assert check.lp_value([(2, 0), (0, 2)], (1, 1)) == 1
+    assert check.lp_value([(6, 0), (0, 6)], (1, 2)) == Q(1, 2)
+
+
+def test_intersection_numbers_and_milnor_counts():
+    assert check.fulton({(2, 0): Q(1), (0, 3): Q(-1)}, {(1, 0): Q(1)}) == 3
+    assert check.milnor_counts({(2, 0): Q(1), (0, 3): Q(1)}) == (2, 6)
+    assert check.milnor_counts({(4, 0): Q(1), (0, 2): Q(1)}) == (3, 8)
+    assert check.milnor_counts({(2, 0): Q(1), (1, 1): Q(2), (0, 2): Q(1), (4, 0): Q(1)}) == (3, 6)
+
+
+def test_the_direct_search_finds_the_gain_the_base_weight_misses():
+    # At the base's own weight (1, 1) the part of R is -x^2, which promises no gain.
+    assert check.direct_maximum(X6Y6, AUDIT, 60.0, check.SPAN[2], random.Random(3)) > -inf
+
+
+def test_the_direct_comparison_catches_a_wrong_exponent(monkeypatch):
+    # Halving the gap 1 - q doubles every predicted exponent; the direct
+    # maximization must refuse the first such prediction it measures.
+    real = check.decide
+
+    def doubled(D, R):
+        status, q = real(D, R)
+        return (status, (1 + q) / 2) if status == "law" else (status, q)
+
+    monkeypatch.setattr(check, "decide", doubled)
+    with pytest.raises(check.CheckFailed, match="disagreement"):
+        check.compare_with_direct(2, 2, 0, random.Random(20261212), random.Random(7))
+
+
+def test_the_quick_seeded_run_passes(capsys):
+    assert check.main(["--quick"]) == 0
+    assert check.MARKER in capsys.readouterr().out

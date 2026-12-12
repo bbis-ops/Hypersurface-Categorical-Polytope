@@ -284,6 +284,13 @@ asymptotic validity from requested accuracy. The
 and its [exact algebra script](experiments/activation_contact_check.py)
 study a further boundary; that classification is not a backend operation.
 
+The [feasible-germ research note](docs/RESEARCH_FEASIBLE_GERM_LAW.md) asks
+which local data determine the response at all. Under its sign conditions,
+minimizing over every weight, not only the base's own, recovers the example
+above. Its [seeded comparison script](experiments/feasible_germ_check.py)
+reruns the note's comparisons. The note has not been independently reviewed
+and is not a backend operation.
+
 ## Completed mathematical and computational contributions
 
 | Result | Read it for | Executable connection |

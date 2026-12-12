@@ -490,6 +490,7 @@ canonical runner.
 | Finite candidate coverage | `python experiments/run_candidate_coverage.py` | Regenerates `experiments/candidate_coverage_certificate.json` and [its report](CANDIDATE_COVERAGE_CERTIFICATE.md) |
 | Distributional assumptions | `python experiments/run_distributional_coverage_audit.py` | Regenerates `experiments/distributional_coverage_audit.json` and [its report](DISTRIBUTIONAL_COVERAGE_AUDIT.md) |
 | Evaluation checklist | `python experiments/run_eval_checklist.py` | Regenerates `experiments/eval_checklist_report.json` and [its report](EVAL_DESIGN_CHECKLIST.md) |
+| Feasible-germ comparisons | `python experiments/feasible_germ_check.py` | Seeded comparisons for the [feasible-germ research note](RESEARCH_FEASIBLE_GERM_LAW.md); exact apart from one direct maximization; about a minute, or seconds with `--quick` |
 
 Install NumPy separately for the appendix if needed:
 `python -m pip install numpy`. Its numerical optimizer output is a diagnostic

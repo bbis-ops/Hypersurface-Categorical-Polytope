@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Hashable, Iterable, Mapping
 
+from ..atomic_write import write_text_atomic
 from .domain import Domain, Verdict
 from .status import IN_SCOPE, Status
 
@@ -125,9 +126,7 @@ class Ledger:
             raise ValueError("no path bound to this ledger")
         self.state["schema_version"] = SCHEMA_VERSION
         self.state["updated_utc"] = _now()
-        tmp = target.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.state, indent=2), encoding="utf-8")
-        tmp.replace(target)
+        write_text_atomic(target, json.dumps(self.state, indent=2))
         return target
 
     # -- accessors ---------------------------------------------------------

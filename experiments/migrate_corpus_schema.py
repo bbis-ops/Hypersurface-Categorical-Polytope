@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from categorical_polytope.adjudication.ledger import SCHEMA_VERSION  # noqa: E402
 from categorical_polytope.adjudication.polytope import PolytopeDomain  # noqa: E402
+from categorical_polytope.atomic_write import write_text_atomic  # noqa: E402
 
 CORPUS = ROOT / "experiments" / "verification_campaign.json"
 
@@ -136,9 +137,7 @@ def main() -> int:
 
     state["records"] = new
     state["schema_version"] = SCHEMA_VERSION
-    tmp = args.corpus.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
-    tmp.replace(args.corpus)
+    write_text_atomic(args.corpus, json.dumps(state, indent=2))
     print(f"wrote {args.corpus} at schema v{SCHEMA_VERSION}")
     return 0
 

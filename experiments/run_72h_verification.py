@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from categorical_polytope.atomic_write import write_text_atomic  # noqa: E402
+
 CAMPAIGN = ROOT / "experiments" / "run_verification_campaign.py"
 CORPUS = ROOT / "experiments" / "verification_campaign.json"
 EVENT = ROOT / "experiments" / "verification_72h_state.json"
@@ -31,9 +35,7 @@ def _read(path: Path, default: Any) -> Any:
 
 
 def _write(path: Path, data: Any) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    write_text_atomic(path, json.dumps(data, indent=2))
 
 
 # --dry-run swaps this in for _write: a rehearsal must never touch campaign state.

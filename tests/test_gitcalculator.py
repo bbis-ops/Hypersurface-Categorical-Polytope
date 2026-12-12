@@ -674,3 +674,20 @@ def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_
     assert refined["status"] == "survives" and refined["claims"]["beyond"] == 1
     no_mixed, _, _ = C.features({"system": SQUARE, "base": "-(x0**4+x1**2)", "perturbation": "x0"}, {})
     assert no_mixed["loss_mixed_q"] is C.NONE  # no mixed term: infinitely far above any degree
+
+
+def test_a_curved_channel_refutes_the_unabsorbed_rule_on_the_sextic():
+    from gitcalculator import conjecture as C
+    stored = json.loads((C.FOLDER / "unabsorbed-fastest-channel.json").read_text(encoding="utf-8"))
+    sextic = {"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3 + x0*x1**3 + x1**5"}
+    found, established, _ = C.features(sextic, {})
+    assert established is None and C.evaluate(C.parse_rule(stored["rule"]), found) == 6
+    # The point x = (s/16, s^(2/3)/4) of the square, with s = sigma^3 so that it is
+    # rational, gives Delta(s) >= s^4/4096: the response is not O(s^6).
+    for t in (Fraction(0), Fraction(1, 8), Fraction(1)):
+        for sigma in (Fraction(1), Fraction(1, 2), Fraction(1, 10), Fraction(1, 1000)):
+            s = sigma**3
+            x0, x1 = s / 16, sigma**2 / 4
+            value = -(x0**6 + x1**6) + s * (-x0**3 + x0 * x1**3 + t * x1**5)
+            assert value == s**4 / 2048 - s**6 / 16**6 + t * s * sigma**10 / 1024
+            assert value >= s**4 / 4096

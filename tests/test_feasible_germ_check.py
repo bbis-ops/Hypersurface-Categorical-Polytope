@@ -2,6 +2,7 @@
 
 from fractions import Fraction as Q
 import importlib.util
+import json
 from math import inf
 from pathlib import Path
 import random
@@ -48,6 +49,39 @@ def test_the_cone_and_the_base_condition():
 def test_three_variables_find_the_curved_channel():
     base = {(6, 0, 0): Q(1), (0, 6, 0): Q(1), (0, 0, 6): Q(1)}
     assert check.decide(base, {(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == ("law", Q(2, 3))
+
+
+def _recorded(name):
+    path = SCRIPT.parents[1] / "conjectures" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_theorem_3_proves_every_recorded_verdict_of_the_quadratic_form_law():
+    # F = -(x0^4 + x1^4) and G = t x0^2 + u x0 x1 - x1^2 on the square; see
+    # docs/GITCALCULATOR.md, "How a law gets sharpened".
+    base = {(4, 0): Q(1), (0, 4): Q(1)}
+    record = _recorded("quadratic-form-law")
+    for item in record["instances"]:
+        t, u = Q(item["params"]["t"]), Q(item["params"]["u"])
+        gain = {m: c for m, c in {(2, 0): t, (1, 1): u, (0, 2): Q(-1)}.items() if c}
+        status, q = check.decide(base, gain)
+        assert status in ("law", "zero"), item["label"]
+        assert ("none" if status == "zero" else str(1 / (1 - q))) == item["prediction"], item["label"]
+    # Theorem 3 also decides the inputs that no theorem of the calculator decides.
+    assert sum(1 for item in record["instances"] if not item["established"]) == 9
+    # It abstains on the curve u^2 = -4t, u > 0, where G = -(x1 - u x0/2)^2 <= 0
+    # and the response is zero without it.
+    for u in (Q(1, 6), Q(1, 2), Q(1)):
+        assert check.decide(base, {(2, 0): -u * u / 4, (1, 1): u, (0, 2): Q(-1)})[0] == "unresolved"
+
+
+def test_theorem_3_gives_the_curved_sextic_exponent_4_where_the_face_gives_6():
+    # The input that contradicts the unabsorbed-fastest-channel rule.
+    for t in (Q(-1, 2), Q(1, 8), Q(7, 8), Q(1)):
+        gain = {(3, 0): Q(-1), (1, 3): Q(1), (0, 5): t}
+        assert check.decide(X6Y6, gain) == ("law", Q(3, 4))
+        assert check.part(gain, (3, 2)) == (9, {(3, 0): Q(-1), (1, 3): Q(1)})
+        assert check.part(gain, (6, 1)) == (5, {(0, 5): t})  # the face x0 = 0: q = 5/6
 
 
 def test_face_signs_in_two_variables_are_exact():

@@ -231,16 +231,22 @@ $\operatorname{cone}(\cdot,o)$. Write $y=(x_1+x_2)/2$.
 
 | | $D$ | $R$ | Where $\rho$ is attained | $q$ | $B$ | $\Delta(s)$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| E1 | $x_1^2+x_2^2+x_3^4$ | $x_3$ | centre ray, interior of $P$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ exactly |
+| E1 | $x_1^2+x_2^2+x_3^4$ | $x_3$ | centre ray, interior of $P$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ for $0\lt s\le4$ |
 | E2 | $x_1^2+x_2^2+x_3^4$ | $x_2$ | facet $x_2=x_3$, at $x_1=0$ | $1/2$ | $1$ | $\sim s^2/4$ |
-| E3 | $x_3^4+(x_1-x_2)^2$ | $x_1+x_2-2x_3+x_3^2$ | edge $a$ | $1/2$ | $1$ | $s^2/4$ exactly |
-| E4 | $x_3^6+(x_1-x_2)^2$ | $-y^2+yx_3^2$ | curve $x_1=x_2=x_3^2/2$, interior of $P$ | $2/3$ | $1/4$ | $s^3/432$ exactly |
+| E3 | $x_3^4+(x_1-x_2)^2$ | $x_1+x_2-2x_3+x_3^2$ | edge $a$ | $1/2$ | $1$ | $s^2/4$ for $0\lt s\le2$ |
+| E4 | $x_3^6+(x_1-x_2)^2$ | $-y^2+yx_3^2$ | curve $x_1=x_2=x_3^2/2$, interior of $P$ | $2/3$ | $1/4$ | $s^3/432$ for $0\lt s\le6$ |
 
 Each $D$ satisfies the finite-order hypothesis on $P$, since $\lvert x\rvert^2\le
-3x_3^2$ there ($N=4,4,4,6$). The closed forms are elementary: in E1,
-$\Delta=\max_h(sh-h^4)$; in E3, $R\le x_3^2\le\sqrt D$ with equality on edge
-$a$, so $\rho(t)=\sqrt t$; in E4, at fixed $x_3=h$ the best point has $x_1=x_2$
-and $y=h^2/2$, so $\rho(t)=t^{2/3}/4$.
+3x_3^2$ there ($N=4,4,4,6$). The closed forms are elementary, and each holds
+only while its optimizer stays below the top face $x_3=1$ of $P$; beyond that
+range the bounded feasible set changes the optimizer. In E1,
+$\Delta=\max_{0\lt h\le1}(sh-h^4)$, attained at $h=(s/4)^{1/3}$, so the formula
+holds for $s\le4$. In E3, $R\le x_3^2\le\sqrt D$ on $P$ with equality on edge
+$a$, so $\rho(t)=\sqrt t$ for $t\le1$, and the optimal $t=s^2/4$ needs $s\le2$.
+In E4, at fixed $x_3=h$ the best point has $x_1=x_2$ and $y=h^2/2$ (feasible,
+since $h^2/2\le h$), so $\Delta=\max_{0\lt h\le1}(sh^4/4-h^6)$, attained at
+$h^2=s/6$, and the formula holds for $s\le6$. Here $U=P$ in Theorem 1, which
+needs no localization.
 
 **Per piece.** $q_k,B_k$ below are derived by hand; "silent" means $R\le0$ on
 the piece near $v$, so $\Delta_k=0$. "Newton" is Theorem 3 in the piece's chart

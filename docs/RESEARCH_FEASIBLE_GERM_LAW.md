@@ -445,16 +445,20 @@ $v$ is the unique maximizer. Assume also the setting of this section. Then:
    $\gamma=1/(1-q_\Gamma)$. If $q_\Gamma\ge1$, then $\Delta(s)=0$ for all small
    $s\gt0$.
 3. Let $n=2$ and $J\not\equiv0$. Near $0$, $\Gamma\cap\lbrace R\gt0\rbrace$ is
-   a finite union of real half-branches $\beta$. Along each, read from its real
-   Puiseux expansion, $R\sim a_\beta\tau^{\alpha_\beta}$ and
-   $D\sim b_\beta\tau^{\delta_\beta}$ with $a_\beta,b_\beta\gt0$. Then
-   $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ is rational, and the
-   constant of Theorem 2 is
+   a finite union of real half-branches $\beta$, possibly empty. If it is
+   empty, $q_\Gamma=\infty$ and $\Delta(s)=0$ for all small $s\gt0$.
+   Otherwise, along each branch, read from its real Puiseux expansion,
+   $R\sim a_\beta\tau^{\alpha_\beta}$ and $D\sim b_\beta\tau^{\delta_\beta}$
+   with $a_\beta,b_\beta\gt0$, and $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$
+   is rational. When $q_\Gamma\lt1$, the constant of Theorem 2 is
 
 $$
 B=\max\lbrace a_\beta\,b_\beta^{-q_\Gamma}:
 \alpha_\beta/\delta_\beta=q_\Gamma\rbrace.
 $$
+
+   When $q_\Gamma\ge1$, there is no power-law response, by part 2, and $B$ is
+   not defined.
 
 Boundedness and continuity are used, not decorative. They make $\Delta(s)$
 and $\rho(t)$ attained, and they force every maximizer to $v$ as $s,t\to0$.
@@ -549,9 +553,11 @@ a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\,
 t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).
 $$
 
-By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and $B$
-when $q_\Gamma\lt1$. If no branch is left, $q_\Gamma=\infty$, and part 2 gives
-$\Delta=0$. $\square$
+By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and,
+when $q_\Gamma\lt1$, case 2 of Theorem 2 with this $B$. When $q_\Gamma\ge1$,
+part 2 gives $\Delta(s)=0$ for small $s$, so there is no constant to read. If
+no branch is left, $q_\Gamma=\infty$, and part 1 gives $\rho(t)\le0$, hence
+$\rho(t)=0$ and $\Delta(s)=0$ for small $s$, as part 2 also says. $\square$
 
 </details>
 

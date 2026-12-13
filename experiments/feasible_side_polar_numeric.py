@@ -123,7 +123,15 @@ def real_roots(coeffs_by_deg):
     poly = [coeffs_by_deg.get(d, mp.mpf(0)) for d in range(hi, lo - 1, -1)]
     if hi == lo:
         return []
-    roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+    try:
+        roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+    except mp.mp.NoConvergence:
+        # A k-fold root is accurate to only about 1/k of the working precision,
+        # so the iteration stalls above its tolerance (seen with k = 4). Retry
+        # with enough extra precision for a root of full multiplicity.
+        deg = len(poly) - 1
+        roots = mp.polyroots(poly, maxsteps=100 * deg + 400,
+                             extraprec=600 + deg * mp.mp.prec)
     roots = list(roots)
     clusters = []
     for r in roots:

@@ -1,7 +1,8 @@
 # Which local data determine the constrained maximum
 
 **Research note** · derived in this repository on 10 December 2026 · not
-independently reviewed
+independently reviewed · for reviewers, extra material is here:
+[discussion 37](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/discussions/37)
 
 This note answers a question behind the
 [face-selection law](FORMAL_FACE_SELECTION.md): which local data at a vertex

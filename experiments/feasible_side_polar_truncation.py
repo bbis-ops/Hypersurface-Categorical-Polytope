@@ -10,10 +10,14 @@ The rule implemented here (see docs/RESEARCH_FEASIBLE_GERM_TRUNCATION.md):
      attained at an end or at such a point).  L(P) = inf if 0 is not an isolated
      zero of P >= 0 on Q.  Stop at the first k with L_k < k + 1.
      Then L(D) = L_k and k = floor(L(D)).
-  2. R degree. For m = 1, 2, ...: compute (q_1, B_1) for the polynomial pair
+  2. R degree. For m = 0, 1, 2, ...: compute (q_1, B_1) for the polynomial pair
      (j^k D, j^m R) with the note's Newton-Puiseux procedure; e = (m + 1) / L.
        q_1 < 1 and q_1 < e   ->  q_Gamma = q_1, B = B_1          (stop)
        q_1 >= 1 or empty, e >= 1  ->  Delta(s) = 0 for small s   (stop)
+     The second verdict means q_Gamma >= 1; it does not give the exact
+     q_Gamma (D = c0^2 + c1^2 with R = c0^3 or c0^5: same jets read, q_Gamma
+     3/2 or 5/2).  So the rule decides min(q_Gamma, 1) and the response class,
+     and q_Gamma and B only when q_Gamma < 1.
      If J(j^k D, j^m R) == 0, raise k (then m) until it is not.
   It stops at m = floor(q L) when q < 1 and at m = ceil(L) - 1 otherwise.
 
@@ -182,7 +186,8 @@ def loj_exponent(P):
 # ----------------------------------------------------------------- the rule
 def decide(D_expr, R_expr, K=24, verbose=False):
     """Run the rule on analytic D, R.  Returns a dict with L, the degrees used,
-    and the verdict ('power', q, B) or ('none',)."""
+    and the verdict ('power', q, B) or ('none',).  ('none',) means
+    Delta = 0 for small s, i.e. q_Gamma >= 1, with q_Gamma itself undecided."""
     TD, TR = Taylor(D_expr, K), Taylor(R_expr, K)
     log = []
     L = None
@@ -237,3 +242,10 @@ if __name__ == "__main__":
     for name, (D, R) in num.EXAMPLES.items():
         out = decide(D, R)
         print(name, out.get("L"), out.get("kD"), out.get("mR"), out["verdict"])
+    # (S5): the no-response verdict does not fix q_Gamma >= 1.  Both pairs read
+    # the same jets and give ('none',); exact q_Gamma is 3/2 and 5/2.
+    s5 = [decide(c0**2 + c1**2, c0**j) for j in (3, 5)]
+    for j, out in zip((3, 5), s5):
+        print(f"(S5) R = c0^{j}", out.get("L"), out.get("kD"), out.get("mR"), out["verdict"])
+    assert all(o["verdict"] == ("none",) and o["mR"] == 1 for o in s5)
+    print("(S5) both no response from the same jets; exact q_Gamma 3/2 vs 5/2 not decided")

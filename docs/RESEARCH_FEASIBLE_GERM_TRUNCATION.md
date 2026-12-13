@@ -2,20 +2,20 @@
 
 **Research note** · 13 December 2026 · not independently reviewed · companion to the [feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md#proposition-a) and its [proof companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#lemma-t), written against the state of PR 46 (`08c8ec0`, which includes PR 42)
 
-Question: for analytic $D,R$ in the edge chart ($n=2$, $J\not\equiv0$), find a computable $N$ such that the degree-$N$ Taylor truncations of $D$ and $R$ already determine $q_\Gamma$ and, when $q_\Gamma<1$, the constant $B$ of Proposition A, so that the Newton–Puiseux procedure of Lemma T can be run on analytic data.
+Question: for analytic $D,R$ in the edge chart ($n=2$, $J\not\equiv0$), find a computable $N$ such that the degree-$N$ Taylor truncations of $D$ and $R$ already determine $q_\Gamma$ and, when $q_\Gamma<1$, the constant $B$ of Proposition A, so that the Newton–Puiseux procedure of Lemma T can be run on analytic data. The answer below decides $q_\Gamma$ and $B$ when $q_\Gamma<1$; when $q_\Gamma\ge1$ it decides only that, the no-response case, and not the exact value of $q_\Gamma$ (§4, (S5)).
 
 ## 1. Answer in one paragraph
 
 The number of terms is governed by one invariant of $D$ alone, the **Łojasiewicz exponent of $D$ on the closed quadrant**,
 $$L=\min\lbrace\lambda:\ D(c)\ge a\,|c|^\lambda\ \text{on } Q\cap B(0,r)\text{ for some }a,r>0\rbrace .$$
-$D$ is needed to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L\rfloor$ when $q_\Gamma<1$, or $\lceil L\rceil-1$ when there is no response. Both degrees are sharp. $L$ is **not** bounded by any fixed jet, by the Newton polygon of $D$, or by $\operatorname{ord}D$ (counterexample family in §4), so no a priori $N$ of that form exists. But $L$ is computable from jets by a stopping rule that certifies itself: compute $L_k=L(j^kD)$ exactly for $k=1,2,\dots$ and stop at the first $k$ with $L_k<k+1$; then $L=L_k$ and $k=\lfloor L\rfloor$. The same Lemma T procedure computes $L_k$ (applied to the pair $(c_0+c_1,\ j^kD)$). A second loop over the degree $m$ of $R$ certifies $q_\Gamma$ and $B$. Under (N1) no loop is needed: $L=\max(\operatorname{ord}D(c_0,0),\operatorname{ord}D(0,c_1))$, read from the Newton polygon.
+$D$ is needed to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L\rfloor$ when $q_\Gamma<1$, or $\lceil L\rceil-1$ when there is no response. Both degrees are sharp. $L$ is **not** bounded by any fixed jet, by the Newton polygon of $D$, or by $\operatorname{ord}D$ (counterexample family in §4), so no a priori $N$ of that form exists. But $L$ is computable from jets by a stopping rule that certifies itself: compute $L_k=L(j^kD)$ exactly for $k=1,2,\dots$ and stop at the first $k$ with $L_k<k+1$; then $L=L_k$ and $k=\lfloor L\rfloor$. The same Lemma T procedure computes $L_k$ (applied to the pair $(c_0+c_1,\ j^kD)$). A second loop over the degree $m$ of $R$ certifies $\min(q_\Gamma,1)$ and the response class: $q_\Gamma$ and $B$ when $q_\Gamma<1$, and $\Delta\equiv0$ when $q_\Gamma\ge1$. In the second case the degrees read do not determine the exact $q_\Gamma$ (§4, (S5)), and Proposition A only uses it through $\Delta\equiv0$. Under (N1) no loop is needed: $L=\max(\operatorname{ord}D(c_0,0),\operatorname{ord}D(0,c_1))$, read from the Newton polygon.
 
 | Statement | Status |
 | :--- | :--- |
 | Theorem A (degrees $\lfloor L\rfloor$ and $\lfloor qL\rfloor$ / $\lceil L\rceil-1$ suffice) | Proved below, from Theorem 2's comparison argument; holds for any $n$ (orthant chart) |
 | Theorem B (the stopping rule for $L$ is sound and stops at $k=\lfloor L\rfloor$) | Proved below |
 | Lemma C ($L$ of a two-variable polynomial = max ratio over axes and polar branches of $(c_0+c_1,P)$) | Proved below; computed with the repository's numeric procedure, so floating point after the first slide |
-| Theorem D (the $R$-degree loop is sound and stops at $\lfloor qL\rfloor$ or $\lceil L\rceil-1$) | Proved below, assuming Proposition A parts 2–3 and Lemma T for the truncated polynomial pair (both unreviewed) |
+| Theorem D (the $R$-degree loop is sound, decides $\min(q_\Gamma,1)$ and the response class, and stops at $\lfloor qL\rfloor$ or $\lceil L\rceil-1$; exact $q_\Gamma$ and $B$ only when $q_\Gamma<1$) | Proved below, assuming Proposition A parts 2–3 and Lemma T for the truncated polynomial pair (both unreviewed) |
 | Sharpness (§4) and no a priori bound from a fixed jet or the Newton polygon | Proved by explicit families |
 | Corollary E (under (N1), $L=\max(a,b)$) | Proved below |
 | Agreement on the six table rows and seeded analytic perturbations | Checked numerically (§6) |
@@ -52,7 +52,7 @@ over those half-branches $\beta$. This is exactly the output of Lemma T's proced
 
 **Theorem D (degree of $R$).** Fix $k=\lfloor L\rfloor$ from Theorem B. For $m=0,1,2,\dots$, with $e=(m+1)/L$, compute $(q_1,B_1)$ of $(D_k,R_m)$ by Lemma T ($q_1=\infty$ if $R_m\equiv0$ or no branch has $R_m>0$).
 - If $q_1<\min(1,e)$: then $q_\Gamma=q_1$ and $B=B_1$. Stop.
-- If $q_1\ge1$ and $e\ge1$: then $\Delta(s)=0$ for small $s$. Stop.
+- If $q_1\ge1$ and $e\ge1$: then $\Delta(s)=0$ for small $s$, so $q_\Gamma\ge1$. Stop. This does **not** give the value of $q_\Gamma$: $q_1$ here is the truncated pair's, and it can differ from $q_\Gamma$ (§4, (S5)).
 
 Both conclusions are sound, and the loop stops at $m=\lfloor qL\rfloor$ in case 2 and at $m=\lceil L\rceil-1$ in case 1, never earlier. If $J(D_k,R_m)\equiv0$, Lemma T does not apply; raise $k$ (Theorem A allows any $k\ge\lfloor L\rfloor$) and, if needed, $m$. Since $J(D_k,R_m)$ agrees with $J$ in all degrees $<\min(k,m)$, this ends by $k,m\le\operatorname{ord}J+1$. Example: $D=(c_0^2+c_1^2)^2+c_0^5$, $R=c_0^2+c_1^2+c_0^3$ has $L=4$, $\lfloor qL\rfloor=2$, and $J(D_4,R_2)\equiv0$; $k=5$ fixes it.
 
@@ -69,9 +69,11 @@ Under (N1) and (N2), Theorem 3 gives $q=q_{\rm all}$ from the same jet, so $D$ t
 
 **(S3) Certifying no response needs $R$ to degree $\lceil L\rceil-1$.** $D=c_0^N+c_1^2$, $R=\pm c_0^{N-1}$: the same $(N-2)$-jet, but $+$ gives $q=(N-1)/N$ and $-$ gives $\Delta\equiv0$.
 
+**(S5) In the no-response case the exact $q_\Gamma$ is not determined.** (Found in review of PR 48.) $D=c_0^2+c_1^2$, $R=c_0^3$ versus $R=c_0^5$: $L=2$, so the rule reads $D$ to degree 2 and $R$ to degree $\lceil L\rceil-1=1$, where both $R$ jets are $0$. Both pairs come back as no response, which is correct ($\Delta\equiv0$ for both). But $J=-2c_1R_{c_0}$ vanishes in $Q$ only on the axes, $R>0$ only on $c_1=0$, and there the ratio is $3/2$ for one pair and $5/2$ for the other. So the truncation decides $\min(q_\Gamma,1)$ and the response class, and decides $q_\Gamma$ and $B$ only when $q_\Gamma<1$. We have not looked for a degree that would fix $q_\Gamma\ge1$ exactly; Proposition A does not need it.
+
 **(S4) No bound from a fixed jet or from Newton data.** In (S1), for all $N\ge3$ the Newton polyhedron of $D_\lambda$ is the same, $\operatorname{conv}\lbrace(2,0),(0,2)\rbrace+\mathbb R_{\ge0}^2$, $\operatorname{ord}D=2$, and the 2-jet is $(c_0-c_1)^2$. Yet $N=L$ is needed. So for every $k$ there are pairs with equal $k$-jets of $D$ and $R$ and different $(q,B)$, and no rule $N=f(\text{Newton polygon of }D,R)$, $N=f(\operatorname{ord}D)$, or $N=f(j^kD,j^kR)$ for fixed $k$ can work. What fails is (N1): the face part $(c_0-c_1)^2$ vanishes on the diagonal. Corollary E shows that this is the only obstruction for $D$. (The ambient Milnor number of $D_\lambda$ is $N-1$, so it does not give a counterexample to a Milnor-number bound; that route was not pursued, because $D$ in the edge chart need not have an isolated ambient critical point, e.g. $D=c_0+c_1$.)
 
-So the honest form of "a computable $N$" is the self-certifying rule of Theorems B and D: it reads exactly $\lfloor L\rfloor$ (resp. $\lfloor qL\rfloor$, $\lceil L\rceil-1$) degrees, which is the minimum possible, but how many it reads is not known before it runs.
+So the honest form of "a computable $N$" is the self-certifying rule of Theorems B and D: it reads exactly $\lfloor L\rfloor$ (resp. $\lfloor qL\rfloor$, $\lceil L\rceil-1$) degrees, which is the minimum possible for what it decides ($q_\Gamma$ and $B$ when $q_\Gamma<1$, otherwise only $\Delta\equiv0$), but how many it reads is not known before it runs.
 
 ## 5. The routes suggested in the brief
 

@@ -46,3 +46,17 @@ def test_the_largest_B_wins_a_tie_in_q():
     assert abs(_ratio(name, pieces[0], 0.5, 1.0) - 1) < 1e-9
     assert abs(_ratio(name, pieces[1], 0.5, 2 ** -0.5) - 1) < 1e-9
     assert deltas[2] == 0
+
+
+def test_the_closed_forms_hold_up_to_their_s_range_and_fail_past_it():
+    cases = {
+        "E1 interior ray": (lambda s: 3 * (s / 4) ** (4 / 3), 4),
+        "E3 edge channel": (lambda s: s * s / 4, 2),
+        "E4 curved channel on a wall": (lambda s: s ** 3 / 432, 6),
+    }
+    for name, (formula, bound) in cases.items():
+        Dp, Rp, _, _ = check.EXAMPLES[name]
+        for s in (Q(bound, 2), Q(bound)):
+            assert abs(float(check.delta(Dp, Rp, s, check.SQUARE)) / formula(float(s)) - 1) < 1e-9
+        s = Q(3 * bound, 2)
+        assert float(check.delta(Dp, Rp, s, check.SQUARE)) < formula(float(s)) * (1 - 1e-3)

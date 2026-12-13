@@ -684,7 +684,9 @@ the page without the Python bundle; the exact engine still runs.
 
 The [`gitcalculator` workflow](../.github/workflows/gitcalculator.yml) runs the
 tests, the counter-argument witnesses and the tape on every push and pull
-request. When GitHub Pages is switched on with the *GitHub Actions* source
+request. A second job runs the regression tests on Windows, where the checkout
+has CRLF line endings, and checks that a receipt redirected to a file is UTF-8.
+When GitHub Pages is switched on with the *GitHub Actions* source
 (Settings → Pages), each push to `main` also publishes the calculator at
 `https://<owner>.github.io/<repository>/`. For this repository that is
 https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/. Until Pages is

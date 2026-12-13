@@ -386,6 +386,223 @@ Both conditions hold, so $q=2/3$ and $\gamma=3$, matching the exact constant
 $1/432$. The curved channel is visible to Newton data, at a weight that no
 coordinate face supplies.
 
+### When the sign conditions fail: the cornered polar set
+
+Theorem 3 abstains when a face part of $D$ or $R$ has a zero inside the open
+orthant. Two examples of section 5 do this. For the
+[base condition](#5-why-each-input-is-needed), the maximizers of $sR-D$ run
+along the diagonal $c_0=c_1$. For the coefficient example at $\kappa=1/4$, they
+run along a curve $c_0\approx c_1^2/2$. No weight sees either curve. The
+proposition below finds such curves in general.
+
+> **Status.** Proposition A is derived here, and its proof is a sketch. It
+> has not been independently reviewed. Treat it as a proposition with a proof
+> sketch, not as a checked theorem. The numerical checks below support it, but
+> they do not prove it.
+
+For a nonempty set $I$ of coordinates, let
+$S_I=\lbrace c:c_i\gt0\ (i\in I),\ c_i=0\ (i\notin I)\rbrace$ be an open face
+of the orthant. Its **polar set** and the **cornered polar set** are
+
+$$
+\Gamma_I=\lbrace c\in S_I:d(R|_{S_I})\text{ and }d(D|_{S_I})
+\text{ are linearly dependent at }c\rbrace,\qquad
+\Gamma=\bigcup_I\Gamma_I.
+$$
+
+So $c\in\Gamma$ when some nonzero combination $\mu_0R-\mu_1D$ is stationary
+at $c$ along its own face. On a one-dimensional face, $\Gamma_I=S_I$. For $n=2$
+the open quadrant contributes the zero set of
+
+$$
+J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D.
+$$
+
+No sign condition enters. Define
+
+$$
+q_\Gamma=\inf\frac{\mathrm{ord}_\tau R(c(\tau))}{\mathrm{ord}_\tau D(c(\tau))}
+$$
+
+over real-analytic arcs $c(\tau)$ in $\Gamma$ with $c(0)=0$ and
+$R(c(\tau))\gt0$ for small $\tau\gt0$. Put $q_\Gamma=\infty$ when there are no
+such arcs.
+
+<a id="proposition-a"></a>
+
+**Proposition A · the cornered polar set (proof sketch).** Assume the
+setting of section 1, so $P$ is bounded, $F$ and $G$ are continuous on $P$, and
+$v$ is the unique maximizer. Assume also the setting of this section. Then:
+
+1. For small $t\gt0$,
+   $\rho(t)=\max\lbrace R(c):c\in\Gamma\cup\lbrace0\rbrace,\ D(c)\le t\rbrace$.
+2. If $q_\Gamma\lt1$, case 2 of Theorem 2 holds with $q=q_\Gamma$, so
+   $\gamma=1/(1-q_\Gamma)$. If $q_\Gamma\ge1$, then $\Delta(s)=0$ for all small
+   $s\gt0$.
+3. Let $n=2$ and $J\not\equiv0$. Near $0$, $\Gamma\cap\lbrace R\gt0\rbrace$ is
+   a finite union of real half-branches $\beta$. Along each, read from its real
+   Puiseux expansion, $R\sim a_\beta\tau^{\alpha_\beta}$ and
+   $D\sim b_\beta\tau^{\delta_\beta}$ with $a_\beta,b_\beta\gt0$. Then
+   $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ is rational, and the
+   constant of Theorem 2 is
+
+$$
+B=\max\lbrace a_\beta\,b_\beta^{-q_\Gamma}:
+\alpha_\beta/\delta_\beta=q_\Gamma\rbrace.
+$$
+
+Boundedness and continuity are used, not decorative. They make $\Delta(s)$
+and $\rho(t)$ attained, and they force every maximizer to $v$ as $s,t\to0$.
+Without them neither need hold. The proposition also holds locally, with $P$
+replaced by $P\cap\bar B(v,r)$ for small $r$.
+
+**Relation to Theorem 3.** Theorem 3 gives $q\le q_{\mathrm{all}}$ whenever
+$q_{\mathrm{all}}\lt1$, so $\min(q_\Gamma,1)\le\min(q_{\mathrm{all}},1)$
+always. Under (N1) and (N2) the two are equal. This does not need the orders
+along every arc to be Newton orders, which (N2) does not give. It needs only
+that no arc with $R\gt0$ has ratio below $m=\min(q_{\mathrm{all}},1)$. Take an
+arc with leading weight $w$ and leading coefficients $\xi\in(0,\infty)^n$, as
+in the proof of Theorem 3. By (N1), the order of $D$ along it is
+$\mathrm{ord}_w(D)$. The order of $R$ is at least $\mathrm{ord}_w(R)$, so the
+ratio is at least $r(w)$. If the ratio were below $m$, then $r(w)\lt m$, so $w$
+does not qualify and $R_w\le0$ on the open orthant. Since $r(w)\lt m$, (N2)
+gives $R_w(\xi)\lt0$, so $R\lt0$ along the arc. Only these potentially
+minimizing arcs need (N2).
+
+<details>
+<summary><strong>Read the proof sketch</strong> · Fritz John on each face, then curve selection inside $\Gamma$</summary>
+
+**Part 1.** $P$ is compact, $D$ is continuous, and $v$ is its only zero on
+$P$. So the set $\lbrace D\le t\rbrace$ lies in any fixed neighborhood of $0$
+once $t$ is small.
+So $\rho(t)$ is attained at some point $c_t$ near $0$. If $c_t\ne0$, let $S_I$
+be the open face that contains it. If $D(c_t)\lt t$, then $c_t$ is a local
+maximum of $R$ on $S_I$, so $d(R|_{S_I})=0$. If $D(c_t)=t$, then $c_t$
+maximizes $R|_{S_I}$ subject to $D|_{S_I}\le t$. The Fritz John condition
+gives $\mu_0\,d(R|_{S_I})=\mu_1\,d(D|_{S_I})$ with $(\mu_0,\mu_1)\ne(0,0)$.
+Either way $c_t\in\Gamma_I$. No constraint qualification is needed.
+
+**Part 2.** Compactness gives the global $\Delta$ and $\rho$ to which
+Theorem 2 applies. Each $\Gamma_I$ is semianalytic: it is cut out of an open face by
+the $2\times2$ minors of the two differentials. $D$ is positive on every arc
+with $\tau\gt0$, because $0$ is its only zero in the orthant near $0$.
+
+*Lower bound.* An arc in $\Gamma$ with $R\gt0$ and ratio $r\lt1$ gives
+$\rho(t)\ge kt^r$ for small $t$ and some $k\gt0$. This excludes case 1 of
+Theorem 2 and gives $q\le r$. Hence $q\le q_\Gamma$ when $q_\Gamma\lt1$.
+
+*Upper bound.* Suppose case 2 holds with $q=a/b$, where $a,b$ are positive
+integers. By part 1, the points attaining $\rho(t)$ lie in $\Gamma$ and satisfy
+$R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$. So $0$ is in the closure of the
+semianalytic set
+
+$$
+A=\lbrace c\in\Gamma:R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.
+$$
+
+The curve selection lemma gives an arc in $A$. Along it,
+$b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D$, so its ratio is at most
+$q$, and $q_\Gamma\le q$.
+
+So case 2 forces $q=q_\Gamma$, and $q_\Gamma\lt1$ excludes case 1. If
+$q_\Gamma\ge1$, case 2 is impossible, because it has $q\lt1$, so case 1 holds.
+
+**Part 3.** For $n=2$ with $J\not\equiv0$, $\Gamma$ near $0$ is the union of
+the two half-axes and the real zero set of $J$ in the open quadrant. That is a
+semianalytic germ of dimension at most one, so it is a finite union of real
+half-branches. Discard those with $R\le0$. Along each remaining branch, $D$
+and $R$ increase near $0$, so the part with $D\le t$ is an initial segment,
+and the largest $R$ on it is
+
+$$
+a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\,
+t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).
+$$
+
+By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$ and $B$.
+$\square$
+
+</details>
+
+**How to compute it for $n=2$.** Remove the factors $c_0$ and $c_1$ from $J$,
+and keep one copy of each irreducible factor. Skip any factor that divides $R$,
+since $R=0$ on its branches. For each remaining factor, run Newton–Puiseux.
+
+- **First step.** Each edge of the factor's Newton polygon has an edge
+  polynomial. Keep only its **positive** real roots $\xi$, since the branch
+  $c_1\sim\xi c_0^{p/q}$ must enter the open quadrant.
+- **Later steps.** After the slide $c_0=T^q$, $c_1=T^p(\xi+u)$, keep real
+  roots of either sign.
+- **Stopping.** Stop when the root is simple and the lowest $T$-terms of $R$
+  and $D$ no longer involve $u$. They give $a_\beta\tau^{\alpha_\beta}$ and
+  $b_\beta\tau^{\delta_\beta}$. If $u$ divides what remains, the branch is
+  $u=0$ exactly, and $R$ and $D$ are read there.
+
+The two half-axes contribute the lowest terms of $R(c_0,0)$ and $D(c_0,0)$,
+and of $R(0,c_1)$ and $D(0,c_1)$.
+
+This procedure is a separate claim from Proposition A, with its own input class
+and termination argument, also only sketched.
+
+- **Input class.** $D$ and $R$ are polynomials with rational coefficients, or
+  real algebraic ones handled by root isolation. $R(0)=0$, $R\not\equiv0$,
+  $J\not\equiv0$, and $0$ is the only zero of $D\ge0$ on the closed quadrant
+  near $0$. For analytic data, apply it to the $N$-jet of $F$ and the
+  $(N-1)$-jet of $G$ from Theorem 2. These keep the case, $q$ and $B$, and the
+  truncated $D$ keeps $0$ as its only zero. The procedure does not apply if the
+  truncated $J$ vanishes identically.
+- **Finitely many factors, finite orders.** A factor $f$ that does not divide
+  $R$ shares no real branch with $R$. A common branch would give a common
+  polynomial factor, and $f$ is irreducible. So $R$ has finite order on each
+  branch of $f$, and so does $D$, which is positive there.
+- **Branches separate.** Each $f$ is squarefree, so Newton–Puiseux separates
+  its branches after finitely many slides. This is the standard fact for
+  reduced plane curves, with a bound from the order of the discriminant.
+  Keeping only real roots prunes the tree but does not lengthen it.
+- **Leading terms settle.** After a root becomes simple, every later slide has
+  ramification $1$. So the exponent at which the unknown tail enters rises by
+  at least $1$ per slide, and terms of $R$ and $D$ that involve the tail have
+  at least that order. They stop affecting the leading terms once the exponent
+  passes the two finite orders.
+
+**The examples.** Each row uses the edge chart at the vertex of section 5. The
+last column says whether Theorem 3 decides the case.
+
+| Example | Branches of $\Gamma$ with $R\gt0$ | $q_\Gamma$ | $B$ | Response | Theorem 3 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Simplex: $c_0^4+c_1^2$, $R=c_0$ | Axis $c_1=0$, ratio $1/4$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ | Decides |
+| Box: $(c_0+c_1)^2+c_0^4$, $R=c_0$ | Axis $c_1=0$, ratio $1/2$ | $1/2$ | $1$ | $s^2/4$ | Decides |
+| Base condition: $(c_0-c_1)^2+c_0^4$, $R=c_0$ | Diagonal, ratio $1/4$; axis, ratio $1/2$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ | Abstains: (N1) fails |
+| Coefficients, $\kappa=1/4$ | $c_0\approx c_1^2/2$, ratio $5/6$ | $5/6$ | $1$ | $\frac{3125}{46656}s^6$ | Abstains: (N2) fails |
+| Audit: $c_0^6+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $c_0\approx c_1^2/2$, ratio $2/3$ | $2/3$ | $1/4$ | $s^3/432$ | Decides |
+| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $c_0\approx c_1^2/2$, ratio $5/6$ | $5/6$ | $0.5707\ldots$ | $s^6/432$ | Decides |
+
+The same loss $(c_0-c_1)^2+c_0^4$ is what the cone example's $F$ gives on the
+unit square $[0,1]^2$ at $v=(0,1)$. There the diagonal is the valley
+$x_0+x_1=1$ of $F$, and it enters the feasible set. For the box it stays
+outside, and the box row applies. No weight sees the difference, and the
+ambient germs are the same. The value at $\kappa=1/4$ agrees with
+[V.22](FORMAL_CURVED_REDUCTION.md), which reaches it by elimination.
+
+The procedure was checked outside this repository, with sympy and mpmath. That
+implementation uses floating-point roots after the first slide, so it tests
+the procedure but does not certify it. It was compared with a direct maximization of $sR-D$ that uses no theory. That maximization
+solves the inner problem over $c_0$ exactly and searches over $c_1$. At
+$s=10^{-6},10^{-8},10^{-10}$, every row above matched both $\gamma$ and the
+constant to seven digits. The check also ran on 30 seeded random pairs, 10 of
+them with a base for which (N1) fails. The rule predicted 24 power laws and 6
+zero responses, and the maximization found no disagreement. The worst exponent
+error was $0.0007$, and the worst error in the constant was $0.08\%$.
+
+**What is open.** For $n\ge3$, parts 1 and 2 still hold, but $\Gamma$ can have
+dimension greater than one. A finite procedure for $q_\Gamma$ there is not
+given here. The unconstrained analogue, the order of a strict minimum read
+from its tangency curve, is due to Phạm ([arXiv:1901.01698](https://arxiv.org/abs/1901.01698),
+SIAM J. Optim. 2020). He leaves the constrained case open. The points of
+$\Gamma$ are the generalized critical points of Jongen, Jonker and Twilt
+(Math. Programming 34, 1986), taken without sign conditions on the multipliers.
+We did not find Proposition A in the literature.
+
 ## 5. Why each input is needed
 
 **The cone.** Take $F=-((x_0+x_1-1)^2+x_0^4)$, $G=x_0$, and $v=(0,1)$. Both
@@ -545,9 +762,12 @@ for an exponent.
 
 - **The rule can abstain.** If (N1) or (N2) fails, Theorem 3 does not determine
   $q$. An interior zero needs a change of variables that moves the corner, or an
-  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md).
+  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md). For $n=2$,
+  [Proposition A](#proposition-a) decides these cases from the cornered polar
+  set, but its proof is only a sketch.
 - **It gives the exponent, not the constant.** The constant requires $B$, which
-  V.16 and V.22 supply in their settings.
+  V.16 and V.22 supply in their settings. Proposition A also gives $B$ for
+  $n=2$.
 - **The conditions are not free to check.** For $n=2$ each face part reduces to a
   polynomial in one variable. For larger $n$ they ask for signs of polynomials on
   an open orthant. This note supplies no general procedure.

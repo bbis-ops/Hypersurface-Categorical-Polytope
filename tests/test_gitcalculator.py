@@ -615,6 +615,16 @@ def test_command_line_tests_a_conjecture():
         main(["conjecture", "test", "--rule", "__import__('os')"])
 
 
+def test_a_family_records_only_the_parameters_its_perturbation_uses():
+    out = io.StringIO()
+    with redirect_stdout(out):
+        assert main(["conjecture", "test", "--rule", "face_gamma", "--system", SQUARE, "--base", "-(x0**6+x1**6)",
+                     "--perturbation", "-x0**3 + x0*x1**3 + t*x1**5", "--t-from", "0", "--t-to", "1",
+                     "--points", "2", "--budget", "quick", "--json"]) == 0
+    corpus = json.loads(out.getvalue())["corpus"]
+    assert corpus["t"] == ["0", "1"] and "u" not in corpus
+
+
 # --- Lemma A: absorption by the loss ------------------------------------------------
 
 ABSORBING = "-(x0**4+x1**4+x0*x1)"
@@ -684,7 +694,7 @@ def test_a_curved_channel_refutes_the_unabsorbed_rule_on_the_sextic():
     assert established is None and C.evaluate(C.parse_rule(stored["rule"]), found) == 6
     # The point x = (s/16, s^(2/3)/4) of the square, with s = sigma^3 so that it is
     # rational, gives Delta(s) >= s^4/4096: the response is not O(s^6).
-    for t in (Fraction(0), Fraction(1, 8), Fraction(1)):
+    for t in (Fraction(1, 8), Fraction(1, 2), Fraction(1)):  # the family has t > 0
         for sigma in (Fraction(1), Fraction(1, 2), Fraction(1, 10), Fraction(1, 1000)):
             s = sigma**3
             x0, x1 = s / 16, sigma**2 / 4

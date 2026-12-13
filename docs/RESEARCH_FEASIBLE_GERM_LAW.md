@@ -523,13 +523,16 @@ A=\lbrace c\in\Gamma\cap B(0,r):R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.
 $$
 
 $A$ is semianalytic and bounded, and its closure lies where $D$ and $R$ are
-analytic, so it is globally subanalytic. The curve selection lemma in that
-form, [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622), gives a
-real-analytic arc $c(\tau)$ with $c(0)=0$ and $c(\tau)\in A$ for small
-$\tau\gt0$. Along it, $b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D$, so its
-ratio is at most $q$, and $q_\Gamma\le q$. The
+analytic, so it is globally subanalytic. The curve selection lemma for such
+sets, cited from [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622), gives
+an arc $c(\tau)$ with $c(0)=0$ and $c(\tau)\in A$ for small $\tau\gt0$, which
+can be taken real-analytic: if the lemma gives only a continuous arc, a Puiseux
+reparametrization makes it analytic. Along it,
+$b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D$, so its ratio is at most $q$,
+and $q_\Gamma\le q$. The
 [companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#2-the-upper-bound-of-part-2-line-by-line)
-writes this step out line by line.
+writes this step out line by line, including the reparametrization, and says
+what was not checked.
 
 So case 2 forces $q=q_\Gamma$, and $q_\Gamma\lt1$ excludes case 1. If
 $q_\Gamma\ge1$, case 2 is impossible, because it has $q\lt1$, so case 1 holds.

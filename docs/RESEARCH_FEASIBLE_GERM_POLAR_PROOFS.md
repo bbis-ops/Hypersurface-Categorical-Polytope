@@ -382,7 +382,7 @@ note, $\rho$ does not depend on this choice for small $t$.
 | U3 | In case 2 there is $t_1\le t_0$ with $\rho(t)\ge\frac B2t^q$ for $0\lt t\le t_1$. Then $R(c_t)\gt0$, so $c_t\ne0$ and $c_t\in\Gamma$, and $R(c_t)^b\ge(B/2)^bD(c_t)^a$ | Bookkeeping, using $D(c_t)\le t$ and $q=a/b$ |
 | U4 | $A=\lbrace c\in\Gamma\cap B(0,r_0):R(c)\gt0,\ R(c)^b-(B/2)^bD(c)^a\ge0\rbrace$ contains $c_t$ for $0\lt t\le t_1$, and $c_t\to0$. So $0$ is in the closure of $A$, and $0\notin A$ | Bookkeeping |
 | U5 | $A$ is semianalytic in $W$, and globally subanalytic | Bookkeeping, given analyticity on all of $W$ and integer $a,b$ |
-| U6 | There is a real-analytic arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$ | Cited theorem: the curve selection lemma |
+| U6 | There is a real-analytic arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$ | Cited theorem: the curve selection lemma, then a Puiseux reparametrization if the arc it gives is only continuous (see the first item below) |
 | U7 | Shrinking $\varepsilon$, $\gamma$ stays in one open face $S_I$, hence in $\Gamma_I$ | Bookkeeping: each $\gamma_i$ is analytic and $\ge0$, so it is $\equiv0$ or positive on $(0,\varepsilon)$ |
 | U8 | $R\circ\gamma=a_\gamma\tau^\alpha(1+O(\tau))$ and $D\circ\gamma=b_\gamma\tau^\delta(1+O(\tau))$, with $a_\gamma,b_\gamma\gt0$ and integers $\alpha,\delta\ge1$ | Bookkeeping: both are analytic, positive on $(0,\varepsilon)$ and zero at $0$ |
 | U9 | $b\alpha\le a\delta$, so $\alpha/\delta\le q$ | Bookkeeping: if $b\alpha\gt a\delta$, divide $(R\circ\gamma)^b\ge(B/2)^b(D\circ\gamma)^a$ by $\tau^{a\delta}$ and let $\tau\to0$ |
@@ -406,15 +406,43 @@ gives $q=q_\Gamma$, and $\gamma$ attains $q_\Gamma$.
 
 1. **U6, the curve selection lemma.** This is the one deep input. The version
    used must accept a set that is not closed, with the base point in its closure
-   but not in the set, and it must return an analytic arc.
-   [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622), which the note
-   cites, does exactly this for globally subanalytic sets. It was read in the
-   arXiv text on 12 December 2026. So the citation holds once $A$ is cut down to
-   a ball, as in U4. The note's proof sketch now includes that cut, because $D$
-   and $R$ are analytic only near $0$. For polynomial data $A$ is semialgebraic,
-   and Milnor's Lemma 3.1 (*Singular points of complex hypersurfaces*, 1968)
-   also applies once $(B/2)^b$ is replaced by $(B/4)^b$ and $\ge$ by $\gt$. The
-   points $c_t$ satisfy the strict inequality because $D(c_t)\gt0$.
+   but not in the set. The later steps also need the arc to be real-analytic at
+   $0$, because U7 and U8 expand $\gamma$, $R\circ\gamma$ and $D\circ\gamma$ in
+   powers of $\tau$. The set is globally subanalytic once $A$ is cut down to a
+   ball, as in U4. The note's proof sketch includes that cut, because $D$ and $R$
+   are analytic only near $0$.
+
+   *Valette's statement is not quoted here.* The note cites
+   [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622) for this step. The
+   previous revision of this paragraph said the lemma was read in the arXiv text
+   on 12 December 2026, but it did not quote the lemma. The reading could not be
+   repeated on 13 December 2026: the copies of the arXiv PDF and HTML available
+   to this revision stop in Remark 2.2.2, just before the lemma. So it is not
+   checked here whether Lemma 2.2.3 gives an analytic arc or only a continuous,
+   globally subanalytic one. A reader with the full text should quote its
+   conclusion at this point.
+
+   *The step holds either way.* Suppose curve selection gives only a continuous
+   arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ that is globally subanalytic,
+   with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$.
+   Each coordinate $\gamma_i$ is then a globally subanalytic function of one
+   variable, so near $0$ it is the sum of a convergent Puiseux series
+   $\gamma_i(\tau)=\sum_{k\ge1}a_{ik}\tau^{k/p_i}$. No negative or zero exponent
+   occurs, because $\gamma_i$ is continuous with $\gamma_i(0)=0$. Let $p$ be a
+   common multiple of the $p_i$, and set $\tilde\gamma(s)=\gamma(s^p)$. Then
+   $\tilde\gamma$ is real-analytic on $[0,\varepsilon^{1/p})$, with
+   $\tilde\gamma(0)=0$ and $\tilde\gamma(s)\in A$ for $s\gt0$. The
+   substitution multiplies the orders of $R$ and $D$ along the arc by the same
+   factor $p$, so the ratio in U9 and U10 does not change. The one-variable
+   Puiseux theorem for globally subanalytic functions is standard, but no
+   reference for it was checked here.
+
+   *Polynomial data.* For polynomial $D$ and $R$, $A$ is semialgebraic, and
+   Milnor's Lemma 3.1 (*Singular points of complex hypersurfaces*, 1968) gives a
+   real-analytic arc directly, so no reparametrization is needed. Milnor's lemma
+   takes strict inequalities, so it applies once $(B/2)^b$ is replaced by
+   $(B/4)^b$ and $\ge$ by $\gt$. The points $c_t$ satisfy the strict inequality
+   because $D(c_t)\gt0$. Milnor's text was not re-read for this revision.
 2. **U0 and U3, the rationality of $q$.** $A$ is semianalytic only because the
    exponent is rational, which Theorem 2 supplies through the one-variable
    asymptotics of the truncated profile. The dependence can be removed: for any

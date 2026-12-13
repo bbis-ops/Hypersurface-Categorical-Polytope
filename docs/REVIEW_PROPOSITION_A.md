@@ -46,8 +46,10 @@ Please check:
 
 The Newton–Puiseux procedure terminates and returns each real half-branch of
 $\Gamma\cap\lbrace R\gt0\rbrace$ once, with the leading terms of $R$ and $D$
-along it. Hence $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ and
-$B=\max a_\beta b_\beta^{-q_\Gamma}$. Please check, in Lemma T:
+along it. Hence $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ and, when
+$q_\Gamma\lt1$,
+$B=\max\lbrace a_\beta b_\beta^{-q_\Gamma}:\alpha_\beta/\delta_\beta=q_\Gamma\rbrace$,
+the maximum over the branches that attain $q_\Gamma$. Please check, in Lemma T:
 
 1. Step 1: the nodes of the tree are clusters of Puiseux roots, and $N_\nu$ is
    the least common denominator of the exponents found so far.

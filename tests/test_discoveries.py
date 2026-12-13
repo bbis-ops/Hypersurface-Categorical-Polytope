@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,11 +45,14 @@ class TestDiscoveries(unittest.TestCase):
         self.assertLess(d.evidence["onset_strength"], 0.6)
 
     def test_write_artifacts(self) -> None:
-        jp, mp, fp = write_discovery_artifacts(ROOT)
-        self.assertTrue(jp.exists())
-        self.assertTrue(mp.exists())
-        self.assertTrue(fp.exists())
-        data = json.loads(jp.read_text(encoding="utf-8"))
+        # Write into a temporary root: the committed reports carry a timestamp,
+        # so writing into ROOT would leave them modified after every test run.
+        with tempfile.TemporaryDirectory() as tmp:
+            jp, mp, fp = write_discovery_artifacts(Path(tmp))
+            self.assertTrue(jp.exists())
+            self.assertTrue(mp.exists())
+            self.assertTrue(fp.exists())
+            data = json.loads(jp.read_text(encoding="utf-8"))
         self.assertEqual(data["count"], len(data["discoveries"]))
         self.assertIn("formal_proofs", data)
         self.assertGreaterEqual(len(data["formal_proofs"]), 10)

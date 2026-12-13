@@ -25,3 +25,7 @@ venv/
 experiments/*_api_raw.jsonl
 experiments/*_api_rate_state.json
 experiments/*.v*.backup.json
+# Console output of long runs, and the temporary file a state save leaves
+# behind only if the process dies mid-write (categorical_polytope/atomic_write.py).
+experiments/*.log
+*.tmp

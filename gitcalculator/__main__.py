@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -197,7 +198,10 @@ def main(argv: list[str] | None = None) -> int:
         family = {k: getattr(args, k) for k in ("system", "base", "perturbation")}
         if any(family.values()) and not all(family.values()):
             raise SystemExit("a family needs all of --system --base --perturbation")
-        corpus = ({"kind": "family", **family, "t": [args.t_from, args.t_to], "u": [args.u_from, args.u_to], "points": args.points}
+        # A family records only the parameters its G uses, so an unused window cannot mislead a reader.
+        windows = {p: [getattr(args, f"{p}_from"), getattr(args, f"{p}_to")] for p in ("t", "u")
+                   if all(family.values()) and re.search(rf"\b{p}\b", family["perturbation"])}
+        corpus = ({"kind": "family", **family, **windows, "points": args.points}
                   if all(family.values()) else {"kind": "presets"})
         meta = {"name": args.name, "title": args.title or args.name, "statement": args.statement or "", "rule": args.rule}
         try:
@@ -323,7 +327,6 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "record":
             given = {k: getattr(args, k) for k in ("system", "base", "perturbation") if getattr(args, k)}
             if given:
-                import re
                 if len(given) < 3 or len(args.names) != 1 or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", args.names[0]):
                     raise SystemExit("a new calculation needs one name (lowercase letters, digits and dashes) "
                                      "and all of --system --base --perturbation")

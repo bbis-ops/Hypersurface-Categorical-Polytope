@@ -529,19 +529,31 @@ response is zero. That input became Lemma A, the counter-argument
 refinement `if(isolated and not principal and loss_mixed_q >= 1, face_gamma, unknown)`
 abstains there, and `cross-term` keeps it alive.
 
-The combined rule of row five fails off the presets. Where V.22 is not licensed,
-`min` skips `curved_gamma` and returns the face exponent, which repeats the claim
-that the counter-argument `signed-sharp` refutes. On $F=-(x_0^6+x_1^6)$ with
+The combined rule of row five fails off the presets. Its guard checks isolation
+and the shape of the loss, but not whether the face-selection theorem applies,
+and `face_gamma` is read whether or not it does. On $F=-(x_0^6+x_1^6)$ with
 $G=-x_0^3+x_0x_1^3+tx_1^5$ and $t \gt 0$, the vertex is isolated, the principal
 part is diagonal, and the term $tx_1^5$ gives $\gamma=6$. The signed term
-$x_0x_1^3$ sits below that face and opens a curved channel: at
-$x=(s/16, s^{2/3}/4)$,
+$x_0x_1^3$ has weighted degree $2/3$, below that face's $5/6$, so the
+certificate leaves Hypothesis 5 unresolved and does not license $\gamma=6$.
+V.22 is not licensed either, so `min` has only the face exponent to return,
+which repeats the claim that the counter-argument `signed-sharp` refutes. The term $x_0x_1^3$
+opens a curved channel: at $x=(s/16, s^{2/3}/4)$,
 $F+sG = s^4/2048 - s^6/16^6 + ts^{13/3}/1024$, so $\Delta(s) \ge s^4/4096$ for
 $0 \lt s \le 1$, and $\Theta(s^6)$ is false. Theorem 3 gives $\gamma=4$, at the
 weight $(3,2)$; $t$ enters its sign checks only through its sign, so one exact
 check covers every $t \gt 0$. The last row records the trial: the calculator
 finds the rule contradicted at every input, its strongest verdict where none of
-its theorems decides the input.
+its theorems decides the input. The measured slopes of $4.05$ to $4.33$ sit
+above $4$ because $tx_1^5$ is only one weighted order above the leading part at
+the weight $(3,2)$. It adds a correction of relative size about $ts^{1/3}$, which
+steepens the fitted slope at the measured scales, more for larger $t$, and fades
+only slowly as $s \to 0$.
+
+Adding `licensed` to the guard stops the false claim, but the rule then claims
+nothing the theorems do not already decide: on the presets it agrees at 5 inputs
+and makes no claim at the other 9, `cross-term` included, and on the sextic it
+makes no claim.
 
 ### Recording and sharing
 

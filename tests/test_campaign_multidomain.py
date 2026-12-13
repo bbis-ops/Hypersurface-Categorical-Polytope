@@ -21,6 +21,7 @@ import pytest
 from categorical_polytope.adjudication import Ledger, Status
 from categorical_polytope.adjudication.codeprops import CodePropertyDomain
 from categorical_polytope.adjudication.domain import Domain, Generative, Transport
+from categorical_polytope.adjudication.polyhedra.domain import PolyhedronDomain
 from categorical_polytope.adjudication.polytope import PolytopeDomain
 from categorical_polytope.adjudication.registry import (
     DOMAIN_NAMES,
@@ -142,8 +143,15 @@ def test_campaign_interleaves_domains_instead_of_draining_one(
             return _stub_rows(rule_id, tag, payload_key), "stub@test"
         return propose
 
+    def polyhedra_stub(self, rule_id, n, transport, *, focus="", steer=True):
+        order.append("polyhedra")
+        return [], "stub@test"
+
+    # Every registered domain is stubbed: an unstubbed one would call the real
+    # API with the placeholder key below.
     monkeypatch.setattr(PolytopeDomain, "propose", make_stub("polytope", "expr"))
     monkeypatch.setattr(CodePropertyDomain, "propose", make_stub("codeprops", "args"))
+    monkeypatch.setattr(PolyhedronDomain, "propose", polyhedra_stub)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-used")
     monkeypatch.setattr(
         sys, "argv",
@@ -153,8 +161,8 @@ def test_campaign_interleaves_domains_instead_of_draining_one(
     )
     assert runner.main() == 0
 
-    # Both domains must appear in the single round, not one after the other.
-    assert set(order) == {"polytope", "codeprops"}
+    # Every domain must appear in the single round, not one after the other.
+    assert set(order) == {"polytope", "codeprops", "polyhedra"}
     first_codeprops = order.index("codeprops")
     last_polytope = len(order) - 1 - order[::-1].index("polytope")
     assert first_codeprops < last_polytope, "domains were drained sequentially"
@@ -169,13 +177,14 @@ def test_campaign_shares_one_rate_state_across_domains(runner, tmp_path, monkeyp
     rate_paths: set[str] = set()
     log_paths: set[str] = set()
 
-    def propose(self, rule_id, n, transport, *, focus=""):
+    def propose(self, rule_id, n, transport, *, focus="", steer=True):
         rate_paths.add(os.environ.get("POLYTOPE_API_RATE_STATE", ""))
         log_paths.add(os.environ.get("POLYTOPE_API_RAW_LOG", ""))
         return [], "stub@test"
 
     monkeypatch.setattr(PolytopeDomain, "propose", propose)
     monkeypatch.setattr(CodePropertyDomain, "propose", propose)
+    monkeypatch.setattr(PolyhedronDomain, "propose", propose)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-used")
     monkeypatch.setattr(
         sys, "argv",

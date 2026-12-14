@@ -41,7 +41,7 @@ explicitly, because getting them wrong gives wrong exponents:
 | (b) case, $q$ and $B$ of $P$ from those of the pieces | **Proved** here, given Theorem 2 (proof read) |
 | (c) $\min(q_\Gamma,1)$ from the pieces' polar quotients, any cover | **Proved given Proposition A**, which is itself a proof sketch |
 | (d) Intrinsic polar set of $P$ itself, no subdivision | Same status as Proposition A; the sketch carries over verbatim |
-| (e) $q_\Gamma(P)=\min_kq_\Gamma(P_k)$ exactly, also above $1$ | **Proved for polynomial data** given (d) and one cited standard fact; analytic data need a cited o-minimality fact |
+| (e) $q_\Gamma(P)=\min_kq_\Gamma(P_k)$ exactly, also above $1$ | **Proved** given (d), for polynomial and for analytic data; the one-variable fact it uses (Lemma P) is proved from results checked in their sources (§7) |
 | Newton data per piece (Theorem 3) | Valid per piece where its conditions hold; otherwise only an upper bound on $q$ |
 | A finite procedure for $q_\Gamma$ when $n\ge3$ | **Open**, as before; subdivision does not supply one |
 
@@ -139,8 +139,10 @@ $\min(q,1)=\min_k\min(q_k,1)$. $\square$
 
 **Why the walls must be included.** Proposition A, part 1, applied to $P_k$
 says that $\rho_k(t)$ is attained in $\Gamma_k\cup\lbrace0\rbrace$, where
-$\Gamma_k$ is built from every open face of the orthant. Its proof uses Fritz
-John on the face that contains the maximizer, and nothing distinguishes a
+$\Gamma_k$ is built from every open face of the orthant. Its proof uses a
+first-order condition on the face that contains the maximizer (Fritz John
+there; the proof of Proposition A\* in §4 shows that the one-constraint case
+suffices), and nothing distinguishes a
 wall from a genuine face of $P$ there: when the maximizer of $R$ on
 $\lbrace D\le t\rbrace\cap P$ lies in the interior of $P$ but on a wall of
 $C_k$, it maximizes $R$ over the wall subject to $D\le t$, and lies in the
@@ -172,14 +174,23 @@ $q_\Gamma(P)$ in place of $\Gamma$ and $q_\Gamma$.
 with $v+T_vP$, and every point of $P\setminus\lbrace v\rbrace$ near $v$ lies in
 exactly one $S_\Phi$. Each $S_\Phi$ is an open subset of an affine subspace, on
 which $D,R$ are analytic. Part 1: a point $x_t$ attaining $\rho(t)$, if not
-$v$, lies in some $S_\Phi$; it is either a local maximum of $R|_{S_\Phi}$ or a
-maximizer of $R|_{S_\Phi}$ subject to $D|_{S_\Phi}\le t$ at an active
-constraint, and Fritz John gives $\mu_0\,dR|_{S_\Phi}=\mu_1\,dD|_{S_\Phi}$ with
-$(\mu_0,\mu_1)\neq0$. No constraint qualification and no simplicity were used.
+$v$, lies in some $S_\Phi$ and maximizes $R|_{S_\Phi}$ on
+$\lbrace D|_{S_\Phi}\le t\rbrace$ near $x_t$. If $D(x_t)\lt t$, it is a local
+maximum of $R|_{S_\Phi}$, so $d(R|_{S_\Phi})=0$ at $x_t$. If $D(x_t)=t$ and
+$d(D|_{S_\Phi})=0$ at $x_t$, the two differentials are dependent. Otherwise
+$\lbrace D|_{S_\Phi}=t\rbrace$ is a smooth hypersurface of $S_\Phi$ near $x_t$
+on which $R$ has a local maximum at $x_t$, and the Lagrange multiplier rule
+gives $d(R|_{S_\Phi})=\mu\,d(D|_{S_\Phi})$ there. In every case
+$x_t\in\Gamma_\Phi$. This is the one-constraint case of the Fritz John
+conditions, proved directly; no constraint qualification and no simplicity
+were used.
 Part 2: each $\Gamma_\Phi$ is semianalytic (cut out of $S_\Phi$ by the
 $2\times2$ minors in linear coordinates on the span of $\Phi$), so the curve
-selection lemma applies to the set $A$ of the note's proof, and the lower and
-upper bounds go through word for word, using Theorem 2 for $P$. $\square$
+selection lemma applies to the set $A$ of the note's proof (for subanalytic,
+hence semianalytic, sets: [DM, 1.17] gives, for a point of
+$\operatorname{cl}A\setminus A$, an arc into $A$ that extends analytically to
+$(-1,1)$), and the lower and upper bounds go through word for word, using
+Theorem 2 for $P$. $\square$
 
 So, under Proposition A and A\*, $\min(q_\Gamma(P),1)=\min(q,1)=
 \min_k\min(q^\Gamma_k,1)$: the intrinsic and the subdivided computations agree
@@ -188,16 +199,21 @@ below $1$.
 **(e) Exactness above 1.** Proposition A only pins $q_\Gamma$ below $1$. In
 fact more is true.
 
-**Proposition E.** In the setting of Proposition A\*, suppose $D$ and $R$ are
-polynomials near $v$ (or that the analytic fact cited below holds). Then
+**Proposition E.** In the setting of Proposition A\* (polynomial data
+included),
 $q_\Gamma(P)=\operatorname{ord}_0\rho\in\mathbb Q_{>0}\cup\lbrace\infty\rbrace$,
 where $\operatorname{ord}_0\rho=\infty$ means $\rho\equiv0$ near $0$.
 Consequently $q_\Gamma(P)=\min_kq^\Gamma_k$ exactly, for every simplicial cover,
 with no truncation at $1$.
 
-*Proof.* With $U=P\cap\bar B(v,r)$, $\rho$ is semialgebraic (Tarski–Seidenberg),
-so either $\rho\equiv0$ near $0$ or $\rho(t)=Bt^q(1+o(1))$ with $q$ rational and
-$B>0$. This is the same one-variable fact the proof of Theorem 2 uses for
+*Proof.* Put $U=P\cap\bar B(v,r)$. For polynomial data $\rho$ is
+semialgebraic (Tarski–Seidenberg, [BM, Theorem 1.5]). For analytic data, take
+$r$ so small that $D$ and $R$ are analytic on a neighbourhood of a cube
+containing $U$; then $\rho$ is definable in $\mathbb R_{\mathrm{an}}$, that is,
+globally subanalytic ([DM, §2, example (4)]). In both cases $\rho(t)\to0$, and
+Lemma P below gives either $\rho\equiv0$ near $0$ or
+$\rho(t)=Bt^q(1+o(1))$ with $q$ rational and $B>0$ ($B>0$ because
+$\rho\ge0$). This is the same one-variable fact the proof of Theorem 2 uses for
 $\rho_1$. If $\rho\equiv0$, then $R\le0$ near $v$, there are no arcs, and
 $q_\Gamma=\infty$. Otherwise: any arc in $\Gamma(P)$ with $R>0$ and ratio $r$
 gives $\rho(t)\ge kt^r$, so $q\le q_\Gamma$. Conversely, $\rho(t)>0$, so the
@@ -206,11 +222,24 @@ $R(x_t)=\rho(t)\ge\frac B2t^q\ge\frac B2D(x_t)^q$. Curve selection in
 $\lbrace x\in\Gamma(P):R>0,\ R^b\ge(B/2)^bD^a\rbrace$ ($q=a/b$) gives an arc of
 ratio $\le q$. So $q_\Gamma(P)=\operatorname{ord}_0\rho$. The same holds for each
 $P_k$, and $\operatorname{ord}_0\max_k\rho_k=\min_k\operatorname{ord}_0\rho_k$
-by (a). For analytic data the argument is identical once $\rho$ is known to have
-a Puiseux-type expansion at $0$; that follows if $\rho$ is definable in
-$\mathbb R_{\mathrm{an}}$, whose one-variable definable functions are given near
-$0$ by convergent Puiseux series (Denef–van den Dries 1988; van den Dries–Miller
-1996). I cite this from memory and did not re-read it. $\square$
+by (a). $\square$
+
+**Lemma P (one-variable germs).** Let $f:(0,\delta)\to\mathbb R$ be
+semialgebraic or globally subanalytic, with $f(t)\to0$ as $t\to0^+$. Then there
+are an integer $p\ge1$ and a real power series $w$, convergent near $0$ with
+$w(0)=0$, such that $f(t)=w(t^{1/p})$ for small $t\gt0$.
+
+*Proof, from the cited results.* Both classes are o-minimal ([DM, §2]), so by
+the monotonicity theorem ([DM, 4.1]) $f$ is continuous on some $(0,\delta')$.
+Its graph $A$ over $(0,\delta')$ is then a 1-dimensional subanalytic subset of
+$\mathbb R^2$ that has $a=(0,0)$ in its closure and is locally connected at
+$a$. By [BM, Theorem 6.1], credited there to Łojasiewicz, $A$ is semianalytic.
+By [BM, Lemma 6.3(1)] there is a real-analytic
+$\gamma=(u,w):(-\varepsilon,\varepsilon)\to\mathbb R^2$ with $\gamma(0)=a$ and
+$\gamma((0,\varepsilon))$ a neighbourhood of $a$ in $A$. Then $u\gt0$ on
+$(0,\varepsilon)$, so an analytic change of parameter makes $u(s)=s^p$, as in
+the proof of [BM, Theorem 6.4]. So $f(s^p)=w(s)$ for small $s\gt0$, that is,
+$f(t)=w(t^{1/p})$. $\square$
 
 ## 5. Examples at a non-simple vertex
 
@@ -346,12 +375,23 @@ and proofs of Theorems 1–3, Lemma 4 and the Proposition A sketch;
 a literature report kept outside the repository (the subdivision suggestion
 and its open question); the layout of the existing polar check scripts.
 
+Outside results, each checked in the source itself: [BM] Theorem 1.5
+(Tarski–Seidenberg), Theorem 6.1, Lemma 6.3 and the proof of Theorem 6.4;
+[DM] §2 (o-minimality of the semialgebraic and globally subanalytic sets, and
+globally subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 1.17 (curve
+selection) and 4.1 (monotonicity).
+
+- [BM] E. Bierstone and P. D. Milman, *Semianalytic and subanalytic sets*,
+  Publ. Math. IHÉS 67 (1988), 5–42,
+  [open access on Numdam](https://www.numdam.org/item/PMIHES_1988__67__5_0/).
+- [DM] L. van den Dries and C. Miller, *Geometric categories and o-minimal
+  structures*, Duke Math. J. 84 (1996), 497–540. Read in the
+  [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf);
+  item numbers are from that version.
+
 Used but not re-read: [Lemma 1](FORMAL_FACE_SELECTION.md#2-global-isolation) (localization,
-used by Theorem 1); the curve
-selection lemma for semianalytic sets; the Fritz John conditions; the
-Puiseux-type form of one-variable semialgebraic functions; and the
-$\mathbb R_{\mathrm{an}}$ fact cited in Proposition E. These are standard, but
-I did not check them against a source in this thread.
+used by Theorem 1). The Fritz John conditions are no longer cited: §4 proves
+the one-constraint case it needs.
 
 Proposition A is the note's own proof sketch and is unreviewed, so parts (c),
 (d) and (e) of this note are conditional on it. Parts (a) and (b) are not.

@@ -208,15 +208,16 @@ $$
 $\rho$ is a Puiseux series, and $\Delta=t_0G(\sigma)$ with $G$ analytic. For
 general $n$, $\rho$ is definable in $\mathbb R_{\mathrm{an}}$ (it is built from
 $D$, $R$ restricted to a compact semialgebraic set), that is, globally
-subanalytic ([DM, §2, example (4)]). The fact we use is: *a globally
+subanalytic ([DM, §2, example (4)]). The fact we use is that a globally
 subanalytic function of one variable is given on some $(0,t_1)$ by a
 convergent Puiseux series $\sum_{k\ge k_0}a_kt^{k/p}$ with one fixed
-denominator $p$.* That convergence and the fixed $p$ are what Lemma 3 needs.
+denominator $p$. That convergence and the fixed $p$ are what Lemma 3 needs.
+Valette states the fact as his Puiseux lemma ([V, Proposition 1.8.4]).
 The growth dichotomy for polynomially bounded structures ([DM, 4.12–4.13],
 credited there to Miller) gives only $\rho\sim at^r$, and repeating it gives
 terms one at a time; it says nothing about convergence or a common
-denominator, so it is not the reason. The fact follows from results checked
-in their sources (section 8). Since $\mathbb R_{\mathrm{an}}$ is o-minimal
+denominator, so it is not the reason. The fact also follows from other results
+checked in their sources (section 8). Since $\mathbb R_{\mathrm{an}}$ is o-minimal
 ([DM, §2]), the monotonicity theorem ([DM, 4.1]) makes $\rho$ continuous on
 some $(0,\delta)$, and $\rho(t)\to0$. So its graph $A$ over $(0,\delta)$ is a
 1-dimensional subanalytic subset of $\mathbb R^2$, locally connected at
@@ -386,7 +387,8 @@ The script reuses the Newton–Puiseux helpers of
 
 Checked in the source itself: [BM] Theorem 6.1, Lemma 6.3 and the proof of
 Theorem 6.4; [DM] §2 (o-minimality of $\mathbb R_{\mathrm{an}}$, and globally
-subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 4.1, 4.12, 4.13 and 5.2.
+subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 4.1, 4.12, 4.13 and 5.2;
+[V] Proposition 1.8.4.
 
 - [BM] E. Bierstone and P. D. Milman, *Semianalytic and subanalytic sets*,
   Publ. Math. IHÉS 67 (1988), 5–42,
@@ -395,6 +397,8 @@ subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 4.1, 4.12, 4.13 and 5.2.
   structures*, Duke Math. J. 84 (1996), 497–540, read in the
   [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf),
   whose item numbers are used here.
+- [V] G. Valette, *On subanalytic geometry*, [arXiv:2507.23622](https://arxiv.org/abs/2507.23622),
+  version 1 (2025), to appear in *Panoramas et Synthèses*.
 
 Not read: T.-C. Kuo and A. Parusiński, *Newton polygon relative to an arc*,
 Real and Complex Singularities (São Carlos, 1998), Chapman & Hall/CRC Res.

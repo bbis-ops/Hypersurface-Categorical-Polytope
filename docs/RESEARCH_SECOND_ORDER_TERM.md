@@ -20,8 +20,8 @@ proved in full, for any $n$. The description of $\rho$ by one branch (Lemmas 1
 and 2) is proved *given* parts 1 and 3 of Proposition A, whose own proof is
 still a sketch. The no-logarithm statement for analytic data is proved for
 $n=2$ from the same input. For every $n$ it rests on a standard fact about
-one-variable subanalytic germs that we quote, do not re-prove, and **did not
-check against any source** (the citation is unverified; see section 3). The computation of $c$ and $\varepsilon$
+one-variable subanalytic germs, which section 3 derives from results of
+Bierstone–Milman and van den Dries–Miller, checked in the sources (section 8). The computation of $c$ and $\varepsilon$
 from Newton–Puiseux is numerical after the first slide. Everything was checked
 against a theory-free maximization on 16 constructed or tabled examples and on
 the 30 seeded random pairs of `experiments/feasible_side_polar_numeric.py`, with
@@ -61,8 +61,8 @@ is no second term at all: $\Delta(s)=\Delta_0(s)$ exactly for small $s$.
 Three further facts.
 
 - **No logarithms.** For analytic data $\Delta(s)$ is a convergent Puiseux
-  series in $s$ (for $n=2$ given Proposition A; for $n\ge3$ only by the
-  unverified citation of section 3); the full expansion is
+  series in $s$ (for $n=2$ given Proposition A; for $n\ge3$ by the
+  one-variable fact of section 3); the full expansion is
   $\Delta(s)=\frac{1}{q}(qBs)^{1/(1-q)}\,g\bigl((qBs)^{1/(L(1-q))}\bigr)$ with
   $g$ analytic at $0$ and $g(0)=1-q$.
 - **The next order, explicitly.** If $\rho(t)=Bt^q\bigl(1+\sum_{k\ge\kappa}r_kt^{k/L}\bigr)$
@@ -208,24 +208,31 @@ $$
 $\rho$ is a Puiseux series, and $\Delta=t_0G(\sigma)$ with $G$ analytic. For
 general $n$, $\rho$ is definable in $\mathbb R_{\mathrm{an}}$ (it is built from
 $D$, $R$ restricted to a compact semialgebraic set), that is, globally
-subanalytic. The fact we quote is: *a globally subanalytic function of one
-variable is given on some $(0,t_1)$ by a convergent Puiseux series
-$\sum_{k\ge k_0}a_kt^{k/p}$ with one fixed denominator $p$.* That convergence
-and the fixed $p$ are what Lemma 3 needs. Polynomial boundedness of
-$\mathbb R_{\mathrm{an}}$ with field of exponents $\mathbb Q$ (van den Dries
-and Miller) gives only $\rho\sim at^r$ with $r\in\mathbb Q$, and repeating it
-gives terms one at a time; it says nothing about convergence or a common
-denominator, so it is not the reason. The fact is usually derived in one of two
-ways: the graph of the germ is a subanalytic subset of $\mathbb R^2$, such sets
-are semianalytic (Łojasiewicz), and a semianalytic curve germ at $0$ is a finite
-union of half-branches of analytic curves, each parametrized by Puiseux's
-theorem; or from the Denef–van den Dries quantifier elimination for
-$\mathbb R_{\mathrm{an}}$ (*p-adic and real subanalytic sets*, Ann. of Math. 128,
-1988). The 1996 survey of van den Dries and Miller, *Geometric categories and
-o-minimal structures* (Duke Math. J. 84), is a common reference for the
-statement. **This citation is unverified:** none of these sources was read
-during this work, and the attributions and bibliographic details are from
-memory. The $n=2$ statement does not use it. With the fact, Lemma 3 gives
+subanalytic ([DM, §2, example (4)]). The fact we use is: *a globally
+subanalytic function of one variable is given on some $(0,t_1)$ by a
+convergent Puiseux series $\sum_{k\ge k_0}a_kt^{k/p}$ with one fixed
+denominator $p$.* That convergence and the fixed $p$ are what Lemma 3 needs.
+The growth dichotomy for polynomially bounded structures ([DM, 4.12–4.13],
+credited there to Miller) gives only $\rho\sim at^r$, and repeating it gives
+terms one at a time; it says nothing about convergence or a common
+denominator, so it is not the reason. The fact follows from results checked
+in their sources (section 8). Since $\mathbb R_{\mathrm{an}}$ is o-minimal
+([DM, §2]), the monotonicity theorem ([DM, 4.1]) makes $\rho$ continuous on
+some $(0,\delta)$, and $\rho(t)\to0$. So its graph $A$ over $(0,\delta)$ is a
+1-dimensional subanalytic subset of $\mathbb R^2$, locally connected at
+$(0,0)$, which is in its closure. Such a set is semianalytic ([BM, Theorem
+6.1], credited there to Łojasiewicz's *Ensembles semi-analytiques*, IHES
+1964). By [BM, Lemma 6.3(1)] there is a real-analytic $\gamma=(u,h)$ with
+$\gamma(0)=(0,0)$ and $\gamma((0,\varepsilon))$ a neighbourhood of $(0,0)$ in
+$A$, and after the change of parameter $u(s)=s^p$ used in the proof of [BM,
+Theorem 6.4], $\rho(t)=h(t^{1/p})$ with $h$ analytic. That is the fact. Two
+sources often given for it were not used: the Denef–van den Dries quantifier
+elimination for $\mathbb R_{\mathrm{an}}$ (*p-adic and real subanalytic sets*,
+Ann. of Math. 128, 1988), which was not read; and [DM], which on checking does
+not state it for $\mathbb R_{\mathrm{an}}$: its only Puiseux statement, 5.2,
+is the analog for $\mathbb R_{\mathrm{an}}$ with real powers, credited to
+Miller (Ann. Pure Appl. Logic 68, 1994). The $n=2$ statement does not use the
+fact. With the fact, Lemma 3 gives
 the two-term formula in every dimension, in terms of the $(q,B,\varepsilon,c)$ of $\rho$. What is missing for
 $n\ge3$ is only a procedure for $\varepsilon$ and $c$, which is the same gap as
 for $q$. Logarithms do appear outside the analytic class: the flat-base example
@@ -261,7 +268,9 @@ So $\varepsilon=\kappa/\delta$ and $c=\lambda\,b^{-\kappa/\delta}$. On an axis
 the parameter is the coordinate itself. On an exact component $u=0$ the series
 is the restriction. `experiments/second_order_term.py` does exactly this, in 120-digit
 floating point after the first slide, so like `feasible_side_polar_numeric.py` it tests the
-procedure rather than certifying it.
+procedure rather than certifying it. For the general technique of Newton
+polygons taken relative to an arc, with a sliding step, see Kuo and
+Parusiński in section 8 (not read here).
 
 Hand checks:
 
@@ -351,7 +360,7 @@ here.
 | Lemma 1: $\rho_\beta=t^{q}\,\Phi_\beta(\tau_\beta(t))$ on a branch | Proved |
 | Lemma 2 and the box of section 1 ($n=2$): the second term comes from one branch, the lexicographic winner | Proved given Proposition A parts 1 and 3, which are themselves a proof sketch |
 | No logarithms, $n=2$ | Proved given Proposition A parts 1 and 3 |
-| No logarithms and the two-term formula in terms of $\rho$, any $n$ | Proved given a quoted fact (one-variable subanalytic germs are convergent Puiseux series); the citation is unverified, not checked against any source |
+| No logarithms and the two-term formula in terms of $\rho$, any $n$ | Proved; the one-variable fact it uses (convergent Puiseux series with one denominator) is derived in section 3 from [BM] and [DM], checked in the sources |
 | Jet orders $M_F+1\gt N(1+\varepsilon)$, $M_G+1\gt N(q+\varepsilon)$ | Proved (sufficient, not shown sharp) |
 | The Newton–Puiseux procedure for $c$, $\varepsilon$ terminates and is exact | Sketched only; implemented in floating point |
 | A finite procedure for $c$, $\varepsilon$ when $n\ge3$ | Open |
@@ -371,3 +380,24 @@ python -m pytest -q tests/test_second_order_term.py   # quick checks, skipped wi
 
 The script reuses the Newton–Puiseux helpers of
 `experiments/feasible_side_polar_numeric.py` and does not change them.
+
+## 8. Sources
+
+Checked in the source itself: [BM] Theorem 6.1, Lemma 6.3 and the proof of
+Theorem 6.4; [DM] §2 (o-minimality of $\mathbb R_{\mathrm{an}}$, and globally
+subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 4.1, 4.12, 4.13 and 5.2.
+
+- [BM] E. Bierstone and P. D. Milman, *Semianalytic and subanalytic sets*,
+  Publ. Math. IHÉS 67 (1988), 5–42,
+  [open access on Numdam](https://www.numdam.org/item/PMIHES_1988__67__5_0/).
+- [DM] L. van den Dries and C. Miller, *Geometric categories and o-minimal
+  structures*, Duke Math. J. 84 (1996), 497–540, read in the
+  [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf),
+  whose item numbers are used here.
+
+Not read: T.-C. Kuo and A. Parusiński, *Newton polygon relative to an arc*,
+Real and Complex Singularities (São Carlos, 1998), Chapman & Hall/CRC Res.
+Notes Math. 412 (2000), 76–93, cited as printed in the references of
+[arXiv:2405.06302](https://arxiv.org/abs/2405.06302); and J. Denef and
+L. van den Dries, *p-adic and real subanalytic sets*, Ann. of Math. 128 (1988),
+79–138.

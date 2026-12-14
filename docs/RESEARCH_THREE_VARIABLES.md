@@ -1,0 +1,179 @@
+# The polar quotient in three variables
+
+**Research note** · 13–14 December 2026 · not independently reviewed. Builds on [Proposition A](RESEARCH_FEASIBLE_GERM_LAW.md#proposition-a) (PR 42) and [Lemma T](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#lemma-t) (PR 46), and uses Theorem A of the [truncation note](RESEARCH_FEASIBLE_GERM_TRUNCATION.md) (PR 48, a separate branch). Scripts and output are in [`experiments/three_variables/`](../experiments/three_variables/).
+
+## 1. The answer
+
+**Yes, there is a finite procedure, and it does not need corner-preserving charts.** The map $\Phi=(D,R)$ sends the cornered polar set $\Gamma$ onto a *plane curve germ* in the quadrant $t>0,\ r>0$, in any number of variables (Proposition C). So
+
+$$
+q_\Gamma=\min_\beta q_\beta,\qquad B=\max\lbrace a_\beta:\ q_\beta=q_\Gamma\rbrace\quad(q_\Gamma<1),
+$$
+
+where $\beta$ runs over the half-branches $r=a_\beta t^{q_\beta}(1+o(1))$ of that image curve. For polynomial data the image curve lies on an explicit plane curve $P(t,r)=0$, obtained by elimination, whose Newton polygon lists finitely many candidate leading terms $(q,a)$ exactly. The only step that is not a two-variable Newton polygon computation is deciding which candidates are *realized* by real points of the open faces (the lifting step, §4.3).
+
+| Claim | Status |
+| :--- | :--- |
+| A finite procedure exists for polynomial data, any $n$ | Proved, but only in the trivial sense: $\rho$ is semialgebraic, so quantifier elimination gives its leading term (§2). Not practical. |
+| Proposition C: $\Phi(\Gamma)$ is a plane curve germ; $q_\Gamma$ and $B$ are its smallest slope and largest leading coefficient | Proved here (short proof, §3), given Proposition A part 1 (which is in the note, proof sketch, unreviewed) |
+| Elimination gives $P_I\not\equiv0$, and every realized leading term is among the Newton-polygon candidates of $P_I$ | Proved here (§4.1–4.2) |
+| Lemma S: a surface of polar points can be replaced by a curve for the lifting step | Proved here (§4.4) |
+| Exact lifting step (§4.3): birational plane model plus Lemma T | Sketched, not implemented |
+| `polar3.py` selects the realized candidate numerically (exact fibers at $t_0=10^{-6},\dots,10^{-12}$, ball-arithmetic roots) | Implemented; evidence, not proof |
+| Agreement with theory-free maximization of $sR-D$ on 12 constructed examples and 10 seeded random pairs | All 13 exact answers agree. Where an eliminant timed out, the numerical fallback agreed 6 times and was wrong 3 times (§5) |
+| The Collins–Greenleaf–Pramanik horn charts as cornered charts | They are not corner-preserving as stated (the last coordinate is translated); they can be made so, but give no better procedure and no direct handle on $B$ (§6) |
+
+In two variables Proposition C reproduces the note's formula $B=\max a_\beta b_\beta^{-q_\Gamma}$ (the image of a polar half-branch with $R\sim a\tau^\alpha$, $D\sim b\tau^\delta$ is $r\sim ab^{-q}t^{q}$), and it removes the hypothesis $J\not\equiv0$ of Proposition A part 3.
+
+## 2. Setting, and why "finite" alone is cheap
+
+As in the note (§1 and §4 there): $P$ is a polyhedron with simple vertex $v$, in the edge chart the feasible germ is the orthant $O=\mathbb R^n_{\ge0}$, $D\ge0$ vanishes on $O$ near $0$ only at $0$, $R(0)=0$, and $\rho(t)=\max\lbrace R(c):c\in O\cap\bar B_\delta,\ D(c)\le t\rbrace$. For an open face $S_I$, $\Gamma_I$ is the set of $c\in S_I$ where $d(R|_{S_I})$ and $d(D|_{S_I})$ are linearly dependent, and $\Gamma=\bigcup_I\Gamma_I$. Proposition A part 1 (note, proof sketch) says every point attaining $\rho(t)$ lies in $\Gamma\cup\lbrace0\rbrace$.
+
+For polynomial $D,R$ with real algebraic coefficients, $\rho$ is a semialgebraic function of $t$ (Tarski–Seidenberg), so its Puiseux leading term, and with it the case of Theorem 2, $q$ and $B$, can be computed by cylindrical algebraic decomposition. That settles existence of *some* finite procedure in every dimension, without polar sets. It is doubly exponential in $n+1$ variables and gives no structure, so the real question is a procedure of Lemma T's kind: elimination plus Newton–Puiseux in two variables. That is what the rest of this note gives.
+
+## 3. The image of the polar set is a plane curve
+
+<a id="prop-c"></a>
+
+**Proposition C.** Let $D,R$ be polynomials (or Nash functions) near $0$, in the setting above, any $n$. Then:
+
+1. $C:=\Phi(\Gamma\cap\bar B_\delta)$ is a semialgebraic subset of $\mathbb R^2$ of dimension at most $1$.
+2. Near $(0,0)$, $C\cap\lbrace r>0\rbrace$ is a finite union of half-branches $\beta$ with $t>0$, each of the form $r=a_\beta t^{q_\beta}(1+o(1))$ with $q_\beta\in\mathbb Q_{>0}$ and $a_\beta>0$ real algebraic.
+3. $\rho(t)=\max\bigl(\lbrace0\rbrace\cup\lbrace r:(t',r)\in C,\ t'\le t\rbrace\bigr)$ for small $t$. Hence, if there is no half-branch, $\Delta\equiv0$ for small $s$; otherwise $q:=\min_\beta q_\beta$ equals $q_\Gamma$, Theorem 2 case 2 holds iff $q<1$, and then $\rho(t)\sim Bt^q$ with $B=\max\lbrace a_\beta:q_\beta=q\rbrace$.
+
+*Proof.* (1) Stratify each $\Gamma_I\cap\bar B_\delta$ into finitely many connected semialgebraic $C^\infty$ submanifolds $M$ of $S_I$. For $c\in M$, $T_cM\subset T_cS_I$, so $d(\Phi|_M)_c$ is the restriction of $d(\Phi|_{S_I})_c$, whose rank is at most $1$ because $c\in\Gamma_I$. Every point of $M$ is critical for $\Phi|_M:M\to\mathbb R^2$, so by the semialgebraic Sard theorem $\Phi(M)$ has dimension $<2$. A finite union keeps this.
+
+(2) $D>0$ on $\Gamma\setminus\lbrace0\rbrace$ near $0$, so $C$ meets $\lbrace t=0\rbrace$ near the origin only at $(0,0)$. A one-dimensional semialgebraic germ at $(0,0)$ is a finite union of half-branches, each with a Puiseux parametrization $\tau\mapsto(t(\tau),r(\tau))$, $\tau\in(0,\tau_0)$. On one with $r>0$ both coordinates are positive with leading terms $b\tau^{\delta}$, $a\tau^{\alpha}$, so $r=ab^{-\alpha/\delta}t^{\alpha/\delta}(1+o(1))$. Points of $\Gamma$ with $|c|\ge\delta'$ have $D$ bounded below, so they do not reach the germ.
+
+(3) The first formula is Proposition A part 1 rewritten through $\Phi$: $c$ with $D(c)\le t$ maps to $(t',r)$ with $t'\le t$. On a half-branch, $r$ is increasing in $t$ near $0$ (its leading term is $a t^q$ with $a,q>0$), so the largest $r$ over $t'\le t$ on $\beta$ is $a_\beta t^{q_\beta}(1+o(1))$, and $\rho$ is the largest of finitely many such terms. If $q\ge1$, $\rho=O(t)$, which is case 1 of Theorem 2; if $q<1$, $\rho/t\to\infty$, which is case 2 with this $q$ and $B$. Finally $q=q_\Gamma$: an arc in $\Gamma$ with $R>0$ and order ratio $\alpha/\delta$ maps into a half-branch with exponent $\alpha/\delta$, so $q_\Gamma\ge q$; conversely, for a half-branch $\beta$ with $q_\beta=q$, $0$ is in the closure of the semialgebraic set $\Gamma\cap\Phi^{-1}(\beta)$, and the semialgebraic curve selection lemma gives an arc in it with ratio $q$. So Proposition A part 2 is not needed here. $\square$
+
+Two remarks.
+
+- **No dimension hypothesis.** $\Gamma$ may have components of dimension $\ge2$ (example E3 below: a whole surface of polar points). Their image is still a curve. This is why the hypothesis $J\not\equiv0$ of Proposition A part 3 is not needed: when $J\equiv0$ on a two-dimensional face, the face maps onto a curve.
+- **Relation to known invariants.** For complex plane curves, the Newton polygon of the discriminant of a map $(\ell,f)$ is Teissier's *Jacobian Newton polygon*, and its inclinations are the *polar quotients*; see Gwoździewicz–Lenarcik–Płoski, arXiv:0901.1552, Prop. 2.15 and the references to Teissier (Invent. Math. 40, 1977; Paris VII 1980) there. $P_I$ below is the real, cornered analogue for the pair $(D,R)$, restricted to the branches that are realized by real points of the open faces. I did not find this cornered version in the literature (searched only briefly).
+
+## 4. Procedure P3 (polynomial data, rational coefficients)
+
+### 4.1 Candidate curves and the eliminant
+
+For each nonempty $I\subset\lbrace0,1,2\rbrace$, work on the face $c_j=0$ ($j\notin I$) in the variables $c_I$. Skip faces where $R\equiv0$.
+
+- $|I|=1$: the half-axis is $\Gamma_I$; read the leading terms of $R$ and $D$ along it, as in the note.
+- $|I|=2$: $\Gamma_I=\lbrace J_I=0\rbrace$ with $J_I$ the $2\times2$ Jacobian of $(R,D)$ in $c_I$, monomial factors removed. If $J_I\equiv0$, the whole face is polar; use Lemma S's curve $\lbrace\det(\nabla D,\nabla N_w)=0\rbrace$ for lifting.
+- $|I|=3$: the three $2\times2$ minors $M_{01},M_{02},M_{12}$ of the Jacobian of $(R,D)$. Let $g=\gcd(M_{ij})$ with monomials removed. If $g$ is constant, $\Gamma_{012}=V(M)\cap S_{012}$. Otherwise $V(M)=V(g)\cup V(M/g)$: the residual curve $V(M/g)$, and the surface $V(g)$ of polar points, handled by Lemma S.
+
+For each piece with generators $G$, compute
+
+$$
+(P_I)=\bigl(G,\ D-t,\ R-r,\ 1-z\textstyle\prod_{i\in I}c_i\bigr)\cap\mathbb Q[t,r]
+$$
+
+(one-dimensional part: the gcd of the generators). **$P_I\not\equiv0$ always.** The complex points of $V(G)$ in the torus are critical points of $\Phi_I:\mathbb C^{|I|}\to\mathbb C^2$ (rank $\le1$), and by Sard in characteristic $0$ (generic smoothness) their image lies in a proper Zariski-closed subset of $\mathbb C^2$; the elimination ideal defines its closure. The real image $\Phi(\Gamma_I)$ lies on $V(P_I)$.
+
+### 4.2 Candidates from the Newton polygon
+
+On each compact edge of the Newton polygon of $P_I(t,r)$ with inclination $q>0$ (terms $t^ir^j$ minimizing $i+qj$), take the positive real roots $a$ of the edge polynomial. Every half-branch $r=at^q(1+o(1))$ of $V(P_I)$ in the open quadrant makes its edge polynomial vanish at $a$, so the realized leading terms of Proposition C are among these candidates. This is the first step of Lemma T in the $(t,r)$ plane, with the "positive roots only" rule applying to both coordinates. A simple root of the edge polynomial carries exactly one branch, which is then real; a multiple root needs further Newton–Puiseux slides (Lemma T) to decide whether a real branch carries it.
+
+### 4.3 Lifting: which candidates are realized
+
+$V(P_I)$ can have real branches that Proposition C does not see: images of complex points of $V(G)$, of real points outside the open face, or of points far from $0$. Deciding realization is the one step that is not a plane Newton polygon.
+
+- **Exact version (sketch, not implemented).** Choose a linear form $\ell=\lambda\cdot c$ such that $(t,\ell)$ maps the curve $V(G)$ birationally onto its image (generic $\lambda$ works; this is the usual shape lemma over $\mathbb Q(t)$). A lex Gröbner basis gives $Q(t,\ell)=0$ and $c_i=h_i(t,\ell)/h_0(t,\ell)$. Run Lemma T on $Q$, keeping real branches; along each, the leading terms of $c_i$ (sign and order) and of $R$ follow from enough terms of the Puiseux series, and Lemma T's termination argument bounds how many. Keep branches with all $c_i>0$ and $c\to0$. This is finite and exact but I have not written or tested it, and the bookkeeping where $h_0$ vanishes on a branch needs care.
+- **What `polar3.py` does.** At exact rational levels $t_0=10^{-6},10^{-8},10^{-10},10^{-12}$, it computes a lex Gröbner basis (Singular) of $(G,D-t_0)$ saturated by $\prod c_i$, encloses the roots with arb balls (python-flint) when the basis is in shape position, keeps real points with all $c_i>0$ and $|c|<0.5$, and records the largest $R$. The candidate $(q,a)$ whose $at_0^q$ is closest to that value at $t_0=10^{-12}$ is reported, with $q$ and $B=a$ taken from the exact candidate. This is evidence. It can choose wrong if two candidates are nearly equal at $10^{-12}$, or if the realized branch only separates at smaller $t$.
+
+### 4.4 Surfaces of polar points
+
+<a id="lemma-s"></a>
+
+**Lemma S.** Let $Z\subset S_I$ be a component of $\Gamma_I$ of dimension $2$, $n=3$ (or $Z=S_I$ for a two-dimensional face with $J_I\equiv0$), and $N_w=\sum_iw_ic_i^2$ with $w_i>0$. Let $Z'$ be the set of regular points of $Z$ where $d(D|_Z)$ and $d(N_w|_Z)$ are dependent. Then:
+
+1. Whenever a maximizer of $R$ on $\lbrace D\le t\rbrace$ lies in $Z$, another maximizer, no farther from $0$, lies in $Z'\cup\operatorname{Sing}Z\cup\partial S_I$, and in the last case in $\Gamma$ of a smaller face.
+2. The weights $w$ for which $Z'=Z_{\rm reg}$ form a proper linear subspace of $\mathbb R^3$. For all other $w$, $Z'$ has dimension $\le1$.
+
+*Proof.* (1) On $Z_{\rm reg}$, $dR|_Z=\lambda\,dD|_Z$, so $R$ is constant on each connected component $K$ of $Z\cap\lbrace D=t_*\rbrace$, where $t_*=D(p^*)$ for the maximizer $p^*$ (constancy passes through singular points by continuity). The closure of $K$ is compact; take a point $m$ of it minimizing $N_w$. Then $R(m)=R(p^*)$ and $D(m)\le t$, so $m$ is also a maximizer, and $N_w(m)\le N_w(p^*)$ keeps it near $0$. If $m\in Z_{\rm reg}$, either $d(D|_Z)_m=0$ (then $m\in Z'$ trivially) or $m$ is a constrained minimum of $N_w$ on the smooth curve $K$, so $d(N_w|_Z)_m$ is a multiple of $d(D|_Z)_m$, i.e. $m\in Z'$. If $m$ is on the boundary of $S_I$, it is a maximizer in a smaller open face, hence in that face's $\Gamma$ by Proposition A part 1. (2) The condition $d(D|_Z)\wedge d(N_w|_Z)\equiv0$ on $Z_{\rm reg}$ is linear in $w$. If it held for $w=e_0,e_1,e_2$, each $c_i|_Z$ would be locally a function of $D|_Z$ wherever $d(D|_Z)\ne0$, so $Z$ would be one-dimensional there; and $d(D|_Z)\equiv0$ would make $D$ constant on $Z$, impossible since $Z$ accumulates at $0$ where $D\to0$ and $D>0$ on $Z$. $\square$
+
+So the lifting step only ever solves zero-dimensional fibers. `polar3.py` uses $w=(2,3,5)$ and checks no further genericity. For $n\ge4$ the same argument applied repeatedly (minimize $N_{w_1}$, then $N_{w_2}$ on the result, …) should reduce any component to a curve; I have not checked that each step lowers the dimension.
+
+## 5. Checks
+
+`run_examples.py` runs P3 (`polar3.py`) and an independent maximization of $sR-D$ over $[0,0.3]^3$ that uses no theory (`direct3.py`: log grids on all 7 open faces, refined by Nelder–Mead and Powell, float64). For each example it reports the procedure's $q_\Gamma$, $B$, the local slope of $\log\Delta$ against $\log s$ between consecutive $s\in\lbrace10^{-5},\dots,10^{-9}\rbrace$, and $\Delta(s)$ divided by the prediction $(1-q)q^{q/(1-q)}(Bs)^{1/(1-q)}$ of Theorem 2. Full output: `results.txt`.
+
+"Exact" means every eliminant was computed and the pick is a Newton polygon candidate; "numerical" means at least one eliminant did not finish in 150 s, so the answer rests partly on the fiber values. Slope and ratio are at $s=10^{-9}$ (slope between $10^{-8}$ and $10^{-9}$).
+
+| example | P3: $q_\Gamma$, $B$ | how | direct: slope, $\Delta/$pred | verdict |
+|---|---|---|---|---|
+| E1 nondegenerate | $1/4$, $1$ | exact | $4/3$, 1.000000 | agree |
+| E2 diagonal valley | $1/4$, $1$ | exact | $4/3$, 1.000000 | agree |
+| E3 2-dim polar set | $1/4$, $1$ | exact | $4/3$, 1.000000 | agree |
+| E4 branch on a quadrant | $2/3$, $1/4$ | exact | $3$, 1.000000 | agree |
+| E5 twisted valley | $1/3$, $2^{-1/3}$ | exact | 1.50003, 1.000029 | agree |
+| E6 signed $R$ | $1/3$, $0.2487661213$ (algebraic) | exact | 1.5, 1.000166 | agree |
+| E7 no response | none | exact | $\Delta=0$ | agree |
+| E8 $J\equiv0$ on a face | $1/2$, $1$ | exact | $2$, 1.000000 | agree |
+| E9 | $1/4$, $1$ | exact | $4/3$, 1.000000 | agree |
+| E10 | $5/6$, $1$ | numerical | $6$, 1.000001 | agree |
+| E11 | $5/6$, $\sqrt{3/5}\,(2/5)^{1/3}$ | exact | $6$, 1.000000 | agree |
+| E12 ($L$ of E5's $D$) | $1/3$, $1.58746$ | numerical | 1.50001, 0.999954 | agree to $4\cdot10^{-5}$ ($2^{2/3}=1.587401$, so $L=6$) |
+| random 0 | $1/2$, $1$ | exact | $2$, 1.000000 | agree |
+| random 1 | none | exact | $\Delta=0$ | agree |
+| random 2, 4, 5 | none | numerical | $\Delta=0$ | agree |
+| random 3 | $1/2$, $1/2$ | exact pick, one eliminant missing | $2$, 1.000000 | agree |
+| random 7 | $q=1$ (no $B$) | numerical | $\Delta=0$ | agree |
+| random 6 | $183/748$, $1.67$ | numerical | 1.326, see below | **wrong**: true $1/4$, $2$ |
+| random 8 | $544/641$, $3.9\cdot10^6$ | numerical | 1.334, see below | **wrong**: true $1/4$, $4$ |
+| random 9 | $397/529$, $1.014$ | numerical | $4$, see below | **wrong**: true $3/4$, $1$ |
+
+Every exact answer agrees with direct maximization. The three failures are all numerical fallbacks, and I worked out their true values by hand (completing squares shows each $D$ is a sum of squares plus $c_0^4$ and a power of $c_2$; details in the appendix of `results.txt`), then checked them against `direct3.py`:
+
+- **random 6** ($q=1/4$, $B=2$): along the branch $R=2t^{1/4}-2t^{3/8}+\dots$, so the relative correction is $t^{1/8}$, still 3% at $t=10^{-12}$. A two-level slope estimate cannot see through that. The direct ratio against $(1/4,2)$ is 0.923, 0.947, 0.963 at $s=10^{-7},10^{-8},10^{-9}$, approaching 1 like $s^{1/6}$, as the same correction predicts. A separate attempt at the exact octant eliminant did not finish in 3000 s.
+- **random 8** ($q=1/4$, $B=4$; direct ratio 1.0013 at $10^{-9}$): the fiber solve on the octant residual curve lost the real points at $t=10^{-12}$, so the top level read a different piece and the estimate is garbage. That is a bug in the floating-point lifting, not in the theory, and I have not fixed it.
+- **random 9** ($q=3/4$, $B=1$; direct ratio 1.0000005): the estimate $0.7505$ is close, but rounding it to a fraction with tolerance $10^{-3}$ gave $397/529$.
+
+So the numerical fallback should be read as a rough indication only.
+
+An earlier run also turned up a real implementation bug: interrupting Singular with an alarm left its interpreter broken, and later examples in the same process failed with Singular errors. Elimination now runs in a child process that is killed at the time limit; the table above is from that version. The selection now also prefers an exact candidate when one explains the fibers to within 5% (this fixed random 3, where the estimate had beaten the exact $1/2$ by a higher-order term).
+
+The seeded random pairs are weak tests: half of them have no response, because $R$ is mostly negative near $0$ on the octant.
+
+## 6. The Collins–Greenleaf–Pramanik charts
+
+**What I read.** T. C. Collins, A. Greenleaf, M. Pramanik, *A multi-dimensional resolution of singularities with applications to analysis*, arXiv:1007.0519 (Amer. J. Math. 2013). I read the arXiv PDF and the ar5iv HTML only through a fetch tool that summarizes long pages, so I saw Theorem 1.1, Remarks 1–4 and the statement of Theorem 5.1 in paraphrase with short quotes, not line by line; the definitions of the elementary maps $\zeta_U,\eta_W$ in §4.1 and §5 were not visible in what came back. What follows rests on that reading.
+
+**What they prove (as read).** For real-analytic $F$ in $n+1$ variables, after an orthogonal change of coordinates, there are finitely many maps $\Phi(y,y_{n+1})=(\varphi(y),\,y_{n+1}+r(y))$, where $\varphi$ is a bijection of the open cube $(0,1)^n$ onto a connected open set $V$ ("horn-shaped, with the origin at its cusp") that avoids the coordinate hyperplanes and has $0$ in its closure, $\varphi$ and $r$ are fractional power series, and the roots of $F\circ\Phi$ in $y_{n+1}$ and their differences are of fractional normal-crossings form. The sets $V$ cover a neighborhood up to a set of lower dimension. The target is the integrability exponent $\mu_0(F)$, which equals the smallest $1/d_0$ over the charts, $d_0$ the Newton distance.
+
+**Are they cornered charts?** Partly.
+
+- In the first $n$ coordinates, yes in the sense needed: $\varphi$ maps the open cube into one open orthant, and because $\rho$ is a supremum over a set whose interior is dense, missing the coordinate hyperplanes and a lower-dimensional set does not change the exponent.
+- In the last coordinate, no: $y_{n+1}=x_{n+1}-r(y)$ moves the hyperplane $x_{n+1}=0$ to $y_{n+1}=-r(y)$, so the feasible condition $x_{n+1}\ge0$ is not a coordinate condition in the chart. It becomes one only if $x_{n+1}$ is made a factor of the function being resolved, so that $0$ is one of the roots whose differences are normal crossings.
+- They resolve one function. For the polar quotient both $D$ and $R$ must be comparable to monomials at once. Applying the theorem to $F=x_{n+1}DR$ and then splitting each chart's $y_{n+1}$-line at the roots gives sectors on which $D\asymp y^{\alpha}y_{n+1}^{k}$ and $R\asymp\pm y^{\beta}y_{n+1}^{l}$. On each sector, $q$ is a linear-fractional program in the exponents, and $q$ is the minimum over sectors.
+
+**What that gives, and what it doesn't.** It gives a structural statement (rational $q$, attained as a minimum of finitely many monomial ratios), which Theorem 2 already provides. It does not give $B$: "$\asymp$" loses constants, and recovering them needs the maximum of the unit factors over a face of the cube, an $(n-1)$-dimensional optimization. And it is not an algorithm: the construction is inductive on dimension through roots and discriminant-type auxiliary functions expanded as fractional power series, with no termination bound over $\mathbb Q$ that I saw. Proposition C needs no charts at all: the corner enters only through the face decomposition and the signs $c_i>0$ along branches, both intrinsic, and any coordinate change in the lifting step describes the curve, not the feasible set. So corner preservation is not the obstacle, and I did not pursue the horn charts further.
+
+## 7. Analytic data
+
+The truncation note (`docs/RESEARCH_FEASIBLE_GERM_TRUNCATION.md`, PR 48) proves Theorem A (jets of degree $\lfloor L\rfloor$ for $D$ and $\lfloor qL\rfloor$ or $\lceil L\rceil-1$ for $R$ keep the case, $q$ and $B$) and says in its own remark (iii) that the proof does not use $n=2$. What was missing for $n=3$ was a way to compute $q,B$ and $L$ of the polynomial truncations. P3 supplies both: $L(P)=2/q(P,\lvert c\rvert^2)$, because the profile of the pair $(P,\lvert c\rvert^2)$ is $\max\lbrace\lvert c\rvert^2:P\le t\rbrace\sim A\,t^{2/L}$. Example E12 computes $L=6$ this way, though only through the numerical fallback (the octant eliminant timed out). Deciding whether $0$ is an isolated zero of a truncation $P\ge0$ on the octant (needed by the stopping rule) is the same kind of question for the pair $(\lvert c\rvert^2,-P)$; I did not implement or test that.
+
+## 8. Where it breaks, and what is open
+
+- **The lifting step is the gap between "finite" and "implemented exactly".** §4.3's exact version is a sketch. The code's selection is numerical.
+- **The numerical fallback is unreliable.** When an eliminant does not finish, the code estimates $(q,a)$ from fiber values at $t=10^{-6},\dots,10^{-12}$. That failed on random 6 (slow $t^{1/8}$ correction), random 8 (lost real points at $t=10^{-12}$) and random 9 (bad rounding). The exact route has no such problem; the cost of elimination is what pushes the code onto the fallback.
+- **Cost.** Elimination is a Gröbner basis computation in $n+3$ variables. In sympy it did not finish on E4 in 10 minutes; Singular (through passagemath) does E1–E9, E11 and three of the random pairs, E6's octant eliminant ($P$ of degree 12 in $t$, 24 in $r$) in about two minutes. It did not finish within 150 s on E10, E12 and seven random pairs, and random 6's octant eliminant did not finish in 3000 s, although that $D$ has degree 8 and $R$ degree 2. Degrees grow fast with the degrees of $D$ and $R$; I did not try a modular or sparse elimination.
+- **Proposition A is still a sketch.** Proposition C and Lemma S use its part 1. Part 2's curve selection (U6, Valette's lemma, flagged in the PR 46 review) is not needed by Proposition C for $q<1$: the formula for $\rho$ comes straight from part 1 and the half-branch structure. The identification with $q_\Gamma$ as defined by arcs uses curve selection on a semialgebraic set, which is standard for semialgebraic sets (Milnor's lemma), so the Valette citation can be avoided for polynomial data.
+- **$n\ge4$.** Proposition C and §4.1–4.2 hold as written. Lemma S's reduction to curves is only sketched beyond $n=3$, and the face count is $2^n-1$.
+- **Not covered by the checks.** Non-shape-position fibers fall back to a slower floating-point back-substitution, exercised only where noted in `results.txt`. Multiple roots of edge polynomials appeared in three examples: random 0 (octant polar curve, $q=1/2$, $a=\sqrt5$, double, and not realized by any real point in the octant; face $\lbrace c_0=0\rbrace$, $a=1$, double, realized) and random 9 (face $\lbrace c_2=0\rbrace$, $q=1$, double). The code counts a double root once and checks realization on the fibers, which handled these; it has no exact treatment of a double root whose two branches differ at the next order.
+
+## 9. Sources
+
+Read: the feasible-germ note with Proposition A and a review of PR 46 (project copies, not this branch's files), the truncation note's Theorem A and remark (iii), its direct-maximization script, and the head of the two-variable polar check script. Read through a summarizing fetch tool: Collins–Greenleaf–Pramanik arXiv:1007.0519 (Theorem 1.1, Remarks, statement of Theorem 5.1; §4.1 and §5 definitions not seen); Gwoździewicz–Lenarcik–Płoski arXiv:0901.1552 (definitions of polar quotients and the Jacobian Newton polygon, Prop. 2.15). From memory, not re-read: the semialgebraic Sard theorem and stratification (Bochnak–Coste–Roy, *Real Algebraic Geometry*, ch. 9), generic smoothness in characteristic 0, Tarski–Seidenberg and CAD, the shape lemma. Not read: Teissier's papers themselves. I checked the Proposition A and Lemma T anchors on PR 46's branch but did not re-read those documents there.
+
+## 10. Files
+
+All in `experiments/three_variables/`.
+
+
+- `polar3.py`: procedure P3 (faces, pieces, Singular elimination, Newton polygon candidates, numerical lifting).
+- `direct3.py`: theory-free maximization of $sR-D$ on $[0,0.3]^3$.
+- `run_examples.py`: the examples of §5; `python3 run_examples.py [--quick] [names]`.
+- `results.txt`: full output of the run reported in §5, with an appendix giving the hand-derived values for random 6, 8 and 9.
+
+Requirements: sympy, mpmath, numpy, scipy, python-flint, passagemath-singular (all from pip).

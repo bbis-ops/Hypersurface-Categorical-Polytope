@@ -1,0 +1,429 @@
+# Output of run_examples.py (polar3.py with ELIM_SECONDS=150, elimination in a killed child process)
+# Part 1: E1-E9.  Part 2: E10-E12 and the ten seeded random pairs.
+
+
+#### E1 nondegenerate -- axis wins; Theorem 3 decides
+   D = c0**4 + c1**2 + c2**2    R = c0
+== E1 nondegenerate
+   cand face (0,) axis q = 1/4 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0316227766017 at ((0,), 'axis')
+   t0=1e-8 rho_C = 0.01 at ((0,), 'axis')
+   t0=1e-10 rho_C = 0.00316227766017 at ((0,), 'axis')
+   t0=1e-12 rho_C = 0.001 at ((0,), 'axis')
+   q_Gamma = 1/4  B = 1.00000000000  match log-err 0.0
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.8s
+
+#### E2 diagonal valley -- interior line, (N1) fails
+   D = c0**4 + (c0 - c1)**2 + (c1 - c2)**2    R = c0
+== E2 diagonal valley
+   cand face (0, 1, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1/2 a = 1.414213562 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0316227766017 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 0.01 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 0.00316227766017 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 0.001 at ((0, 1, 2), 'polar curve')
+   q_Gamma = 1/4  B = 1.00000000000  match log-err 0.0
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.6s
+
+#### E3 surface of polar points -- polar set 2-dimensional
+   D = c0**4 + (c0 - c1 - c2)**2    R = c0
+== E3 surface of polar points
+   cand face (0, 1) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1, 2) polar(D,N_w) on surface q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0316227766017 at ((0, 1), 'polar curve')
+   t0=1e-8 rho_C = 0.01 at ((0, 1), 'polar curve')
+   t0=1e-10 rho_C = 0.00316227766017 at ((0, 1), 'polar curve')
+   t0=1e-12 rho_C = 0.001 at ((0, 1), 'polar curve')
+   q_Gamma = 1/4  B = 1.00000000000  match log-err 0.0
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.4s
+
+#### E4 audit x line -- branch on a coordinate quadrant
+   D = c0**6 + c1**6 + c2**2    R = -c0**2 + c0*c1**2
+== E4 audit x line
+   cand face (0, 1) polar curve q = 2/3 a = 0.2500000000 (mult 1)
+   t0=1e-6 rho_C = 2.49999997396e-5 at ((0, 1), 'polar curve')
+   t0=1e-8 rho_C = 1.16039720828e-6 at ((0, 1), 'polar curve')
+   t0=1e-10 rho_C = 5.38608672507e-8 at ((0, 1), 'polar curve')
+   t0=1e-12 rho_C = 2.5e-9 at ((0, 1), 'polar curve')
+   q_Gamma = 2/3  B = 0.250000000000  match log-err 1.13e-14
+   expected q = 2/3 B = 1/4 -> AGREE
+   direct: s=1e-05 Delta=2.314815e-18 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.314815e-21 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.314815e-24 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.314815e-27 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.314815e-30 slope=3.00000 Delta/pred=1.000000
+   time 9.4s
+
+#### E5 twisted valley -- genuinely 3D branch
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0
+== E5 twisted valley
+   cand face (0, 1, 2) polar curve q = 1/3 a = 0.7937005260 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.00803040447008 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 0.00171435079008 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 0.00036860661883 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 7.93795008816e-5 at ((0, 1, 2), 'polar curve')
+   q_Gamma = 1/3  B = 0.793700525984  match log-err 0.000119
+   expected q = 1/3 B = 2**(2/3)/2 -> AGREE
+   direct: s=1e-05 Delta=8.631630e-09 slope=- Delta/pred=1.002905
+   direct: s=1e-06 Delta=2.724155e-10 slope=1.50086 Delta/pred=1.000919
+   direct: s=1e-07 Delta=8.609130e-12 slope=1.50027 Delta/pred=1.000290
+   direct: s=1e-08 Delta=2.721905e-13 slope=1.50009 Delta/pred=1.000092
+   direct: s=1e-09 Delta=8.606880e-15 slope=1.50003 Delta/pred=1.000029
+   time 4.3s
+
+#### E6 twisted valley, signed R -- algebraic B, R changes sign
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0 - c2**2
+== E6 twisted valley, signed R
+   cand face (0, 1, 2) polar curve q = 1/3 a = 0.2487661213 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 2/3 a = 1.889881575 (mult 1)
+   t0=1e-6 rho_C = 0.0027601937474 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 0.000549599403977 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 0.000116112934557 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 2.49067244899e-5 at ((0, 1, 2), 'polar curve')
+   q_Gamma = 1/3  B = 0.248766121255  match log-err 0.00121
+   expected q = 1/3 B = 0.248766121254585 -> AGREE
+   direct: s=1e-05 Delta=1.535202e-09 slope=- Delta/pred=1.016554
+   direct: s=1e-06 Delta=4.800677e-11 slope=1.50486 Delta/pred=1.005235
+   direct: s=1e-07 Delta=1.512702e-12 slope=1.50155 Delta/pred=1.001655
+   direct: s=1e-08 Delta=4.778177e-14 slope=1.50049 Delta/pred=1.000523
+   direct: s=1e-09 Delta=1.510452e-15 slope=1.50016 Delta/pred=1.000166
+   time 138.1s
+
+#### E7 no response -- q_Gamma = 1
+   D = c0**2 + c1**2 + c2**2    R = c1*c2
+== E7 no response
+   cand face (1, 2) polar curve q = 1 a = 0.5000000000 (mult 1)
+   t0=1e-6 rho_C = 5.0e-7 at ((1, 2), 'polar curve')
+   t0=1e-8 rho_C = 5.0e-9 at ((1, 2), 'polar curve')
+   t0=1e-10 rho_C = 5.0e-11 at ((1, 2), 'polar curve')
+   t0=1e-12 rho_C = 5.0e-13 at ((1, 2), 'polar curve')
+   q_Gamma = 1  B = None  match log-err 1.11e-16
+   expected q = None B = None -> AGREE
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 2.2s
+
+#### E8 polar set = whole face -- J = 0 on the face c2 = 0
+   D = c2**4 + (c0 + c1)**2    R = c0 + c1 - c2
+== E8 polar set = whole face
+   cand face (0, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1, 2) polar(D,N_w) on surface q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar(D,N_w) on face q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.001 at ((0,), 'axis')
+   t0=1e-8 rho_C = 0.0001 at ((0,), 'axis')
+   t0=1e-10 rho_C = 1.0e-5 at ((0,), 'axis')
+   t0=1e-12 rho_C = 1.0e-6 at ((0,), 'axis')
+   q_Gamma = 1/2  B = 1.00000000000  match log-err 0.0
+   expected q = 1/2 B = 1 -> AGREE
+   direct: s=1e-05 Delta=2.500000e-11 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.500000e-13 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.500000e-15 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.500000e-17 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.500000e-19 slope=2.00000 Delta/pred=1.000000
+   time 2.0s
+
+#### E9 base condition + c2^2 -- 2D table row, (N1) fails
+   D = c0**4 + c2**2 + (c0 - c1)**2    R = c0
+== E9 base condition + c2^2
+   cand face (0, 1) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0316227766017 at ((0, 1), 'polar curve')
+   t0=1e-8 rho_C = 0.01 at ((0, 1), 'polar curve')
+   t0=1e-10 rho_C = 0.00316227766017 at ((0, 1), 'polar curve')
+   t0=1e-12 rho_C = 0.001 at ((0, 1), 'polar curve')
+   q_Gamma = 1/4  B = 1.00000000000  match log-err 0.0
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.2s
+
+#### E10 kappa = 1/4 + c2^2 -- 2D table row, (N2) fails
+   D = c0**6 + c1**6 + c2**2    R = -c0**2 + c0*c1**2 + c1**5 - c1**4/4
+
+
+#### E10 kappa = 1/4 + c2^2 -- 2D table row, (N2) fails
+   D = c0**6 + c1**6 + c2**2    R = -c0**2 + c0*c1**2 + c1**5 - c1**4/4
+   face (0, 1) polar curve : elimination did not finish in 150 s
+== E10 kappa = 1/4 + c2^2
+   cand face fibers numerical estimate q = 5/6 a = 1.000000000 (mult 0)
+   t0=1e-6 rho_C = 9.99999986979e-6 at ((0, 1), 'polar curve')
+   t0=1e-8 rho_C = 2.15443468975e-7 at ((0, 1), 'polar curve')
+   t0=1e-10 rho_C = 4.64158883361e-9 at ((0, 1), 'polar curve')
+   t0=1e-12 rho_C = 1.0e-10 at ((0, 1), 'polar curve')
+   q_Gamma = 5/6  B = 1.00000000000  match log-err 1.19e-14
+   expected q = 5/6 B = 1 -> AGREE (NUMERICAL ONLY: eliminant timed out on [((0, 1), 'polar curve')])
+   direct: s=1e-05 Delta=6.697960e-32 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=6.697960e-38 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=6.697960e-44 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=6.697960e-50 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=6.697965e-56 slope=6.00000 Delta/pred=1.000001
+   time 172.6s
+
+#### E11 c0^2+c1^6 + c2^2 -- 2D table row
+   D = c0**2 + c1**6 + c2**2    R = -c0**2 + c0*c1**2
+== E11 c0^2+c1^6 + c2^2
+   cand face (0, 1) polar curve q = 5/6 a = 0.5707277056 (mult 1)
+   t0=1e-6 rho_C = 5.13315320324e-6 at ((0, 1), 'polar curve')
+   t0=1e-8 rho_C = 1.17078133577e-7 at ((0, 1), 'polar curve')
+   t0=1e-10 rho_C = 2.5896301558e-9 at ((0, 1), 'polar curve')
+   t0=1e-12 rho_C = 5.64753006761e-11 at ((0, 1), 'polar curve')
+   q_Gamma = 5/6  B = 0.570727705645  match log-err 0.0105
+   expected q = 5/6 B = 2**(1/3)*sqrt(3)*5**(1/6)/5 -> AGREE
+   direct: s=1e-05 Delta=2.314745e-33 slope=- Delta/pred=0.999970
+   direct: s=1e-06 Delta=2.314808e-39 slope=5.99999 Delta/pred=0.999997
+   direct: s=1e-07 Delta=2.314814e-45 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.314815e-51 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.314815e-57 slope=6.00000 Delta/pred=1.000000
+   time 2.9s
+
+#### E12 L of E5's D -- L = 6 via R = |c|^2
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0**2 + c1**2 + c2**2
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== E12 L of E5's D
+   cand face fibers numerical estimate q = 1/3 a = 1.587464048 (mult 0)
+   cand face (1,) axis q = 1/3 a = 1.000000000 (mult 1)
+   cand face (2,) axis q = 1/3 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   cand face (0,) axis q = 1 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0159370183861 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 0.0034228759367 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 0.000736942020664 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 0.000158746404802 at ((0, 1, 2), 'polar curve')
+   q_Gamma = 1/3  B = 1.58746404802  match log-err 4.59e-14
+   expected q = 1/3 B = 2**(2/3) -> DISAGREE (NUMERICAL ONLY: eliminant timed out on [((0, 1, 2), 'polar curve')])
+   direct: s=1e-05 Delta=2.437659e-08 slope=- Delta/pred=1.001311
+   direct: s=1e-06 Delta=7.701338e-10 slope=1.50041 Delta/pred=1.000374
+   direct: s=1e-07 Delta=2.434656e-11 slope=1.50013 Delta/pred=1.000077
+   direct: s=1e-08 Delta=7.698337e-13 slope=1.50004 Delta/pred=0.999984
+   direct: s=1e-09 Delta=2.434356e-14 slope=1.50001 Delta/pred=0.999954
+   time 155.7s
+
+#### random 0 -- seeded random
+   D = c0**2 - 2*c0*c1*c2 + c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**8 + 4*c2**4    R = -c1*c2**2 + c1 - 2*c2**2
+== random 0
+   cand face (0, 1, 2) polar curve q = 1/2 a = 2.236067978 (mult 2)
+   cand face (1,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/2 a = 1.000000000 (mult 2)
+   cand face (0, 1, 2) polar curve q = 1/2 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.001 at ((1,), 'axis')
+   t0=1e-8 rho_C = 0.0001 at ((1,), 'axis')
+   t0=1e-10 rho_C = 1.0e-5 at ((1,), 'axis')
+   t0=1e-12 rho_C = 1.0e-6 at ((1,), 'axis')
+   q_Gamma = 1/2  B = 1.00000000000  match log-err 0.0
+   direct: s=1e-05 Delta=2.500000e-11 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.500000e-13 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.500000e-15 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.500000e-17 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.500000e-19 slope=2.00000 Delta/pred=1.000000
+   time 18.1s
+
+#### random 1 -- seeded random
+   D = c0**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = 2*c0*c1 - 2*c1 - 2*c2**2
+== random 1
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0 at None
+   t0=1e-8 rho_C = 0.0 at None
+   t0=1e-10 rho_C = 0.0 at None
+   t0=1e-12 rho_C = 0.0 at None
+   q_Gamma = oo  B = None  match log-err 0
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 14.0s
+
+#### random 2 -- seeded random
+   D = c0**2 + 2*c0*c1**2 + c1**4 + c1**2 - c1*c2**2 + c2**8 + c2**4/4    R = -2*c0**2 - 2*c1**3 - c1*c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 2
+   cand face (0, 1) polar curve q = 3/2 a = 2.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0 at None
+   t0=1e-8 rho_C = 0.0 at None
+   t0=1e-10 rho_C = 0.0 at None
+   t0=1e-12 rho_C = 0.0 at None
+   q_Gamma = oo  B = None  match log-err 0
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=4.940656e-324 slope=- Delta/pred=-
+   time 311.5s
+
+#### random 3 -- seeded random
+   D = c0**2 - 4*c0*c1*c2 + 4*c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = -2*c1**3 - c1 + c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+== random 3
+   cand face (2,) axis q = 1/2 a = 0.5000000000 (mult 1)
+   cand face fibers numerical estimate q = 1/2 a = 0.4999999687 (mult 0)
+   t0=1e-6 rho_C = 0.000499968754882 at ((2,), 'axis')
+   t0=1e-8 rho_C = 4.99996875049e-5 at ((2,), 'axis')
+   t0=1e-10 rho_C = 4.999996875e-6 at ((2,), 'axis')
+   t0=1e-12 rho_C = 4.9999996875e-7 at ((2,), 'axis')
+   q_Gamma = 1/2  B = 0.500000000000  match log-err 6.25e-8
+   direct: s=1e-05 Delta=6.249998e-12 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=6.250000e-14 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=6.250000e-16 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=6.250000e-18 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=6.250000e-20 slope=2.00000 Delta/pred=1.000000
+   time 162.4s
+
+#### random 4 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - c1*c2**2 + 5*c2**4/4    R = 2*c1*c2**2 - 2*c1 - c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 4
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0 at None
+   t0=1e-8 rho_C = 0.0 at None
+   t0=1e-10 rho_C = 0.0 at None
+   t0=1e-12 rho_C = 0.0 at None
+   q_Gamma = oo  B = None  match log-err 0
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 336.7s
+
+#### random 5 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = c1**3 - c1**2 - c1*c2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 5
+   t0=1e-6 rho_C = 0.0 at None
+   t0=1e-8 rho_C = 0.0 at None
+   t0=1e-10 rho_C = 0.0 at None
+   t0=1e-12 rho_C = 0.0 at None
+   q_Gamma = oo  B = None  match log-err 0
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 359.9s
+
+#### random 6 -- seeded random
+   D = c0**4 + c0**2 - 4*c0*c1*c2 + 4*c1**2*c2**2 + c1**2 - 2*c1*c2**2 + c2**8 + c2**4    R = c1**2 - 2*c1*c2 + 2*c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 6
+   cand face fibers numerical estimate q = 183/748 a = 1.671575164 (mult 0)
+   cand face (2,) axis q = 1/2 a = 2.000000000 (mult 1)
+   cand face (1,) axis q = 1 a = 1.000000000 (mult 1)
+   t0=1e-6 rho_C = 0.0528107521674 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 0.0180931517913 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 0.00597866723219 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 0.00193774682038 at ((0, 1, 2), 'polar curve')
+   q_Gamma = 183/748  B = 1.67157516438  match log-err 5.31e-14
+   direct: s=1e-05 Delta=2.162800e-07 slope=- Delta/pred=0.952771
+   direct: s=1e-06 Delta=1.059338e-08 slope=1.30998 Delta/pred=0.983785
+   direct: s=1e-07 Delta=5.101495e-10 slope=1.31734 Delta/pred=0.998751
+   direct: s=1e-08 Delta=2.428513e-11 slope=1.32236 Delta/pred=1.002291
+   direct: s=1e-09 Delta=1.146912e-12 slope=1.32581 Delta/pred=0.997878
+   time 349.0s
+
+#### random 7 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 + c1**4 + c1**2 - 4*c1*c2**2 + 5*c2**4    R = c0**2 - 2*c1**2 - 2*c2
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 7
+   cand face (1, 2) polar curve q = 1/4 a = 2.000000000 (mult 1)
+   cand face (0,) axis q = 1 a = 1.000000000 (mult 1)
+   cand face fibers numerical estimate q = 1 a = 1.000000000 (mult 0)
+   t0=1e-6 rho_C = 9.99999000002e-7 at ((0,), 'axis')
+   t0=1e-8 rho_C = 9.9999999e-9 at ((0,), 'axis')
+   t0=1e-10 rho_C = 9.999999999e-11 at ((0,), 'axis')
+   t0=1e-12 rho_C = 9.99999999999e-13 at ((0,), 'axis')
+   q_Gamma = 1  B = None  match log-err 1.0e-12
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 161.4s
+
+#### random 8 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 2*c0*c1*c2 + c1**4 - 2*c1**3*c2 + c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**8 + 4*c2**4    R = -2*c1**3 + c1**2 + 2*c1
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) residual curve : elimination did not finish in 150 s
+== random 8
+   cand face (1,) axis q = 1/2 a = 2.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   cand face fibers numerical estimate q = 544/641 a = 3891761.705 (mult 0)
+   t0=1e-6 rho_C = 0.129926883532 at ((0, 1, 2), 'residual curve')
+   t0=1e-8 rho_C = 0.0403783458175 at ((0, 1, 2), 'residual curve')
+   t0=1e-10 rho_C = 0.0126883206254 at ((0, 1, 2), 'residual curve')
+   t0=1e-12 rho_C = 0.000254717554677 at ((1, 2), 'polar curve')
+   q_Gamma = 544/641  B = 3891761.70498  match log-err 4.44e-15
+   direct: s=1e-05 Delta=6.631830e-07 slope=- Delta/pred=0.000000
+   direct: s=1e-06 Delta=3.038062e-08 slope=1.33904 Delta/pred=0.000000
+   direct: s=1e-07 Delta=1.400879e-09 slope=1.33620 Delta/pred=0.000012
+   direct: s=1e-08 Delta=6.481637e-11 slope=1.33472 Delta/pred=2.228806
+   direct: s=1e-09 Delta=3.003975e-12 slope=1.33399 Delta/pred=419113.236173
+   time 352.3s
+
+#### random 9 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - 2*c1*c2**2 + 2*c2**4    R = 2*c1**3 + c1**2 + c2**3
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 9
+   cand face (2,) axis q = 3/4 a = 0.5946035575 (mult 1)
+   cand face fibers numerical estimate q = 397/529 a = 1.014155216 (mult 0)
+   cand face (1,) axis q = 1 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1 a = 1.000000000 (mult 2)
+   t0=1e-6 rho_C = 3.26671139443e-5 at ((0, 1, 2), 'polar curve')
+   t0=1e-8 rho_C = 1.01013538719e-6 at ((0, 1, 2), 'polar curve')
+   t0=1e-10 rho_C = 3.17232076704e-8 at ((0, 1, 2), 'polar curve')
+   t0=1e-12 rho_C = 1.00099832637e-9 at ((1, 2), 'polar curve')
+   q_Gamma = 397/529  B = 1.01415521647  match log-err 1.12e-13
+   direct: s=1e-05 Delta=1.054719e-21 slope=- Delta/pred=1.033650
+   direct: s=1e-06 Delta=1.054691e-25 slope=4.00001 Delta/pred=1.051810
+   direct: s=1e-07 Delta=1.054688e-29 slope=4.00000 Delta/pred=1.070316
+   direct: s=1e-08 Delta=1.054688e-33 slope=4.00000 Delta/pred=1.089150
+   direct: s=1e-09 Delta=1.054688e-37 slope=4.00000 Delta/pred=1.108315
+   time 330.7s
+FINISHED
+
+# Appendix: values for the random pairs where the procedure fell back to the
+# numerical estimate and got it wrong, worked out by hand (see note, section 5).
+# random 6: D = (c0-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^8, R = (c1-c2)^2 + c2^2
+#           -> q = 1/4, B = 2; R = 2t^(1/4) - 2t^(3/8) + ..., relative correction t^(1/8).
+#           direct Delta/pred with (1/4, 2): 0.923, 0.947, 0.963 at s = 1e-7, 1e-8, 1e-9.
+#           Exact octant eliminant: still unfinished after 3000 s (separate attempt).
+# random 8: D = (c0+c1^2-c1c2)^2 + (c1-2c2^2)^2 + c0^4 + c2^8, R = 2c1 + c1^2 - 2c1^3
+#           -> q = 1/4, B = 4; direct Delta/pred with (1/4, 4): 1.0060, 1.0028, 1.0013.
+# random 9: D = (c0+c1^2-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^4, R = c1^2 + 2c1^3 + c2^3
+#           -> q = 3/4, B = 1; direct Delta/pred with (3/4, 1): 1.0000005 at s = 1e-9.

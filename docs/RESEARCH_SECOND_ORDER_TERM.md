@@ -222,7 +222,8 @@ some $(0,\delta)$, and $\rho(t)\to0$. So its graph $A$ over $(0,\delta)$ is a
 1-dimensional subanalytic subset of $\mathbb R^2$, locally connected at
 $(0,0)$, which is in its closure. Such a set is semianalytic ([BM, Theorem
 6.1], credited there to Łojasiewicz's *Ensembles semi-analytiques*, IHES
-1964). By [BM, Lemma 6.3(1)] there is a real-analytic $\gamma=(u,h)$ with
+1964), and so is $A\cup\lbrace(0,0)\rbrace$. By [BM, Lemma 6.3(1)], applied
+to that set at $(0,0)$, there is a real-analytic $\gamma=(u,h)$ with
 $\gamma(0)=(0,0)$ and $\gamma((0,\varepsilon))$ a neighbourhood of $(0,0)$ in
 $A$, and after the change of parameter $u(s)=s^p$ used in the proof of [BM,
 Theorem 6.4], $\rho(t)=h(t^{1/p})$ with $h$ analytic. That is the fact. Two

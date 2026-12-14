@@ -123,7 +123,7 @@ Totals: 50 power laws and 8 zero responses. Worst exponent error $0.0020$ and wo
 **Outside results used**, each checked in the source itself.
 
 - Łojasiewicz's inequality, [BM, Theorem 6.4]: if $f,g:K\to\mathbb R$ are subanalytic with compact graphs and $f^{-1}(0)\subset g^{-1}(0)$, then $|f|\ge c|g|^r$ on $K$ for some $c,r\gt0$. Used in §2 for the existence of $L$.
-- Tarski–Seidenberg, [BM, Theorem 1.5], and the one-variable step in the proof of Theorem B. A semialgebraic $m:(0,\delta)\to\mathbb R$ with $m(r)\to0$ is continuous on some $(0,\delta')$ by the monotonicity theorem ([DM, 4.1]; semialgebraic sets form an o-minimal structure, [DM, §2]). Its graph $A$ there is locally connected at $(0,0)$, and $A\cup\lbrace(0,0)\rbrace$ is semialgebraic, hence semianalytic, of dimension 1. So [BM, Lemma 6.3(1)], applied to that set at $(0,0)$, gives a real-analytic $\gamma=(u,h)$ with $\gamma(0)=(0,0)$ and $\gamma((0,\varepsilon))$ a neighbourhood of $(0,0)$ in $A$. After the change of parameter $u(s)=s^p$ used in the proof of [BM, Theorem 6.4], $m(r)=h(r^{1/p})$.
+- Tarski–Seidenberg, [BM, Theorem 1.5], and the one-variable step in the proof of Theorem B. A semialgebraic $m:(0,\delta)\to\mathbb R$ with $m(r)\to0$ is continuous on some $(0,\delta')$ by the monotonicity theorem ([DM, 4.1]; semialgebraic sets form an o-minimal structure, [DM, §2]). Its graph $A$ there is locally connected at $(0,0)$, and $A\cup\lbrace(0,0)\rbrace$ is semialgebraic, hence semianalytic, of dimension 1. So [BM, Lemma 6.3(1)], applied to that set at $(0,0)$, gives a real-analytic $\gamma=(u,h)$ with $\gamma(0)=(0,0)$ and $\gamma((0,\varepsilon))$ a neighbourhood of $(0,0)$ in $A$. After the change of parameter $u(s)=s^p$ used in the proof of [BM, Theorem 6.4], $m(r)=h(r^{1/p})$. Valette states the one-variable fact directly, for globally subanalytic functions, as his Puiseux lemma ([V, Proposition 1.8.4]).
 
 **Related work**, for a reviewer. None of it is used in the proofs.
 
@@ -135,3 +135,4 @@ References:
 
 - [BM] E. Bierstone and P. D. Milman, *Semianalytic and subanalytic sets*, Publ. Math. IHÉS 67 (1988), 5–42, [open access on Numdam](https://www.numdam.org/item/PMIHES_1988__67__5_0/).
 - [DM] L. van den Dries and C. Miller, *Geometric categories and o-minimal structures*, Duke Math. J. 84 (1996), 497–540, read in the [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf), whose item numbers are used here.
+- [V] G. Valette, *On subanalytic geometry*, [arXiv:2507.23622](https://arxiv.org/abs/2507.23622), version 1 (2025), to appear in *Panoramas et Synthèses*, read in the arXiv PDF.

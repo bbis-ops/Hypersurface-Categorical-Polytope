@@ -140,9 +140,9 @@ $\min(q,1)=\min_k\min(q_k,1)$. $\square$
 **Why the walls must be included.** Proposition A, part 1, applied to $P_k$
 says that $\rho_k(t)$ is attained in $\Gamma_k\cup\lbrace0\rbrace$, where
 $\Gamma_k$ is built from every open face of the orthant. Its proof uses a
-first-order condition on the face that contains the maximizer (Fritz John
-there; the proof of Proposition A\* in §4 shows that the one-constraint case
-suffices), and nothing distinguishes a
+first-order condition on the face that contains the maximizer (with one
+constraint, the Lagrange rule; part 1 of the note's proof and §4 here both
+prove it directly), and nothing distinguishes a
 wall from a genuine face of $P$ there: when the maximizer of $R$ on
 $\lbrace D\le t\rbrace\cap P$ lies in the interior of $P$ but on a wall of
 $C_k$, it maximizes $R$ over the wall subject to $D\le t$, and lies in the
@@ -174,13 +174,13 @@ $q_\Gamma(P)$ in place of $\Gamma$ and $q_\Gamma$.
 with $v+T_vP$, and every point of $P\setminus\lbrace v\rbrace$ near $v$ lies in
 exactly one $S_\Phi$. Each $S_\Phi$ is an open subset of an affine subspace, on
 which $D,R$ are analytic. Part 1: a point $x_t$ attaining $\rho(t)$, if not
-$v$, lies in some $S_\Phi$ and maximizes $R|_{S_\Phi}$ on
-$\lbrace D|_{S_\Phi}\le t\rbrace$ near $x_t$. If $D(x_t)\lt t$, it is a local
-maximum of $R|_{S_\Phi}$, so $d(R|_{S_\Phi})=0$ at $x_t$. If $D(x_t)=t$ and
-$d(D|_{S_\Phi})=0$ at $x_t$, the two differentials are dependent. Otherwise
-$\lbrace D|_{S_\Phi}=t\rbrace$ is a smooth hypersurface of $S_\Phi$ near $x_t$
+$v$, lies in some $S_\Phi$ and maximizes $R\vert_{S_\Phi}$ on
+$\lbrace D\vert_{S_\Phi}\le t\rbrace$ near $x_t$. If $D(x_t)\lt t$, it is a local
+maximum of $R\vert_{S_\Phi}$, so $d(R\vert_{S_\Phi})=0$ at $x_t$. If $D(x_t)=t$ and
+$d(D\vert_{S_\Phi})=0$ at $x_t$, the two differentials are dependent. Otherwise
+$\lbrace D\vert_{S_\Phi}=t\rbrace$ is a smooth hypersurface of $S_\Phi$ near $x_t$
 on which $R$ has a local maximum at $x_t$, and the Lagrange multiplier rule
-gives $d(R|_{S_\Phi})=\mu\,d(D|_{S_\Phi})$ there. In every case
+gives $d(R\vert_{S_\Phi})=\mu\ d(D\vert_{S_\Phi})$ there. In every case
 $x_t\in\Gamma_\Phi$. This is the one-constraint case of the Fritz John
 conditions, proved directly; no constraint qualification and no simplicity
 were used.
@@ -201,8 +201,8 @@ fact more is true.
 
 **Proposition E.** In the setting of Proposition A\* (polynomial data
 included),
-$q_\Gamma(P)=\operatorname{ord}_0\rho\in\mathbb Q_{>0}\cup\lbrace\infty\rbrace$,
-where $\operatorname{ord}_0\rho=\infty$ means $\rho\equiv0$ near $0$.
+$`q_\Gamma(P)=\operatorname{ord}_0\rho\in\mathbb Q_{>0}\cup\lbrace\infty\rbrace`$,
+where $`\operatorname{ord}_0\rho=\infty`$ means $\rho\equiv0$ near $0$.
 Consequently $q_\Gamma(P)=\min_kq^\Gamma_k$ exactly, for every simplicial cover,
 with no truncation at $1$.
 
@@ -220,8 +220,8 @@ gives $\rho(t)\ge kt^r$, so $q\le q_\Gamma$. Conversely, $\rho(t)>0$, so the
 points $x_t$ attaining it are not $v$, lie in $\Gamma(P)$ by part 1, and satisfy
 $R(x_t)=\rho(t)\ge\frac B2t^q\ge\frac B2D(x_t)^q$. Curve selection in
 $\lbrace x\in\Gamma(P):R>0,\ R^b\ge(B/2)^bD^a\rbrace$ ($q=a/b$) gives an arc of
-ratio $\le q$. So $q_\Gamma(P)=\operatorname{ord}_0\rho$. The same holds for each
-$P_k$, and $\operatorname{ord}_0\max_k\rho_k=\min_k\operatorname{ord}_0\rho_k$
+ratio $\le q$. So $`q_\Gamma(P)=\operatorname{ord}_0\rho`$. The same holds for each
+$P_k$, and $`\operatorname{ord}_0\max_k\rho_k=\min_k\operatorname{ord}_0\rho_k`$
 by (a). $\square$
 
 **Lemma P (one-variable germs).** Let $f:(0,\delta)\to\mathbb R$ be
@@ -241,6 +241,11 @@ $\gamma((0,\varepsilon))$ a neighbourhood of $a$ in $A$. Then $u\gt0$ on
 $(0,\varepsilon)$, so an analytic change of parameter makes $u(s)=s^p$, as in
 the proof of [BM, Theorem 6.4]. So $f(s^p)=w(s)$ for small $s\gt0$, that is,
 $f(t)=w(t^{1/p})$. $\square$
+
+For globally subanalytic $f$ this is also stated directly, as the Puiseux lemma
+of [V, Proposition 1.8.4]: near $0$, $f$ is a convergent series
+$\sum_{i\ge m}a_it^{i/p}$ with $m\in\mathbb Z$, and $f(t)\to0$ makes every
+exponent with a nonzero coefficient positive.
 
 ## 5. Examples at a non-simple vertex
 
@@ -380,7 +385,7 @@ Outside results, each checked in the source itself: [BM] Theorem 1.5
 (Tarski–Seidenberg), Theorem 6.1, Lemma 6.3 and the proof of Theorem 6.4;
 [DM] §2 (o-minimality of the semialgebraic and globally subanalytic sets, and
 globally subanalytic = definable in $\mathbb R_{\mathrm{an}}$), 1.17 (curve
-selection) and 4.1 (monotonicity).
+selection) and 4.1 (monotonicity); [V] Proposition 1.8.4 (the Puiseux lemma).
 
 - [BM] E. Bierstone and P. D. Milman, *Semianalytic and subanalytic sets*,
   Publ. Math. IHÉS 67 (1988), 5–42,
@@ -389,6 +394,8 @@ selection) and 4.1 (monotonicity).
   structures*, Duke Math. J. 84 (1996), 497–540. Read in the
   [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf);
   item numbers are from that version.
+- [V] G. Valette, *On subanalytic geometry*, [arXiv:2507.23622](https://arxiv.org/abs/2507.23622),
+  version 1 (2025), to appear in *Panoramas et Synthèses*.
 
 Used but not re-read: [Lemma 1](FORMAL_FACE_SELECTION.md#2-global-isolation) (localization,
 used by Theorem 1). The Fritz John conditions are no longer cited: §4 proves

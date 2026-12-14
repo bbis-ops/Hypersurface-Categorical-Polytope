@@ -141,8 +141,12 @@ $$
 $$
 
 Take $U$ to be the intersection of $P$ with a small closed ball. Then $\rho_1$
-is a semialgebraic function of one variable with limit zero at zero. Either it
-vanishes near zero, or $\rho_1(t)\sim Bt^q$ with $B\gt0$ and $q\gt0$ rational.
+is a semialgebraic function of one variable, by Tarski–Seidenberg (Theorem 1.5
+of [Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0)), with limit zero at zero. Either
+it vanishes near zero, or $\rho_1(t)\sim Bt^q$ with $B\gt0$ and $q\gt0$
+rational: semialgebraic functions are globally subanalytic, and a globally
+subanalytic function of one variable is a convergent Puiseux series near zero
+(the Puiseux lemma, Proposition 1.8.4 of [Valette's survey](https://arxiv.org/abs/2507.23622)).
 
 If $\rho_1$ vanishes or $q\ge1$, then $\rho(t)\le Kt$ for small $t$, which says
 $R\le KD$ near $v$. For $sK\lt1$ this gives $sR-D\le0$ near $v$, and
@@ -493,18 +497,22 @@ with $1$. When $q_{\mathrm{all}}\ge1$, $q_\Gamma$ and $q_{\mathrm{all}}$ can
 differ, but both then say that $\Delta=0$.
 
 <details>
-<summary><strong>Read the proof sketch</strong> · Fritz John on each face, then curve selection inside $\Gamma$</summary>
+<summary><strong>Read the proof sketch</strong> · a first-order condition on each face, then curve selection inside $\Gamma$</summary>
 
 **Part 1.** $P$ is compact, $D$ is continuous, and $v$ is its only zero on
 $P$. So the set $\lbrace D\le t\rbrace$ lies in any fixed neighborhood of $0$
 once $t$ is small.
 So $\rho(t)$ is attained at some point $c_t$ near $0$. If $c_t\ne0$, let $S_I$
 be the open face that contains it. If $D(c_t)\lt t$, then $c_t$ is a local
-maximum of $R$ on $S_I$, so $d(R|_{S_I})=0$. If $D(c_t)=t$, then $c_t$
-maximizes $R|_{S_I}$ subject to $D|_{S_I}\le t$. The Fritz John condition
-gives $\mu_0\,d(R|_{S_I})=\mu_1\,d(D|_{S_I})$ with $(\mu_0,\mu_1)\ne(0,0)$.
-Either way $c_t\in\Gamma_I$, and $c_t\in U$ once $t$ is small. No constraint
-qualification is needed.
+maximum of $R$ on $S_I$, so $d(R\vert_{S_I})=0$. If $D(c_t)=t$, then $c_t$
+maximizes $R\vert_{S_I}$ subject to $D\vert_{S_I}\le t$. If
+$d(D\vert_{S_I})=0$ at
+$c_t$, the two differentials are dependent. Otherwise
+$\lbrace D=t\rbrace\cap S_I$ is a smooth hypersurface near $c_t$, $R$ has a
+local maximum on it at $c_t$, and the Lagrange multiplier rule gives
+$d(R\vert_{S_I})=\mu\ d(D\vert_{S_I})$ at $c_t$. In every case $c_t\in\Gamma_I$, and
+$c_t\in U$ once $t$ is small. This is the one-constraint case of the Fritz John
+conditions, proved directly, so no constraint qualification is needed.
 
 **Part 2.** Compactness makes the global $\Delta$ and $\rho$ attained.
 Analyticity gives the finite-order hypothesis, by the Łojasiewicz remark of
@@ -542,9 +550,15 @@ So case 2 forces $q=q_\Gamma$, and $q_\Gamma\lt1$ excludes case 1. If
 $q_\Gamma\ge1$, case 2 is impossible, because it has $q\lt1$, so case 1 holds.
 
 **Part 3.** For $n=2$ with $J\not\equiv0$, $\Gamma$ near $0$ is the union of
-the two half-axes and the real zero set of $J$ in the open quadrant. That is a
-semianalytic germ of dimension at most one, so it is a finite union of real
-half-branches. Discard those with $R\le0$. Along each remaining branch, $D$
+the two half-axes and the real zero set of $J$ in the open quadrant. So
+$\Gamma\cup\lbrace0\rbrace$ is a semianalytic germ of dimension one. Near $0$
+it is $\lbrace0\rbrace$ together with finitely many sets
+$\gamma((0,\varepsilon))$, each with $\gamma$ real-analytic and $\gamma(0)=0$,
+by Lemma 6.3(1) of [Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0),
+as they use it in the proof of their Theorem 6.1(1). These are the real
+half-branches. On one in the open quadrant, a change of parameter that makes
+$c_0=\tau^k$, as in the proof of their Theorem 6.4, gives its real Puiseux
+expansion. Discard those with $R\le0$. Along each remaining branch, $D$
 and $R$ increase near $0$, so the part with $D\le t$ is an initial segment,
 and the largest $R$ on it is
 
@@ -1009,9 +1023,13 @@ another platform. Agreement on seeded cases is evidence about the statements
 and the script, not a proof.
 
 **Standard tools.** Łojasiewicz's inequality is Theorem 6.4 of
-[Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0), and the
-curve selection lemma is Lemma 2.2.3 of
-[Valette's survey](https://arxiv.org/abs/2507.23622). The boundary Milnor number
+[Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0), and
+Tarski–Seidenberg is their Theorem 1.5. The curve selection lemma is
+Lemma 2.2.3 of [Valette's survey](https://arxiv.org/abs/2507.23622), which for a
+globally subanalytic set and a point of its closure gives a real-analytic arc,
+and the one-variable Puiseux lemma is his Proposition 1.8.4. These four were
+checked in the sources on 13 December 2026, Valette's in arXiv version 1. The
+boundary Milnor number
 and its decomposition are stated in section 2.1 of
 [Kourliouros](https://arxiv.org/abs/1503.08021), following Arnold. The Milnor
 number formula is from Kouchnirenko, *Polyèdres de Newton et nombres de Milnor*,

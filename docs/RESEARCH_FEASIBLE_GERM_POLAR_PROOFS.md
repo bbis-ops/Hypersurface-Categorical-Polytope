@@ -14,7 +14,7 @@ a specialist to check, not a check. The
 | Piece | Status here |
 | :--- | :--- |
 | [Lemma T](#1-the-two-variable-procedure): the procedure terminates and returns every real half-branch of $\Gamma\cap\lbrace R\gt0\rbrace$ once, with its leading terms | Proved below for the note's exact polynomial input, from the classical Newton–Puiseux theorem |
-| [The upper bound of part 2](#2-the-upper-bound-of-part-2-line-by-line) | Written out step by step. No gap found; the three steps that are more than bookkeeping are flagged |
+| [The upper bound of part 2](#2-the-upper-bound-of-part-2-line-by-line) | Written out step by step. No gap found; the three steps that are more than bookkeeping are flagged, and the curve selection lemma is restated from its source |
 | Exact branch counts against the procedure | Computed on stress cases and seeded random cases. Evidence only |
 | Part 1 and the lower bound of part 2 | As in the note |
 | A finite procedure for $n\ge3$ | Still open |
@@ -141,9 +141,9 @@ divides $g$, or has a leading term $\xi T^{p/q}$ with $\xi$ a root of
 $\varphi_E$ for the edge $E$ of slope $p/q$. The multiplicity of $\xi$ in
 $\varphi_E$ is the number of roots with that leading term, and the roots of
 positive order of the slid polynomial $g'$ are the series
-$T'^{\,-p}u_k(T'^{\,q})-\xi$ for those roots. See Casas-Alvero, *Singularities
+$T'^{-p}u_k(T'^{q})-\xi$ for those roots. See Casas-Alvero, *Singularities
 of plane curves* (2000), chapter 1, or Wall, *Singular points of plane curves*
-(2004), chapter 2.
+(2004), chapter 2. Neither book was read for this revision.
 
 **(F2) Real points.** Let $f\in\mathbb R[c_0,c_1]$ be squarefree with
 $c_0\nmid f$, and let $Y_f$ be its roots of positive order in $c_1$, as Puiseux
@@ -184,11 +184,12 @@ $$
 and every term of the last sum is positive. $\square$
 
 **(F4) Intersection numbers.** For a branch $\beta$ of $f$ at $0$ with parameter
-$T$, and a polynomial $h$ that does not vanish on it, $\mathrm{ord}_Th|_\beta$
+$T$, and a polynomial $h$ that does not vanish on it, $`\mathrm{ord}_Th|_\beta`$
 is the intersection number of $h$ with $\beta$ at $0$. Summed over the branches
 of $f$ it is $I_0(f,h)$, which Bézout's theorem bounds by $\deg f\cdot\deg h$
 when $f$ and $h$ are coprime. See Fulton, *Algebraic curves*, chapters 3 and 5,
-and Casas-Alvero, chapter 2. Only the explicit depth bound uses (F4).
+and Casas-Alvero, chapter 2; neither was read for this revision. Only the
+explicit depth bound uses (F4).
 
 ### Proof of Lemma T
 
@@ -378,11 +379,11 @@ note, $\rho$ does not depend on this choice for small $t$.
 | :--- | :--- | :--- |
 | U0 | Theorem 2 applies: case 1, or case 2 with $\rho(t)\sim Bt^q$ and $q=a/b$, for positive integers $a\lt b$ | Dependency: Theorem 2, through the Łojasiewicz remark of section 3 |
 | U1 | There is $t_0\gt0$ with $\lbrace c\in U:D(c)\le t\rbrace\subset B(0,r_0/2)$ for $t\le t_0$ | Bookkeeping: $D$ is continuous and positive on the compact set $U\setminus B(0,r_0/2)$ |
-| U2 | For $0\lt t\le t_0$ there is $c_t\in U$ with $D(c_t)\le t$ and $R(c_t)=\rho(t)$, and $c_t\in\Gamma\cup\lbrace0\rbrace$ | Part 1: compactness, then Fritz John on the open face that contains $c_t$ |
+| U2 | For $0\lt t\le t_0$ there is $c_t\in U$ with $D(c_t)\le t$ and $R(c_t)=\rho(t)$, and $c_t\in\Gamma\cup\lbrace0\rbrace$ | Part 1: compactness, then the first-order condition on the open face that contains $c_t$, which with one constraint is the Lagrange rule (see the third item below) |
 | U3 | In case 2 there is $t_1\le t_0$ with $\rho(t)\ge\frac B2t^q$ for $0\lt t\le t_1$. Then $R(c_t)\gt0$, so $c_t\ne0$ and $c_t\in\Gamma$, and $R(c_t)^b\ge(B/2)^bD(c_t)^a$ | Bookkeeping, using $D(c_t)\le t$ and $q=a/b$ |
 | U4 | $A=\lbrace c\in\Gamma\cap B(0,r_0):R(c)\gt0,\ R(c)^b-(B/2)^bD(c)^a\ge0\rbrace$ contains $c_t$ for $0\lt t\le t_1$, and $c_t\to0$. So $0$ is in the closure of $A$, and $0\notin A$ | Bookkeeping |
 | U5 | $A$ is semianalytic in $W$, and globally subanalytic | Bookkeeping, given analyticity on all of $W$ and integer $a,b$ |
-| U6 | There is a real-analytic arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$ | Cited theorem: the curve selection lemma, then a Puiseux reparametrization if the arc it gives is only continuous (see the first item below) |
+| U6 | There is a real-analytic arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$ | Cited theorem: the curve selection lemma, Lemma 2.2.3 of Valette, which gives a real-analytic arc (see the first item below) |
 | U7 | Shrinking $\varepsilon$, $\gamma$ stays in one open face $S_I$, hence in $\Gamma_I$ | Bookkeeping: each $\gamma_i$ is analytic and $\ge0$, so it is $\equiv0$ or positive on $(0,\varepsilon)$ |
 | U8 | $R\circ\gamma=a_\gamma\tau^\alpha(1+O(\tau))$ and $D\circ\gamma=b_\gamma\tau^\delta(1+O(\tau))$, with $a_\gamma,b_\gamma\gt0$ and integers $\alpha,\delta\ge1$ | Bookkeeping: both are analytic, positive on $(0,\varepsilon)$ and zero at $0$ |
 | U9 | $b\alpha\le a\delta$, so $\alpha/\delta\le q$ | Bookkeeping: if $b\alpha\gt a\delta$, divide $(R\circ\gamma)^b\ge(B/2)^b(D\circ\gamma)^a$ by $\tau^{a\delta}$ and let $\tau\to0$ |
@@ -412,37 +413,33 @@ gives $q=q_\Gamma$, and $\gamma$ attains $q_\Gamma$.
    ball, as in U4. The note's proof sketch includes that cut, because $D$ and $R$
    are analytic only near $0$.
 
-   *Valette's statement is not quoted here.* The note cites
-   [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622) for this step. The
-   previous revision of this paragraph said the lemma was read in the arXiv text
-   on 12 December 2026, but it did not quote the lemma. The reading could not be
-   repeated on 13 December 2026: the copies of the arXiv PDF and HTML available
-   to this revision stop in Remark 2.2.2, just before the lemma. So it is not
-   checked here whether Lemma 2.2.3 gives an analytic arc or only a continuous,
-   globally subanalytic one. A reader with the full text should quote its
-   conclusion at this point.
+   *The lemma.* G. Valette, *On subanalytic geometry*,
+   [arXiv:2507.23622](https://arxiv.org/abs/2507.23622) (version 1, 31 July 2025,
+   to appear in *Panoramas et Synthèses*), Lemma 2.2.3, read in the arXiv PDF on
+   13 December 2026: if $A\subset\mathbb R^n$ is globally subanalytic and $x_0$
+   is in the closure of $A$, there is an analytic arc
+   $\gamma:[0,\varepsilon)\to\mathbb R^n$ with $\gamma(0)=x_0$ and
+   $\gamma((0,\varepsilon))\subset A$. Globally subanalytic sets are those of
+   his Definition 1.1.6. So the base point need only be in the closure, and the
+   arc is analytic at $0$, which is what U7 and U8 use. His proof makes a
+   definable arc analytic with his Puiseux lemma, Proposition 1.8.4, which is the
+   one-variable Puiseux theorem for globally subanalytic functions. An earlier
+   revision of this paragraph could not restate the lemma, because the copies
+   then available stopped just before it.
 
-   *The step holds either way.* Suppose curve selection gives only a continuous
-   arc $\gamma:[0,\varepsilon)\to\mathbb R^n$ that is globally subanalytic,
-   with $\gamma(0)=0$ and $\gamma(\tau)\in A$ for $0\lt\tau\lt\varepsilon$.
-   Each coordinate $\gamma_i$ is then a globally subanalytic function of one
-   variable, so near $0$ it is the sum of a convergent Puiseux series
-   $\gamma_i(\tau)=\sum_{k\ge1}a_{ik}\tau^{k/p_i}$. No negative or zero exponent
-   occurs, because $\gamma_i$ is continuous with $\gamma_i(0)=0$. Let $p$ be a
-   common multiple of the $p_i$, and set $\tilde\gamma(s)=\gamma(s^p)$. Then
-   $\tilde\gamma$ is real-analytic on $[0,\varepsilon^{1/p})$, with
-   $\tilde\gamma(0)=0$ and $\tilde\gamma(s)\in A$ for $s\gt0$. The
-   substitution multiplies the orders of $R$ and $D$ along the arc by the same
-   factor $p$, so the ratio in U9 and U10 does not change. The one-variable
-   Puiseux theorem for globally subanalytic functions is standard, but no
-   reference for it was checked here.
+   *A second source.* L. van den Dries and C. Miller, *Geometric categories and
+   o-minimal structures*, Duke Math. J. 84 (1996), 497–540, item 1.17, read in
+   the [revised version of 20 February 2001](https://people.math.osu.edu/miller.1987/newg.pdf):
+   for a subanalytic subset $A$ of a real-analytic manifold $M$ and a point $x$
+   of $\mathrm{cl}(A)\setminus A$, there is an arc $\gamma:[0,1)\to M$ with
+   $\gamma(0)=x$ and $\gamma((0,1))\subset A$ that extends to an analytic map
+   from $(-1,1)$ into $M$. With $M=W$ this applies too: $A$ is semianalytic in
+   $W$, hence subanalytic there, and $0\notin A$.
 
    *Polynomial data.* For polynomial $D$ and $R$, $A$ is semialgebraic, and
-   Milnor's Lemma 3.1 (*Singular points of complex hypersurfaces*, 1968) gives a
-   real-analytic arc directly, so no reparametrization is needed. Milnor's lemma
-   takes strict inequalities, so it applies once $(B/2)^b$ is replaced by
-   $(B/4)^b$ and $\ge$ by $\gt$. The points $c_t$ satisfy the strict inequality
-   because $D(c_t)\gt0$. Milnor's text was not re-read for this revision.
+   Milnor's Lemma 3.1 (*Singular points of complex hypersurfaces*, 1968) is the
+   classical curve selection lemma for that case. It was not read for this
+   revision, and nothing here depends on it.
 2. **U0 and U3, the rationality of $q$.** $A$ is semianalytic only because the
    exponent is rational, which Theorem 2 supplies through the one-variable
    asymptotics of the truncated profile. The dependence can be removed: for any
@@ -453,10 +450,12 @@ gives $q=q_\Gamma$, and $\gamma$ attains $q_\Gamma$.
    elementary. By U1, $c_t$ is an interior point of $U$ relative to $Q$, so on
    the open face $S_I$ that contains it the only possible active constraint is
    $D\le t$. If $D(c_t)\lt t$, then $c_t$ is a local maximum of $R$ on $S_I$. If
-   $D(c_t)=t$, the Fritz John rule for one inequality gives
-   $\mu_0\,d(R|_{S_I})=\mu_1\,d(D|_{S_I})$ with $(\mu_0,\mu_1)\ne(0,0)$. With
-   one constraint no qualification is needed: if $d(D|_{S_I})=0$ at $c_t$, take
-   $\mu_0=0$.
+   $D(c_t)=t$ and $d(D\vert_{S_I})=0$ at $c_t$, the two differentials are
+   dependent. Otherwise $\lbrace D=t\rbrace\cap S_I$ is a smooth hypersurface
+   near $c_t$, $R$ has a local maximum on it at $c_t$, and the Lagrange
+   multiplier rule gives $d(R\vert_{S_I})=\mu\ d(D\vert_{S_I})$. This is the
+   one-inequality case of the Fritz John rule, proved directly, so it needs no
+   constraint qualification and no outside reference.
 
 Two definitional points are also fixed in the note. The arcs that define
 $q_\Gamma$ lie in $\Gamma$ only for $\tau\gt0$, since $\gamma(0)=0\notin\Gamma$.
@@ -471,8 +470,10 @@ arc, so a large enough $\Lambda$ keeps every monomial with a coordinate outside
 the support out of $D_w$ and $R_w$. The "relation to Theorem 3" uses arcs from
 the definition of $q_\Gamma$ and the same leading-weight bookkeeping, with no
 new curve selection. The lower bound of part 2 uses none. Part 3 uses instead
-the structure of one-dimensional germs, which (F2) gives for polynomial data and
-Newton–Puiseux for convergent series gives in general.
+the structure of one-dimensional germs, which (F2) gives for polynomial data. In
+general the note's part 3 cites Lemma 6.3(1) of
+[Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0), as they
+use it in the proof of their Theorem 6.1(1).
 
 ## 3. The Jongen–Jonker–Twilt sentence
 

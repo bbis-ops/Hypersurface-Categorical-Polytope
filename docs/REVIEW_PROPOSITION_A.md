@@ -35,10 +35,14 @@ $\gamma=1/(1-q_\Gamma)$; if $q_\Gamma\ge1$, then $\Delta(s)=0$ for small $s$.
 Please check:
 
 1. Part 1: maximizers of $R$ on $\lbrace D\le t\rbrace$ lie in
-   $\Gamma\cup\lbrace0\rbrace$, by Fritz John on the open face of the maximizer.
+   $\Gamma\cup\lbrace0\rbrace$, by the first-order condition on the open face of
+   the maximizer. With one constraint this is the Lagrange rule, proved in the
+   note without an outside reference.
 2. The upper bound, steps U0–U10 of the companion: the set $A$, cut to a ball;
    its global subanalyticity; and the curve selection lemma in the version used,
-   Lemma 2.2.3 of [Valette](https://arxiv.org/abs/2507.23622).
+   Lemma 2.2.3 of [Valette](https://arxiv.org/abs/2507.23622), which the
+   companion restates: it gives a real-analytic arc for a globally subanalytic
+   set and any point of its closure.
 3. The lower bound, and the use of Theorem 2's dichotomy, which needs the
    finite-order hypothesis from Łojasiewicz's inequality.
 

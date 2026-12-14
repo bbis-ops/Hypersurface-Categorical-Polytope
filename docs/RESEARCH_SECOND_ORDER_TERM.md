@@ -19,8 +19,9 @@ $\rho(t)=\max\lbrace R:D\le t\rbrace$, $\Delta(s)=\max_{t\ge0}(s\rho(t)-t)$
 proved in full, for any $n$. The description of $\rho$ by one branch (Lemmas 1
 and 2) is proved *given* parts 1 and 3 of Proposition A, whose own proof is
 still a sketch. The no-logarithm statement for analytic data is proved for
-$n=2$ from the same input, and for every $n$ from a standard o-minimality fact
-that we quote and do not re-prove. The computation of $c$ and $\varepsilon$
+$n=2$ from the same input. For every $n$ it rests on a standard fact about
+one-variable subanalytic germs that we quote, do not re-prove, and **did not
+check against any source** (the citation is unverified; see section 3). The computation of $c$ and $\varepsilon$
 from Newton–Puiseux is numerical after the first slide. Everything was checked
 against a theory-free maximization on 16 constructed or tabled examples and on
 the 30 seeded random pairs of `experiments/feasible_side_polar_numeric.py`, with
@@ -60,7 +61,8 @@ is no second term at all: $\Delta(s)=\Delta_0(s)$ exactly for small $s$.
 Three further facts.
 
 - **No logarithms.** For analytic data $\Delta(s)$ is a convergent Puiseux
-  series in $s$; the full expansion is
+  series in $s$ (for $n=2$ given Proposition A; for $n\ge3$ only by the
+  unverified citation of section 3); the full expansion is
   $\Delta(s)=\frac{1}{q}(qBs)^{1/(1-q)}\,g\bigl((qBs)^{1/(L(1-q))}\bigr)$ with
   $g$ analytic at $0$ and $g(0)=1-q$.
 - **The next order, explicitly.** If $\rho(t)=Bt^q\bigl(1+\sum_{k\ge\kappa}r_kt^{k/L}\bigr)$
@@ -205,13 +207,26 @@ $$
 **Logarithms.** None occur for analytic data. For $n=2$ this is Lemmas 1–3:
 $\rho$ is a Puiseux series, and $\Delta=t_0G(\sigma)$ with $G$ analytic. For
 general $n$, $\rho$ is definable in $\mathbb R_{\mathrm{an}}$ (it is built from
-$D$, $R$ restricted to a compact semialgebraic set), and a definable function
-of one variable in $\mathbb R_{\mathrm{an}}$ is given near $0$ by a convergent
-Puiseux series (polynomial boundedness of $\mathbb R_{\mathrm{an}}$ with
-exponent field $\mathbb Q$; see van den Dries and Miller, *Geometric categories
-and o-minimal structures*, Duke Math. J. 84, 1996). We quote this fact and do
-not re-prove it. With it, Lemma 3 gives the two-term formula in every
-dimension, in terms of the $(q,B,\varepsilon,c)$ of $\rho$. What is missing for
+$D$, $R$ restricted to a compact semialgebraic set), that is, globally
+subanalytic. The fact we quote is: *a globally subanalytic function of one
+variable is given on some $(0,t_1)$ by a convergent Puiseux series
+$\sum_{k\ge k_0}a_kt^{k/p}$ with one fixed denominator $p$.* That convergence
+and the fixed $p$ are what Lemma 3 needs. Polynomial boundedness of
+$\mathbb R_{\mathrm{an}}$ with field of exponents $\mathbb Q$ (van den Dries
+and Miller) gives only $\rho\sim at^r$ with $r\in\mathbb Q$, and repeating it
+gives terms one at a time; it says nothing about convergence or a common
+denominator, so it is not the reason. The fact is usually derived in one of two
+ways: the graph of the germ is a subanalytic subset of $\mathbb R^2$, such sets
+are semianalytic (Łojasiewicz), and a semianalytic curve germ at $0$ is a finite
+union of half-branches of analytic curves, each parametrized by Puiseux's
+theorem; or from the Denef–van den Dries quantifier elimination for
+$\mathbb R_{\mathrm{an}}$ (*p-adic and real subanalytic sets*, Ann. of Math. 128,
+1988). The 1996 survey of van den Dries and Miller, *Geometric categories and
+o-minimal structures* (Duke Math. J. 84), is a common reference for the
+statement. **This citation is unverified:** none of these sources was read
+during this work, and the attributions and bibliographic details are from
+memory. The $n=2$ statement does not use it. With the fact, Lemma 3 gives
+the two-term formula in every dimension, in terms of the $(q,B,\varepsilon,c)$ of $\rho$. What is missing for
 $n\ge3$ is only a procedure for $\varepsilon$ and $c$, which is the same gap as
 for $q$. Logarithms do appear outside the analytic class: the flat-base example
 of the feasible-germ note already has $\Delta(s)\sim s(\log 1/s)^{-1/2}$.
@@ -336,7 +351,7 @@ here.
 | Lemma 1: $\rho_\beta=t^{q}\,\Phi_\beta(\tau_\beta(t))$ on a branch | Proved |
 | Lemma 2 and the box of section 1 ($n=2$): the second term comes from one branch, the lexicographic winner | Proved given Proposition A parts 1 and 3, which are themselves a proof sketch |
 | No logarithms, $n=2$ | Proved given Proposition A parts 1 and 3 |
-| No logarithms and the two-term formula in terms of $\rho$, any $n$ | Proved, quoting the $\mathbb R_{\mathrm{an}}$ Puiseux fact |
+| No logarithms and the two-term formula in terms of $\rho$, any $n$ | Proved given a quoted fact (one-variable subanalytic germs are convergent Puiseux series); the citation is unverified, not checked against any source |
 | Jet orders $M_F+1\gt N(1+\varepsilon)$, $M_G+1\gt N(q+\varepsilon)$ | Proved (sufficient, not shown sharp) |
 | The Newton–Puiseux procedure for $c$, $\varepsilon$ terminates and is exact | Sketched only; implemented in floating point |
 | A finite procedure for $c$, $\varepsilon$ when $n\ge3$ | Open |

@@ -233,8 +233,9 @@ $w(0)=0$, such that $f(t)=w(t^{1/p})$ for small $t\gt0$.
 the monotonicity theorem ([DM, 4.1]) $f$ is continuous on some $(0,\delta')$.
 Its graph $A$ over $(0,\delta')$ is then a 1-dimensional subanalytic subset of
 $\mathbb R^2$ that has $a=(0,0)$ in its closure and is locally connected at
-$a$. By [BM, Theorem 6.1], credited there to Łojasiewicz, $A$ is semianalytic.
-By [BM, Lemma 6.3(1)] there is a real-analytic
+$a$. By [BM, Theorem 6.1], credited there to Łojasiewicz, $A$ is semianalytic,
+and so is $A\cup\lbrace a\rbrace$. [BM, Lemma 6.3(1)], applied to
+$A\cup\lbrace a\rbrace$ at $a$, gives a real-analytic
 $\gamma=(u,w):(-\varepsilon,\varepsilon)\to\mathbb R^2$ with $\gamma(0)=a$ and
 $\gamma((0,\varepsilon))$ a neighbourhood of $a$ in $A$. Then $u\gt0$ on
 $(0,\varepsilon)$, so an analytic change of parameter makes $u(s)=s^p$, as in

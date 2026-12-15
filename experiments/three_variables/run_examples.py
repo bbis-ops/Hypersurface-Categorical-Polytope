@@ -2,6 +2,18 @@
 on the three-variable examples of three_variables.md, section 5.
 
 python3 run_examples.py [--quick] > results.txt
+
+The exit status is 1, after the full report, if any example disagrees (see
+`direct_problems`): an example with an expected (q, B) that the procedure
+does not reproduce (tag DISAGREE), a procedure that raised, or a direct
+maximization that does not match the procedure's prediction. For a power law,
+Delta/pred at the smallest s must be within 2% of 1 and the last local slope
+within 0.01 of 1/(1-q); for no response, Delta must be below 1e-200 at every
+s. Random pairs 6, 8 and 9 have hand-derived values (HAND); the other random
+pairs have none, so only the direct comparison checks them, and it cannot see
+an error in q smaller than about 0.01 in the slope. An example where the
+procedure declines to answer (UNDETERMINED) is listed at the end and is not
+counted as a disagreement; there is then no prediction to compare with.
 """
 import os, sys, time, random, warnings
 warnings.filterwarnings('ignore')
@@ -86,8 +98,33 @@ def verdict(rep, q_exp, B_exp):
     return tag
 
 
+RATIO_TOL = 0.02     # Delta / predicted, at the smallest s
+SLOPE_TOL = 0.01     # last local slope against 1/(1-q)
+ZERO = 1e-200        # Delta counted as 0 when no response is predicted
+
+
+def direct_problems(qq, rows):
+    """Problems (empty if none) in the direct check: qq is the predicted q
+    (None for no response), rows are direct3.check's (s, Delta, slope, ratio)."""
+    if qq is None:
+        bad = ["%.0e" % s for s, d, _, _ in rows if not d < ZERO]
+        return ["no response predicted, but Delta > 0 at s = " + ", ".join(bad)] if bad else []
+    s, d, slope, ratio = min(rows, key=lambda r: r[0])
+    gam = 1.0 / (1.0 - float(qq))
+    out = []
+    if not d > 0:
+        out.append("power law predicted, but Delta = 0 at s = %.0e" % s)
+    if ratio is None or not abs(ratio - 1) <= RATIO_TOL:
+        out.append("Delta/pred = %s at s = %.0e" % (ratio, s))
+    if slope is None or not abs(slope - gam) <= SLOPE_TOL:
+        out.append("local slope %s at s = %.0e, predicted %.5f" % (slope, s, gam))
+    return out
+
+
 def main():
     quick = "--quick" in sys.argv
+    bad = []
+    undecided = []   # procedure declined to answer: reported, not counted as a disagreement
     ex = EXAMPLES + random_pairs(4 if quick else 10)
     svals = (1e-5, 1e-6, 1e-7) if quick else (1e-5, 1e-6, 1e-7, 1e-8, 1e-9)
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -101,12 +138,18 @@ def main():
             rep = polar3.analyse(D, R, name)
         except Exception as e:  # report and go on
             print("   PROCEDURE FAILED:", type(e).__name__, e)
+            bad.append((name, "procedure failed"))
             continue
         q, B = rep["q"], rep["B"]
         print("   result:", rep["status"])
         if q_exp != "?":
-            print("   expected q =", q_exp, "B =", B_exp, "->", verdict(rep, q_exp, B_exp))
+            tag = verdict(rep, q_exp, B_exp)
+            print("   expected q =", q_exp, "B =", B_exp, "->", tag)
+            if tag.startswith("DISAGREE"):
+                bad.append((name, "expected q, B not reproduced"))
         if q is None:
+            if name not in undecided:
+                undecided.append(name)
             # undetermined: still run the direct check, against no prediction
             qq = None
         else:
@@ -115,8 +158,18 @@ def main():
         for s, d, slope, ratio in rows:
             print("   direct: s=%.0e Delta=%.6e slope=%s Delta/pred=%s" % (
                 s, d, "-" if slope is None else "%.5f" % slope, "-" if ratio is None else "%.6f" % ratio))
+        # with no prediction (procedure undetermined) there is nothing to compare
+        for p in ([] if q is None else direct_problems(qq, rows)):
+            print("   DIRECT DISAGREES:", p)
+            bad.append((name, p))
         print("   time %.1fs" % (time.time() - T))
+    print("\n%d disagreements" % len(bad))
+    for name, p in bad:
+        print("   %s: %s" % (name, p))
+    if undecided:
+        print("%d undetermined (not counted): %s" % (len(undecided), ", ".join(undecided)))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

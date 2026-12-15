@@ -15,7 +15,7 @@ where $\beta$ runs over the half-branches $r=a_\beta t^{q_\beta}(1+o(1))$ of tha
 | Claim | Status |
 | :--- | :--- |
 | A finite procedure exists for polynomial data, any $n$ | Proved, but only in the trivial sense: $\rho$ is semialgebraic, so quantifier elimination gives its leading term (§2). Not practical. |
-| Proposition C: $\Phi(\Gamma)$ is a plane curve germ; $q_\Gamma$ and $B$ are its smallest slope and largest leading coefficient | Proved here (short proof, §3), given Proposition A part 1 (which is in the note, proof sketch, unreviewed) |
+| Proposition C: $\Phi(\Gamma)$ is a plane curve germ; $q_\Gamma$ and $B$ are its smallest slope and largest leading coefficient | Proved here (short proof, §3), given Proposition A part 1 (proved in full in the note's proof and in §4 of the degenerate-corners note, [PR 47](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/47); not independently reviewed) |
 | Elimination gives $P_I\not\equiv0$, and every realized leading term is among the Newton-polygon candidates of $P_I$ | Proved here (§4.1–4.2) |
 | Lemma S: a surface of polar points can be replaced by a curve for the lifting step | Proved here (§4.4) |
 | Exact lifting step (§4.3): birational plane model plus Lemma T | Sketched, not implemented |

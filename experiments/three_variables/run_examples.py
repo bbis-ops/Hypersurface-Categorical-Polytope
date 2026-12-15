@@ -50,8 +50,40 @@ def random_pairs(n, seed=7):
         D = (c0 - a1*c1*c2 - a2*c1**2)**2 + (c1 - b*c2**2)**2 + c2**N + rnd.choice([0, 1])*c0**4
         terms = rnd.sample(mons, 3)
         R = sum(rnd.choice([-2, -1, 1, 2]) * m for m in terms)
-        out.append(("random %d" % k, sp.expand(D), sp.expand(R), "?", "?", "seeded random"))
+        q_exp, B_exp = HAND.get(k, ("?", "?"))
+        out.append(("random %d" % k, sp.expand(D), sp.expand(R), q_exp, B_exp, "seeded random"))
     return out
+
+
+# Hand-derived values for the random pairs where an earlier version of the
+# fallback was wrong (completing squares; see the appendix of results.txt):
+# random 6: D = (c0-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^8, R = (c1-c2)^2 + c2^2
+# random 8: D = (c0+c1^2-c1c2)^2 + (c1-2c2^2)^2 + c0^4 + c2^8, R = 2c1 + c1^2 - 2c1^3
+# random 9: D = (c0+c1^2-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^4, R = c1^2 + 2c1^3 + c2^3
+HAND = {6: (sp.Rational(1, 4), 2), 8: (sp.Rational(1, 4), 4), 9: (sp.Rational(3, 4), 1)}
+
+
+def verdict(rep, q_exp, B_exp):
+    """AGREE when q is the expected fraction and B is the expected number:
+    exactly for an exact B, within three times its error bar for a
+    numerical one (then marked NUMERICAL B).  UNDETERMINED when the
+    procedure declined to answer."""
+    q, B, Berr = rep["q"], rep["B"], rep.get("B_err")
+    if q is None:
+        return "UNDETERMINED (" + "; ".join(str(b) for b in rep.get("blocking", [])) + ")"
+    okq = (q_exp is None and q >= 1) or (q_exp is not None and q == q_exp)
+    if B is None or B_exp is None:
+        okB = B is None and B_exp is None
+    elif Berr is None:
+        okB = abs(float(B) - float(B_exp)) < 1e-9
+    else:
+        okB = abs(float(B) - float(B_exp)) <= 3 * float(Berr) + 1e-12
+    tag = "AGREE" if okq and okB else "DISAGREE"
+    if okq and okB and Berr is not None:
+        tag += " (NUMERICAL B: |B - expected| = %.1e, error bar %.1e)" % (abs(float(B) - float(B_exp)), float(Berr))
+    if rep.get("timeouts"):
+        tag += " (eliminant timed out on %s)" % rep["timeouts"]
+    return tag
 
 
 def main():
@@ -71,14 +103,14 @@ def main():
             print("   PROCEDURE FAILED:", type(e).__name__, e)
             continue
         q, B = rep["q"], rep["B"]
+        print("   result:", rep["status"])
         if q_exp != "?":
-            okq = (q_exp is None and q >= 1) or (q_exp is not None and q == q_exp)
-            okB = (B is None and B_exp is None) or (B is not None and B_exp is not None and abs(float(B) - float(B_exp)) < 1e-9)
-            tag = "AGREE" if okq and okB else "DISAGREE"
-            if rep.get("timeouts"):
-                tag += " (NUMERICAL ONLY: eliminant timed out on %s)" % rep["timeouts"]
-            print("   expected q =", q_exp, "B =", B_exp, "->", tag)
-        qq = None if q == sp.oo or q >= 1 else q
+            print("   expected q =", q_exp, "B =", B_exp, "->", verdict(rep, q_exp, B_exp))
+        if q is None:
+            # undetermined: still run the direct check, against no prediction
+            qq = None
+        else:
+            qq = None if q == sp.oo or q >= 1 else q
         rows = direct3.check(D, R, qq, None if qq is None else B, svals=svals)
         for s, d, slope, ratio in rows:
             print("   direct: s=%.0e Delta=%.6e slope=%s Delta/pred=%s" % (

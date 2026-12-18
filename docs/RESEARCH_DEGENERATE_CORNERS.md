@@ -30,7 +30,7 @@ explicitly, because getting them wrong gives wrong exponents:
   $q=1/4$ into $1/2$ in E1 and $q=2/3$ into $2$ (no response) in E4.
 - **Newton data per piece depend on the subdivision.** Theorem 3 can decide in
   one subdivision and abstain in another. Reading $q_{\mathrm{all}}$ per piece
-  while ignoring an abstention gives a wrong answer: in E1 under the $a$–$c$
+  while ignoring an abstention gives a wrong answer: in E1 under the $`a`$–$`c`$
   diagonal it gives $1/2$ instead of $1/4$, and in E4 it gives $2$, that is
   $\Delta\equiv0$, instead of $2/3$ with $\Delta\sim s^3/432$. The error can
   only go one way: the Newton reading never underestimates $q$.
@@ -189,7 +189,7 @@ $2\times2$ minors in linear coordinates on the span of $\Phi$), so the curve
 selection lemma applies to the set $A$ of the note's proof (for subanalytic,
 hence semianalytic, sets: [DM, 1.17] gives, for a point of
 $\mathrm{cl}A\setminus A$, an arc into $A$ that extends analytically to
-$(-1,1)$), and the lower and upper bounds go through word for word, using
+$`(-1,1)`$), and the lower and upper bounds go through word for word, using
 Theorem 2 for $P$. $\square$
 
 So, under Proposition A and A\*, $\min(q_\Gamma(P),1)=\min(q,1)=

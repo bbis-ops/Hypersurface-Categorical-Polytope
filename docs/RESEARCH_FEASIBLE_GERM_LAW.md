@@ -654,6 +654,15 @@ This transfers the exponent and the constant only. It says nothing about the
 polar branches of $(D,R)$ themselves, which can differ from those of
 $(D_1,R_1)$.
 
+A [truncation note](RESEARCH_FEASIBLE_GERM_TRUNCATION.md) computes the $N$ of
+step 1 for $n=2$ instead of taking it as an input: the Łojasiewicz exponent
+$L$ of $D$ on the quadrant is read from jets by a stopping rule, $D$ is needed
+to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L\rfloor$
+(or $\lceil L\rceil-1$ when there is no response), and no bound from a fixed
+jet or from Newton data exists. Those degrees decide $q_\Gamma$ and $B$ when
+$q_\Gamma\lt 1$; when $q_\Gamma\ge1$ they decide only $\Delta\equiv0$, not the
+exact $q_\Gamma$. It has not been independently reviewed.
+
 **The examples.** Each row uses the edge chart at its example's vertex. The
 audit row is the audit's example from section 4, and the other rows come from
 section 5. The last column says whether Theorem 3 decides the case.

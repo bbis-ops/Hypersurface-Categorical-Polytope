@@ -23,7 +23,11 @@ leading terms of R and D along it are known. It never needs (N1) or (N2).
 It then checks every prediction against a direct maximization of s R - D that
 uses no theory: for each c1 on a fine log grid the inner maximization over c0 is
 solved exactly through the real roots of d/dc0 (s R - D), then the best c1 is
-refined by golden search.
+refined by golden search. A row agrees when the measured exponent is within
+0.05 of gamma and Delta / (C s^gamma) at s = 1e-10 is within 1% of 1, or, for
+no response, when Delta(1e-10) <= 1e-150. The 1% leaves room for the second
+term of Delta: the row furthest off, "fastest t=1", is 0.3% off at s = 1e-10; its
+correction decays only like s^(1/3). The exit status is 1 if any row disagrees.
 
 Exact (sympy) arithmetic: J, its factorization, the divisibility test R mod f.
 Numerical (mpmath, 120 digits): edge roots after the first slide, and signs.
@@ -123,7 +127,15 @@ def real_roots(coeffs_by_deg):
     poly = [coeffs_by_deg.get(d, mp.mpf(0)) for d in range(hi, lo - 1, -1)]
     if hi == lo:
         return []
-    roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+    try:
+        roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+    except mp.mp.NoConvergence:
+        # A k-fold root is accurate to only about 1/k of the working precision,
+        # so the iteration stalls above its tolerance (seen with k = 4). Retry
+        # with enough extra precision for a root of full multiplicity.
+        deg = len(poly) - 1
+        roots = mp.polyroots(poly, maxsteps=100 * deg + 400,
+                             extraprec=600 + deg * mp.mp.prec)
     roots = list(roots)
     clusters = []
     for r in roots:
@@ -257,6 +269,9 @@ def _direct_delta(D, R, s):
     return best
 
 
+CONST_TOL = mp.mpf("0.01")   # Delta / predicted at the smallest s; see the docstring
+
+
 def compare(name, D, R, svals=(Rat(1, 10**6), Rat(1, 10**8), Rat(1, 10**10))):
     q, B, data = predict(D, R)
     deltas = [direct_delta(D, R, s) for s in svals]
@@ -272,7 +287,7 @@ def compare(name, D, R, svals=(Rat(1, 10**6), Rat(1, 10**8), Rat(1, 10**10))):
         return name, q, gam, "no gain found", None, False
     meas = (mp.log(deltas[-1]) - mp.log(deltas[-2])) / (mp.log(svals[-1]) - mp.log(svals[-2]))
     ratio = deltas[-1] / (C * (mp.mpf(svals[-1].p) / svals[-1].q) ** gam)
-    ok = abs(meas - gam) < 0.05
+    ok = abs(meas - gam) < 0.05 and abs(ratio - 1) < CONST_TOL
     return name, q, gam, meas, ratio, ok
 
 

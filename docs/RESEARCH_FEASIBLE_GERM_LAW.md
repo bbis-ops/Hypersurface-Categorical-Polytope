@@ -660,7 +660,7 @@ $L$ of $D$ on the quadrant is read from jets by a stopping rule, $D$ is needed
 to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L\rfloor$
 (or $\lceil L\rceil-1$ when there is no response), and no bound from a fixed
 jet or from Newton data exists. Those degrees decide $q_\Gamma$ and $B$ when
-$q_\Gamma<1$; when $q_\Gamma\ge1$ they decide only $\Delta\equiv0$, not the
+$q_\Gamma\lt 1$; when $q_\Gamma\ge1$ they decide only $\Delta\equiv0$, not the
 exact $q_\Gamma$. It has not been independently reviewed.
 
 **The examples.** Each row uses the edge chart at its example's vertex. The

@@ -7,8 +7,9 @@ The exit status is 1, after the full report, if any example disagrees (see
 `direct_problems`): an example with an expected (q, B) that the procedure
 does not reproduce (tag DISAGREE), a procedure that raised, or a direct
 maximization that does not match the procedure's prediction. For a power law,
-Delta/pred at the smallest s must be within 2% of 1 and the last local slope
-within 0.01 of 1/(1-q); for no response, Delta must be below 1e-200 at every
+Delta/pred at the smallest s must be within 2% of 1 (5% for random 6, whose
+correction decays only like s^(1/6); see RATIO_TOL_FOR) and the last local
+slope within 0.01 of 1/(1-q); for no response, Delta must be below 1e-200 at every
 s. Random pairs 6, 8 and 9 have hand-derived values (HAND); the other random
 pairs have none, so only the direct comparison checks them, and it cannot see
 an error in q smaller than about 0.01 in the slope. An example where the
@@ -102,10 +103,20 @@ RATIO_TOL = 0.02     # Delta / predicted, at the smallest s
 SLOPE_TOL = 0.01     # last local slope against 1/(1-q)
 ZERO = 1e-200        # Delta counted as 0 when no response is predicted
 
+# Per-example limits on Delta / predicted, where the 2% default is too tight.
+# random 6: along the winning branch R = 2 t^(1/4) - 2 t^(3/8) + ..., so the
+# relative correction to rho is of order t^(1/8), which makes Delta / pred
+# approach 1 only like s^(1/6). The direct ratio against the hand value
+# (1/4, 2) is 0.923, 0.947, 0.963 at s = 1e-7, 1e-8, 1e-9: the gap shrinks by
+# about 10^(1/6) per decade, as that correction predicts, and is still 3.7% at
+# s = 1e-9, the smallest s here. 5% admits that gap. The slope limit is unchanged.
+RATIO_TOL_FOR = {"random 6": 0.05}
 
-def direct_problems(qq, rows):
+
+def direct_problems(qq, rows, ratio_tol=RATIO_TOL):
     """Problems (empty if none) in the direct check: qq is the predicted q
-    (None for no response), rows are direct3.check's (s, Delta, slope, ratio)."""
+    (None for no response), rows are direct3.check's (s, Delta, slope, ratio),
+    ratio_tol the limit on |Delta/pred - 1| at the smallest s."""
     if qq is None:
         bad = ["%.0e" % s for s, d, _, _ in rows if not d < ZERO]
         return ["no response predicted, but Delta > 0 at s = " + ", ".join(bad)] if bad else []
@@ -114,7 +125,7 @@ def direct_problems(qq, rows):
     out = []
     if not d > 0:
         out.append("power law predicted, but Delta = 0 at s = %.0e" % s)
-    if ratio is None or not abs(ratio - 1) <= RATIO_TOL:
+    if ratio is None or not abs(ratio - 1) <= ratio_tol:
         out.append("Delta/pred = %s at s = %.0e" % (ratio, s))
     if slope is None or not abs(slope - gam) <= SLOPE_TOL:
         out.append("local slope %s at s = %.0e, predicted %.5f" % (slope, s, gam))
@@ -159,7 +170,8 @@ def main():
             print("   direct: s=%.0e Delta=%.6e slope=%s Delta/pred=%s" % (
                 s, d, "-" if slope is None else "%.5f" % slope, "-" if ratio is None else "%.6f" % ratio))
         # with no prediction (procedure undetermined) there is nothing to compare
-        for p in ([] if q is None else direct_problems(qq, rows)):
+        tol = RATIO_TOL_FOR.get(name, RATIO_TOL)
+        for p in ([] if q is None else direct_problems(qq, rows, tol)):
             print("   DIRECT DISAGREES:", p)
             bad.append((name, p))
         print("   time %.1fs" % (time.time() - T))

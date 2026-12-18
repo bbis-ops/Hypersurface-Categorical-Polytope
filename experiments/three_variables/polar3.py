@@ -311,7 +311,7 @@ def real_points(gens, Df, V, t0, dps=60, info=None):
     if I.dimension() > 0:
         raise RuntimeError("fiber not zero-dimensional")
     try:
-        info["vdim"] = int(R_.ideal(GB).vector_space_dimension())
+        info["vdim"] = int(I.vector_space_dimension())   # reuses I's cached basis
     except Exception:                                # pragma: no cover
         info["vdim"] = None
     G = [g for g in GB if g.degree(R_.gen(0)) == 0

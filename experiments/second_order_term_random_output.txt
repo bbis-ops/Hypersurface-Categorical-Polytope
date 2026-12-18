@@ -1,0 +1,55 @@
+random pairs of feasible_side_polar_numeric.py; measured = (Delta/Delta0-1)/s^theta at s=1e-6,1e-8,1e-10 (= Delta/Delta0-1 when theta is None)
+random 00  q=1/3   B=1.0         eps=1/3   theta=1/2   K=-2.8867513   measured: -2.8497537  -2.8830015  -2.8863758   series max rel.err 2.07e-40  tied=1
+           D = c0**4 + c0**2 - 4*c0*c1 + c1**3 + 4*c1**2   R = c0*c1 + c1
+random 01  q=1/2   B=1.1547005   eps=1/2   theta=1     K=-0.11111111  measured: -0.1118808  -0.11118809  -0.11111881   series max rel.err 3.75e-41  tied=1
+           D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = -2*c0**3*c1 + c1
+random 02  q=1/3   B=0.96149971  eps=1/3   theta=1/2   K=0.85051727   measured: 0.85078886  0.85054443  0.85051999   series max rel.err 1.94e-40  tied=1
+           D = c0**3 + c0**2 - c0*c1 + c1**3 + c1**2/4   R = -2*c0**2*c1 + c1**2 + c1
+random 03  q=2/3   B=1.0         eps=1/3   theta=1     K=-108.0       measured: -107.98444  -107.99984  -108.0   series max rel.err 1.22e-40  tied=1
+           D = c0**4 + c0**2 - 6*c0*c1 + c1**3 + 9*c1**2   R = c0**3*c1 - 2*c0**2*c1**2 + c1**2
+random 04  no response predicted   D = c0**2*c1**2 + c0**2 + c1**2   R = -c1**3
+random 05  q=1/4   B=2.0         eps=None  theta=None  K=0.0          measured: 1.1723687e-92  7.8876965e-93  -1.1548619e-91   series max rel.err 1.15e-91  tied=1
+           D = c0**4 + c0**2*c1**2 + c1**4   R = 2*c0 - c1**4
+random 06  q=2/3   B=1.0         eps=1/3   theta=1     K=-17.333333   measured: -17.332885  -17.333329  -17.333333   series max rel.err 1.09e-40  tied=1
+           D = c0**3 + c0**2 - c0*c1 + c1**4 + c1**2/4   R = c0**2*c1 + c0**2
+random 07  q=1/2   B=1.1547005   eps=1/4   theta=1/2   K=-1.0886621   measured: -1.086814  -1.088477  -1.0886436   series max rel.err 1.61e-41  tied=1
+           D = c0**5 + c0**4 - c0**2*c1 + c1**2   R = c0**2 + c1**3
+random 08  q=2/3   B=0.46224085  eps=1/3   theta=1     K=0.22685185   measured: 0.22685128  0.22685185  0.22685185   series max rel.err 2.42e-40  tied=1
+           D = c0**3 + c0**2 - 4*c0*c1 + c1**3 + 4*c1**2   R = -c0**4 + c0*c1 - c1**4
+random 09  no response predicted   D = c0**2*c1**2 + c0**2 + c1**4   R = 2*c0*c1**2 - 2*c1
+random 10  q=1/3   B=0.48074986  eps=1/3   theta=1/2   K=1.5396007    measured: 1.5392557  1.5395662  1.5395973   series max rel.err 2.46e-40  tied=1
+           D = c0**3 + c0**2 - c0*c1 + c1**3 + c1**2/4   R = c0**3*c1 + 2*c0*c1**2 + c0
+random 11  q=1/4   B=1.0         eps=1/4   theta=1/3   K=1.6798947    measured: 1.6940098  1.682935  1.6805497   series max rel.err 1.78e-91  tied=1
+           D = c0**4 + c0**2*c1**2 + c1**2   R = -c0**4 + 2*c0**2 + c0
+random 12  q=1/2   B=1.0         eps=1/2   theta=1     K=-1.0         measured: -0.999999  -0.99999999  -1.0   series max rel.err 1.5e-91  tied=1
+           D = c0**4 + c1**4   R = -c0**4 + c0**2 - c0*c1
+random 13  q=3/4   B=0.47777487  eps=1/2   theta=2     K=0.5868105    measured: 0.58681028  0.5868105  0.5868105   series max rel.err 9.45e-41  tied=1
+           D = c0**4 + c0**2 - 4*c0*c1 + c1**4 + 4*c1**2   R = c0**3*c1 - 2*c0**2*c1**2 + 2*c0*c1**2
+random 14  no response predicted   D = c0**5 + c0**4 - c0**2*c1 + c1**2   R = 2*c0*c1 - 2*c0
+random 15  q=3/4   B=2.0426113   eps=1/4   theta=1     K=-9.4112293   measured: -9.4111529  -9.4112285  -9.4112293   series max rel.err 1.75e-40  tied=1
+           D = c0**5 + c0**4 - c0**2*c1 + c1**2   R = -2*c0**2*c1 + 2*c0*c1
+random 16  q=1/2   B=1.0         eps=1     theta=2     K=-0.015625    measured: -0.015625  -0.015625  -0.015625   series max rel.err 1.68e-40  tied=1
+           D = c0**4 + c0**2 + 4*c0*c1 + c1**4 + 4*c1**2   R = c0**2*c1 + 2*c1
+random 17  q=2/3   B=0.10844961  eps=1/3   theta=1     K=0.095663265  measured: 0.095663155  0.095663264  0.095663265   series max rel.err 1.83e-40  tied=1
+           D = c0**3 + c0**2 - 6*c0*c1 + c1**3 + 9*c1**2   R = -2*c0**3*c1 + c0*c1 - 2*c1**2
+random 18  q=1/2   B=1.0         eps=1     theta=2     K=-0.25        measured: -0.25  -0.25  -0.25   series max rel.err 1.34e-91  tied=1
+           D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0 - c1**3
+random 19  no response predicted   D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0*c1**2 - 2*c1**2
+random 20  q=1/2   B=2.3094011   eps=1/4   theta=1/2   K=-1.5396007   measured: -1.5359092  -1.5392305  -1.5395637   series max rel.err 8.06e-42  tied=1
+           D = c0**5 + c0**4 - c0**2*c1 + c1**2   R = -2*c0**3*c1 + 2*c0**2
+random 21  q=1/2   B=2.0         eps=None  theta=None  K=0.0          measured: 3.2521245e-91  1.4274014e-91  2.2452774e-92   series max rel.err 3.25e-91  tied=1
+           D = c0**4 + c1**4   R = -c0*c1**3 + 2*c1**2
+random 22  q=1/4   B=2.1491399   eps=1/2   theta=2/3   K=-0.33917459  measured: -0.34800981  -0.34108722  -0.33958706   series max rel.err 1.43e-41  tied=1
+           D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = -2*c0**4 + c0**2*c1**2 + 2*c0
+random 23  q=3/4   B=1.4333246   eps=1/4   theta=1     K=-0.35294118  measured: -0.35293957  -0.35294116  -0.35294118   series max rel.err 8.09e-40  tied=1
+           D = c0**4 + c0**2 - c0*c1 + c1**4 + c1**2/4   R = -c0**3*c1 + 2*c0**2*c1 + c1**3
+random 24  no response predicted   D = c0**4 + c0**2 - 4*c0*c1 + c1**4 + 4*c1**2   R = c0*c1**2 - 2*c1**2
+random 25  q=1/2   B=1.0         eps=1     theta=2     K=-0.25        measured: -0.25  -0.25  -0.25   series max rel.err 1.34e-91  tied=1
+           D = c0**4 + c0**2 + 4*c0*c1 + c1**4 + 4*c1**2   R = c0*c1**2 + c0 + c1
+random 26  q=1/2   B=2.0         eps=1     theta=2     K=-1.0         measured: -1.0  -1.0  -1.0   series max rel.err 2.14e-91  tied=1
+           D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0*c1 + 2*c0 - 2*c1
+random 27  q=3/4   B=0.62040324  eps=1/4   theta=1     K=1.4142136    measured: 1.4142149  1.4142136  1.4142136   series max rel.err 3.95e-40  tied=1
+           D = c0**2 + c1**4   R = c0*c1**2 + c0*c1
+random 28  q=1/2   B=0.70710678  eps=1/2   theta=1     K=-1.0         measured: -0.99999888  -0.99999999  -1.0   series max rel.err 5.01e-40  tied=1
+           D = c0**4 + c1**4   R = -2*c0*c1**3 + c0*c1
+random 29  no response predicted   D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0**2*c1**2 + 2*c0**2 - 2*c0

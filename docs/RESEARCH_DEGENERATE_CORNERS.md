@@ -123,7 +123,7 @@ $\rho_k(t)\sim B_kt^{q_k}$ with $q_k\in(0,1)$. If every piece is in case 1,
 $R\le(\max_kK_k)D$ on $P$ near $v$, which is case 1 for $P$. Otherwise let $q$
 and $B$ be as stated. By (a), $\rho=\max_k\rho_k$. The pieces with $q_k=q$
 contribute $B_kt^q(1+o(1))$; the other case-2 pieces contribute
-$O(t^{q_k})=o(t^q)$; the case-1 pieces contribute $O(t)=o(t^q)$ because $q<1$.
+$O(t^{q_k})=o(t^q)$; the case-1 pieces contribute $O(t)=o(t^q)$ because $q\lt 1$.
 So $\rho(t)\sim Bt^q$, which excludes case 1 for $P$ ($\rho(t)/t\to\infty$),
 and Theorem 2 identifies $q$ and $B$ as the exponent and constant of $\rho$.
 The formula for $\Delta$ is Theorem 2's; it also follows from (a), since the
@@ -154,7 +154,7 @@ examples where this decides the answer.
 
 Subdivision is only needed to get charts. The polar statement can be made on
 $P$ directly. For each face $\Phi\neq\lbrace0\rbrace$ of the cone $T_vP$ let
-$S_\Phi=v+\operatorname{relint}\Phi$ (relatively open in its linear span
+$S_\Phi=v+\mathrm{relint}\Phi$ (relatively open in its linear span
 translated to $v$), and
 
 $$
@@ -164,7 +164,7 @@ $$
 $$
 
 and define $q_\Gamma(P)$ as in the note, over real-analytic arcs in $\Gamma(P)$
-from $v$ with $R>0$.
+from $v$ with $R\gt 0$.
 
 **Proposition A\*.** Assume the setting of §2 with $F,G$ real analytic near
 $v$. Then parts 1 and 2 of Proposition A hold for $P$ with $\Gamma(P)$ and
@@ -188,7 +188,7 @@ Part 2: each $\Gamma_\Phi$ is semianalytic (cut out of $S_\Phi$ by the
 $2\times2$ minors in linear coordinates on the span of $\Phi$), so the curve
 selection lemma applies to the set $A$ of the note's proof (for subanalytic,
 hence semianalytic, sets: [DM, 1.17] gives, for a point of
-$\operatorname{cl}A\setminus A$, an arc into $A$ that extends analytically to
+$\mathrm{cl}A\setminus A$, an arc into $A$ that extends analytically to
 $(-1,1)$), and the lower and upper bounds go through word for word, using
 Theorem 2 for $P$. $\square$
 
@@ -201,8 +201,8 @@ fact more is true.
 
 **Proposition E.** In the setting of Proposition A\* (polynomial data
 included),
-$`q_\Gamma(P)=\operatorname{ord}_0\rho\in\mathbb Q_{>0}\cup\lbrace\infty\rbrace`$,
-where $`\operatorname{ord}_0\rho=\infty`$ means $\rho\equiv0$ near $0$.
+$`q_\Gamma(P)=\mathrm{ord}_0\rho\in\mathbb Q_{\gt 0}\cup\lbrace\infty\rbrace`$,
+where $`\mathrm{ord}_0\rho=\infty`$ means $\rho\equiv0$ near $0$.
 Consequently $q_\Gamma(P)=\min_kq^\Gamma_k$ exactly, for every simplicial cover,
 with no truncation at $1$.
 
@@ -212,16 +212,16 @@ $r$ so small that $D$ and $R$ are analytic on a neighbourhood of a cube
 containing $U$; then $\rho$ is definable in $\mathbb R_{\mathrm{an}}$, that is,
 globally subanalytic ([DM, §2, example (4)]). In both cases $\rho(t)\to0$, and
 Lemma P below gives either $\rho\equiv0$ near $0$ or
-$\rho(t)=Bt^q(1+o(1))$ with $q$ rational and $B>0$ ($B>0$ because
+$\rho(t)=Bt^q(1+o(1))$ with $q$ rational and $B\gt 0$ ($B\gt 0$ because
 $\rho\ge0$). This is the same one-variable fact the proof of Theorem 2 uses for
 $\rho_1$. If $\rho\equiv0$, then $R\le0$ near $v$, there are no arcs, and
-$q_\Gamma=\infty$. Otherwise: any arc in $\Gamma(P)$ with $R>0$ and ratio $r$
-gives $\rho(t)\ge kt^r$, so $q\le q_\Gamma$. Conversely, $\rho(t)>0$, so the
+$q_\Gamma=\infty$. Otherwise: any arc in $\Gamma(P)$ with $R\gt 0$ and ratio $r$
+gives $\rho(t)\ge kt^r$, so $q\le q_\Gamma$. Conversely, $\rho(t)\gt 0$, so the
 points $x_t$ attaining it are not $v$, lie in $\Gamma(P)$ by part 1, and satisfy
 $R(x_t)=\rho(t)\ge\frac B2t^q\ge\frac B2D(x_t)^q$. Curve selection in
-$\lbrace x\in\Gamma(P):R>0,\ R^b\ge(B/2)^bD^a\rbrace$ ($q=a/b$) gives an arc of
-ratio $\le q$. So $`q_\Gamma(P)=\operatorname{ord}_0\rho`$. The same holds for each
-$P_k$, and $`\operatorname{ord}_0\max_k\rho_k=\min_k\operatorname{ord}_0\rho_k`$
+$\lbrace x\in\Gamma(P):R\gt 0,\ R^b\ge(B/2)^bD^a\rbrace$ ($q=a/b$) gives an arc of
+ratio $\le q$. So $`q_\Gamma(P)=\mathrm{ord}_0\rho`$. The same holds for each
+$P_k$, and $`\mathrm{ord}_0\max_k\rho_k=\min_k\mathrm{ord}_0\rho_k`$
 by (a). $\square$
 
 **Lemma P (one-variable germs).** Let $f:(0,\delta)\to\mathbb R$ be
@@ -259,10 +259,10 @@ $$
 whose apex has four active facets in $\mathbb R^3$, so it is not simple. Edges
 $a=(1,1,1)$, $b=(-1,1,1)$, $c=(-1,-1,1)$, $d=(1,-1,1)$; centre ray
 $o=(0,0,1)$. Three covers: $T_{ac}=\lbrace(a,b,c),(a,c,d)\rbrace$ with the wall
-$\operatorname{cone}(a,c)\subset\lbrace x_1=x_2\rbrace$;
+$\mathrm{cone}(a,c)\subset\lbrace x_1=x_2\rbrace$;
 $T_{bd}=\lbrace(a,b,d),(b,c,d)\rbrace$; and the star
 $\lbrace(a,b,o),(b,c,o),(c,d,o),(d,a,o)\rbrace$ with walls
-$\operatorname{cone}(\cdot,o)$. Write $y=(x_1+x_2)/2$.
+$\mathrm{cone}(\cdot,o)$. Write $y=(x_1+x_2)/2$.
 
 | | $D$ | $R$ | Where $\rho$ is attained | $q$ | $B$ | $\Delta(s)$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -300,7 +300,7 @@ whether it decides.
 | E3 | star | $(1/2,1)$, silent, silent, $(1/2,1)$ | $1/2,\ 1$ | decides |
 | E4 | $T_{ac}$ | $(2/3,1/4)$ twice, attained on the wall | $2/3,\ 1/4$ | (N2) fails; $q_{\mathrm{all}}=2$, **reads as no response** |
 | E4 | $T_{bd}$ | $(2/3,1/4)$, silent | $2/3,\ 1/4$ | $(a,b,d)$: (N1) fails, $q_{\mathrm{all}}=2$ |
-| E4 | star | $(2/3,1/4)$, silent, silent, $(2/3,1/4)$, on wall $\operatorname{cone}(a,o)$ | $2/3,\ 1/4$ | decides, $2/3$ |
+| E4 | star | $(2/3,1/4)$, silent, silent, $(2/3,1/4)$, on wall $\mathrm{cone}(a,o)$ | $2/3,\ 1/4$ | decides, $2/3$ |
 
 What the table shows:
 
@@ -314,8 +314,8 @@ What the table shows:
   chart $D=(c_a+c_b+c_c)^6+4c_b^2$, $R=-(c_a-c_c)^2+(c_a-c_c)(c_a+c_b+c_c)^2$.
   Its interior holds no polar point (the interior polar set of $P$ is the
   channel $x_1=x_2$, $y=x_3^2/2$, which lies on the wall $c_b=0$). Its genuine
-  faces give ratio $\ge2$: on edge $a$, $R<0$; on edges $b,c$ and facet
-  $(b,c)$, $R\le0$; on facet $(a,b)$, $R>0$ forces $x_1-x_2\approx-2x_3$, so
+  faces give ratio $\ge2$: on edge $a$, $R\lt 0$; on edges $b,c$ and facet
+  $(b,c)$, $R\le0$; on facet $(a,b)$, $R\gt 0$ forces $x_1-x_2\approx-2x_3$, so
   $D\asymp x_3^2$ while $R\le x_3^4/4$. On the wall, $u=c_a+c_c$ and
   $y=c_a-c_c$ give $D=u^6$, $R=-y^2+yu^2$, polar curve $y=u^2/2$, ratio $2/3$,
   $B=1/4$. Without the wall the piece would read $q\ge 2$, no response. In E1
@@ -360,7 +360,7 @@ minutes.
   steps is still open.
 - **What a piece's Newton data give in general.** By Theorem 3's unconditional
   half, applied per piece, $\min(q,1)\le\min_k\min(q_{\mathrm{all},k},1)$ for
-  every cover, with equality when every piece with $R>0$ somewhere satisfies
+  every cover, with equality when every piece with $R\gt 0$ somewhere satisfies
   (N1) and (N2) in its chart. Equality can fail otherwise (E1, E4).
 - **Suggested wording for §7 of the feasible-germ note**, for a later
   edit: "If $v$ is not simple, cover $T_vP$ by simplicial cones $C_k$ and put

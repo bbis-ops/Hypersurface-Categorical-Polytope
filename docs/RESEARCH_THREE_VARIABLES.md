@@ -114,7 +114,7 @@ So the lifting step only ever solves zero-dimensional fibers. `polar3.py` tries 
 | E8 $J\equiv0$ on a face | $1/2$, $1$ | exact | $2$, 1.000000 | agree |
 | E9 | $1/4$, $1$ | exact | $4/3$, 1.000000 | agree |
 | E10 | $5/6$, $1\pm10^{-12}$ | numerical | $6$, 1.000001 | agree |
-| E11 | $5/6$, $\sqrt{3/5}\,(2/5)^{1/3}$ | exact | $6$, 1.000000 | agree |
+| E11 | $5/6$, $`\sqrt{3/5}\,(2/5)^{1/3}`$ | exact | $6$, 1.000000 | agree |
 | E12 ($L$ of E5's $D$) | $1/3$, $1.587401\pm2\cdot10^{-12}$ | numerical | 1.50001, 1.000014 | agree ($2^{2/3}=1.587401$, so $L=6$) |
 | random 0 | $1/2$, $1$ | exact | $2$, 1.000000 | agree |
 | random 1 | none | exact | $\Delta=0$ | agree |

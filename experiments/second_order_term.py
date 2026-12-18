@@ -3,7 +3,7 @@
 Setting: as in Proposition A (feasible_side_polar_numeric.py), a simple vertex in the edge chart
 c = (c0, c1) >= 0, D >= 0 vanishing only at 0, R(0) = 0, polynomial data.
 
-Claim being checked (Theorem S of the note). Along the winning half-branch of
+Claim being checked (the two-term formula of section 1 of the note). Along the winning half-branch of
 Gamma n {R > 0} put Phi = R / D^q.  Expanded in powers of t = D along the branch,
     Phi = B (1 + c t^eps + ...),          so  rho(t) = B t^q (1 + c t^eps + ...)
 exactly, and
@@ -28,10 +28,19 @@ roots, the power series, the maximizations.  Numerical evidence only.
 
 Run from the repository root (needs sympy and mpmath, which are not
 dependencies of this project; tests/test_second_order_term.py skips without them):
-      python experiments/second_order_term.py           (all examples, ~25 min)
+      python experiments/second_order_term.py           (all examples, ~16 min)
       python experiments/second_order_term.py --quick   (fewer s values)
       python experiments/second_order_term.py --random  (the 30 seeded pairs)
       python experiments/second_order_term.py "box"     (one example by name)
+
+The exit status is 1, after the full report, if any example disagrees (see
+`judge`): when a second term is predicted, (Delta/Delta0 - 1)/s^theta at the
+smallest s where the predicted term K s^theta is at least 1e-30 (well above
+the working precision of the direct maximization) must be within 2% of K;
+when none is predicted, |Delta/Delta0 - 1| must be below 1e-30 at every s;
+the Legendre transform of the series must match Delta to 1e-6 at every
+s <= 1e-6; and when no response is predicted (random pairs), the direct
+Delta must be below 1e-150 at the smallest s.
 Outputs of the full runs: experiments/second_order_term_output.txt and
 experiments/second_order_term_random_output.txt.
 """
@@ -370,6 +379,45 @@ EXAMPLES = {
 }
 
 
+REL_TOL = mp.mpf("0.02")      # (Delta/Delta0 - 1)/s^theta against K
+VISIBLE = mp.mpf(10) ** -30     # smallest |K s^theta| that the direct maximization resolves
+EXACT = mp.mpf(10) ** -30       # |Delta/Delta0 - 1| when Delta = Delta0 exactly
+SERIES_TOL = mp.mpf(10) ** -6   # Legendre of the series against Delta, for s <= 1e-6
+
+
+def judge(theta, K, svals, rels, sers=None):
+    """Problems (empty if none) for one example: rels[i] = Delta/Delta0 - 1 at
+    svals[i], sers[i] = Legendre of the series / Delta - 1 (or None)."""
+    out = []
+    if theta is None:
+        bad = [mp.nstr(r, 3) for r in rels if not abs(r) < EXACT]
+        if bad:
+            out.append("no second term predicted, but Delta/Delta0 - 1 = " + ", ".join(bad))
+    else:
+        th = mp.mpf(theta.numerator) / theta.denominator
+        usable = [(s, r) for s, r in zip(svals, rels)
+                  if abs(K) * (mp.mpf(s.p) / s.q) ** th >= VISIBLE]
+        if not usable:
+            out.append("no s large enough to see the second term K s^theta")
+        else:
+            s, r = min(usable, key=lambda sr: sr[0])
+            meas = r / (mp.mpf(s.p) / s.q) ** th
+            if not abs(meas / K - 1) <= REL_TOL:
+                out.append(f"at s={mp.nstr(mp.mpf(s.p) / s.q, 3)} measured {mp.nstr(meas, 8)}, "
+                           f"predicted K={mp.nstr(K, 8)}")
+    if sers is not None:
+        for s, e in zip(svals, sers):
+            if mp.mpf(s.p) / s.q <= mp.mpf(10) ** -6 and not abs(e) < SERIES_TOL:
+                out.append(f"series Legendre off by {mp.nstr(e, 3)} at s={mp.nstr(mp.mpf(s.p) / s.q, 3)}")
+    return out
+
+
+def report(name, problems):
+    for p in problems:
+        print(f"   DISAGREEMENT ({name}): {p}")
+    return not problems
+
+
 def run(name, D, R, svals):
     w = winner(D, R)
     print(f"\n== {name}:  D = {sp.sstr(D)},  R = {sp.sstr(R)}")
@@ -383,7 +431,7 @@ def run(name, D, R, svals):
               f"first correction c*t^eps: eps={eps}, c={mp.nstr(cc, 10)}")
     if w.get("none"):
         print("   q >= 1: no response")
-        return
+        return True
     q, B = w["q"], w["B"]
     qq = mp.mpf(q.numerator) / q.denominator
     eps, c = first_correction(w)
@@ -398,6 +446,7 @@ def run(name, D, R, svals):
               f"Delta/Delta0 = 1 + K s^theta,  theta={theta}, K={mp.nstr(K, 12)}")
     print(f"   {'s':>8s} {'Delta direct':>22s} {'Delta/Delta0-1':>16s} {'pred K s^th':>14s} "
           f"{'(D/D0-1)/s^th':>15s} {'series rel.err':>15s}")
+    rels, sers = [], []
     for s in svals:
         sv = mp.mpf(s.p) / s.q
         d = direct_delta(D, R, s)
@@ -406,8 +455,11 @@ def run(name, D, R, svals):
         pred = K * sv ** (mp.mpf(theta.numerator) / theta.denominator) if theta else mp.mpf(0)
         meas = rel / sv ** (mp.mpf(theta.numerator) / theta.denominator) if theta else mp.mpf(0)
         ser = legendre(w, sv)
+        rels.append(rel)
+        sers.append(ser / d - 1)
         print(f"   {mp.nstr(sv, 3):>8s} {mp.nstr(d, 16):>22s} {mp.nstr(rel, 8):>16s} "
               f"{mp.nstr(pred, 8):>14s} {mp.nstr(meas, 10):>15s} {mp.nstr(ser / d - 1, 4):>15s}")
+    return report(name, judge(theta, K, svals, rels, sers))
 
 
 def run_compact(name, D, R, svals):
@@ -416,7 +468,10 @@ def run_compact(name, D, R, svals):
     if w is None or w.get("none"):
         print(f"{name:10s} no response predicted"
               f"   D = {sp.sstr(D)}   R = {sp.sstr(R)}")
-        return
+        d = direct_delta(D, R, min(svals))
+        if not d <= mp.mpf(10) ** -150:
+            return report(name, [f"no response predicted, but direct Delta = {mp.nstr(d, 5)}"])
+        return True
     q, B = w["q"], w["B"]
     qq = mp.mpf(q.numerator) / q.denominator
     eps, c = first_correction(w)
@@ -425,17 +480,20 @@ def run_compact(name, D, R, svals):
     else:
         theta = eps / (1 - Fraction(q))
         K = c / (1 - qq) * (qq * B) ** (mp.mpf(theta.numerator) / theta.denominator)
-    meas, sererr = [], mp.mpf(0)
+    meas, sererr, rels, sers = [], mp.mpf(0), [], []
     for s in svals:
         sv = mp.mpf(s.p) / s.q
         d = direct_delta(D, R, s)
         rel = d / delta0(q, B, sv) - 1
         meas.append(rel / sv ** (mp.mpf(theta.numerator) / theta.denominator) if theta else rel)
-        sererr = max(sererr, abs(legendre(w, sv) / d - 1))
+        rels.append(rel)
+        sers.append(legendre(w, sv) / d - 1)
+        sererr = max(sererr, abs(sers[-1]))
     print(f"{name:10s} q={str(q):5s} B={mp.nstr(B, 8):11s} eps={str(eps):5s} theta={str(theta):5s} "
           f"K={mp.nstr(K, 8):12s} measured: " + "  ".join(mp.nstr(m, 8) for m in meas)
           + f"   series max rel.err {mp.nstr(sererr, 3)}  tied={len(w['tied'])}")
     print(f"           D = {sp.sstr(D)}   R = {sp.sstr(R)}")
+    return report(name, judge(theta, K, svals, rels, sers))
 
 
 if __name__ == "__main__":
@@ -446,15 +504,24 @@ if __name__ == "__main__":
         sv = [Rat(1, 10**6), Rat(1, 10**8), Rat(1, 10**10)]
         print("random pairs of feasible_side_polar_numeric.py; measured = (Delta/Delta0-1)/s^theta at s=1e-6,1e-8,1e-10"
               " (= Delta/Delta0-1 when theta is None)")
+        bad = 0
         for k in range(30):
             D, R = NR.random_pair(rng, k % 5 != 4)
-            run_compact(f"random {k:02d}", D, R, sv)
-        sys.exit(0)
+            bad += not run_compact(f"random {k:02d}", D, R, sv)
+        print(f"\n30 random pairs, {bad} disagreements")
+        sys.exit(1 if bad else 0)
     quick = "--quick" in sys.argv
     exps = [4, 6, 8] if quick else [3, 4, 5, 6, 8, 10, 12]
     svals = [Rat(1, 10**e) for e in exps]
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    bad = n = 0
     for name, (D, R) in EXAMPLES.items():
         if only and name not in only:
             continue
-        run(name, sp.expand(D), sp.expand(R), svals)
+        n += 1
+        bad += not run(name, sp.expand(D), sp.expand(R), svals)
+    if only and not n:
+        print(f"no example named {only}")
+        sys.exit(2)
+    print(f"\n{n} examples, {bad} disagreements")
+    sys.exit(1 if bad else 0)

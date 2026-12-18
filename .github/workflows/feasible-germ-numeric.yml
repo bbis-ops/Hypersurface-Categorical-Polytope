@@ -13,11 +13,17 @@ on:
     paths:
       - "docs/RESEARCH_FEASIBLE_GERM_*.md"
       - "experiments/feasible_side_polar_*.py"
+      - "docs/RESEARCH_SECOND_ORDER_TERM.md"
+      - "experiments/second_order_term.py"
+      - "tests/test_second_order_term.py"
       - ".github/workflows/feasible-germ-numeric.yml"
   pull_request:
     paths:
       - "docs/RESEARCH_FEASIBLE_GERM_*.md"
       - "experiments/feasible_side_polar_*.py"
+      - "docs/RESEARCH_SECOND_ORDER_TERM.md"
+      - "experiments/second_order_term.py"
+      - "tests/test_second_order_term.py"
       - ".github/workflows/feasible-germ-numeric.yml"
   workflow_dispatch:
 
@@ -39,3 +45,9 @@ jobs:
         run: python experiments/feasible_side_polar_branches.py --quick
       - name: Proposition A against direct maximization (seeded quick run)
         run: python experiments/feasible_side_polar_numeric.py --quick
+      - name: Second-order term, branch series and the predicted term (about 2 minutes)
+        run: |
+          python -m pip install pytest
+          python -m pytest -q -p no:cacheprovider tests/test_second_order_term.py
+      - name: Second-order term against direct maximization (quick run)
+        run: python experiments/second_order_term.py --quick

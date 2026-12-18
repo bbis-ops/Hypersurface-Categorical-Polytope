@@ -28,11 +28,20 @@ For each example (D = F(v) - F, R = G - G(v)) this script
 
 Standard library only. Run from the repository root:
     python experiments/degenerate_corner_check.py
-It takes about four minutes. The note is docs/RESEARCH_DEGENERATE_CORNERS.md.
+It takes a few seconds. The note is docs/RESEARCH_DEGENERATE_CORNERS.md.
+
+The exit status is 1, after the full report, if any of these fails:
+  - the exponent of Delta on P at s = 1e-10 is within 1e-9 of 1 / (1 - q);
+  - Delta / s^gamma at s = 1e-10, on P and on every piece with a prediction,
+    is within a relative 1e-9 of the predicted constant;
+  - max_k Delta_k = Delta at every s, to a relative 1e-9;
+  - every piece predicted silent has Delta_k = 0 exactly (rational arithmetic).
+The Newton scan is heuristic and is reported, not checked.
 """
 from fractions import Fraction as Q
 from itertools import product
 from math import gcd, log, exp, sqrt
+import sys
 
 # ------------------------------------------------------------- polynomials
 # dict {(i, j, k): Fraction}, three variables
@@ -278,8 +287,12 @@ import functools
 print = functools.partial(print, flush=True)
 
 
+TOL = 1e-9
+
+
 def main():
     worst_g, worst_c, worst_split = 0.0, 0.0, 0.0
+    loud_silent = []           # (example, subdivision, piece) predicted silent but Delta_k != 0
     for name, (Dp, Rp, (q, B), subs) in EXAMPLES.items():
         print("=" * 78)
         print(name)
@@ -307,6 +320,8 @@ def main():
                 if pr is None:
                     print("    %-10s predicted silent; direct Delta_k = %s   [%s]" %
                           (piece_name(rays), ", ".join("%.3g" % float(x) for x in d), tag))
+                    if any(x != 0 for x in d):
+                        loud_silent.append((name, sub, piece_name(rays)))
                     continue
                 qk, Bk = pr
                 gk = 1 / (1 - qk)
@@ -318,7 +333,24 @@ def main():
     print("worst exponent error (P, at s=1e-10 slope): %.2e" % worst_g)
     print("worst relative constant error (P and pieces, at s=1e-10): %.2e" % worst_c)
     print("worst |max_k Delta_k / Delta - 1|: %.2e" % worst_split)
+    print("pieces predicted silent with Delta_k != 0: %d" % len(loud_silent))
+    failures = []
+    if not worst_g <= TOL:
+        failures.append("exponent error %.2e > %.0e" % (worst_g, TOL))
+    if not worst_c <= TOL:
+        failures.append("constant error %.2e > %.0e" % (worst_c, TOL))
+    if not worst_split <= TOL:
+        failures.append("max_k Delta_k differs from Delta by %.2e > %.0e" % (worst_split, TOL))
+    for name, sub, piece in loud_silent:
+        failures.append("%s, %s, piece %s: predicted silent, Delta_k != 0" % (name, sub, piece))
+    if failures:
+        print("DISAGREEMENT:")
+        for f in failures:
+            print("  " + f)
+        return 1
+    print("all checks agree")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

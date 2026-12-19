@@ -1,0 +1,84 @@
+name: feasible-germ numeric evidence, other versions (optional)
+
+# The numeric workflow pins Python 3.12, sympy 1.14.0 and mpmath 1.3.0, so it
+# says nothing about other versions. This one runs the same four checks under
+# other Pythons and other sympy and mpmath versions. It runs by hand, and every
+# Monday once it is on the default branch (GitHub runs schedules only there).
+#
+# Pass or fail is the scripts' own exit status, as in the main workflow. The
+# last step also counts the lines of the second-order output that do not
+# appear word for word in the committed experiments/second_order_term_output.txt.
+# That count is information only: digits far below the 1e-30 checking
+# threshold may move between library versions without changing any result.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  versions:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "Python 3.12, pinned, no gmpy2 (as CI before)"
+            python: "3.12"
+            deps: "sympy==1.14.0 mpmath==1.3.0"
+            nodeps: ""
+          - label: "Python 3.13, pinned, gmpy2"
+            python: "3.13"
+            deps: "sympy==1.14.0 mpmath==1.3.0 gmpy2==2.3.2"
+            nodeps: ""
+          - label: "older sympy 1.13.3"
+            python: "3.12"
+            deps: "sympy==1.13.3 mpmath==1.3.0 gmpy2==2.3.2"
+            nodeps: ""
+          # sympy 1.14.0 declares mpmath < 1.4, so it goes in without its
+          # dependency check to try it with mpmath 1.4.1.
+          - label: "newer mpmath 1.4.1"
+            python: "3.13"
+            deps: "mpmath==1.4.1 gmpy2==2.3.2"
+            nodeps: "sympy==1.14.0"
+          - label: "latest releases, unpinned"
+            python: "3.13"
+            deps: "sympy mpmath gmpy2"
+            nodeps: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        env:
+          DEPS: ${{ matrix.deps }}
+          NODEPS: ${{ matrix.nodeps }}
+        run: |
+          python -m pip install $DEPS "pytest==9.2.0"
+          if [ -n "$NODEPS" ]; then python -m pip install --no-deps $NODEPS; fi
+          python -c 'import sys, sympy, mpmath; print("python", sys.version.split()[0], "| sympy", sympy.__version__, "| mpmath", mpmath.__version__, "on", mpmath.libmp.BACKEND)'
+      - name: Lemma T, branch counts
+        run: python experiments/feasible_side_polar_branches.py --quick
+      - name: Proposition A against direct maximization
+        run: python experiments/feasible_side_polar_numeric.py --quick
+      - name: Second-order term, branch series and the predicted term
+        run: python -m pytest -q -p no:cacheprovider tests/test_second_order_term.py
+      - name: Second-order term against direct maximization
+        shell: bash
+        run: python experiments/second_order_term.py --quick | tee "$RUNNER_TEMP/second_order_quick.txt"
+      - name: Second-order output against the committed reference (information only)
+        shell: bash
+        run: |
+          grep -v '^$' "$RUNNER_TEMP/second_order_quick.txt" | grep -v ' examples, ' \
+            | grep -vxF -f experiments/second_order_term_output.txt > "$RUNNER_TEMP/differ.txt" || true
+          echo "$(wc -l < "$RUNNER_TEMP/differ.txt") lines differ from experiments/second_order_term_output.txt"
+          cat "$RUNNER_TEMP/differ.txt"

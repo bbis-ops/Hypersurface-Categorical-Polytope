@@ -43,6 +43,7 @@ tests run. This script is numerical evidence: roots after the first slide are
 floating point, and agreement on seeded cases is not a proof. See section 4 of
 docs/RESEARCH_FEASIBLE_GERM_LAW.md.
 """
+import inspect
 import random
 import sys
 
@@ -50,6 +51,27 @@ import mpmath as mp
 import sympy as sp
 
 mp.mp.dps = 120
+
+# The coefficient lists here run from the highest power down. mpmath 1.4
+# deprecates that order unless asc= is given, and mpmath 1.3 has no asc=.
+# These two call whichever form the installed mpmath has; 1.4 itself only
+# reverses the list, so the arithmetic is the same either way.
+_HAS_ASC = "asc" in inspect.signature(mp.polyroots).parameters
+
+
+def polyroots_desc(coeffs, **kwargs):
+    """mp.polyroots of coefficients listed from the highest power down."""
+    if _HAS_ASC:
+        return mp.polyroots(list(coeffs)[::-1], asc=True, **kwargs)
+    return mp.polyroots(coeffs, **kwargs)
+
+
+def polyval_desc(coeffs, x):
+    """mp.polyval of coefficients listed from the highest power down."""
+    if _HAS_ASC:
+        return mp.polyval(list(coeffs)[::-1], x, asc=True)
+    return mp.polyval(coeffs, x)
+
 EPS = mp.mpf(10) ** -80
 c0, c1 = sp.symbols("c0 c1", real=True)
 Rat = sp.Rational
@@ -128,14 +150,14 @@ def real_roots(coeffs_by_deg):
     if hi == lo:
         return []
     try:
-        roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+        roots = polyroots_desc(poly, maxsteps=400, extraprec=600)
     except mp.mp.NoConvergence:
         # A k-fold root is accurate to only about 1/k of the working precision,
         # so the iteration stalls above its tolerance (seen with k = 4). Retry
         # with enough extra precision for a root of full multiplicity.
         deg = len(poly) - 1
-        roots = mp.polyroots(poly, maxsteps=100 * deg + 400,
-                             extraprec=600 + deg * mp.mp.prec)
+        roots = polyroots_desc(poly, maxsteps=100 * deg + 400,
+                               extraprec=600 + deg * mp.mp.prec)
     roots = list(roots)
     clusters = []
     for r in roots:
@@ -238,7 +260,7 @@ def _direct_delta(D, R, s):
 
     def inner(y):
         cs = [f(y, sv) for f in coeff_funcs]
-        val = lambda x: mp.polyval(cs, x)
+        val = lambda x: polyval_desc(cs, x)
         best = val(mp.mpf(0))
         dcs = [f(y, sv) for f in dcoeff_funcs]
         while dcs and dcs[0] == 0:
@@ -246,7 +268,7 @@ def _direct_delta(D, R, s):
         while dcs and dcs[-1] == 0:      # roots at c0 = 0 are covered by val(0)
             dcs = dcs[:-1]
         if len(dcs) > 1:
-            for r in mp.polyroots(dcs, maxsteps=2000, extraprec=400):
+            for r in polyroots_desc(dcs, maxsteps=2000, extraprec=400):
                 if abs(mp.im(r)) < mp.mpf(10) ** -40 * (1 + abs(r)) and mp.re(r) > 0:
                     best = max(best, val(mp.re(r)))
         return best

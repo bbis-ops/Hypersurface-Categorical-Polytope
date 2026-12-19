@@ -289,16 +289,16 @@ def direct_delta(D, R, s, ngrid=720):
 
         def inner(y):
             cs = [f(y, sv) for f in cf]
-            best = mp.polyval(cs, mp.mpf(0))
+            best = NR.polyval_desc(cs, mp.mpf(0))
             dcs = [f(y, sv) for f in dcf]
             while dcs and dcs[0] == 0:
                 dcs = dcs[1:]
             while dcs and dcs[-1] == 0:
                 dcs = dcs[:-1]
             if len(dcs) > 1:
-                for r in mp.polyroots(dcs, maxsteps=2000, extraprec=400):
+                for r in NR.polyroots_desc(dcs, maxsteps=2000, extraprec=400):
                     if abs(mp.im(r)) < mp.mpf(10) ** -40 * (1 + abs(r)) and mp.re(r) > 0:
-                        best = max(best, mp.polyval(cs, mp.re(r)))
+                        best = max(best, NR.polyval_desc(cs, mp.re(r)))
             return best
 
         best = inner(mp.mpf(0))

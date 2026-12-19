@@ -10,6 +10,10 @@ name: feasible-germ numeric evidence, other versions (optional)
 # appear word for word in the committed experiments/second_order_term_output.txt.
 # That count is information only: digits far below the 1e-30 checking
 # threshold may move between library versions without changing any result.
+#
+# The checks run with DeprecationWarning turned into an error, so a library
+# release that deprecates something the scripts use fails here, early, before
+# a later release removes it (mpmath 1.4 did this to polyroots and polyval).
 
 on:
   workflow_dispatch:
@@ -67,13 +71,19 @@ jobs:
           if [ -n "$NODEPS" ]; then python -m pip install --no-deps $NODEPS; fi
           python -c 'import sys, sympy, mpmath; print("python", sys.version.split()[0], "| sympy", sympy.__version__, "| mpmath", mpmath.__version__, "on", mpmath.libmp.BACKEND)'
       - name: Lemma T, branch counts
+        env:
+          PYTHONWARNINGS: error::DeprecationWarning
         run: python experiments/feasible_side_polar_branches.py --quick
       - name: Proposition A against direct maximization
+        env:
+          PYTHONWARNINGS: error::DeprecationWarning
         run: python experiments/feasible_side_polar_numeric.py --quick
       - name: Second-order term, branch series and the predicted term
-        run: python -m pytest -q -p no:cacheprovider tests/test_second_order_term.py
+        run: python -m pytest -q -p no:cacheprovider -W error::DeprecationWarning tests/test_second_order_term.py
       - name: Second-order term against direct maximization
         shell: bash
+        env:
+          PYTHONWARNINGS: error::DeprecationWarning
         run: python experiments/second_order_term.py --quick | tee "$RUNNER_TEMP/second_order_quick.txt"
       - name: Second-order output against the committed reference (information only)
         shell: bash

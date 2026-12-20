@@ -64,12 +64,12 @@ The full statement and proof are [Theorem 1](FORMAL_THEOREMS.md#theorem-1--verte
 Let $Q(\theta)=c^\top\theta-\tfrac12\theta^\top F\theta$, where $F\succ0$,
 and let $r_z=c-Fz$. With a proved $0\lt \mu\le\lambda_{\min}(F)$,
 
-$$
+```math
 \begin{aligned}
 Q(F^{-1}c)-Q(z)&=\frac12r_z^\top F^{-1}r_z\cr
 &\le\frac{\|r_z\|_2^2}{2\mu}.
 \end{aligned}
-$$
+```
 
 The identity follows by completing the square about $F^{-1}c$. The inequality
 uses the independently established spectral bound on $F$.
@@ -77,12 +77,12 @@ uses the independently established spectral bound on $F$.
 Writing $F=D+E$, with $D$ block diagonal, the independent solve $z_0=D^{-1}c$
 has
 
-$$
+```math
 Q(F^{-1}c)-Q(z_0)
 \le\frac{\rho^2}{2(1-\rho)}c^\top D^{-1}c,
 \qquad
 \rho=\|D^{-1/2}ED^{-1/2}\|_2\lt 1.
-$$
+```
 
 This bound accounts for curvature and objective scale. A sequential coordinate
 pass is a different point and uses its own residual. For a constrained
@@ -128,7 +128,7 @@ linear maximum.
 
 ## 4. Exact worked examples
 
-For $F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)$ and $c=(4,4)$,
+For $`F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)`$ and $c=(4,4)$,
 the joint maximizer is $(4/5,4/5)$.
 
 | Candidate or experiment | Exact result |

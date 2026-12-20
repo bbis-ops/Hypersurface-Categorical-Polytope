@@ -187,7 +187,7 @@ that a hidden positive channel exists. The backend retains candidate
 exponents as unlicensed calculations when available.
 
 Regression tests cover the exact identity and witness bounds, the incorrect
-exponent-$6$ candidate, cancellation, absorbable remainders, critical terms,
+exponent-$`6`$ candidate, cancellation, absorbable remainders, critical terms,
 and the backend's scope propagation. Run:
 
 ```bash

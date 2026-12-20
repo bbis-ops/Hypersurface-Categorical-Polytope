@@ -313,8 +313,8 @@ sweep interpolates them exactly, takes their real roots as coefficient walls
 samples in one chamber disagree, it bisects on the certified outcome and
 reports a bracket whose two ends are both certified. That finds walls no
 coefficient predicts. For $D_0=x^4+y^4$ and
-$G_t=-x^2+t\,xy-y^2$, every coefficient is constant for $t\gt0$, yet the
-outcome changes at $t=2$, where $-x^2+t\,xy-y^2$ first becomes positive inside
+$`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
+outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
 the cone. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
@@ -351,7 +351,7 @@ python -m gitcalculator map --preset signed-channel
     c1^5         weighted degree 5/6    a(t, u) = u
 ```
 
-In the signed channel, $G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5$ on the
+In the signed channel, $`G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5`$ on the
 square with $F = -(x_0^6+x_1^6)$. Where the cross term is positive, the V.22
 curved channel sets $\gamma = 3$ whatever $u$ is. Where it is negative, the
 face law gives $\gamma = 6$ for $u \gt 0$, and nothing at all for $u \lt 0$. The

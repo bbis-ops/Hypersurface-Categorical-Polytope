@@ -31,13 +31,13 @@ Three extensions suggested for the discovery system, with implementations and fo
 
 **Implementation** (`enriched_fisher.py`):
 
-$$
+```math
 \varepsilon_w = \frac{\|W \circ F_{\mathrm{off}}\|_F}{\|W \circ F_{\mathrm{diag}}\|_F},
 \qquad
 \text{colimit}_w(x_0,x_1) = \max(w_0 x_0, w_1 x_1),
 \qquad
 \text{limit}_w = \min(w_0 x_0, w_1 x_1).
-$$
+```
 
 **Formal sketch (Lemma H.2).** Asymmetric weights widen $\text{colimit}_w - \text{limit}_w$. Weighted $\varepsilon_w$ can cross $\varepsilon_0$ while unweighted $\varepsilon$ does not — certification is **enrichment-dependent**.
 

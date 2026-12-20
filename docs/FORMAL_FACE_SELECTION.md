@@ -191,8 +191,8 @@ is a separate zero-dimensional stratum and has centered gain zero.
 
 | Qualification | Definition from the combined local data |
 | :--- | :--- |
-| Active | $R|_{C_S}$ is not identically zero |
-| Initial degree and form | $q_S=\deg_w(R|_{C_S})$, $W_S=\mathrm{in}_w(R|_{C_S})$ |
+| Active | $R\vert _{C_S}$ is not identically zero |
+| Initial degree and form | $q_S=\deg_w(R\vert _{C_S})$, $W_S=\mathrm{in}_w(R\vert _{C_S})$ |
 | Positive | $W_S(z)\gt0$ for some $z\in\mathrm{relint}(C_S)$ |
 | Subcritical | $0\lt q_S\lt1$ |
 | **Admissible / qualified** | Active, positive, and subcritical |

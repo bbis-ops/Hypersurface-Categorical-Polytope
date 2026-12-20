@@ -108,9 +108,9 @@ one of these cases holds.
 2. **Power law.** There are a rational $q\in(0,1)$ and $B\gt0$ with
    $\rho(t)\sim Bt^q$ as $t\downarrow0$, and
 
-$$
+```math
 \boxed{\Delta(s)\sim(1-q)\,q^{q/(1-q)}\,(Bs)^{1/(1-q)}.}
-$$
+```
 
 The case, $q$, and $B$ depend only on $T_vP$, the $N$-jet of $F$ at $v$, and the
 $(N-1)$-jet of $G$ at $v$.
@@ -152,9 +152,9 @@ If $q\lt1$, the comparison gives $\rho(t)\sim Bt^q$, letting
 $\varepsilon\downarrow0$. Since $\rho(t)/t\to\infty$, the first case fails. For
 $b\gt0$,
 
-$$
+```math
 \max_{t\ge0}(sbt^q-t)=(1-q)\,q^{q/(1-q)}\,(bs)^{1/(1-q)},
-$$
+```
 
 attained at $t=(qbs)^{1/(1-q)}$, which tends to zero. The maximizers in
 Theorem 1 also tend to zero, so bounding $\rho$ between $(1\pm\delta)Bt^q$ and
@@ -172,7 +172,7 @@ function that is flat at $v$ changes no jet. As long as $v$ remains the unique
 maximizer, the leading law is unchanged. If the base itself is flat, the
 hypothesis fails. For $F=-e^{-1/x^2}$ and $G=x$ on $[0,1]$, the
 profile is $\rho(t)=(\log(1/t))^{-1/2}$ and
-$\Delta(s)\sim s\,(\log(1/s))^{-1/2}$, which is not a power law.
+$`\Delta(s)\sim s\,(\log(1/s))^{-1/2}`$, which is not a power law.
 
 The formula reproduces the sharp constants already proved in this repository:
 
@@ -251,10 +251,10 @@ $$
 Applied to $D\ge0$, this gives $D_w\ge0$ on the open orthant.
 
 **Lower bound.** Let $r(w)=q_{\mathrm{all}}\lt1$ and $R_w(\xi)\gt0$. The curve
-$c=t^w\xi$ is feasible for small $t$. Along it, $R\ge k_1t^{\mathrm{ord}_w(R)}$
-and $D\le k_2t^{\mathrm{ord}_w(D)}$ with positive constants. Hence
-$\rho(\tau)\ge k\tau^{q_{\mathrm{all}}}$ for small $\tau$ and some $k\gt0$. This
-excludes case 1 of Theorem 2 and forces $q\le q_{\mathrm{all}}$. Neither (N1)
+$c=t^w\xi$ is feasible for small $t$. Along it, $`R\ge k_1t^{\mathrm{ord}_w(R)}`$
+and $`D\le k_2t^{\mathrm{ord}_w(D)}`$ with positive constants. Hence
+$`\rho(\tau)\ge k\tau^{q_{\mathrm{all}}}`$ for small $`\tau`$ and some $`k\gt0`$. This
+excludes case 1 of Theorem 2 and forces $`q\le q_{\mathrm{all}}`$. Neither (N1)
 nor (N2) was used.
 
 **Upper bound.** Suppose case 2 holds with
@@ -288,9 +288,9 @@ R(c(\tau))&=\tau^{\mathrm{ord}_w(R)}\bigl(R_w(\xi)+O(\tau)\bigr).
 $$
 
 By (N1), $D_w(\xi)\gt0$. The inequality defining $A$ then forces
-$b\,\mathrm{ord}_w(R)\le a\,\mathrm{ord}_w(D)$, that is,
-$r(w)\le q\lt\min(q_{\mathrm{all}},1)$. By the definition of
-$q_{\mathrm{all}}$, $R_w\le0$ on the open orthant, so (N2) gives
+$`b\,\mathrm{ord}_w(R)\le a\,\mathrm{ord}_w(D)`$, that is,
+$`r(w)\le q\lt\min(q_{\mathrm{all}},1)`$. By the definition of
+$`q_{\mathrm{all}}`$, $R_w\le0$ on the open orthant, so (N2) gives
 $R_w(\xi)\lt0$. Then $R(c(\tau))\lt0$ for small $\tau$, contradicting
 $R\gt0$ on $A$.
 
@@ -321,11 +321,11 @@ If $u_j$ has a zero entry, then $\mathrm{ord}_{u_j}(D)=0$, because $D$ contains
 a pure power of that coordinate. Since $\mathrm{ord}_w(D)\gt0$, some $u_j$ lies
 in the open orthant, and
 
-$$
+```math
 r(w)=\frac{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(R)}
 {\sum_j\lambda_j\,\mathrm{ord}_{u_j}(D)}
 \ge\min_{u_j\in(0,\infty)^n}r(u_j).
-$$
+```
 
 For such a $u_j$, the lowest $w$-part of $R_{u_j}$ is $R_w$. If
 $R_w(\xi)\gt0$, then $R_{u_j}(t^w\xi)\gt0$ for small $t$, so $u_j$ also
@@ -346,10 +346,10 @@ fails it, yet has no zero in the open quadrant.
 **Nonnegative coefficients need no second condition.** If every coefficient of
 $R$ is nonnegative, every weight qualifies, (N2) is vacuous, and
 
-$$
+```math
 q_{\mathrm{all}}=\max\lbrace\lambda\gt0:
 \mathcal N(R)\subseteq\lambda\,\mathcal N(D)\rbrace.
-$$
+```
 
 For a diagonal base this is the least degree $\min_\alpha\sum_i\alpha_i/\beta_i$
 over the monomials of $R$, as in
@@ -444,9 +444,9 @@ of the germ **together with its feasible corner**.
 maps the orthant $[0,\infty)^n$ onto itself near $0$. After a permutation
 $\pi$ of the coordinates,
 
-$$
+```math
 \Psi_i(c)=c_{\pi(i)}\,u_i(c),\qquad u_i(0)\gt0.
-$$
+```
 
 For every nonzero $f$, the polyhedra $\mathcal N(f\circ\Psi)$ and $\mathcal N(f)$
 agree up to relabelling the axes, and corresponding face parts differ only by a

@@ -99,9 +99,9 @@ $$
 
 If $0\lt \mu\le\lambda_{\min}(F)$ is established independently, this gives
 
-$$
+```math
 \boxed{Q(\theta^\star)-Q(z)\le\frac{\|r_z\|_2^2}{2\mu}.}
-$$
+```
 
 **Proof.** Expanding $Q$ around $\theta^\star$ cancels the linear term because
 $F\theta^\star=c$. Also $r_z=-F(z-\theta^\star)$. Substitution gives both
@@ -117,25 +117,25 @@ must be evaluated for the same objective.
 
 Let $D$ be the block-diagonal part of $F$, let $E=F-D$, and put
 
-$$
+```math
 K=D^{-1/2}ED^{-1/2},\qquad
 \rho=\|K\|_2\lt 1,\qquad z_0=D^{-1}c.
-$$
+```
 
 Then
 
-$$
+```math
 \boxed{
 Q(\theta^\star)-Q(z_0)
 \le \frac{\rho^2}{2(1-\rho)}\,c^\top D^{-1}c.}
-$$
+```
 
 **Proof.** Write $v=D^{1/2}z_0$. Since $F=D^{1/2}(I+K)D^{1/2}$
 and $r_{z_0}=-D^{1/2}Kv$, Theorem 2 gives the exact gap
 $\tfrac12v^\top K(I+K)^{-1}Kv$. Every eigenvalue $t$ of the symmetric matrix
 $K$ belongs to $[-\rho,\rho]$, so
 $t^2/(1+t)\le\rho^2/(1-\rho)$. Finally
-$\|v\|^2=c^\top D^{-1}c$. ∎
+$`\|v\|^2=c^\top D^{-1}c`$. ∎
 
 This corollary is for the **independent block solve** $z_0$. The legacy
 `separable_block_optimization` routine instead makes sequential coordinate
@@ -145,24 +145,24 @@ updates; Theorem 2's residual bound applies to its actual returned point.
 
 Define leakage using the **entire** off-diagonal matrix:
 
-$$
+```math
 \varepsilon=\frac{\|E\|_F}{\|D\|_F},\qquad
 \eta=\varepsilon\|D\|_F=\|E\|_F,\qquad d=\lambda_{\min}(D).
-$$
+```
 
 If $\eta\lt d$, then $F\succeq(d-\eta)I$ and
 
-$$
+```math
 \boxed{
 Q(\theta^\star)-Q(z_0)
 \le
 \frac{\varepsilon^2\|D\|_F^2}{2(d-\varepsilon\|D\|_F)}
 \|z_0\|_2^2.}
-$$
+```
 
-Indeed $\|E\|_2\le\eta$, and $r_{z_0}=-Ez_0$, so Theorem 2 applies with
+Indeed $`\|E\|_2\le\eta`$, and $`r_{z_0}=-Ez_0`$, so Theorem 2 applies with
 $\mu=d-\eta$. For two symmetric blocks,
-$\|E\|_F=\sqrt2\|F_{AB}\|_F$; the two leakage conventions must not be mixed.
+$`\|E\|_F=\sqrt2\|F_{AB}\|_F`$; the two leakage conventions must not be mixed.
 
 These bounds have the correct scaling: replacing $(F,c)$ by $(aF,ac)$,
 $a\gt 0$, multiplies both the true gap and the bounds by $a$. A numerical
@@ -171,7 +171,7 @@ objective-error tolerance.
 
 ### Exact example
 
-Take $F=\begin{pmatrix}4&1\\1&4\end{pmatrix}$ and $c=(4,4)^\top$.
+Take $`F=\begin{pmatrix}4&1\\1&4\end{pmatrix}`$ and $c=(4,4)^\top$.
 Then $\theta^\star=(4/5,4/5)$ and $\lambda_{\min}(F)=3$.
 
 | Candidate | Exact gap | Valid upper bound |
@@ -185,9 +185,9 @@ Let $Q,F,\mu$ satisfy Theorem 2's hypotheses. If $C=Q+R$ is continuous on
 a nonempty compact feasible set $P$ and a **uniform** remainder bound
 $\sup_P R-\inf_P R\le\omega$ has been proved, then for feasible $z$,
 
-$$
+```math
 \max_P C-C(z)\le\frac{\|c-Fz\|_2^2}{2\mu}+\omega.
-$$
+```
 
 This follows by bounding $Q(x)-Q(z)$ by the unconstrained quadratic gap and
 $R(x)-R(z)$ by $\omega$. A finite-difference Hessian at one point does not
@@ -214,7 +214,7 @@ $\max_P C\le U$ gives the right one. ∎
 Under Theorem 1, a valid choice is
 $U=\max_{v\in\mathrm{ext}(H)}C(v)$, obtained by full vertex enumeration.
 For the quadratic model, Theorem 2 supplies
-$U=Q(p)+\|c-Fp\|_2^2/(2\mu)$. The certificate and the candidate score must
+$`U=Q(p)+\|c-Fp\|_2^2/(2\mu)`$. The certificate and the candidate score must
 refer to the same objective and feasible set.
 
 ### Corollary 3.1 — Marginal pruning with controlled interaction

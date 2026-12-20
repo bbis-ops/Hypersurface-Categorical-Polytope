@@ -215,3 +215,7 @@ rescaled profile lies on the $x$ axis. Reports of released and binding
 constraints based solely on minimal winning faces describe candidate
 leading channels; identifying the optimizer's exact support requires the
 reduced maximization and possibly subleading analysis.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

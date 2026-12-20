@@ -77,3 +77,7 @@ displayed proofs and hypotheses.
 The visual check used a local Markdown/KaTeX/Mermaid preview. It was not a
 live GitHub rendering check. The four SVG covers also passed XML and
 accessibility-metadata checks.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

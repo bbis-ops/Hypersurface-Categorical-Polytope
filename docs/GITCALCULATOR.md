@@ -663,8 +663,33 @@ the direct value. It runs the backend's term classes against direct
 maximization: an inactive, critical or subleading term alone gives no response,
 and all of $G$ has the exponent of its dominant terms. It also runs every cell
 of two phase maps: quadratic-form at $16 \times 16$ and signed-channel at
-$8 \times 8$ in CI. It needs sympy and mpmath, so it runs in its own workflow,
-`face-selection end to end`, in three parallel jobs.
+$8 \times 8$ in CI.
+
+It then follows the README's hierarchy layer by layer.
+
+| Layer | What is checked |
+| :--- | :--- |
+| Localization | At the smallest $s$ the maximizer is not pinned by a constraint inactive at $v$, no point of $P$ away from $v$ gains more, and the maximizer moves toward $v$. `tied-maximizers` is the control: its second maximizer must show. |
+| Selection | Where the ambient-axis exponent differs from the feasible one, the direct maximum contradicts it. |
+| Leading channel | $\Delta$ restricted to the union of the minimal winning faces equals $\Delta$ at leading order. |
+| Phase fans | Every wall of five exact one-parameter fans, each chamber's midpoint, points $1/64$ from each wall (judged at $s = 10^{-8}$ to $10^{-12}$), and a qualification wall the fan does not list. |
+| Families | Sixteen seeded random triangles with $F$ and $G$ written in ambient coordinates, put through every check above. |
+
+It needs sympy and mpmath, so it runs in its own workflow,
+`face-selection end to end`, as five parallel jobs.
+
+Two findings about finite scale came out of it. Near a wall the asymptotic
+regime starts later: $1/64$ from the signed channel's wall the slope is
+$3.06$ between $s = 10^{-6}$ and $10^{-8}$, and $3.0006$ between $10^{-10}$
+and $10^{-12}$. On two of the sixteen triangles, the calculator answers
+"contradicted, please report this input". There the base is very flat along
+one edge (in edge coordinates $D = c_0^2/9 + c_1^6/23328$), so at
+$s = 10^{-3}$, the smallest scale of the standard budget, the maximizer has
+run to the far end of that edge and $\Delta(s)$ grows like $s$. Below about
+$s = 10^{-5}$ the maximizer moves back toward $v$ like $s^{1/5}$, and
+$\Delta(s)$ follows the predicted $C s^{6/5}$ to within 1% at $10^{-8}$.
+The answer $\gamma = 6/5$ stands; the verdict mistakes a finite-scale effect
+for a contradiction.
 
 The term classes are assigned term by term, and the backend says that the full
 sum stays authoritative. The check shows why. On the tilted simplex with

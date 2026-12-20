@@ -494,11 +494,11 @@ For example, for $Q(\theta)=c^\top\theta-\tfrac12\theta^\top F\theta$ with
 $F=F^\top\succ0$, let $r_z=c-Fz$. If
 $0\lt\mu\le\lambda_{\min}(F)$ is independently established, then
 
-$$
+```math
 Q(F^{-1}c)-Q(z)
 =\frac12r_z^\top F^{-1}r_z
 \le\frac{\|r_z\|_2^2}{2\mu}.
-$$
+```
 
 The historical $\Phi(\varepsilon)$ in
 [`formal_bounds.py`](categorical_polytope/formal_bounds.py) is retained for
@@ -628,7 +628,10 @@ python experiments/ghmath.py README.md docs categorical_polytope experiments
 ```
 
 [`ghmath.py`](experiments/ghmath.py) checks delimiters, unsupported macros,
-escaping, and indented display blocks. It is also the reproduction suite's
+escaping, and indented display blocks, and the Markdown around each formula:
+underscores that pair up as emphasis, backslashes Markdown drops, a `$` next
+to a quote or dash, a one-line `$$...$$` inside a paragraph and a bare `|` in a
+table row. CI runs it on every push. It is also the reproduction suite's
 `docs-rendering` case. Passing it does not prove the mathematics or replace
 visual inspection. [Rendering limits →](docs/RUNBOOK.md#document-rendering)
 

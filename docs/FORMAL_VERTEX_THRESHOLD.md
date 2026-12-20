@@ -745,7 +745,7 @@ $$\boxed{s^{\ast}=0}.$$
 The vertex is the optimizer only at $s=0$. Every positive interaction strength
 moves the optimizer into the interior of the $(\lambda,\sigma)$ face.
 
-The small-$s$ behavior is
+The small-$`s`$ behavior is
 
 $$\boxed{\delta(s)=\frac38s+O(s^2)}$$
 

@@ -89,16 +89,11 @@ $F+sG$ lie in $U$ for sufficiently small positive $s$.
 
 If $P\setminus U$ is empty there is nothing to prove. Otherwise define
 
-$$
-\eta=F(v)-\max_{P\setminus U}F\gt0,\qquad
-K=\max_PG-\min_PG\ge0.
-$$
+$`\displaystyle \eta=F(v)-\max_{P\setminus U}F\gt0,\qquad K=\max_PG-\min_PG\ge0.`$
 
 For $x\in P\setminus U$,
 
-$$
-F(x)+sG(x)-F(v)-sG(v)\le-\eta+sK.
-$$
+$`\displaystyle F(x)+sG(x)-F(v)-sG(v)\le-\eta+sK.`$
 
 If $K\gt0$, take $0\lt s\lt\eta/K$. If $K=0$, the right side is
 $-\eta$ for every $s$. In either case the value at $v$ excludes all
@@ -229,9 +224,7 @@ surviving monomials all have degree at least one.
 The compact closed section $D_0(z)=1$ and Hypothesis 2 imply
 $D(c)\ge aD_0(c)$ near zero for some $a\gt0$. Consequently
 
-$$
--D(c)+sR(c)\le(-a+sK)D_0(c)\le0
-$$
+$`\displaystyle -D(c)+sR(c)\le(-a+sK)D_0(c)\le0`$
 
 when $sK\lt a$. A finite sum of monomials of degrees at least one satisfies
 the required bound by normalizing on the same section and taking
@@ -312,9 +305,7 @@ $$
 
 Set $t=D_0(c)$. Hypotheses 2 and 5 give
 
-$$
--D(c)+sR(c)\le-at+sKt^{q_\ast}
-$$
+$`\displaystyle -D(c)+sR(c)\le-at+sKt^{q_\ast}`$
 
 for some $a\gt0$. Its maximum for $t\ge0$ is a finite constant times
 $s^{1/(1-q_\ast)}$. A positive witness on a minimizing qualified face

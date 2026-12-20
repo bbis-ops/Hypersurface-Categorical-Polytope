@@ -32,7 +32,7 @@ import re
 import sys
 import unicodedata
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 ERROR = "error"   # known to render wrongly on GitHub
 WARN = "warn"     # context-dependent; a human should look
@@ -264,6 +264,31 @@ DOC_RULES = [
     ),
 ]
 
+
+DOC_RULES.append(Rule(
+    "unpaired-backtick", ERROR, "ORIGINAL_NOTE_REVIEW.md, 20 Dec 2026",
+    "A backtick outside any code span, as in $(1,3/4)` typed for "
+    "$(1,3/4)$, leaves its dollar unclosed. GitHub then pairs that dollar "
+    "with the next one, often on another line, and prints the text between "
+    "as a formula and the formula after it as raw TeX. Find the typo and "
+    "fix it by hand.",
+    lambda text: _unpaired_backticks(text),
+    None,
+))
+_UNPAIRED = re.compile(r"(?<![`$])`(?![`$])")
+
+
+def _unpaired_backticks(text):
+    """Lone backticks outside code that follow an unclosed $ on their line."""
+    hits = []
+    for ln in _outside_code(text).split("\n"):
+        for m in _UNPAIRED.finditer(ln):
+            dollars = len(re.findall(r"(?<![\\$])\$(?!\$)", ln[:m.start()]))
+            if dollars % 2:
+                hits.append(ln[max(0, m.start() - 12):m.end()].strip())
+    return hits
+# Doc rules that no --fix repairs: a human has to read the sentence.
+MANUAL_DOC_RULES = {"unpaired-backtick"}
 
 _FENCE_LINE = re.compile(r"^[ \t]*(```+|~~~+)")
 _INDENTED_DD = re.compile(r"^[ \t]+\$\$[ \t]*$", re.M)
@@ -671,6 +696,8 @@ MARKDOWN_RULES = [
 # fixed page was read back from GitHub.
 
 _BAD_BEFORE = frozenset('"\u2013\u2014-')
+_DETAILS_OPEN = re.compile(r"<details[\s>]", re.I)
+_DETAILS_CLOSE = re.compile(r"</details\s*>", re.I)
 _ONELINE_DD = re.compile(r"^\$\$[^\n]+\$\$[ \t]*$", re.M)
 
 
@@ -723,9 +750,28 @@ def _oneline_displays(text):
     return out
 
 
+def _details_lines(text):
+    """Line numbers (0-based) that lie inside an HTML <details> block,
+    outside code. GitHub renders $...$ there but not $$ blocks or ```math
+    fences (19-20 December 2026, checked on github.com)."""
+    lines = _outside_code(text).split("\n")
+    inside, depth = set(), 0
+    for i, ln in enumerate(lines):
+        if depth > 0:
+            inside.add(i)
+        depth += len(_DETAILS_OPEN.findall(ln)) - len(_DETAILS_CLOSE.findall(ln))
+        depth = max(depth, 0)
+    return inside
+
+
+def _texlike(body):
+    return any(c in body for c in "\\^_{")
+
+
 def context_findings(text):
     """{math body start: [(rule id, hits)]} for the context rules."""
     out = {}
+    details = _details_lines(text)
     rows = _table_rows(text)
     starts = [0]
     for ln in text.split("\n"):
@@ -746,6 +792,11 @@ def context_findings(text):
                 found.append(("pipe-in-table-math", ["| in a table cell"]))
         if kind == "display" and (a - 2) in oneline:
             found.append(("oneline-display-math", ["one-line $$ inside a paragraph"]))
+        if kind in ("display", "fence") and lineof(a) in details:
+            found.append(("display-math-in-details", ["display math in <details>"]))
+        if (kind == "inline" and body.strip() and not _backticked(text, a, b)
+                and body[:1].isspace() != body[-1:].isspace() and _texlike(body)):
+            found.append(("inline-math-space", ["space inside $ ... $"]))
         if found:
             out[a] = found
     return out
@@ -772,6 +823,23 @@ CONTEXT_RULES = [
         "is not a display block on GitHub; it prints as text. Put $$, the "
         "formula and $$ on their own lines, with blank lines around them.",
         _context_detect("oneline-display-math"),
+        _BY_FIX_MARKDOWN,
+    ),
+    Rule(
+        "display-math-in-details", ERROR, "README.md, 20 Dec 2026",
+        "Inside an HTML <details> fold-out, GitHub renders $...$ but not a "
+        "$$ block, which prints as raw TeX, nor a ```math fence, which "
+        "prints as a code block. Write the display as a paragraph of its "
+        "own holding $`\\displaystyle ...`$.",
+        _context_detect("display-math-in-details"),
+        _BY_FIX_MARKDOWN,
+    ),
+    Rule(
+        "inline-math-space", ERROR, "PAPER_OUTLINE.md, 20 Dec 2026",
+        "An inline formula with a space just inside one dollar, as in "
+        "$\\gt $, is not math to GitHub: it prints as text. Remove the "
+        "space.",
+        _context_detect("inline-math-space"),
         _BY_FIX_MARKDOWN,
     ),
     Rule(
@@ -822,6 +890,30 @@ def fix_markdown(text, enabled=None):
                 else:
                     out.append(ln)
             text = "\n".join(out)
+        ctx = context_findings(text)
+        edits = []
+        for a, b, kind in _math_spans(text):
+            rids = {r for r, _ in ctx.get(a, ()) if on(r)}
+            body = text[a:b]
+            if "inline-math-space" in rids:
+                edits.append((a, b, body.strip()))
+            elif "display-math-in-details" in rids and "`" not in body:
+                if kind == "display":
+                    ls = text.rfind("\n", 0, a - 2) + 1
+                    le = text.find("\n", b + 2)
+                    le = len(text) if le == -1 else le
+                    alone = (text[ls:a - 2].strip() == ""
+                             and text[b + 2:le].strip() == "")
+                else:  # fence: body runs from after the opening line to the closing line
+                    ls = text.rfind("\n", 0, a - 1) + 1
+                    le = text.find("\n", b)
+                    le = len(text) if le == -1 else le
+                    alone = True
+                if alone:
+                    one = " ".join(body.split())
+                    edits.append((ls, le, "$`\\displaystyle " + one + "`$"))
+        for a, b, new in sorted(edits, reverse=True):
+            text = text[:a] + new + text[b:]
         found = {}
         for a, f in list(markdown_findings(text).items()) + list(context_findings(text).items()):
             found.setdefault(a, []).extend(r for r, _ in f if on(r))
@@ -859,13 +951,18 @@ def check_text(text, enabled=None):
         hits = rule.detect(text)
         if not hits:
             continue
-        probe = _DELIMS if rule.id == "latex-delimiters" else _INDENTED_DD
+        probe, note = {
+            "latex-delimiters": (_DELIMS, "%d LaTeX delimiter(s); GitHub needs $$ and $"),
+            "indented-display-math": (_INDENTED_DD, "%d indented $$ delimiter line(s); must be flush left"),
+            "unpaired-backtick": (_UNPAIRED, "%d backtick(s) outside any code span; fix by hand"),
+        }[rule.id]
         first = probe.search(masked)
-        note = ("%d LaTeX delimiter(s); GitHub needs $$ and $"
-                if rule.id == "latex-delimiters"
-                else "%d indented $$ delimiter line(s); must be flush left")
+        line = text.count("\n", 0, first.start()) + 1 if first else 1
+        if rule.id == "unpaired-backtick":
+            line = next(i + 1 for i, ln in enumerate(text.split("\n"))
+                        if _unpaired_backticks(ln))
         findings.append({
-            "line": text.count("\n", 0, first.start()) + 1 if first else 1,
+            "line": line,
             "rule": rule.id,
             "severity": rule.severity,
             "since": rule.since,

@@ -36,24 +36,24 @@ $F,G$, and $q=q_\Gamma\lt1$. Let $\beta^\ast$ be the **winning half-branch** of
 $\Gamma\cap\lbrace R\gt0\rbrace$ (defined in section 3; when the constant $B$ is
 attained on a single branch, it is that branch). Along $\beta^\ast$ put
 
-$$
+```math
 \Phi=\frac{R}{D^{\,q}},\qquad
 \Phi=B\bigl(1+c\,D^{\varepsilon}+o(D^{\varepsilon})\bigr)\quad(D\downarrow0),
-$$
+```
 
 so $\varepsilon\gt0$ is the first exponent at which $R/D^q$, written as a series
 in $D$ along the branch, stops being constant, and $c\ne0$ is its coefficient.
 Then
 
-$$
+```math
 \boxed{\;
 \Delta(s)=\Delta_0(s)\Bigl[\,1+\frac{c}{1-q}\,(qBs)^{\varepsilon/(1-q)}
 +O\bigl(s^{(\varepsilon+1/L)/(1-q)}\bigr)\Bigr],\qquad
 \Delta_0(s)=(1-q)\,q^{q/(1-q)}\,(Bs)^{1/(1-q)},\;}
-$$
+```
 
-where $L=\mathrm{ord}_\tau D$ in a uniformizing parameter $\tau$ of the branch,
-so $\varepsilon\in\frac1L\mathbb Z_{\gt0}$. In words: **the second term has
+where $`L=\mathrm{ord}_\tau D`$ in a uniformizing parameter $`\tau`$ of the branch,
+so $`\varepsilon\in\frac1L\mathbb Z_{\gt0}`$. In words: **the second term has
 relative size $s^{\theta}$ with $\theta=\varepsilon/(1-q)$, and its coefficient
 is $c/(1-q)$ times $(qB)^{\theta}$.** If $\Phi$ is constant on $\beta^\ast$ there
 is no second term at all: $\Delta(s)=\Delta_0(s)$ exactly for small $s$.
@@ -63,16 +63,16 @@ Three further facts.
 - **No logarithms.** For analytic data $\Delta(s)$ is a convergent Puiseux
   series in $s$ (for $n=2$ given Proposition A; for $n\ge3$ by the
   one-variable fact of section 3); the full expansion is
-  $\Delta(s)=\frac{1}{q}(qBs)^{1/(1-q)}\,g\bigl((qBs)^{1/(L(1-q))}\bigr)$ with
+  $`\Delta(s)=\frac{1}{q}(qBs)^{1/(1-q)}\,g\bigl((qBs)^{1/(L(1-q))}\bigr)`$ with
   $g$ analytic at $0$ and $g(0)=1-q$.
 - **The next order, explicitly.** If $\rho(t)=Bt^q\bigl(1+\sum_{k\ge\kappa}r_kt^{k/L}\bigr)$
   with $r_\kappa=c$, $\varepsilon=\kappa/L$, and $\eta_k=(qBs)^{k/(L(1-q))}$, then
 
-$$
+```math
 \frac{\Delta(s)}{\Delta_0(s)}=1+\sum_{\kappa\le k\lt2\kappa}\frac{r_k}{1-q}\,\eta_k
 +\Bigl[\frac{r_{2\kappa}}{1-q}+\frac{c^2(q+\varepsilon)^2}{2q(1-q)^2}\Bigr]\eta_{2\kappa}
 +O(\eta_{2\kappa+1}).
-$$
+```
 
   Every term of $\rho$ below twice the first correction passes to $\Delta$
   linearly, with the factor $1/(1-q)$; the first nonlinear effect is the
@@ -94,22 +94,22 @@ $c(\tau)$, $\tau\in[0,\tau_1)$, with $R\sim a\tau^\alpha$, $D\sim b\tau^\delta$,
 $a,b\gt0$, and put $q_\beta=\alpha/\delta$. For small $t$ let
 $\rho_\beta(t)=\max\lbrace R(c):c\in\beta,\ D(c)\le t\rbrace$. Then, exactly,
 
-$$
+```math
 \rho_\beta(t)=t^{q_\beta}\,\Phi_\beta\bigl(\tau_\beta(t)\bigr),\qquad
 \Phi_\beta=R/D^{q_\beta}\text{ along }\beta,
-$$
+```
 
 where $\tau_\beta(t)$ is the inverse of $\tau\mapsto D(c(\tau))$. Consequently
 $\rho_\beta(t)=t^{q_\beta}\psi_\beta(t^{1/\delta})$ with $\psi_\beta$ a
-convergent power series, $\psi_\beta(0)=a\,b^{-q_\beta}$.
+convergent power series, $`\psi_\beta(0)=a\,b^{-q_\beta}`$.
 
 *Proof.* $D\circ c$ and $R\circ c$ are analytic in $\tau$, positive for small
 $\tau\gt0$ and increasing there, so $\lbrace D\le t\rbrace\cap\beta$ is the
 initial segment $[0,\tau_\beta(t)]$ and the largest $R$ on it is at the
-endpoint. At the endpoint $D=t$, so $R=\Phi_\beta\,D^{q_\beta}=\Phi_\beta\,t^{q_\beta}$.
-$\Phi_\beta(\tau)=ab^{-q_\beta}\,(R/a\tau^\alpha)(D/b\tau^\delta)^{-q_\beta}$ is
-analytic in $\tau$. And $w=(D/b)^{1/\delta}=\tau\,h(\tau)$ with $h$ analytic,
-$h(0)=1$, so $\tau=w\,k(w)$ with $k$ analytic, and $w=(t/b)^{1/\delta}$. $\square$
+endpoint. At the endpoint $D=t$, so $`R=\Phi_\beta\,D^{q_\beta}=\Phi_\beta\,t^{q_\beta}`$.
+$`\Phi_\beta(\tau)=ab^{-q_\beta}\,(R/a\tau^\alpha)(D/b\tau^\delta)^{-q_\beta}`$ is
+analytic in $\tau$. And $`w=(D/b)^{1/\delta}=\tau\,h(\tau)`$ with $h$ analytic,
+$h(0)=1$, so $`\tau=w\,k(w)`$ with $k$ analytic, and $w=(t/b)^{1/\delta}$. $\square$
 
 <a id="lemma-2"></a>
 
@@ -139,10 +139,10 @@ suppose $\rho(t)=Bt^q\psi(t^{1/L})$ for $0\lt t\lt t_1$ with $\psi$ analytic
 at $0$, $\psi(0)=1$. Put $t_0=(qBs)^{1/(1-q)}$ and $\sigma=t_0^{1/L}$. Then for
 small $s$
 
-$$
+```math
 \Delta(s)=t_0\,G(\sigma),\qquad
 G(\sigma)=\max_{u}\Bigl(\frac{u^q\psi(\sigma u^{1/L})}{q}-u\Bigr),
-$$
+```
 
 $G$ is analytic at $0$, $G(0)=(1-q)/q$, and the expansion of section 1 holds.
 
@@ -169,7 +169,7 @@ $\square$
 
 **Exactness.** If $\psi\equiv1$ then $G$ is constant and $\Delta=\Delta_0$ for
 small $s$. Conversely, $\rho$ is concave near $0$ (its second derivative is
-$Bq(q-1)t^{q-2}(1+o(1))$), and the Legendre transform determines a concave
+$`Bq(q-1)t^{q-2}(1+o(1))`$), and the Legendre transform determines a concave
 function, so $\Delta=\Delta_0$ near $0$ forces $\rho=Bt^q$ near $0$.
 
 **Proof of section 1.** Lemmas 1 and 2 give $\rho=\rho_{\beta^\ast}$, of the
@@ -200,9 +200,9 @@ $D=(c_1-c_0)^2(c_1-2c_0)^2+c_0^4$ and $R=c_0+\mu c_1^2$, the two valleys
 $c_1\approx c_0$ and $c_1\approx2c_0$ tie at $(q,B)=(1/4,1)$, their
 corrections are $\mu$ and $4\mu$ at $\varepsilon=1/4$, and
 
-$$
+```math
 \Delta(s)=3(s/4)^{4/3}\Bigl[1+\tfrac43\max(\mu,4\mu)\,(s/4)^{1/3}+\dots\Bigr].
-$$
+```
 
 **Logarithms.** None occur for analytic data. For $n=2$ this is Lemmas 1–3:
 $\rho$ is a Puiseux series, and $\Delta=t_0G(\sigma)$ with $G$ analytic. For
@@ -251,7 +251,7 @@ $$
 \rho\bigl(t(1+Kt^{\theta_D})\bigr)+Kt^{q+\theta_R},
 $$
 
-hence $\rho'=\rho\,(1+O(t^{\min(\theta_D,\theta_R)}))$. When both exceed
+hence $`\rho'=\rho\,(1+O(t^{\min(\theta_D,\theta_R)}))`$. When both exceed
 $\varepsilon$, $\rho$ and $\rho'$ share $B$, $\varepsilon$ and $c$, and so do
 the two $\Delta$'s. The argument is symmetric, so the test can be run on the
 truncated data: if the truncation's $\varepsilon'$ is below
@@ -266,7 +266,7 @@ a power series in $T$ with $u(0)=0$, by the implicit function theorem, and its
 coefficients follow one per step from $P(T,u(T))=0$. Substituting gives $D$
 and $R$ as power series in $T$. Then form $\Phi=R/D^q$, invert
 $w=(D/b)^{1/\delta}=T(1+\dots)$, and read $\Phi=B(1+\lambda w^\kappa+\dots)$.
-So $\varepsilon=\kappa/\delta$ and $c=\lambda\,b^{-\kappa/\delta}$. On an axis
+So $\varepsilon=\kappa/\delta$ and $`c=\lambda\,b^{-\kappa/\delta}`$. On an axis
 the parameter is the coordinate itself. On an exact component $u=0$ the series
 is the restriction. `experiments/second_order_term.py` does exactly this, in 120-digit
 floating point after the first slide, so like `feasible_side_polar_numeric.py` it tests the
@@ -281,7 +281,7 @@ Hand checks:
 | Box: $(c_0+c_1)^2+c_0^4$, $R=c_0$ | axis $c_1=0$ | $(1+c_0^2)^{-1/2}=1-\tfrac12D+\dots$ | $\tfrac12,\ 1,\ -\tfrac12$ | $-\tfrac14s^2$ |
 | $c_0^4+c_1^2$, $R=c_0+c_0^2$ | axis | $1+c_0=1+D^{1/4}$ | $\tfrac14,\ \tfrac14,\ 1$ | $+\tfrac43(s/4)^{1/3}$ |
 | $c_0^4+c_0^5+c_1^2$, $R=c_0$ | axis | $(1+c_0)^{-1/4}$ | $\tfrac14,\ \tfrac14,\ -\tfrac14$ | $-\tfrac13(s/4)^{1/3}$ |
-| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | branch $c_0\approx\sqrt{3/2}\,c_1^{3}$ | numerical | $\tfrac56,\ \tfrac16,\ -1.0513$ | $-3s$ |
+| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | branch $`c_0\approx\sqrt{3/2}\,c_1^{3}`$ | numerical | $\tfrac56,\ \tfrac16,\ -1.0513$ | $-3s$ |
 
 The last row agrees with the closed form $\Delta=s^6/\bigl(432(1+s)^3\bigr)$
 recorded in the feasible-germ note's section 5 and in
@@ -331,7 +331,7 @@ maximization, so only the larger $s$ test it.
 On the 30 seeded random pairs of `feasible_side_polar_numeric.py` (same
 generator and seed),
 the 24 power laws all agree: the measured ratio at $s=10^{-10}$ matches $K$ to
-the expected next-order error (worst $0.12\%$, random 22, $\theta=2/3$, and
+the expected next-order error (worst $`0.12\%`$, random 22, $\theta=2/3$, and
 shrinking by about $4.6\times$ per factor $100$ in $s$), and the series
 prediction of $\Delta$ matches to $10^{-39}$. Two of the 24 have
 $\Phi\equiv B$ on the winner and show $\Delta=\Delta_0$ to $10^{-90}$. The six
@@ -341,7 +341,7 @@ zero responses were not re-run. Full table: `experiments/second_order_term_rando
 run reports $\Delta/\text{pred}=1.00319$ and a measured exponent $4.0025$ for
 "fastest $t=1$" at $s=10^{-10}$, and $\Delta/\text{pred}=1.00078$ for random 11. Those are the second
 terms: $6.868\cdot10^{-10/3}=0.00319$ and $1.680\cdot10^{-10/3}=0.00078$. In the
-fastest example the correction is still $7\%$ at $s=10^{-6}$, because
+fastest example the correction is still $`7\%`$ at $s=10^{-6}$, because
 $\varepsilon=1/12$ is small; that is why its exponent converges slowly.
 
 **A caution about `feasible_side_polar_numeric.direct_delta`.** It refines only the best point
@@ -359,7 +359,7 @@ here.
 | :--- | :--- |
 | Lemma 3: two-term and three-term expansion of $\Delta$ from those of $\rho$, any $n$ | Proved |
 | Exactness: $\Delta=\Delta_0$ near $0$ iff $\rho=Bt^q$ near $0$ | Proved |
-| Lemma 1: $\rho_\beta=t^{q}\,\Phi_\beta(\tau_\beta(t))$ on a branch | Proved |
+| Lemma 1: $`\rho_\beta=t^{q}\,\Phi_\beta(\tau_\beta(t))`$ on a branch | Proved |
 | Lemma 2 and the box of section 1 ($n=2$): the second term comes from one branch, the lexicographic winner | Proved given Proposition A parts 1 and 3, which are themselves a proof sketch |
 | No logarithms, $n=2$ | Proved given Proposition A parts 1 and 3 |
 | No logarithms and the two-term formula in terms of $\rho$, any $n$ | Proved; the one-variable fact it uses (convergent Puiseux series with one denominator) is derived in section 3 from [BM] and [DM], checked in the sources |

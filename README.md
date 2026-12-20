@@ -4,6 +4,10 @@
 
 **The portable principle** · Localize. Qualify. Scale.
 
+| 01 · The principle | 02 · The evidence | 03 · The origins | 04 · The code |
+| :--- | :--- | :--- | :--- |
+| [Main theorem](#main-theorem) · [why it is portable](#from-an-orthant-law-to-a-polyhedral-law) | [Web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) · [reproduce a result](#quick-start) | [Earlier categorical theory](#earlier-categorical-and-optimization-theory-encoded) | [Code map](#layout) · [backend contract](docs/FACE_SELECTION_BACKEND.md) |
+
 This repository's central result is a **portable face-selection law for
 singular asymptotics at a simple polyhedral vertex**. It turns feasible
 geometry, weighted polynomial order, and active constraints into a finite
@@ -31,7 +35,7 @@ statements to executable calculations and their evidence.
 The categorical-polytope lecture is the project's historical origin.
 The Newton–tropical selection principle is its mathematical center.
 
-[**Read the theorem ↓**](#main-theorem) · [Why it is portable](#from-an-orthant-law-to-a-polyhedral-law) · [Calculate with it](#the-gitcalculator) · [Reproduce a result](#quick-start) · [Repository guide](#navigate-the-repository) · [Earlier theory](#earlier-categorical-and-optimization-theory-encoded)
+[**Read the theorem ↓**](#main-theorem) · [Find your way around](#navigate-the-repository) · [All documents](docs/README.md) · [Calculate with it](#the-gitcalculator) · [Research notes](#research-notes) · [Reproduce a result](#quick-start)
 
 ---
 
@@ -91,6 +95,26 @@ candidate **leading channels**; exact optimizer support and sharp
 coefficients require the corresponding reduced analysis.
 
 [Full theorem and proof →](docs/FORMAL_FACE_SELECTION.md) · [Sharp orthant constants →](docs/FORMAL_NEWTON_TROPICAL.md)
+
+## Navigate the repository
+
+| If you want to… | Start with | Then follow |
+| :--- | :--- | :--- |
+| Understand the central theorem | [Polyhedral face selection](docs/FORMAL_FACE_SELECTION.md) | [The orthant law it extends · V.15–V.16](docs/FORMAL_NEWTON_TROPICAL.md) → [Qualification · V.18](docs/FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md) |
+| See every note and its standing | [Document index](docs/README.md) | [How the notes depend on each other](docs/README.md#how-the-notes-depend-on-each-other) |
+| Calculate, certify, and challenge one input | [Web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) | [gitcalculator guide](docs/GITCALCULATOR.md), `python -m gitcalculator calc`, and history replay |
+| Reproduce a claimed result | [Runbook](docs/RUNBOOK.md) | Saved requests, expected outcomes, and preserved evidence |
+| Integrate the backend | [Python and JSON contract](docs/FACE_SELECTION_BACKEND.md) | [Backend implementation](categorical_polytope/adjudication/polyhedra/backend.py) |
+| Follow the research beyond the theorem | [Research notes](#research-notes) | [Feasible-germ law](docs/RESEARCH_FEASIBLE_GERM_LAW.md) and the [notes in review](docs/README.md#the-feasible-germ-line-in-review) |
+| Understand a refusal or curved channel | [Mathematical audit](docs/MATHEMATICAL_AUDIT.md) | [V.22 reduction](docs/FORMAL_CURVED_REDUCTION.md) → [Finite-scale accuracy](docs/CURVED_FINITE_SCALE.md) |
+| Trace the original categorical project | [Corrected short note](docs/SHORT_NOTE.md) | [Master overview](categorical_polytope/Overview.md) → [Corrected proofs](docs/FORMAL_THEOREMS.md) |
+| Inspect empirical and generated evidence | [Verification corpus](docs/VERIFICATION_CERTIFICATE.md) | [Campaign protocol](docs/CAMPAIGN.md) and [coverage audit](docs/COVERAGE_PROOF_AUDIT.md) |
+| Find a module or experiment | [Code map](#layout) | [Package](categorical_polytope/), [experiment index](experiments/README.md), and [tests](tests/) |
+| See what CI checks | [Continuous checks](#continuous-checks) | [Workflow file](.github/workflows/gitcalculator.yml) and [latest runs](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/actions/workflows/gitcalculator.yml) |
+
+**A useful first pass:** read the orthant and polyhedral statements, run one
+saved transport example, inspect its scope, then open the signed
+counterexample. The [runbook](docs/RUNBOOK.md) connects those steps.
 
 ## The three-layer selection principle
 
@@ -304,6 +328,21 @@ The polyhedral theorem supplies its own geometric and analytic conditions.
 Formal result numbers, the current asset `portable-principle.v8`, and JSON
 schema versions identify different things.
 
+## Research notes
+
+These notes go beyond the theorem. They were derived in this repository, are
+not backend operations, and each states its own status.
+
+| Note | Question | Check |
+| :--- | :--- | :--- |
+| [Feasible-germ law](docs/RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](experiments/feasible_germ_check.py) |
+| [Activation contact law](docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](experiments/activation_contact_check.py) |
+
+Six open pull requests extend the feasible-germ note: a proof of Proposition A,
+non-simple vertices, Taylor truncation, the second-order term and three
+variables. The [document index](docs/README.md#the-feasible-germ-line-in-review)
+lists each one and the note it adds; they join this table when they merge.
+
 ---
 
 ## The gitcalculator
@@ -338,15 +377,13 @@ The first command proves $\Delta(s)=\Theta(s^{4/3})$ for the tilted simplex in
 exact arithmetic, and its certified bounds contradict the ambient-axis exponent
 $2$. The second replays the audit's sharpened signed counterexample across
 every code state in the repository's history. The exact core licensed
-$\gamma=6$ when the backend was introduced; commit `90105c2` withdrew that
+$\gamma=6$ when the backend was introduced; commit [`90105c2`](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/commit/90105c24aacdceebf4ce6067bb9bdb5b8c09f76e) withdrew that
 license, and V.22 gives $\gamma=3$. The [web calculator](docs/GITCALCULATOR.md#the-web-calculator)
 runs every mode in the browser, and can also run the repository's own Python
 there after checking each file against its git blob id.
 
-**Use it in a browser.** Once GitHub Pages is switched on for this repository
-(Settings → Pages → Source: *GitHub Actions*), each push to `main` publishes the
-calculator at **https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/**.
-Nothing needs installing, and any calculation can be shared as a link. Any
+**Use it in a browser** at **[https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/)**.
+Each push to `main` publishes it again. Nothing needs installing, and any calculation can be shared as a link. Any
 answer can also be copied as a proof sheet in GitHub Markdown, opened as an
 issue, or proposed for the recorded calculations that CI recomputes. After
 each deployment the workflow loads the published page from the public internet,
@@ -355,23 +392,6 @@ the way a browser does. It checks every file down to its git object
 open the repository in
 [GitHub Codespaces](https://codespaces.new/bbis-ops/Hypersurface-Categorical-Polytope).
 Locally, `python -m gitcalculator serve` serves the same page.
-
-## Navigate the repository
-
-| If you want to… | Start with | Then follow |
-| :--- | :--- | :--- |
-| Understand the central law | [Orthant theorem · V.15–V.16](docs/FORMAL_NEWTON_TROPICAL.md) | [Polyhedral selection](docs/FORMAL_FACE_SELECTION.md) → [Qualification · V.18](docs/FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md) |
-| Calculate, certify, and challenge one input | [gitcalculator](docs/GITCALCULATOR.md) | `python -m gitcalculator calc`, history replay, and the web calculator |
-| Reproduce a claimed result | [Runbook](docs/RUNBOOK.md) | Saved requests, expected outcomes, and preserved evidence |
-| Integrate the backend | [Python and JSON contract](docs/FACE_SELECTION_BACKEND.md) | [Backend implementation](categorical_polytope/adjudication/polyhedra/backend.py) |
-| Understand a refusal or curved channel | [Mathematical audit](docs/MATHEMATICAL_AUDIT.md) | [V.22 reduction](docs/FORMAL_CURVED_REDUCTION.md) → [Finite-scale accuracy](docs/CURVED_FINITE_SCALE.md) |
-| Trace the original categorical project | [Corrected short note](docs/SHORT_NOTE.md) | [Master overview](categorical_polytope/Overview.md) → [Corrected proofs](docs/FORMAL_THEOREMS.md) |
-| Inspect empirical and generated evidence | [Verification corpus](docs/VERIFICATION_CERTIFICATE.md) | [Campaign protocol](docs/CAMPAIGN.md) and [coverage audit](docs/COVERAGE_PROOF_AUDIT.md) |
-| Find a module or experiment | [Code map](#layout) | [Package](categorical_polytope/), [experiments](experiments/), and [tests](tests/) |
-
-**A useful first pass:** read the orthant and polyhedral statements, run one
-saved transport example, inspect its scope, then open the signed
-counterexample. The [runbook](docs/RUNBOOK.md) connects those steps.
 
 ---
 
@@ -563,7 +583,7 @@ and execution paths.
 
 | Location | Responsibility |
 | :--- | :--- |
-| [`docs/`](docs/) | Theorem statements, proofs, contracts, audits, and research notes |
+| [`docs/`](docs/) | Theorem statements, proofs, contracts, audits, and research notes; [index](docs/README.md) |
 | [`categorical_polytope/face_selection.py`](categorical_polytope/face_selection.py) | Face restrictions, qualification, rational weights, and conditional selection |
 | [`categorical_polytope/ambient_face_compiler.py`](categorical_polytope/ambient_face_compiler.py) | Exact ambient polynomial pullbacks and term provenance |
 | [`categorical_polytope/face_selection_phase.py`](categorical_polytope/face_selection_phase.py) | Exact affine phase and qualification calculations |
@@ -571,7 +591,9 @@ and execution paths.
 | [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/) | Domain-specific local adjudication and backend interfaces |
 | [`gitcalculator/`](gitcalculator/) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator |
 | [`calculations/`](calculations/) | The calculator's recorded tape, checked by `python -m gitcalculator tape verify` |
-| [`experiments/`](experiments/) | Saved requests, reproduction scripts, and campaign entry points |
+| [`conjectures/`](conjectures/) | Recorded conjectures, rechecked by `python -m gitcalculator conjecture verify` |
+| [`.github/workflows/`](.github/workflows/) | The CI described under [Continuous checks](#continuous-checks) |
+| [`experiments/`](experiments/) | Saved requests, reproduction scripts, and campaign entry points; [index](experiments/README.md) |
 | [`tests/`](tests/) | Regression tests and executable examples |
 | [`tmp/`](docs/RUNBOOK.md#one-command-reproduction) | Ignored local evidence directories created by the reproduction runner |
 
@@ -611,6 +633,21 @@ It does not report measurements of a deployed system.
 | [Coverage correlation](docs/COVERAGE_CORRELATION.md) | Recorded coverage and escape-search comparisons |
 | [Verification corpus](docs/VERIFICATION_CERTIFICATE.md) | Checkpointed evidence, denominators, and counterexample status |
 
+## Continuous checks
+
+[![gitcalculator workflow](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/actions/workflows/gitcalculator.yml/badge.svg?branch=main)](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/actions/workflows/gitcalculator.yml)
+
+One workflow, [`gitcalculator.yml`](.github/workflows/gitcalculator.yml), runs on
+every push and pull request.
+
+| Job | What it checks |
+| :--- | :--- |
+| `verify` | Calculator regression tests, Python against the browser engine; `ghmath` and its tests; the feasible-germ sign checks; counter-argument witnesses; the [recorded calculations](calculations/) and [conjectures](conjectures/) |
+| `verify-windows` | The regression tests again on Windows, and a UTF-8 receipt |
+| `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
+
+The full regression suite is `python -m pytest -q` ([Quick start](#quick-start)).
+
 ## Publication control
 
 Before publishing Markdown, run the repository's catalogue of observed
@@ -635,4 +672,4 @@ substantive corrections. Mathematical scope is part of the publication.
 
 ---
 
-[**Return to the navigation guide ↑**](#navigate-the-repository) · [Reproduction runbook](docs/RUNBOOK.md) · [Backend contract](docs/FACE_SELECTION_BACKEND.md)
+[**Return to the navigation guide ↑**](#navigate-the-repository) · [All documents](docs/README.md) · [Reproduction runbook](docs/RUNBOOK.md) · [Backend contract](docs/FACE_SELECTION_BACKEND.md)

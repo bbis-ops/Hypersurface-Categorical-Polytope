@@ -767,3 +767,7 @@ The principal methodological lesson is:
 > Vertex localization is trustworthy only after global base validation and local
 > robustness analysis. A zero inward first-order margin means that an arbitrarily
 > small positive perturbation can move the optimizer away from the vertex.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

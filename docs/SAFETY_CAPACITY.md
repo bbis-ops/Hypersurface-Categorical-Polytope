@@ -181,3 +181,7 @@ and sampled finitely (this one is almost always true), that attacks are non-smoo
 (also usually true), or that it certifies via a tolerance. Those are testable
 properties of an evaluation pipeline. This note says what follows *if* they hold;
 it does not assert that they do for any particular system.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

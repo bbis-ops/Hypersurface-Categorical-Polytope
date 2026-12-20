@@ -22,6 +22,11 @@ on:
       - "docs/RESEARCH_SECOND_ORDER_TERM.md"
       - "experiments/second_order_term.py"
       - "tests/test_second_order_term.py"
+      - "experiments/second_order_generated*"
+      - "tests/test_second_order_generated.py"
+      - "gitcalculator/certify.py"
+      - "gitcalculator/measure.py"
+      - "gitcalculator/exact.py"
       - ".github/workflows/feasible-germ-numeric.yml"
   pull_request:
     paths:
@@ -30,6 +35,11 @@ on:
       - "docs/RESEARCH_SECOND_ORDER_TERM.md"
       - "experiments/second_order_term.py"
       - "tests/test_second_order_term.py"
+      - "experiments/second_order_generated*"
+      - "tests/test_second_order_generated.py"
+      - "gitcalculator/certify.py"
+      - "gitcalculator/measure.py"
+      - "gitcalculator/exact.py"
       - ".github/workflows/feasible-germ-numeric.yml"
   workflow_dispatch:
 
@@ -88,8 +98,8 @@ jobs:
           python-version: "3.12"
       - name: Install the optional dependencies and pytest, pinned
         run: python -m pip install $DEPS "pytest==9.2.0" && python -c "$VERSIONS"
-      - name: Branch series and the predicted term (5 tests)
-        run: python -m pytest -q -p no:cacheprovider tests/test_second_order_term.py
+      - name: Branch series, the predicted term and the generated examples (9 tests)
+        run: python -m pytest -q -p no:cacheprovider tests/test_second_order_term.py tests/test_second_order_generated.py
 
   second-order-direct:
     name: Second-order term against direct maximization
@@ -104,3 +114,31 @@ jobs:
         run: python -m pip install $DEPS && python -c "$VERSIONS"
       - name: Direct maximization (quick run, 16 examples)
         run: python experiments/second_order_term.py --quick
+
+  second-order-generated:
+    name: Second-order term on the generated examples (axis, J, high theta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS && python -c "$VERSIONS"
+      - name: 23 generated examples, each winner also checked by the gitcalculator
+        run: python experiments/second_order_generated.py axis J high
+
+  second-order-generated-ties:
+    name: Second-order term on the generated mild ties
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS && python -c "$VERSIONS"
+      - name: 8 constructed ties between curved valleys
+        run: python experiments/second_order_generated.py tie

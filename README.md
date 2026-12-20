@@ -653,14 +653,12 @@ explains the older experiments and their generated reports.
 
 ## Layout
 
-The repository at a glance. Every folder below is linked in the table that
-follows, with the place to start reading inside it.
+The repository at a glance.
 
 ```text
 .
 ├── README.md              this page
 ├── docs/                  46 notes: theorems, proofs, contracts, audits, research notes
-│   ├── README.md          the document index, every note grouped by purpose
 │   └── assets/            cover images
 ├── categorical_polytope/  the Python package: face selection, transport, phases, curved channels
 │   └── adjudication/      the public backend and its domain adjudicators
@@ -669,38 +667,42 @@ follows, with the place to start reading inside it.
 ├── calculations/          14 recorded calculations, rechecked by CI
 ├── conjectures/           7 recorded conjectures, rechecked by CI
 ├── experiments/           saved requests, reproduction and research scripts, reports
-│   └── README.md          the experiment index
 ├── tests/                 the regression suite
 ├── notebooks/             one historical notebook
 ├── scripts/               helpers that set a model API key for live campaigns
 └── .github/workflows/     CI: tests, rendering, calculator, web deployment
 ```
 
-| Folder | What it holds | Start here |
+Each folder below has its own index, a README that GitHub shows when you open
+the folder. It lists every file with what it is for and where it is explained.
+
+| Folder | What it holds | Its index |
 | :--- | :--- | :--- |
-| [`docs/`](docs/) | Theorem statements, proofs, contracts, audits, and research notes | [Document index](docs/README.md), grouped by purpose with each note's standing |
-| [`categorical_polytope/`](categorical_polytope/) | The face-selection law in code, plus the earlier categorical modules | [Core modules](#core-modules) below; the earlier ones are under [Find the encoded demonstrations](#find-the-encoded-demonstrations) |
-| [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/) | The public backend and the domain adjudicators behind it | [`polyhedra/backend.py`](categorical_polytope/adjudication/polyhedra/backend.py) and the [backend contract](docs/FACE_SELECTION_BACKEND.md) |
-| [`gitcalculator/`](gitcalculator/) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator | [gitcalculator guide](docs/GITCALCULATOR.md) |
-| [`calculations/`](calculations/) | The calculator's recorded tape | [The tape](docs/GITCALCULATOR.md#the-tape); checked by `python -m gitcalculator tape verify` |
-| [`conjectures/`](conjectures/) | Recorded conjectures and their verdicts | [Conjectures](docs/GITCALCULATOR.md#conjectures); checked by `python -m gitcalculator conjecture verify` |
-| [`experiments/`](experiments/) | Saved requests, reproduction scripts, research checks, campaign runners and reports | [Experiment index](experiments/README.md), grouped by purpose |
-| [`tests/`](tests/) | Regression tests and executable examples | [Run the tests](#run-the-tests) |
+| [`docs/`](docs/README.md) | Theorem statements, proofs, contracts, audits, and research notes | [Document index](docs/README.md): reading paths, every note grouped with its standing |
+| [`categorical_polytope/`](categorical_polytope/README.md) | The face-selection law in code, plus the earlier categorical modules | [Package index](categorical_polytope/README.md): every module, what it does, and the note it implements |
+| [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/README.md) | The public backend and the domain adjudicators behind it | [Backend index](categorical_polytope/adjudication/README.md): the backend files and the campaign harness |
+| [`gitcalculator/`](gitcalculator/README.md) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator | [Calculator index](gitcalculator/README.md): each command, its code, and its guide section |
+| [`calculations/`](calculations/README.md) | The calculator's recorded tape | [Calculation index](calculations/README.md): all fourteen, with their answers and what each shows |
+| [`conjectures/`](conjectures/README.md) | Recorded conjectures and their verdicts | [Conjecture index](conjectures/README.md): all seven, with what refuted or supports each |
+| [`experiments/`](experiments/README.md) | Saved requests, reproduction scripts, research checks, campaign runners, reports and data | [Experiment index](experiments/README.md): what to run, and which script wrote each data file |
+| [`tests/`](tests/README.md) | Regression tests and executable examples | [Test index](tests/README.md): every test file grouped by what it protects |
 | [`.github/workflows/`](.github/workflows/) | The CI workflow | [Continuous checks](#continuous-checks) |
 | `tmp/` | Evidence directories the reproduction runner creates; ignored by git | [Reproduce everything](#reproduce-everything) |
 
 ### Core modules
 
 The files that carry the face-selection law, in the order the theorem uses them.
+Each responsibility links to the statement it implements.
 
 | Module | Responsibility |
 | :--- | :--- |
-| [`face_selection.py`](categorical_polytope/face_selection.py) | Face restrictions, qualification, rational weights, and conditional selection |
-| [`ambient_face_compiler.py`](categorical_polytope/ambient_face_compiler.py) | Exact ambient polynomial pullbacks and term provenance (V.20) |
-| [`face_selection_phase.py`](categorical_polytope/face_selection_phase.py) | Exact affine phase and qualification calculations (V.17, V.18) |
-| [`curved_reduction.py`](categorical_polytope/curved_reduction.py) / [`curved_finite_scale.py`](categorical_polytope/curved_finite_scale.py) | Supported curved channels (V.22) and rational finite-scale bounds |
-| [`newton_tropical.py`](categorical_polytope/newton_tropical.py) | The orthant law (V.15, V.16) |
-| [`adjudication/polyhedra/backend.py`](categorical_polytope/adjudication/polyhedra/backend.py) | The public Python and JSON boundary over all of them |
+| [`newton_tropical.py`](categorical_polytope/newton_tropical.py) | The orthant law: [sharp single-axis constant · V.15](docs/FORMAL_NEWTON_TROPICAL.md#theorem-v15--the-sharp-single-axis-constant) and [selection by the lowest weighted layer · V.16](docs/FORMAL_NEWTON_TROPICAL.md#theorem-v16--selection-by-the-lowest-weighted-layer) |
+| [`ambient_face_compiler.py`](categorical_polytope/ambient_face_compiler.py) | [Exact pullback into the feasible chart · V.20](docs/FORMAL_AMBIENT_FACE_TRANSPORT.md#statement), with [term provenance, cancellation and suppression](docs/FORMAL_AMBIENT_FACE_TRANSPORT.md#provenance-cancellation-and-suppression) |
+| [`face_selection.py`](categorical_polytope/face_selection.py) | [Rational weights and initial forms](docs/FORMAL_FACE_SELECTION.md#3-weights-and-initial-forms), [face restrictions and admissibility](docs/FORMAL_FACE_SELECTION.md#5-faces-and-admissibility-defined-from-the-data-alone), and [qualified selection](docs/FORMAL_FACE_SELECTION.md#8-selection-qualified) |
+| [`face_selection_phase.py`](categorical_polytope/face_selection_phase.py) | [Affine phase walls · V.17](docs/FORMAL_FACE_SELECTION_PHASE_FAN.md#theorem-v17--universality-phase-fan) and [coefficient qualification walls · V.18](docs/FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md#theorem-v18--stratified-qualified-selection) |
+| [`curved_reduction.py`](categorical_polytope/curved_reduction.py) | [Quadratic elimination of a curved channel · V.22](docs/FORMAL_CURVED_REDUCTION.md#theorem), the case the [mathematical audit](docs/MATHEMATICAL_AUDIT.md) found |
+| [`curved_finite_scale.py`](categorical_polytope/curved_finite_scale.py) | [Rational finite-scale bounds and accuracy decisions](docs/CURVED_FINITE_SCALE.md#mathematical-guarantee) |
+| [`adjudication/polyhedra/backend.py`](categorical_polytope/adjudication/polyhedra/backend.py) | The public boundary over all of them: [Python](docs/FACE_SELECTION_BACKEND.md#python-integration), [JSON process](docs/FACE_SELECTION_BACKEND.md#json-process-interface), and [status meanings](docs/FACE_SELECTION_BACKEND.md#face-selection-status-semantics) |
 
 [Where each clause of the theorem lives in the code →](docs/FACE_SELECTION_CODIFICATION.md)
 

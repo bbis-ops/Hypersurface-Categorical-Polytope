@@ -21,7 +21,7 @@ $D$ is needed to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L
 | Lemma C ($L$ of a two-variable polynomial = max ratio over axes and polar branches of $`(c_0+c_1,P)`$) | Proved below; computed with the repository's numeric procedure, so floating point after the first slide |
 | Theorem D (the $R$-degree loop is sound, decides $\min(q_\Gamma,1)$ and the response class, and stops at $\lfloor qL\rfloor$ or $\lceil L\rceil-1$; exact $q_\Gamma$ and $B$ only when $q_\Gamma\lt 1$) | Proved below, assuming Proposition A parts 2–3 and Lemma T for the truncated polynomial pair (both unreviewed) |
 | Sharpness (§4) and no a priori bound from a fixed jet or the Newton polygon | Proved by explicit families |
-| Corollary E (under (N1), $L=\max(a,b)$) | Proved below |
+| Corollary E (under (N1), $`L=\max(a,b)`$) | Proved below |
 | Agreement on the six table rows and seeded analytic perturbations | Checked numerically (§6) |
 
 ## 2. Setting

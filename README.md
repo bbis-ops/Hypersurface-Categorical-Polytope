@@ -187,9 +187,7 @@ to the constrained law only after transport through the feasible geometry**.
 
 For the independent active constraints $A_Sx=b_S$, solve
 
-$$
-A_Sv=b_S,\qquad A_Su_i=-e_i.
-$$
+$`\displaystyle A_Sv=b_S,\qquad A_Su_i=-e_i.`$
 
 The generator map is linear and the translated chart $\Phi$ is affine.
 The [compiler](categorical_polytope/ambient_face_compiler.py) records the
@@ -227,16 +225,11 @@ same qualification and comparison steps into phase and cancellation walls.
 
 For supplied affine degrees and coefficients,
 
-$$
-q_j(\theta)=a_j+b_j\theta,\qquad
-c_j(\theta)=u_j+v_j\theta,
-$$
+$`\displaystyle q_j(\theta)=a_j+b_j\theta,\qquad c_j(\theta)=u_j+v_j\theta,`$
 
 the possible walls are
 
-$$
-q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0.
-$$
+$`\displaystyle q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0.`$
 
 Winning identities stay fixed between these walls; the value of
 $\gamma(\theta)=1/(1-q_\ast(\theta))$ can still vary inside a chamber.
@@ -631,7 +624,8 @@ python experiments/ghmath.py README.md docs categorical_polytope experiments
 escaping, and indented display blocks, and the Markdown around each formula:
 underscores that pair up as emphasis, backslashes Markdown drops, a `$` next
 to a quote or dash, a one-line `$$...$$` inside a paragraph and a bare `|` in a
-table row. CI runs it on every push. It is also the reproduction suite's
+table row, display math inside a `<details>` fold-out, a space just inside a
+`$`, and a stray backtick that leaves a `$` open. CI runs it on every push. It is also the reproduction suite's
 `docs-rendering` case. Passing it does not prove the mathematics or replace
 visual inspection. [Rendering limits →](docs/RUNBOOK.md#document-rendering)
 

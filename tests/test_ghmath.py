@@ -34,7 +34,7 @@ def test_good_fixture_is_clean():
 def test_fix_leaves_only_manual_rules():
     fixed, _ = ghmath.fix_text(read("bad.md"))
     remaining = {f["rule"] for f in ghmath.check_text(fixed)}
-    manual = {r.id for r in ghmath.RULES if not r.fixable}
+    manual = {r.id for r in ghmath.RULES if not r.fixable} | ghmath.MANUAL_DOC_RULES
     assert remaining == manual
 
 
@@ -273,6 +273,57 @@ def test_escaped_punctuation_in_display_becomes_math_fence():
 
 def test_backtick_form_is_never_reported():
     assert _rules("the degree-$`N`$ jets, $`q_{\\rm all}`$, $`a\\,b`$") == set()
+
+
+# --- fold-outs, edge spaces and stray backticks (1.3.0) --------------------
+
+DETAILS = ("<details>\n<summary><strong>Proof</strong></summary>\n\n"
+           "Then\n\n%s\n\nso done.\n\n</details>\n")
+
+
+def test_display_block_in_details_becomes_displaystyle():
+    src = DETAILS % "$$\nA_Sv=b_S,\\qquad\nA_Su_i=-e_i.\n$$"
+    assert "display-math-in-details" in _rules(src)
+    fixed = ghmath.fix_text(src)[0]
+    assert "\n$`\\displaystyle A_Sv=b_S,\\qquad A_Su_i=-e_i.`$\n" in fixed
+    assert _rules(fixed) == set()
+
+
+def test_math_fence_in_details_becomes_displaystyle():
+    src = DETAILS % "```math\na\\,b\n```"
+    assert "display-math-in-details" in _rules(src)
+    fixed = ghmath.fix_text(src)[0]
+    assert "$`\\displaystyle a\\,b`$" in fixed and "```" not in fixed
+    assert _rules(fixed) == set()
+
+
+def test_display_block_outside_details_is_left_alone():
+    src = "<details>\n<summary>S</summary>\n\nx\n\n</details>\n\n$$\na=b\n$$\n"
+    assert "display-math-in-details" not in _rules(src)
+
+
+def test_details_in_code_does_not_count():
+    src = "`<details>`\n\n$$\na=b\n$$\n"
+    assert "display-math-in-details" not in _rules(src)
+
+
+def test_space_inside_dollar_is_removed():
+    src = "shows grid max $\\gt $ vertex max"
+    assert "inline-math-space" in _rules(src)
+    fixed = ghmath.fix_text(src)[0]
+    assert "$\\gt$ vertex" in fixed and _rules(fixed) == set()
+
+
+def test_dollar_amounts_are_not_spaced_formulas():
+    assert "inline-math-space" not in _rules("costs $5 and $10 now")
+
+
+def test_unpaired_backtick_is_reported_not_fixed():
+    src = "gives $(1,3/4)`. Both points\nlie in $[0,1]^2$. The"
+    assert "unpaired-backtick" in _rules(src)
+    assert ghmath.fix_text(src)[0] == src
+    assert "unpaired-backtick" not in _rules("gives $(1,3/4)$ and `code` and $`x`$.")
+
 
 if __name__ == "__main__":
     failures = 0

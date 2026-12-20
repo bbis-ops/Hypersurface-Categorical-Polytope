@@ -114,3 +114,12 @@ Inline code spans are not math: `$0<q<1$` and `\operatorname{ext}`.
 
 Ordinary prose with a < b and c > d is untouched, as is an unmatched dollar
 sign like $5 in a sentence.
+
+Inside a fold-out, a display is written in the inline backtick form:
+
+<details>
+<summary><strong>Read the proof</strong></summary>
+
+$`\displaystyle A_Sv=b_S,\qquad A_Su_i=-e_i.`$
+
+</details>

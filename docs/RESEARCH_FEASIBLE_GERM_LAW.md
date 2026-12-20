@@ -65,9 +65,7 @@ $F+sG$ lies in $U$ for small $s$, so $\Delta(s)=\max_U(sR-D)$. If $x\in U$ and
 $t=D(x)$, then $sR(x)-D(x)\le s\rho(t)-t$. Conversely, for $t\ge0$ choose
 $x_t\in U$ with $D(x_t)\le t$ and $R(x_t)=\rho(t)$. Then
 
-$$
-s\rho(t)-t\le sR(x_t)-D(x_t)\le\Delta(s).
-$$
+$`\displaystyle s\rho(t)-t\le sR(x_t)-D(x_t)\le\Delta(s).`$
 
 The two suprema agree, and the right side is attained at $t=D(x_s)$ for any
 maximizer $x_s$. $\square$
@@ -126,19 +124,12 @@ $N$-jet and $G$ with its $(N-1)$-jet. Taylor's theorem gives
 $D-D_1=o(\lvert x-v\rvert^N)$ and $R-R_1=O(\lvert x-v\rvert^N)$. By the growth
 bound, for each $\varepsilon\in(0,1)$ there is a small neighborhood on which
 
-$$
-(1-\varepsilon)D\le D_1\le(1+\varepsilon)D,\qquad
-\lvert R-R_1\rvert\le K_1D,
-$$
+$`\displaystyle (1-\varepsilon)D\le D_1\le(1+\varepsilon)D,\qquad \lvert R-R_1\rvert\le K_1D,`$
 
 with $K_1$ independent of $\varepsilon$. Let $\rho_1$ be the profile of
 $(D_1,R_1)$. Comparing sublevel sets gives, for small $t$,
 
-$$
-\rho(t)\le\rho_1\bigl((1+\varepsilon)t\bigr)+K_1t,\qquad
-\rho_1(t)\le\rho\Bigl(\frac{t}{1-\varepsilon}\Bigr)
-+\frac{K_1t}{1-\varepsilon}.
-$$
+$`\displaystyle \rho(t)\le\rho_1\bigl((1+\varepsilon)t\bigr)+K_1t,\qquad \rho_1(t)\le\rho\Bigl(\frac{t}{1-\varepsilon}\Bigr) +\frac{K_1t}{1-\varepsilon}.`$
 
 Take $U$ to be the intersection of $P$ with a small closed ball. Then $\rho_1$
 is a semialgebraic function of one variable with limit zero at zero. Either it
@@ -152,9 +143,7 @@ If $q\lt1$, the comparison gives $\rho(t)\sim Bt^q$, letting
 $\varepsilon\downarrow0$. Since $\rho(t)/t\to\infty$, the first case fails. For
 $b\gt0$,
 
-```math
-\max_{t\ge0}(sbt^q-t)=(1-q)\,q^{q/(1-q)}\,(bs)^{1/(1-q)},
-```
+$`\displaystyle \max_{t\ge0}(sbt^q-t)=(1-q)\,q^{q/(1-q)}\,(bs)^{1/(1-q)},`$
 
 attained at $t=(qbs)^{1/(1-q)}$, which tends to zero. The maximizers in
 Theorem 1 also tend to zero, so bounding $\rho$ between $(1\pm\delta)Bt^q$ and
@@ -243,10 +232,7 @@ $s^{1/(1-q_{\mathrm{all}})}$, but it can be larger.
 
 For $\xi\in(0,\infty)^n$ write $t^w\xi=(t^{w_i}\xi_i)_i$. Then
 
-$$
-f(t^w\xi)=t^{\mathrm{ord}_w(f)}\bigl(f_w(\xi)+o(1)\bigr)
-\qquad(t\downarrow0).
-$$
+$`\displaystyle f(t^w\xi)=t^{\mathrm{ord}_w(f)}\bigl(f_w(\xi)+o(1)\bigr) \qquad(t\downarrow0).`$
 
 Applied to $D\ge0$, this gives $D_w\ge0$ on the open orthant.
 
@@ -262,30 +248,19 @@ $q=a/b\lt\min(q_{\mathrm{all}},1)$, where $a,b$ are positive integers. Points
 attaining $\rho(t)$ satisfy $R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$.
 The origin is therefore in the closure of the semianalytic set
 
-$$
-A=\lbrace c\in[0,\delta)^n:R(c)\gt0,\
-R(c)^b\ge(B/2)^bD(c)^a\rbrace.
-$$
+$`\displaystyle A=\lbrace c\in[0,\delta)^n:R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
 
 By the curve selection lemma there is a real-analytic arc $c(\tau)$ with
 $c(0)=0$ and $c(\tau)\in A$ for small $\tau\gt0$. Let $S$ be the set of indices
 with $c_i\not\equiv0$. For $i\in S$,
 
-$$
-c_i(\tau)=\xi_i\tau^{w_i}(1+O(\tau)),\qquad
-\xi_i\gt0,\quad w_i\text{ a positive integer}.
-$$
+$`\displaystyle c_i(\tau)=\xi_i\tau^{w_i}(1+O(\tau)),\qquad \xi_i\gt0,\quad w_i\text{ a positive integer}.`$
 
 For $i\notin S$ put $\xi_i=1$ and $w_i=\Lambda$, a large integer. Both $D$ and
 $R$ are positive on the arc for $\tau\gt0$, so for $\Lambda$ large enough no
 monomial involving a coordinate outside $S$ enters $D_w$ or $R_w$, and
 
-$$
-\begin{aligned}
-D(c(\tau))&=\tau^{\mathrm{ord}_w(D)}\bigl(D_w(\xi)+O(\tau)\bigr),\cr
-R(c(\tau))&=\tau^{\mathrm{ord}_w(R)}\bigl(R_w(\xi)+O(\tau)\bigr).
-\end{aligned}
-$$
+$`\displaystyle \begin{aligned} D(c(\tau))&=\tau^{\mathrm{ord}_w(D)}\bigl(D_w(\xi)+O(\tau)\bigr),\cr R(c(\tau))&=\tau^{\mathrm{ord}_w(R)}\bigl(R_w(\xi)+O(\tau)\bigr). \end{aligned}`$
 
 By (N1), $D_w(\xi)\gt0$. The inequality defining $A$ then forces
 $`b\,\mathrm{ord}_w(R)\le a\,\mathrm{ord}_w(D)`$, that is,
@@ -321,11 +296,7 @@ If $u_j$ has a zero entry, then $\mathrm{ord}_{u_j}(D)=0$, because $D$ contains
 a pure power of that coordinate. Since $\mathrm{ord}_w(D)\gt0$, some $u_j$ lies
 in the open orthant, and
 
-```math
-r(w)=\frac{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(R)}
-{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(D)}
-\ge\min_{u_j\in(0,\infty)^n}r(u_j).
-```
+$`\displaystyle r(w)=\frac{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(R)} {\sum_j\lambda_j\,\mathrm{ord}_{u_j}(D)} \ge\min_{u_j\in(0,\infty)^n}r(u_j).`$
 
 For such a $u_j$, the lowest $w$-part of $R_{u_j}$ is $R_w$. If
 $R_w(\xi)\gt0$, then $R_{u_j}(t^w\xi)\gt0$ for small $t$, so $u_j$ also
@@ -465,11 +436,7 @@ invertible, and positive because $\Psi_i\ge0$ on the orthant.
 
 Substituting $\Psi$ into $c^\alpha$ gives
 
-$$
-\prod_i\bigl(c_{\pi(i)}u_i(c)\bigr)^{\alpha_i}
-=\prod_iu_i(0)^{\alpha_i}\cdot\prod_ic_{\pi(i)}^{\alpha_i}
-+\text{strictly higher monomials}.
-$$
+$`\displaystyle \prod_i\bigl(c_{\pi(i)}u_i(c)\bigr)^{\alpha_i} =\prod_iu_i(0)^{\alpha_i}\cdot\prod_ic_{\pi(i)}^{\alpha_i} +\text{strictly higher monomials}.`$
 
 For positive weights, the additional monomials have strictly larger order.
 Distinct $\alpha$ have distinct leading monomials, so nothing cancels in the
@@ -510,9 +477,7 @@ restriction is not critical at $0$, and to $1$ when $S=\varnothing$. If the
 ideal $(c_1\partial_1D,\ldots,c_n\partial_nD)$ has finite colength $m$ in the
 ring of convergent power series, then
 
-$$
-m=\sum_S\mu_S.
-$$
+$`\displaystyle m=\sum_S\mu_S.`$
 
 Indeed colength is additive over a product in any one generator. Expanding all
 $n$ products leaves the ideals generated by $c_i$ for $i\notin S$ and

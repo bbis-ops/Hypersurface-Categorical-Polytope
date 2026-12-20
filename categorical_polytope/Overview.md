@@ -151,16 +151,11 @@ quadratic can have an interior maximum.
 Let $D$ be the block-diagonal part of $F$. The independent block solution is
 $z_0=D^{-1}c$. Define curvature-normalized coupling by
 
-```math
-\rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1.
-```
+$`\displaystyle \rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1.`$
 
 Then
 
-$$
-Q(F^{-1}c)-Q(z_0)
-\le\frac{\rho^2}{2(1-\rho)}c^\top D^{-1}c.
-$$
+$`\displaystyle Q(F^{-1}c)-Q(z_0) \le\frac{\rho^2}{2(1-\rho)}c^\top D^{-1}c.`$
 
 The full proof diagonalizes the symmetric normalized coupling matrix.
 For an arbitrary coordinate-pass result, use its actual residual instead.
@@ -200,9 +195,7 @@ Under Theorem 2, the residual bound supplies a quadratic upper bound.
 For a box objective $C(a,b)=g(a)+h(b)+r(a,b)$ satisfying Theorem 1,
 retaining block-vertex sets $T_A,T_B$ gives the separate estimate
 
-$$
-\max_H C-C(p)\le\delta_A+\delta_B+\omega,
-$$
+$`\displaystyle \max_H C-C(p)\le\delta_A+\delta_B+\omega,`$
 
 where $\delta_A,\delta_B$ are the lost marginal maxima and $\omega$ bounds
 the interaction's oscillation on the full vertex product. The quantities

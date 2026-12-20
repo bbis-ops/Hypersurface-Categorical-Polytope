@@ -135,12 +135,12 @@ $$
 For any candidate $z$, define $r_z=c-Fz$. With an independently established
 $0\lt \mu\le\lambda_{\min}(F)$,
 
-$$
+```math
 \boxed{
 Q(F^{-1}c)-Q(z)
 =\frac12r_z^\top F^{-1}r_z
 \le\frac{\|r_z\|_2^2}{2\mu}.}
-$$
+```
 
 This theorem applies to a different model class from Theorem 1. A concave
 quadratic can have an interior maximum.
@@ -151,16 +151,11 @@ quadratic can have an interior maximum.
 Let $D$ be the block-diagonal part of $F$. The independent block solution is
 $z_0=D^{-1}c$. Define curvature-normalized coupling by
 
-$$
-\rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1.
-$$
+$`\displaystyle \rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1.`$
 
 Then
 
-$$
-Q(F^{-1}c)-Q(z_0)
-\le\frac{\rho^2}{2(1-\rho)}c^\top D^{-1}c.
-$$
+$`\displaystyle Q(F^{-1}c)-Q(z_0) \le\frac{\rho^2}{2(1-\rho)}c^\top D^{-1}c.`$
 
 The full proof diagonalizes the symmetric normalized coupling matrix.
 For an arbitrary coordinate-pass result, use its actual residual instead.
@@ -168,8 +163,8 @@ If a candidate is feasible in a compact set $P$, the unconstrained quadratic
 maximum also supplies an upper bound on the constrained maximum.
 
 When using Frobenius leakage, the convention is
-$\varepsilon=\|F-D\|_F/\|D\|_F$. For two symmetric blocks,
-$\|F-D\|_F=\sqrt2\|F_{AB}\|_F$. Curvature and objective scale still enter
+$`\varepsilon=\|F-D\|_F/\|D\|_F`$. For two symmetric blocks,
+$`\|F-D\|_F=\sqrt2\|F_{AB}\|_F`$. Curvature and objective scale still enter
 the bound; a leakage number alone is not an accuracy certificate.
 
 [Full theorem, both coupling bounds, and proof →](../docs/FORMAL_THEOREMS.md#theorem-2--quadratic-residual-and-separation-bounds)
@@ -200,9 +195,7 @@ Under Theorem 2, the residual bound supplies a quadratic upper bound.
 For a box objective $C(a,b)=g(a)+h(b)+r(a,b)$ satisfying Theorem 1,
 retaining block-vertex sets $T_A,T_B$ gives the separate estimate
 
-$$
-\max_H C-C(p)\le\delta_A+\delta_B+\omega,
-$$
+$`\displaystyle \max_H C-C(p)\le\delta_A+\delta_B+\omega,`$
 
 where $\delta_A,\delta_B$ are the lost marginal maxima and $\omega$ bounds
 the interaction's oscillation on the full vertex product. The quantities
@@ -277,7 +270,7 @@ The corrected examples are deliberately small enough to verify exactly.
 | Example | Exact result | What it tests |
 | :--- | :--- | :--- |
 | $x-x^2+y$ on $[0,1]^2$ | Maximum $5/4$; best vertex $1$ | The discarded localization assumptions |
-| One coordinate pass for $F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)$, $c=(4,4)$ | Gap $3/40\le3/32$ | Correct residual certificate |
+| One coordinate pass for $`F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)`$, $c=(4,4)$ | Gap $3/40\le3/32$ | Correct residual certificate |
 | Independent solve for the same model | Gap $1/5\le1/3$ | Normalized-coupling bound |
 | Same $F$, with $c=(4,-4)$, on $\mathbb R^2$ | Gap $1/3$, equal to the bound | Sharpness of the coupling estimate |
 | Rescaled quadratic objectives | Gaps and bounds scale together | Correct dependence on objective units |

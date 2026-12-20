@@ -430,6 +430,8 @@ It exits non-zero when a document contains a rendering **error**, so it can gate
 a merge. Advisory **warnings** are reported but do not fail; add `--strict` to
 fail on those too. `--fix` repairs the auto-fixable rules in place, and
 `--list-rules` prints the catalogue with the commit that first fixed each one.
+The gitcalculator workflow runs it on every push, after its own tests in
+`tests/test_ghmath.py`.
 
 Every rule was extracted from a defect this repository actually shipped, not
 from documentation. The recurring ones are bare `<` and `>`, which let GitHub

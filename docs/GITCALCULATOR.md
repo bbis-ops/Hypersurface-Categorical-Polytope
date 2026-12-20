@@ -313,8 +313,8 @@ sweep interpolates them exactly, takes their real roots as coefficient walls
 samples in one chamber disagree, it bisects on the certified outcome and
 reports a bracket whose two ends are both certified. That finds walls no
 coefficient predicts. For $D_0=x^4+y^4$ and
-$G_t=-x^2+t\,xy-y^2$, every coefficient is constant for $t\gt0$, yet the
-outcome changes at $t=2$, where $-x^2+t\,xy-y^2$ first becomes positive inside
+$`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
+outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
 the cone. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
@@ -351,7 +351,7 @@ python -m gitcalculator map --preset signed-channel
     c1^5         weighted degree 5/6    a(t, u) = u
 ```
 
-In the signed channel, $G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5$ on the
+In the signed channel, $`G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5`$ on the
 square with $F = -(x_0^6+x_1^6)$. Where the cross term is positive, the V.22
 curved channel sets $\gamma = 3$ whatever $u$ is. Where it is negative, the
 face law gives $\gamma = 6$ for $u \gt 0$, and nothing at all for $u \lt 0$. The
@@ -484,8 +484,9 @@ Lemma 2, V.22, or [Lemma A](FORMAL_LOSS_ABSORPTION.md).
 
 ### How a law gets sharpened
 
-The seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
-line of thought, on the presets and on two families.
+The first seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
+line of thought, on the presets and on two families. The last two record the
+feasible-germ law ([the germ layer](#the-germ-layer)).
 
 | Conjecture | Rule | Outcome |
 | :--- | :--- | :--- |
@@ -496,6 +497,8 @@ line of thought, on the presets and on two families.
 | The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Survives on the presets: 8 inputs agree with theorems, and `cross-term`, which no theorem decides, is consistent with certified bounds. False all the same, as the last row shows |
 | Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Survives on a $6 \times 6$ grid of the quadratic-form family. 27 inputs agree with theorems, and 9 that the certificate cannot decide are consistent with certified bounds. Theorem 3 of the feasible-germ note proves it everywhere except on one curve, where the response is trivially zero |
 | The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Contradicted at all 4 inputs: the rule claims $\gamma=6$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, so the law is false |
+| The feasible-germ law (Theorem 3) | `germ_gamma` | Survives on the presets: 9 inputs agree with theorems, `cross-term` is consistent with certified bounds, and it makes no claim on 4 (two where (N2) fails, `tied-maximizers` and `pyramid-apex`) |
+| The feasible-germ law on the quadratic-form family | `germ_gamma` | Survives on a $15 \times 15$ grid: 178 inputs agree with theorems, and all 47 that the certificate cannot decide are consistent with certified bounds |
 
 The quadratic-form law reaches past the certificate. The certificate's sufficient
 tests refuse the cells where the form $t c_0^2 + u c_0 c_1 - c_1^2$ is negative
@@ -600,6 +603,39 @@ and its input:
 python -m gitcalculator tape record orthant-check --system "([[-1,0],[0,-1],[1,1]], [0,0,1])" --base "-((x0+x1-1)**2 + x0**4)" --perturbation "x0 + x1**3"
 ```
 
+### The germ layer
+
+Each entry also records what the
+[feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) answers for the
+same input. Its Theorem 3 minimizes the ratio of weighted orders over every
+weight, not only the base's own, and under its sign conditions (N1) and (N2)
+decides the exponent, or a zero response. The layer runs the note's own exact
+implementation, [`feasible_germ_check.py`](../experiments/feasible_germ_check.py),
+on the edge-chart polynomials $D$ and $R$ that the certificate computes
+([`germ.py`](../gitcalculator/germ.py)). `tape verify` recomputes it with the
+rest of the entry.
+
+| Germ status | Meaning |
+| :--- | :--- |
+| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, with no constant |
+| `zero` | (N1) and (N2) hold and no weight selects a degree below 1: zero response |
+| `unresolved` | (N2) fails, so Theorem 3 makes no claim |
+| `base` | (N1) fails; the selected degree only bounds the true one above |
+| `outside` | no simple vertex, a non-polynomial input, or no exact proof that $v$ is the unique maximizer |
+
+On the presets it agrees with the face theorem and V.22 wherever both decide,
+and it decides `cross-term`, whose face answer is only licensed. It does not
+decide `interior-zero` or `curved-cancellation`, where (N2) fails. Theorem 3 is
+proved in the note, which has not been independently reviewed, and the layer
+says so in every entry. The entry's `coefficient` is recorded only where a
+theorem gives it exactly (today V.22); a measured coefficient is not recorded.
+
+The conjecture feature `germ_gamma` carries the same answer. The recorded
+conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and
+[`feasible-germ-law-quadratic-form`](../conjectures/feasible-germ-law-quadratic-form.json)
+test it against every theorem the calculator knows and against certified lower
+bounds, on the presets and on a 15 by 15 grid of the quadratic-form family.
+
 ## Take it to GitHub
 
 Every calculation can leave the calculator as GitHub content, in three forms.
@@ -684,7 +720,9 @@ the page without the Python bundle; the exact engine still runs.
 
 The [`gitcalculator` workflow](../.github/workflows/gitcalculator.yml) runs the
 tests, the counter-argument witnesses and the tape on every push and pull
-request. When GitHub Pages is switched on with the *GitHub Actions* source
+request. A second job runs the regression tests on Windows, where the checkout
+has CRLF line endings, and checks that a receipt redirected to a file is UTF-8.
+When GitHub Pages is switched on with the *GitHub Actions* source
 (Settings → Pages), each push to `main` also publishes the calculator at
 `https://<owner>.github.io/<repository>/`. For this repository that is
 https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/. Until Pages is

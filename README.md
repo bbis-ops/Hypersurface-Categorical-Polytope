@@ -187,9 +187,7 @@ to the constrained law only after transport through the feasible geometry**.
 
 For the independent active constraints $A_Sx=b_S$, solve
 
-$$
-A_Sv=b_S,\qquad A_Su_i=-e_i.
-$$
+$`\displaystyle A_Sv=b_S,\qquad A_Su_i=-e_i.`$
 
 The generator map is linear and the translated chart $\Phi$ is affine.
 The [compiler](categorical_polytope/ambient_face_compiler.py) records the
@@ -227,16 +225,11 @@ same qualification and comparison steps into phase and cancellation walls.
 
 For supplied affine degrees and coefficients,
 
-$$
-q_j(\theta)=a_j+b_j\theta,\qquad
-c_j(\theta)=u_j+v_j\theta,
-$$
+$`\displaystyle q_j(\theta)=a_j+b_j\theta,\qquad c_j(\theta)=u_j+v_j\theta,`$
 
 the possible walls are
 
-$$
-q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0.
-$$
+$`\displaystyle q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0.`$
 
 Winning identities stay fixed between these walls; the value of
 $\gamma(\theta)=1/(1-q_\ast(\theta))$ can still vary inside a chamber.
@@ -494,11 +487,11 @@ For example, for $Q(\theta)=c^\top\theta-\tfrac12\theta^\top F\theta$ with
 $F=F^\top\succ0$, let $r_z=c-Fz$. If
 $0\lt\mu\le\lambda_{\min}(F)$ is independently established, then
 
-$$
+```math
 Q(F^{-1}c)-Q(z)
 =\frac12r_z^\top F^{-1}r_z
 \le\frac{\|r_z\|_2^2}{2\mu}.
-$$
+```
 
 The historical $\Phi(\varepsilon)$ in
 [`formal_bounds.py`](categorical_polytope/formal_bounds.py) is retained for
@@ -577,7 +570,7 @@ and execution paths.
 | [`categorical_polytope/curved_reduction.py`](categorical_polytope/curved_reduction.py) / [`curved_finite_scale.py`](categorical_polytope/curved_finite_scale.py) | Supported curved channels and rational finite-scale bounds |
 | [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/) | Domain-specific local adjudication and backend interfaces |
 | [`gitcalculator/`](gitcalculator/) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator |
-| [`calculations/`](calculations/) | The calculator's recorded tape, checked by `python -m gitcalculator tape verify` |
+| [`calculations/`](calculations/) | The calculator's recorded tape, with the feasible-germ layer beside each answer, checked by `python -m gitcalculator tape verify` |
 | [`experiments/`](experiments/) | Saved requests, reproduction scripts, and campaign entry points |
 | [`tests/`](tests/) | Regression tests and executable examples |
 | [`tmp/`](docs/RUNBOOK.md#one-command-reproduction) | Ignored local evidence directories created by the reproduction runner |
@@ -628,7 +621,11 @@ python experiments/ghmath.py README.md docs categorical_polytope experiments
 ```
 
 [`ghmath.py`](experiments/ghmath.py) checks delimiters, unsupported macros,
-escaping, and indented display blocks. It is also the reproduction suite's
+escaping, and indented display blocks, and the Markdown around each formula:
+underscores that pair up as emphasis, backslashes Markdown drops, a `$` next
+to a quote or dash, a one-line `$$...$$` inside a paragraph and a bare `|` in a
+table row, display math inside a `<details>` fold-out, a space just inside a
+`$`, and a stray backtick that leaves a `$` open. CI runs it on every push. It is also the reproduction suite's
 `docs-rendering` case. Passing it does not prove the mathematics or replace
 visual inspection. [Rendering limits →](docs/RUNBOOK.md#document-rendering)
 

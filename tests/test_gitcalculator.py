@@ -11,6 +11,7 @@ import subprocess
 import threading
 from contextlib import redirect_stdout
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -23,7 +24,7 @@ from gitcalculator.measure import floor_decimal
 from gitcalculator.presets import preset_request
 from gitcalculator.provenance import ROOT, blob_id
 from gitcalculator.receipt import backend, calculate
-from gitcalculator.site import LEDGER_SCHEMA, PYODIDE_VERSION, render_page, server
+from gitcalculator.site import LEDGER_SCHEMA, PYODIDE_VERSION, render_page, server, write_page
 from gitcalculator.tape import TAPE, verify
 from gitcalculator.visit import visit
 
@@ -176,7 +177,7 @@ def test_bundled_snapshots_are_checked_against_their_blob_ids(tmp_path):
 
 def _site(root, head, blobs, page=None):
     """A small published calculator: the real page, a one-preset ledger, a bundle and a stub Pyodide."""
-    (root / "index.html").write_text(page or render_page(head), encoding="utf-8")
+    write_page(root / "index.html", page or render_page(head))
     ledger = {"schema": LEDGER_SCHEMA, "head": head, "live_engine": True,
               "presets": {"tilted-simplex": {"receipt": {"id": "gc-0"}, "history": {"states": []}}}}
     (root / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
@@ -247,6 +248,23 @@ def test_visit_checks_every_file_a_browser_loads(tmp_path, published):
     assert not unreachable["ok"] and unreachable["files"][0]["status"] is None
 
 
+def test_the_page_keeps_its_blob_ids_where_text_mode_writes_crlf(tmp_path, published, monkeypatch):
+    """Regression: on Windows, text mode wrote index.html with "\\r\\n", so the inlined engine.js and
+    modes.js no longer hashed to their stamped blob ids. Here every platform writes text as Windows does."""
+    write_text = Path.write_text
+
+    def as_on_windows(self, data, encoding=None, errors=None, newline=None):
+        return write_text(self, data, encoding, errors, "\r\n" if newline is None else newline)
+
+    monkeypatch.setattr(Path, "write_text", as_on_windows)
+    good = "print('ok')\n"
+    _site(tmp_path, {"commit": "f" * 40, "short": "fffffff", "dirty": False}, {blob_id(good.encode()): good})
+    assert (tmp_path / "pyodide" / "pyodide.js").read_bytes() == b"// loader\r\n"  # the simulation is on
+    assert b"\r\n" not in (tmp_path / "index.html").read_bytes()
+    report = visit(published)
+    assert report["ok"], report["problems"]
+
+
 def _git_text(spec):
     try:
         return subprocess.run(["git", "show", spec], cwd=ROOT, check=True, capture_output=True).stdout.decode()
@@ -308,6 +326,70 @@ def test_the_recorded_tape_has_not_drifted():
     assert drifted == {}
 
 
+GERM_ON_PRESETS = {  # Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md on each preset: (status, q_all, gamma)
+    "tilted-simplex": ("law", "1/4", "4/3"), "sheared-simplex": ("law", "1/4", "4/3"),
+    "signed-channel": ("law", "2/3", "3"), "signed-sharp": ("law", "2/3", "3"),
+    "curved-cancellation": ("unresolved", None, None), "interior-zero": ("unresolved", None, None),
+    "active-set": ("law", "1/4", "4/3"), "tied-faces": ("law", "1/4", "4/3"), "cross-term": ("law", "1/2", "2"),
+    "loss-absorption": ("zero", "1", None), "critical-layer": ("zero", "1", None), "cube-3d": ("law", "1/6", "6/5"),
+    "tied-maximizers": ("outside", None, None), "pyramid-apex": ("outside", None, None),
+}
+
+
+def test_germ_layer_decides_the_presets_it_covers():
+    from gitcalculator.germ import germ
+    from gitcalculator.presets import PRESETS
+    assert set(GERM_ON_PRESETS) == set(PRESETS)
+    found = {}
+    for name in PRESETS:
+        t3 = germ(preset_request(name))["theorem3"]
+        found[name] = (t3["status"], t3["q_all"], t3["gamma"])
+    assert found == GERM_ON_PRESETS
+    # Where both decide, Theorem 3 agrees with the face theorem and with V.22, as recorded on the tape.
+    for path in sorted(TAPE.glob("*.json")):
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        t3, answer = stored["germ"]["theorem3"], stored["answer"]
+        if t3["status"] == "law" and answer["verdict"] in {"proved", "proved-v22"}:
+            assert t3["gamma"] == answer["gamma"], stored["name"]
+        if t3["status"] == "zero":
+            assert answer["verdict"] == "proved" and answer["gamma"] is None, stored["name"]
+
+
+def test_germ_layer_says_why_it_makes_no_claim():
+    from gitcalculator.germ import germ
+    assert "Hypothesis 0" in germ(preset_request("tied-maximizers"))["theorem3"]["reason"]
+    assert "simple vertex" in germ(preset_request("pyramid-apex"))["theorem3"]["reason"]
+    assert "(N2) fails" in germ(preset_request("interior-zero"))["theorem3"]["reason"]
+    # The layer needs the certificate's exact Hypothesis 0, and gives no answer without it. Here the base
+    # (c1 - c0)^2 + c0^4 has a unique maximizer, but the certificate proves isolation only with a diagonal
+    # principal part, so the layer stays out rather than assume it.
+    square = "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])"
+    t3 = germ({"system": square, "base": "-((x1-x0)**2 + x0**4)", "perturbation": "x0"})["theorem3"]
+    assert t3["status"] == "outside" and "Hypothesis 0" in t3["reason"]
+
+
+def test_a_zero_response_records_no_exponent():
+    for name in ("loss-absorption", "critical-layer"):
+        answer = calculate(preset_request(name), budget="quick")["answer"]
+        assert answer["verdict"] == "proved" and answer["gamma"] is None and answer["q_star"] is None, name
+
+
+def test_the_tape_reports_germ_drift(tmp_path):
+    source = TAPE / "interior-zero.json"
+    stored = json.loads(source.read_text(encoding="utf-8"))
+    stored["germ"]["theorem3"]["status"] = "law"
+    (tmp_path / "interior-zero.json").write_text(json.dumps(stored), encoding="utf-8")
+    (row,) = verify(tmp_path)
+    assert not row["unchanged"] and any(line.startswith("germ.theorem3.status") for line in row["drift"])
+
+
+def test_the_tape_records_only_exact_coefficients():
+    for path in sorted(TAPE.glob("*.json")):
+        coefficient = json.loads(path.read_text(encoding="utf-8"))["answer"]["coefficient"]
+        assert coefficient is None or set(coefficient) == {"exact", "source"}, path.name
+    assert json.loads((TAPE / "signed-channel.json").read_text(encoding="utf-8"))["answer"]["coefficient"]["exact"] == "1/432"
+
+
 def test_exact_toolkit():
     assert X.curvature(X.parse("-((x0+x1-1)**2 + x0**4)", 2)) == "concave"
     assert X.curvature(X.parse("-(x0**2+x0*x1+x1**2)", 2)) == "unknown"
@@ -351,8 +433,9 @@ ATTACKS = [(SIMPLEX, "-((x0+x1-1)**2 + x0**4)", "x0**2"), (SQUARE, "-(x0**4+x1**
 
 
 def _browser(jobs):
+    # Node writes UTF-8; without an encoding, text mode decodes with the locale's (cp1252 on Windows).
     completed = subprocess.run([NODE, str(ROOT / "tests" / "engine_conformance.js")], input=json.dumps(jobs),
-                               capture_output=True, text=True, timeout=300, check=True)
+                               capture_output=True, encoding="utf-8", timeout=300, check=True)
     results = json.loads(completed.stdout)
     assert not [r for r in results if "error" in r], results
     return results
@@ -497,12 +580,34 @@ def test_the_browser_writes_the_same_proof_sheet(every_receipt):
     assert {n: check(r["markdown"]) for n, r in zip(sorted(PRESETS), results[len(expected):]) if check(r["markdown"])} == {}
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_the_browser_runner_is_read_as_utf8_whatever_the_locale(every_receipt, monkeypatch):
+    """Regression: on Windows the runner's UTF-8 output was decoded as cp1252, so "·" arrived as "Â·".
+    Here every platform's locale encoding is cp1252; text mode asks for it on Python 3.11 and later."""
+    import locale
+    from gitcalculator.sheet import sheet
+    receipt = every_receipt["cube-3d"]
+    expected = sheet(receipt)
+    monkeypatch.setattr(locale, "getencoding", lambda: "cp1252", raising=False)
+    [result] = _browser([{"mode": "sheet", "receipt": receipt}])
+    assert result["markdown"] == expected
+
+
 def test_command_line_prints_a_proof_sheet():
     out = io.StringIO()
     with redirect_stdout(out):
         assert main(["calc", "--preset", "cube-3d", "--budget", "quick", "--markdown"]) == 0
     text = out.getvalue()
     assert text.startswith("### Δ(s) = Θ(s^6/5) · proved\n\n```math\n") and "python -m gitcalculator calc --system" in text
+
+
+def test_command_line_prints_utf8_into_a_pipe():
+    """Regression: piped or redirected on Windows, stdout used the ANSI code page, which has no γ or Δ."""
+    pipe = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")  # stdout as Windows opens it for a pipe
+    with redirect_stdout(pipe):
+        assert main(["calc", "--preset", "cube-3d", "--budget", "quick"]) == 0
+    pipe.flush()
+    assert "γ = 6/5" in pipe.buffer.getvalue().decode("utf-8")
 
 
 def test_a_new_calculation_can_be_recorded_on_the_tape(tmp_path):

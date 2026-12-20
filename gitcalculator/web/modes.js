@@ -200,8 +200,9 @@
     else if (cert.gamma) [verdict, headline] = ["unlicensed", `candidate Δ(s) = Θ(s^${cert.gamma}), not proved`];
     else if (measurement.positive_gain_found && measurement.measured_exponent) [verdict, headline] = ["refused", `no proved exponent; certified bounds grow like s^${measurement.measured_exponent}`];
     else [verdict, headline] = ["refused", cert.reason || "no exponent"];
-    const gamma = verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
-    const qStar = verdict === "proved-v22" ? null : cert.q_star || null;
+    const zero = cert.status === "zero_response";  // Δ(s) = 0: no exponent
+    const gamma = zero ? null : verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
+    const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;
     const coefficient = verdict === "proved-v22" ? { exact: curved.coefficient, source: "V.22 exact" } : null;
     const steps = (cert.links || []).slice().sort((a, b) => G.ORDER.indexOf(a.id) - G.ORDER.indexOf(b.id)).map((l) => ({
       id: l.id, clause: l.clause, statement: l.statement, doc: l.doc, backend: null,

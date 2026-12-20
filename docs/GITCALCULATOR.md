@@ -650,6 +650,29 @@ conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and
 test it against every theorem the calculator knows and against certified lower
 bounds, on the presets and on a 15 by 15 grid of the quadratic-form family.
 
+### End to end against direct maximization
+
+[`face_selection_end_to_end.py`](../experiments/face_selection_end_to_end.py)
+checks the central result's predictions at finite scale, where the theorem's
+own scope says accuracy needs separate bounds. For each two-variable preset it
+compares every prediction made before measurement (the face law, Theorem 3,
+and Proposition A's exponent and constant) with a theory-free maximization of
+$sR-D$ at $s = 10^{-4}, 10^{-6}, 10^{-8}$. It checks the direct argmax against
+the calculator's certified witness point and the certified lower bound against
+the direct value. It runs the backend's term classes against direct
+maximization: an inactive, critical or subleading term alone gives no response,
+and all of $G$ has the exponent of its dominant terms. It also runs every cell
+of two phase maps: quadratic-form at $16 \times 16$ and signed-channel at
+$8 \times 8$ in CI. It needs sympy and mpmath, so it runs in its own workflow,
+`face-selection end to end`, in three parallel jobs.
+
+The term classes are assigned term by term, and the backend says that the full
+sum stays authoritative. The check shows why. On the tilted simplex with
+$G = x_0 + (x_0 + x_1 - 1)$, the terms $x_1$ and $-1$ are inactive and give no
+response alone. Dropping them still multiplies $\Delta(s)$ by
+$2^{4/3}$ at leading order: the pullback of $x_1$ is $-c_0 - c_1$, which
+overlaps the winning edge $c_0$. The exponent is unchanged.
+
 ## Take it to GitHub
 
 Every calculation can leave the calculator as GitHub content, in three forms.

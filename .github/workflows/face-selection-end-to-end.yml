@@ -1,0 +1,95 @@
+name: face-selection end to end (optional)
+
+# The central result's predictions against direct maximization:
+# experiments/face_selection_end_to_end.py. For every two-variable preset it
+# compares the face law, Theorem 3 of the feasible-germ note and Proposition
+# A's exponent and constant with a theory-free maximization, checks where the
+# maximum sits against the gitcalculator's certified witness, checks that the
+# terms the backend calls subleading or inactive leave the leading response
+# unchanged, and checks every cell of two phase maps, each map its own job. It needs sympy and
+# mpmath, which the project does not depend on, so it runs here, apart from
+# the gitcalculator workflow. A failure means a disagreement worth reading;
+# agreement is evidence, not proof.
+#
+# One run per push: pushes run it only on main, a PR branch is covered by its
+# pull_request run, and a newer push cancels the run it replaces. The script
+# spreads its cases over the runner's cores; gmpy2 only speeds up sympy and
+# mpmath, and the printed numbers are the same without it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gitcalculator/**"
+      - "categorical_polytope/**"
+      - "calculations/**"
+      - "experiments/face_selection_end_to_end.py"
+      - "experiments/feasible_germ_check.py"
+      - "experiments/feasible_side_polar_*.py"
+      - ".github/workflows/face-selection-end-to-end.yml"
+  pull_request:
+    paths:
+      - "gitcalculator/**"
+      - "categorical_polytope/**"
+      - "calculations/**"
+      - "experiments/face_selection_end_to_end.py"
+      - "experiments/feasible_germ_check.py"
+      - "experiments/feasible_side_polar_*.py"
+      - ".github/workflows/face-selection-end-to-end.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEPS: "sympy==1.14.0 mpmath==1.3.0 gmpy2==2.3.2"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  presets-and-classes:
+    name: Presets and term classes against direct maximization
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS
+      - name: Presets, witnesses and term classes
+        run: python experiments/face_selection_end_to_end.py --maps ""
+
+  map-quadratic-form:
+    name: Phase map quadratic-form, 16 x 16, every cell
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS
+      - name: Face law, Theorem 3 and direct maximization on 256 cells
+        run: python experiments/face_selection_end_to_end.py --maps-only --maps quadratic-form --resolution 16
+
+  map-signed-channel:
+    name: Phase map signed-channel, 8 x 8, every cell
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS
+      # Degree-6 data: about three times the cost of a quadratic-form cell, so 8 x 8 keeps this job
+      # beside the others; run 16 x 16 by hand with --resolution 16.
+      - name: Face law, V.22, Theorem 3 and direct maximization on 64 cells
+        run: python experiments/face_selection_end_to_end.py --maps-only --maps signed-channel --resolution 8

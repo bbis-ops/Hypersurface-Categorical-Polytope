@@ -6,7 +6,7 @@
 
 | 01 · The principle | 02 · The evidence | 03 · The origins | 04 · The code |
 | :--- | :--- | :--- | :--- |
-| [Main theorem](#main-theorem) · [why it is portable](#from-an-orthant-law-to-a-polyhedral-law) | [Web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) · [reproduce a result](#quick-start) | [Earlier categorical theory](#earlier-categorical-and-optimization-theory-encoded) | [Code map](#layout) · [backend contract](docs/FACE_SELECTION_BACKEND.md) |
+| [Main theorem](#main-theorem) · [why it is portable](#from-an-orthant-law-to-a-polyhedral-law) | [Web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) · [Quick start](#quick-start) · [runbook](docs/RUNBOOK.md) | [Earlier categorical theory](#earlier-categorical-and-optimization-theory-encoded) | [Code map](#layout) · [backend contract](docs/FACE_SELECTION_BACKEND.md) |
 
 This repository's central result is a **portable face-selection law for
 singular asymptotics at a simple polyhedral vertex**. It turns feasible
@@ -35,7 +35,7 @@ statements to executable calculations and their evidence.
 The categorical-polytope lecture is the project's historical origin.
 The Newton–tropical selection principle is its mathematical center.
 
-[**Read the theorem ↓**](#main-theorem) · [Find your way around](#navigate-the-repository) · [All documents](docs/README.md) · [Calculate with it](#the-gitcalculator) · [Research notes](#research-notes) · [Reproduce a result](#quick-start)
+[**Read the theorem ↓**](#main-theorem) · [Find your way around](#navigate-the-repository) · [All documents](docs/README.md) · [Calculate with it](#the-gitcalculator) · [Research notes](#research-notes) · [Quick start](#quick-start) · [Reproduce a result](docs/RUNBOOK.md#choose-a-result-to-reproduce)
 
 ---
 
@@ -397,23 +397,85 @@ Locally, `python -m gitcalculator serve` serves the same page.
 
 ## Quick start
 
-Run commands from the **repository root**, the directory containing
-`pyproject.toml`. Python **3.10 or newer** is required. The core backend and
-canonical reproduction runner use the standard library and local package;
-they need no model API key.
+Pick what you want to do. Each row gives one command and the section that walks
+through it. Run commands from the **repository root**, the folder that holds
+`pyproject.toml`, with Python **3.10 or newer**. Only the test suite needs an
+install, and nothing here needs a model API key.
+
+| I want to… | Run | Walk-through |
+| :--- | :--- | :--- |
+| Try the law without installing anything | [Open the web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) | [Web calculator guide](docs/GITCALCULATOR.md#the-web-calculator) |
+| Reproduce every canonical result, in a few seconds | `python experiments/reproduce_principle.py` | [Reproduce everything](#reproduce-everything) |
+| Reproduce one result, such as V.20 or V.22 | `python experiments/reproduce_principle.py --only transport` | [Reproduce one result](#reproduce-one-result) |
+| Get a certified answer for my own polyhedron | `python -m gitcalculator calc --preset tilted-simplex` | [Calculate one input](#calculate-one-input) |
+| Call the backend from Python or JSON | `python -m categorical_polytope.adjudication.polyhedra.backend --input <request.json>` | [Use the backend](#use-the-backend) |
+| Run the regression tests | `python -m pytest -q -p no:cacheprovider` | [Run the tests](#run-the-tests) |
+| Work in a browser tab instead of locally | [Open in GitHub Codespaces](https://codespaces.new/bbis-ops/Hypersurface-Categorical-Polytope) | [Requirements](#requirements-and-optional-tools) |
+
+The [runbook](docs/RUNBOOK.md) is the full reference behind every row: the
+direct command for each result, how to read the evidence, and
+[what to do when a check fails](docs/RUNBOOK.md#troubleshooting).
+
+### Reproduce everything
 
 ```bash
 python experiments/reproduce_principle.py
 ```
 
-The runner creates a fresh evidence directory under
-`tmp/principle-reproduction/`. It preserves requests, complete responses,
-explicit checks, and source hashes. Its current cases cover transport,
-positivity, phase and qualification walls, discovery, curved reduction,
-finite-scale accuracy, inverse matching, expected refusals, exact research
-checks, and documentation rendering.
+Each of the 14 cases prints `PASS` or `FAIL`, and the last line reads
+`14/14 reproductions passed` when every check matched; the exit status is then
+zero. The run writes a new evidence directory under
+`tmp/principle-reproduction/` with each request, the full response, the checks
+and the source hashes. [What each file records →](docs/RUNBOOK.md#one-command-reproduction)
+· [How to read a certificate →](docs/RUNBOOK.md#how-to-read-the-evidence)
 
-For one public backend example:
+### Reproduce one result
+
+Name one or more cases after `--only`, for example
+`python experiments/reproduce_principle.py --only transport curved`.
+
+| Case | Result | What you should see |
+| :--- | :--- | :--- |
+| `transport` | [V.20 · two tilted geometries](docs/RUNBOOK.md#exact-feasible-chart-transport--v20) | Different charts, the same class: $q_\ast=1/4$, $\gamma=4/3$ |
+| `binomial` | [V.19 · signed positivity](docs/RUNBOOK.md#constructive-binomial-positivity--v19) | Positive relative-interior witness; $\gamma=2$ |
+| `phase` | [V.17 · degree crossing](docs/RUNBOOK.md#exact-phase-and-qualification-walls--v17v18) | Wall at $\theta=1/4$, tied exponent $8/5$ |
+| `qualification` | [V.18 · coefficient cancellation](docs/RUNBOOK.md#exact-phase-and-qualification-walls--v17v18) | Wall at $\theta=1/3$; exponent changes from $2$ to $4/3$ after the wall |
+| `discovery` | [V.21 · finite exponent spectrum](docs/RUNBOOK.md#finite-family-exponent-discovery--v21) | Six candidates, three classes, one critical term, one cancellation diagnostic |
+| `curved` | [V.22 · exact elimination](docs/RUNBOOK.md#curved-channel-resolution-and-cancellation--v22) | $\gamma=3$, sharp coefficient $1/432$ |
+| `curved-cancellation` | [V.22 · a new reduced leading order](docs/RUNBOOK.md#curved-channel-resolution-and-cancellation--v22) | $\gamma=6$, sharp coefficient $3125/46656$ |
+| `selector-limit` | [Signed higher-layer control](docs/RUNBOOK.md#curved-channel-resolution-and-cancellation--v22) | The original selector refuses the curved example and names the unresolved face |
+| `finite-scale` | [Accuracy near cancellation](docs/RUNBOOK.md#finite-scale-accuracy-is-a-separate-question) | `outside_tolerance` at $s=10^{-9}$; `within_tolerance` at $s=10^{-12}$ |
+| `inverse` | [Observation-to-face diagnosis](docs/RUNBOOK.md#inverse-diagnosis-and-missing-hypotheses) | $4/3$ matches the simplex channel; $2$ matches no feasible face |
+| `phase-unlicensed` | [Missing analytic warrant](docs/RUNBOOK.md#inverse-diagnosis-and-missing-hypotheses) | The wall is computed, but the result is `unlicensed` |
+| `activation` | [Activation/contact expansion](docs/RUNBOOK.md#activation-and-contact-with-the-critical-curve) | Exact coexistence, zero value, and stationarity through degree 20 |
+| `corrected-note` | [Corrected categorical note](docs/RUNBOOK.md#corrected-categorical-note) | Rational counterexamples, valid residual bounds, and scaling checks pass |
+| `docs-rendering` | [Document rendering](docs/RUNBOOK.md#document-rendering) | `ghmath` finds no rendering errors in the Markdown |
+
+Each linked runbook section also gives the direct backend command, for working
+without the runner. To try your own perturbations, see
+[Reproduce your own finite family](docs/RUNBOOK.md#reproduce-your-own-finite-family).
+
+### Calculate one input
+
+```bash
+python -m gitcalculator calc --preset tilted-simplex
+```
+
+The receipt opens with the verdict, here
+`PROVED   Δ(s) = Θ(s^4/3)` with $\gamma=4/3$ and $q_\ast=1/4$. Any input works
+the same way:
+
+```bash
+python -m gitcalculator calc --system "([[-1,0],[0,-1],[1,1]], [0,0,1])" --base "-((x0+x1-1)**2 + x0**4)" --perturbation "x0"
+```
+
+[The fourteen presets and every command →](docs/GITCALCULATOR.md#quick-start)
+· [Reading a receipt →](docs/GITCALCULATOR.md#reading-a-receipt)
+· [The same calculator in a browser →](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/)
+
+### Use the backend
+
+From the command line, with a saved request:
 
 ```bash
 python -m categorical_polytope.adjudication.polyhedra.backend --input experiments/face_selection_ambient_v20_request.json --pretty
@@ -422,6 +484,7 @@ python -m categorical_polytope.adjudication.polyhedra.backend --input experiment
 The two-geometry portfolio returns `face-weight:1/4|response:4/3` for both
 cases while recording a change in the feasible chart.
 [Inspect the expected evidence →](docs/RUNBOOK.md#exact-feasible-chart-transport--v20)
+· [Every saved request →](experiments/README.md#reproduce-the-face-selection-results)
 
 <details>
 <summary><strong>Use the Python interface</strong> · the same public boundary</summary>
@@ -442,10 +505,21 @@ assert abs(result["scaling"]["response_exponent"] - 4 / 3) < 1e-9
 print(result["status"], result["scope"])
 ```
 
+</details>
+
 For a reusable process, batches, operation aliases, and response fields,
 read the [backend contract](docs/FACE_SELECTION_BACKEND.md).
 
-</details>
+### Run the tests
+
+```bash
+python -m pip install pytest
+python -m pytest -q -p no:cacheprovider
+```
+
+The [runbook's test section](docs/RUNBOOK.md#regression-tests) lists focused
+groups for the mathematical core, and [Continuous checks](#continuous-checks)
+lists what CI runs on every push.
 
 ### Requirements and optional tools
 
@@ -456,6 +530,7 @@ read the [backend contract](docs/FACE_SELECTION_BACKEND.md).
 | Figures and notebook work | Optional plotting/notebook dependencies |
 | Installed CLI entry points | Optional editable package installation |
 | Model-generated candidate campaigns | A configured provider, accessible model, and credentials |
+| Everything, in a browser tab | [GitHub Codespaces](https://codespaces.new/bbis-ops/Hypersurface-Categorical-Polytope); the dev container installs the package with `[dev]` and forwards port 8000 for `python -m gitcalculator serve` |
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -646,7 +721,7 @@ every push and pull request.
 | `verify-windows` | The regression tests again on Windows, and a UTF-8 receipt |
 | `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
 
-The full regression suite is `python -m pytest -q` ([Quick start](#quick-start)).
+The full regression suite is `python -m pytest -q` ([Run the tests](#run-the-tests)).
 
 ## Publication control
 

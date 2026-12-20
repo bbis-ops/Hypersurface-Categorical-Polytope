@@ -54,3 +54,7 @@ python experiments/run_72h_verification.py --hours 72 --batch-size 32 --max-toke
 
 The scheduler resumes an unfinished event from `verification_72h_state.json`.
 Delete or archive that state only when intentionally starting a separate event.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

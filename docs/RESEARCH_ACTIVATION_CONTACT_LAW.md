@@ -406,3 +406,7 @@ envelope arguments used here are standard tools. The specific result established
 in this note is the global activation/contact law for the repository's family
 and its exact polyhedral transport; a literature-priority assessment would
 require a separate, broader comparison.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

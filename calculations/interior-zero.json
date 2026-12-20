@@ -6,7 +6,7 @@
     "base": "-(x0**4+x1**4)",
     "perturbation": "-(x0-x1)**2+x0**3"
   },
-  "receipt_id": "gc-21e9fd92805c902e",
+  "receipt_id": "gc-dec20750f4d5eabe",
   "answer": {
     "verdict": "unlicensed",
     "headline": "candidate Δ(s) = Θ(s^4), not licensed",
@@ -77,12 +77,31 @@
       "q_all": null,
       "gamma": null
     },
-    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)",
+    "proposition_a": {
+      "status": "law",
+      "reason": "q_Γ < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_Γ) and C from Theorem 2",
+      "q_gamma": "3/4",
+      "gamma": "4",
+      "B_power": {
+        "power": 4,
+        "exact": "1/8",
+        "decimal": "0.125"
+      },
+      "C_power": {
+        "power": 1,
+        "exact": "27/2048",
+        "decimal": "0.01318359375"
+      },
+      "C": "0.01318359375",
+      "source": "Proposition A of docs/RESEARCH_FEASIBLE_GERM_LAW.md: conditional, its proof is a sketch that has not been independently reviewed"
+    }
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "cf383316eb6285d336fb676923e238b5d018dfb4",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
-    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+    "calculator_id": "calc-bef67c2b24f4",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
+    "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }
 }

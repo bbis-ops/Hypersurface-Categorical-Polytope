@@ -1,0 +1,215 @@
+{
+  "schema": "gitcalculator.conjecture.v1",
+  "name": "proposition-a",
+  "title": "Proposition A: the cornered polar set",
+  "statement": "In two variables, take every real half-branch of the cornered polar set (the two edges, and the zeros of $`J = R_{c_0}D_{c_1} - R_{c_1}D_{c_0}`$ inside the quadrant) along which $R \\gt 0$, and let $`q_\\Gamma`$ be the least ratio of the orders of $R$ and $D$ along them. Then $`\\gamma = 1/(1-q_\\Gamma)`$ if $`q_\\Gamma \\lt 1`$, and the response is zero otherwise; no sign conditions are needed. This is Proposition A of the feasible-germ note, whose proof is a sketch that has not been independently reviewed, so this record is conditional. The rule makes no claim where the exact checker does not implement the input, in three variables, or where $v$ is not shown to be the unique maximizer.",
+  "rule": "polar_gamma",
+  "corpus": {
+    "kind": "presets"
+  },
+  "budget": "standard",
+  "status": "survives",
+  "counts": {
+    "refuted": 0,
+    "contradicted": 0,
+    "agrees": 8,
+    "consistent": 2,
+    "inconclusive": 0,
+    "untestable": 0,
+    "no claim": 4
+  },
+  "claims": {
+    "made": 10,
+    "decided": 8,
+    "beyond": 2,
+    "beyond_verdicts": {
+      "consistent": 2
+    }
+  },
+  "instances": [
+    {
+      "label": "tilted-simplex",
+      "params": {},
+      "features": {
+        "polar_gamma": "4/3"
+      },
+      "prediction": "4/3",
+      "established": {
+        "gamma": "4/3",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "sheared-simplex",
+      "params": {},
+      "features": {
+        "polar_gamma": "4/3"
+      },
+      "prediction": "4/3",
+      "established": {
+        "gamma": "4/3",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "signed-channel",
+      "params": {},
+      "features": {
+        "polar_gamma": "3"
+      },
+      "prediction": "3",
+      "established": {
+        "gamma": "3",
+        "by": "V.22"
+      },
+      "verdict": "agrees",
+      "detail": "proved by V.22"
+    },
+    {
+      "label": "signed-sharp",
+      "params": {},
+      "features": {
+        "polar_gamma": "3"
+      },
+      "prediction": "3",
+      "established": {
+        "gamma": "3",
+        "by": "V.22"
+      },
+      "verdict": "agrees",
+      "detail": "proved by V.22"
+    },
+    {
+      "label": "curved-cancellation",
+      "params": {},
+      "features": {
+        "polar_gamma": "6"
+      },
+      "prediction": "6",
+      "established": {
+        "gamma": "6",
+        "by": "V.22"
+      },
+      "verdict": "agrees",
+      "detail": "proved by V.22"
+    },
+    {
+      "label": "interior-zero",
+      "params": {},
+      "features": {
+        "polar_gamma": "4"
+      },
+      "prediction": "4",
+      "established": null,
+      "measured": "4.005",
+      "verdict": "consistent",
+      "detail": "local slopes approach 4.005 (prediction 4.000)"
+    },
+    {
+      "label": "active-set",
+      "params": {},
+      "features": {},
+      "prediction": null,
+      "established": {
+        "gamma": "4/3",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "no claim",
+      "detail": "the rule makes no prediction here"
+    },
+    {
+      "label": "tied-faces",
+      "params": {},
+      "features": {
+        "polar_gamma": "4/3"
+      },
+      "prediction": "4/3",
+      "established": {
+        "gamma": "4/3",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "cross-term",
+      "params": {},
+      "features": {
+        "polar_gamma": "2"
+      },
+      "prediction": "2",
+      "established": null,
+      "measured": "2.0",
+      "verdict": "consistent",
+      "detail": "local slopes approach 2.000 (prediction 2.000)"
+    },
+    {
+      "label": "loss-absorption",
+      "params": {},
+      "features": {
+        "polar_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma A (absorption by the loss)"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma A (absorption by the loss)"
+    },
+    {
+      "label": "tied-maximizers",
+      "params": {},
+      "features": {},
+      "prediction": null,
+      "established": null,
+      "verdict": "no claim",
+      "detail": "the rule makes no prediction here"
+    },
+    {
+      "label": "critical-layer",
+      "params": {},
+      "features": {
+        "polar_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "pyramid-apex",
+      "params": {},
+      "features": {},
+      "prediction": null,
+      "established": null,
+      "verdict": "no claim",
+      "detail": "the rule makes no prediction here"
+    },
+    {
+      "label": "cube-3d",
+      "params": {},
+      "features": {},
+      "prediction": null,
+      "established": {
+        "gamma": "6/5",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "no claim",
+      "detail": "the rule makes no prediction here"
+    }
+  ],
+  "recorded_with": {
+    "commit": "cf383316eb6285d336fb676923e238b5d018dfb4",
+    "short": "cf38331",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-e5581fdb7c47"
+  }
+}

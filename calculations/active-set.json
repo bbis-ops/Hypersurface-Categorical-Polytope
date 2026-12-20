@@ -6,7 +6,7 @@
     "base": "-(x0**4+x1**4)",
     "perturbation": "x0+x1**2"
   },
-  "receipt_id": "gc-98085535ab3934a1",
+  "receipt_id": "gc-6fec3e8444c6377c",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^4/3)",
@@ -75,12 +75,20 @@
       "q_all": "1/4",
       "gamma": "4/3"
     },
-    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)",
+    "proposition_a": {
+      "status": "unsupported",
+      "reason": "the exact checker does not implement this input: edge polynomial of degree > 2 with possible real roots",
+      "q_gamma": null,
+      "gamma": null,
+      "source": "Proposition A of docs/RESEARCH_FEASIBLE_GERM_LAW.md: conditional, its proof is a sketch that has not been independently reviewed"
+    }
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "cf383316eb6285d336fb676923e238b5d018dfb4",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
-    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+    "calculator_id": "calc-bef67c2b24f4",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
+    "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }
 }

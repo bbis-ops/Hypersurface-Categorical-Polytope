@@ -6,7 +6,7 @@
     "base": "-(x0**2 + x1**2)",
     "perturbation": "x0**2"
   },
-  "receipt_id": "gc-e59b577ed128380c",
+  "receipt_id": "gc-bb90c8a4b49788f7",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = 0 for all sufficiently small s > 0",
@@ -73,12 +73,20 @@
       "q_all": "1",
       "gamma": null
     },
-    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)",
+    "proposition_a": {
+      "status": "zero",
+      "reason": "q_Γ ≥ 1: Δ(s) = 0 for small s",
+      "q_gamma": "1",
+      "gamma": null,
+      "source": "Proposition A of docs/RESEARCH_FEASIBLE_GERM_LAW.md: conditional, its proof is a sketch that has not been independently reviewed"
+    }
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "cf383316eb6285d336fb676923e238b5d018dfb4",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
-    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+    "calculator_id": "calc-bef67c2b24f4",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
+    "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }
 }

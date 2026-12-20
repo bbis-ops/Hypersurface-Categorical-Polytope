@@ -355,6 +355,36 @@ def test_germ_layer_decides_the_presets_it_covers():
             assert answer["verdict"] == "proved" and answer["gamma"] is None, stored["name"]
 
 
+POLAR_ON_PRESETS = {  # Proposition A (conditional) on each preset: (status, q_gamma, gamma, C^(r-p) exactly)
+    "tilted-simplex": ("law", "1/4", "4/3", "27/256"), "sheared-simplex": ("law", "1/4", "4/3", "27/256"),
+    "signed-channel": ("law", "2/3", "3", "1/432"), "signed-sharp": ("law", "2/3", "3", "1/432"),
+    "curved-cancellation": ("law", "5/6", "6", "3125/46656"), "interior-zero": ("law", "3/4", "4", "27/2048"),
+    "active-set": ("unsupported", None, None, None), "tied-faces": ("law", "1/4", "4/3", "27/32"),
+    "cross-term": ("law", "1/2", "2", "1/4"), "loss-absorption": ("zero", "1", None, None),
+    "critical-layer": ("zero", "1", None, None), "cube-3d": ("outside", None, None, None),
+    "tied-maximizers": ("outside", None, None, None), "pyramid-apex": ("outside", None, None, None),
+}
+
+
+def test_proposition_a_row_gives_exact_constants_and_says_it_is_conditional():
+    from gitcalculator.germ import germ
+    from gitcalculator.presets import PRESETS
+    found = {}
+    for name in PRESETS:
+        pa = germ(preset_request(name))["proposition_a"]
+        assert "conditional" in pa["source"]
+        found[name] = (pa["status"], pa["q_gamma"], pa["gamma"], (pa.get("C_power") or {}).get("exact"))
+    assert found == POLAR_ON_PRESETS
+    # Where V.22 gives the constant exactly, Proposition A gives the same one, by a different route.
+    for path in sorted(TAPE.glob("*.json")):
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        coefficient, pa = stored["answer"]["coefficient"], stored["germ"]["proposition_a"]
+        if coefficient and pa["status"] == "law" and pa["C_power"]["power"] == 1:
+            assert pa["C_power"]["exact"] == coefficient["exact"], stored["name"]
+        if pa["status"] == "law" and stored["answer"]["verdict"] in {"proved", "proved-v22"}:
+            assert pa["gamma"] == stored["answer"]["gamma"], stored["name"]
+
+
 def test_germ_layer_says_why_it_makes_no_claim():
     from gitcalculator.germ import germ
     assert "Hypothesis 0" in germ(preset_request("tied-maximizers"))["theorem3"]["reason"]

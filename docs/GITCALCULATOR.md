@@ -484,9 +484,9 @@ Lemma 2, V.22, or [Lemma A](FORMAL_LOSS_ABSORPTION.md).
 
 ### How a law gets sharpened
 
-The first seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
-line of thought, on the presets and on two families. The last two record the
-feasible-germ law ([the germ layer](#the-germ-layer)).
+The first seven of the recorded conjectures in [`conjectures/`](../conjectures/) trace one
+line of thought, on the presets and on two families. The last three record the
+feasible-germ law and Proposition A ([the germ layer](#the-germ-layer)).
 
 | Conjecture | Rule | Outcome |
 | :--- | :--- | :--- |
@@ -499,6 +499,7 @@ feasible-germ law ([the germ layer](#the-germ-layer)).
 | The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Contradicted at all 4 inputs: the rule claims $\gamma=6$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, so the law is false |
 | The feasible-germ law (Theorem 3) | `germ_gamma` | Survives on the presets: 9 inputs agree with theorems, `cross-term` is consistent with certified bounds, and it makes no claim on 4 (two where (N2) fails, `tied-maximizers` and `pyramid-apex`) |
 | The feasible-germ law on the quadratic-form family | `germ_gamma` | Survives on a $15 \times 15$ grid: 178 inputs agree with theorems, and all 47 that the certificate cannot decide are consistent with certified bounds |
+| Proposition A: the cornered polar set (conditional) | `polar_gamma` | Survives on the presets: 8 inputs agree with theorems, `interior-zero` and `cross-term` are consistent with certified bounds, and it makes no claim on 4 (`active-set`, which the exact checker does not solve, `cube-3d`, `tied-maximizers` and `pyramid-apex`) |
 
 The quadratic-form law reaches past the certificate. The certificate's sufficient
 tests refuse the cells where the form $t c_0^2 + u c_0 c_1 - c_1^2$ is negative
@@ -630,7 +631,20 @@ proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.
 
-The conjecture feature `germ_gamma` carries the same answer. The recorded
+In two variables the layer also records **Proposition A** of the note, with
+its exact checker [`feasible_side_polar_check.py`](../experiments/feasible_side_polar_check.py):
+the exponent from the cornered polar set, which needs no sign conditions, and
+the constant $C$ in $\Delta(s) \sim C s^\gamma$. With $`q_\Gamma = p/r`$ the
+constant is recorded exactly as $`C^{r-p}`$, an element of $`\mathbb{Q}(\sqrt d)`$,
+and as a decimal. It decides `interior-zero` ($\gamma = 4$, $C = 27/2048$) and
+`curved-cancellation` ($\gamma = 6$, $C = 3125/46656$, the V.22 constant reached
+by a different route). Its status is `law`, `zero`, `unsupported` (an edge
+polynomial the checker does not solve, as at `active-set`) or `outside`. This
+row is **conditional**: Proposition A's proof is a sketch that has not been
+independently reviewed, and every entry says so.
+
+The conjecture feature `germ_gamma` carries Theorem 3's answer, and
+`polar_gamma` carries Proposition A's. The recorded
 conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and
 [`feasible-germ-law-quadratic-form`](../conjectures/feasible-germ-law-quadratic-form.json)
 test it against every theorem the calculator knows and against certified lower

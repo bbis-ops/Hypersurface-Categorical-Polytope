@@ -7,7 +7,7 @@ the feasible-germ note. The two steps that reviews flagged are written out in
 been independently reviewed.
 
 **In short.** At a simple vertex, let $q_\Gamma$ be the least ratio
-$\mathrm{ord}\,R/\mathrm{ord}\,D$ over real arcs of the cornered polar set
+$`\mathrm{ord}\,R/\mathrm{ord}\,D`$ over real arcs of the cornered polar set
 $\Gamma$ along which $R\gt0$. Then the response $\Delta(s)$ has exponent
 $1/(1-q_\Gamma)$ when $q_\Gamma\lt1$, and is zero for small $s$ otherwise. No
 sign conditions on Newton data are needed.
@@ -21,7 +21,7 @@ sign conditions on Newton data are needed.
 - **Local.** $P$ is full-dimensional, $v$ is a simple vertex, and $F,G$ are
   real analytic near $v$. $D=F(v)-F$ and $R=G-G(v)$ are written in the inward
   edge chart, and $R\not\equiv0$.
-- **Part 3.** $n=2$ and $J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D\not\equiv0$.
+- **Part 3.** $n=2$ and $`J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D\not\equiv0`$.
 - **The procedure** ([Lemma T](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#lemma-t)).
   $D,R$ are polynomials over a real field with exact arithmetic, such as
   $\mathbb Q$. Also $R(0)=0$, $J\not\equiv0$, and $D\gt0$ on the closed
@@ -60,9 +60,9 @@ is no power-law response and no $B$. Please check, in Lemma T:
 1. Step 1: the nodes of the tree are clusters of Puiseux roots, and $N_\nu$ is
    the least common denominator of the exponents found so far.
 2. (F3) and Step 2: contact orders are at most
-   $\frac12\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)$, which bounds the depth.
+   $`\frac12\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)`$, which bounds the depth.
 3. Step 3: after separation the chain is unramified, and the leaf test passes
-   once $e_\nu\ge\max(\mathrm{ord}\,R,\mathrm{ord}\,D)$ along the branch.
+   once $`e_\nu\ge\max(\mathrm{ord}\,R,\mathrm{ord}\,D)`$ along the branch.
 4. Steps 5–7: every branch is found, none twice, and the result is the germ of
    $\Gamma\cap\lbrace R\gt0\rbrace$.
 

@@ -6,12 +6,13 @@
     "base": "-(x0**4+x1**4)",
     "perturbation": "-(x0-x1)**2+x0**3"
   },
-  "receipt_id": "gc-ae16d3fb494b229d",
+  "receipt_id": "gc-21e9fd92805c902e",
   "answer": {
     "verdict": "unlicensed",
     "headline": "candidate Δ(s) = Θ(s^4), not licensed",
     "gamma": "4",
-    "q_star": "3/4"
+    "q_star": "3/4",
+    "coefficient": null
   },
   "signature": {
     "verdict": "unlicensed",
@@ -69,9 +70,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "unresolved",
+      "reason": "(N2) fails: a face part of R with a zero lies below the selected degree",
+      "q_all": null,
+      "gamma": null
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "c2f1e7db9c833a08e2e615488743604567dfa17f",
-    "code_id": "code-23ad9e729a48",
-    "calculator_id": "calc-47973d185bc6"
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-3f7afa77338f",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

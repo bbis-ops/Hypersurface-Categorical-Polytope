@@ -570,7 +570,7 @@ and execution paths.
 | [`categorical_polytope/curved_reduction.py`](categorical_polytope/curved_reduction.py) / [`curved_finite_scale.py`](categorical_polytope/curved_finite_scale.py) | Supported curved channels and rational finite-scale bounds |
 | [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/) | Domain-specific local adjudication and backend interfaces |
 | [`gitcalculator/`](gitcalculator/) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator |
-| [`calculations/`](calculations/) | The calculator's recorded tape, checked by `python -m gitcalculator tape verify` |
+| [`calculations/`](calculations/) | The calculator's recorded tape, with the feasible-germ layer beside each answer, checked by `python -m gitcalculator tape verify` |
 | [`experiments/`](experiments/) | Saved requests, reproduction scripts, and campaign entry points |
 | [`tests/`](tests/) | Regression tests and executable examples |
 | [`tmp/`](docs/RUNBOOK.md#one-command-reproduction) | Ignored local evidence directories created by the reproduction runner |

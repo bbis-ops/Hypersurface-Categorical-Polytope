@@ -1,0 +1,3733 @@
+{
+  "schema": "gitcalculator.conjecture.v1",
+  "name": "feasible-germ-law-quadratic-form",
+  "title": "The feasible-germ law on the quadratic-form family",
+  "statement": "Theorem 3 of the feasible-germ note on the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, on a 15 by 15 grid. The face law refuses the cells where the form is negative on the orthant; Theorem 3 decides every cell, and its zero responses there are tested against certified lower bounds.",
+  "rule": "germ_gamma",
+  "corpus": {
+    "kind": "family",
+    "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
+    "base": "-(x0**4+x1**4)",
+    "perturbation": "t*x0**2 + u*x0*x1 - x1**2",
+    "t": [
+      "-1",
+      "1"
+    ],
+    "u": [
+      "-1",
+      "1"
+    ],
+    "points": 15
+  },
+  "budget": "standard",
+  "status": "survives",
+  "counts": {
+    "refuted": 0,
+    "contradicted": 0,
+    "agrees": 178,
+    "consistent": 47,
+    "inconclusive": 0,
+    "untestable": 0,
+    "no claim": 0
+  },
+  "claims": {
+    "made": 225,
+    "decided": 178,
+    "beyond": 47,
+    "beyond_verdicts": {
+      "consistent": 47
+    }
+  },
+  "instances": [
+    {
+      "label": "t = -14/15, u = -14/15",
+      "params": {
+        "t": "-14/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -14/15",
+      "params": {
+        "t": "-4/5",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -14/15",
+      "params": {
+        "t": "-2/3",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -14/15",
+      "params": {
+        "t": "-8/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -14/15",
+      "params": {
+        "t": "-2/5",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -14/15",
+      "params": {
+        "t": "-4/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -14/15",
+      "params": {
+        "t": "-2/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -14/15",
+      "params": {
+        "t": "0",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -14/15",
+      "params": {
+        "t": "2/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -14/15",
+      "params": {
+        "t": "4/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -14/15",
+      "params": {
+        "t": "2/5",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -14/15",
+      "params": {
+        "t": "8/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -14/15",
+      "params": {
+        "t": "2/3",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -14/15",
+      "params": {
+        "t": "4/5",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -14/15",
+      "params": {
+        "t": "14/15",
+        "u": "-14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -4/5",
+      "params": {
+        "t": "-14/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -4/5",
+      "params": {
+        "t": "-4/5",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -4/5",
+      "params": {
+        "t": "-2/3",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -4/5",
+      "params": {
+        "t": "-8/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -4/5",
+      "params": {
+        "t": "-2/5",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -4/5",
+      "params": {
+        "t": "-4/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -4/5",
+      "params": {
+        "t": "-2/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -4/5",
+      "params": {
+        "t": "0",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -4/5",
+      "params": {
+        "t": "2/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -4/5",
+      "params": {
+        "t": "4/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -4/5",
+      "params": {
+        "t": "2/5",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -4/5",
+      "params": {
+        "t": "8/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -4/5",
+      "params": {
+        "t": "2/3",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -4/5",
+      "params": {
+        "t": "4/5",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -4/5",
+      "params": {
+        "t": "14/15",
+        "u": "-4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -2/3",
+      "params": {
+        "t": "-14/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -2/3",
+      "params": {
+        "t": "-4/5",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -2/3",
+      "params": {
+        "t": "-2/3",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -2/3",
+      "params": {
+        "t": "-8/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -2/3",
+      "params": {
+        "t": "-2/5",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -2/3",
+      "params": {
+        "t": "-4/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -2/3",
+      "params": {
+        "t": "-2/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -2/3",
+      "params": {
+        "t": "0",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -2/3",
+      "params": {
+        "t": "2/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -2/3",
+      "params": {
+        "t": "4/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -2/3",
+      "params": {
+        "t": "2/5",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -2/3",
+      "params": {
+        "t": "8/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -2/3",
+      "params": {
+        "t": "2/3",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -2/3",
+      "params": {
+        "t": "4/5",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -2/3",
+      "params": {
+        "t": "14/15",
+        "u": "-2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -8/15",
+      "params": {
+        "t": "-14/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -8/15",
+      "params": {
+        "t": "-4/5",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -8/15",
+      "params": {
+        "t": "-2/3",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -8/15",
+      "params": {
+        "t": "-8/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -8/15",
+      "params": {
+        "t": "-2/5",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -8/15",
+      "params": {
+        "t": "-4/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -8/15",
+      "params": {
+        "t": "-2/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -8/15",
+      "params": {
+        "t": "0",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -8/15",
+      "params": {
+        "t": "2/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -8/15",
+      "params": {
+        "t": "4/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -8/15",
+      "params": {
+        "t": "2/5",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -8/15",
+      "params": {
+        "t": "8/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -8/15",
+      "params": {
+        "t": "2/3",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -8/15",
+      "params": {
+        "t": "4/5",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -8/15",
+      "params": {
+        "t": "14/15",
+        "u": "-8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -2/5",
+      "params": {
+        "t": "-14/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -2/5",
+      "params": {
+        "t": "-4/5",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -2/5",
+      "params": {
+        "t": "-2/3",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -2/5",
+      "params": {
+        "t": "-8/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -2/5",
+      "params": {
+        "t": "-2/5",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -2/5",
+      "params": {
+        "t": "-4/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -2/5",
+      "params": {
+        "t": "-2/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -2/5",
+      "params": {
+        "t": "0",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -2/5",
+      "params": {
+        "t": "2/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -2/5",
+      "params": {
+        "t": "4/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -2/5",
+      "params": {
+        "t": "2/5",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -2/5",
+      "params": {
+        "t": "8/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -2/5",
+      "params": {
+        "t": "2/3",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -2/5",
+      "params": {
+        "t": "4/5",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -2/5",
+      "params": {
+        "t": "14/15",
+        "u": "-2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -4/15",
+      "params": {
+        "t": "-14/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -4/15",
+      "params": {
+        "t": "-4/5",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -4/15",
+      "params": {
+        "t": "-2/3",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -4/15",
+      "params": {
+        "t": "-8/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -4/15",
+      "params": {
+        "t": "-2/5",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -4/15",
+      "params": {
+        "t": "-4/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -4/15",
+      "params": {
+        "t": "-2/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -4/15",
+      "params": {
+        "t": "0",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -4/15",
+      "params": {
+        "t": "2/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -4/15",
+      "params": {
+        "t": "4/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -4/15",
+      "params": {
+        "t": "2/5",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -4/15",
+      "params": {
+        "t": "8/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -4/15",
+      "params": {
+        "t": "2/3",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -4/15",
+      "params": {
+        "t": "4/5",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -4/15",
+      "params": {
+        "t": "14/15",
+        "u": "-4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = -2/15",
+      "params": {
+        "t": "-14/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = -2/15",
+      "params": {
+        "t": "-4/5",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = -2/15",
+      "params": {
+        "t": "-2/3",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = -2/15",
+      "params": {
+        "t": "-8/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = -2/15",
+      "params": {
+        "t": "-2/5",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = -2/15",
+      "params": {
+        "t": "-4/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = -2/15",
+      "params": {
+        "t": "-2/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = -2/15",
+      "params": {
+        "t": "0",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = -2/15",
+      "params": {
+        "t": "2/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = -2/15",
+      "params": {
+        "t": "4/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = -2/15",
+      "params": {
+        "t": "2/5",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = -2/15",
+      "params": {
+        "t": "8/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = -2/15",
+      "params": {
+        "t": "2/3",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = -2/15",
+      "params": {
+        "t": "4/5",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = -2/15",
+      "params": {
+        "t": "14/15",
+        "u": "-2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 0",
+      "params": {
+        "t": "-14/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/5, u = 0",
+      "params": {
+        "t": "-4/5",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/3, u = 0",
+      "params": {
+        "t": "-2/3",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -8/15, u = 0",
+      "params": {
+        "t": "-8/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/5, u = 0",
+      "params": {
+        "t": "-2/5",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -4/15, u = 0",
+      "params": {
+        "t": "-4/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = -2/15, u = 0",
+      "params": {
+        "t": "-2/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 0, u = 0",
+      "params": {
+        "t": "0",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
+    },
+    {
+      "label": "t = 2/15, u = 0",
+      "params": {
+        "t": "2/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 0",
+      "params": {
+        "t": "4/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 0",
+      "params": {
+        "t": "2/5",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 0",
+      "params": {
+        "t": "8/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 0",
+      "params": {
+        "t": "2/3",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 0",
+      "params": {
+        "t": "4/5",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 0",
+      "params": {
+        "t": "14/15",
+        "u": "0"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 2/15",
+      "params": {
+        "t": "-14/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 2/15",
+      "params": {
+        "t": "-4/5",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 2/15",
+      "params": {
+        "t": "-2/3",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 2/15",
+      "params": {
+        "t": "-8/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 2/15",
+      "params": {
+        "t": "-2/5",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 2/15",
+      "params": {
+        "t": "-4/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 2/15",
+      "params": {
+        "t": "-2/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = 0, u = 2/15",
+      "params": {
+        "t": "0",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 2/15",
+      "params": {
+        "t": "2/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 2/15",
+      "params": {
+        "t": "4/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 2/15",
+      "params": {
+        "t": "2/5",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 2/15",
+      "params": {
+        "t": "8/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 2/15",
+      "params": {
+        "t": "2/3",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 2/15",
+      "params": {
+        "t": "4/5",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 2/15",
+      "params": {
+        "t": "14/15",
+        "u": "2/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 4/15",
+      "params": {
+        "t": "-14/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 4/15",
+      "params": {
+        "t": "-4/5",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 4/15",
+      "params": {
+        "t": "-2/3",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 4/15",
+      "params": {
+        "t": "-8/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 4/15",
+      "params": {
+        "t": "-2/5",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 4/15",
+      "params": {
+        "t": "-4/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 4/15",
+      "params": {
+        "t": "-2/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = 0, u = 4/15",
+      "params": {
+        "t": "0",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 4/15",
+      "params": {
+        "t": "2/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 4/15",
+      "params": {
+        "t": "4/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 4/15",
+      "params": {
+        "t": "2/5",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 4/15",
+      "params": {
+        "t": "8/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 4/15",
+      "params": {
+        "t": "2/3",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 4/15",
+      "params": {
+        "t": "4/5",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 4/15",
+      "params": {
+        "t": "14/15",
+        "u": "4/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 2/5",
+      "params": {
+        "t": "-14/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 2/5",
+      "params": {
+        "t": "-4/5",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 2/5",
+      "params": {
+        "t": "-2/3",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 2/5",
+      "params": {
+        "t": "-8/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 2/5",
+      "params": {
+        "t": "-2/5",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 2/5",
+      "params": {
+        "t": "-4/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 2/5",
+      "params": {
+        "t": "-2/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = 0, u = 2/5",
+      "params": {
+        "t": "0",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 2/5",
+      "params": {
+        "t": "2/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 2/5",
+      "params": {
+        "t": "4/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 2/5",
+      "params": {
+        "t": "2/5",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 2/5",
+      "params": {
+        "t": "8/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 2/5",
+      "params": {
+        "t": "2/3",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 2/5",
+      "params": {
+        "t": "4/5",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 2/5",
+      "params": {
+        "t": "14/15",
+        "u": "2/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 8/15",
+      "params": {
+        "t": "-14/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 8/15",
+      "params": {
+        "t": "-4/5",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 8/15",
+      "params": {
+        "t": "-2/3",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 8/15",
+      "params": {
+        "t": "-8/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 8/15",
+      "params": {
+        "t": "-2/5",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 8/15",
+      "params": {
+        "t": "-4/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 8/15",
+      "params": {
+        "t": "-2/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = 0, u = 8/15",
+      "params": {
+        "t": "0",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 8/15",
+      "params": {
+        "t": "2/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 8/15",
+      "params": {
+        "t": "4/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 8/15",
+      "params": {
+        "t": "2/5",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 8/15",
+      "params": {
+        "t": "8/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 8/15",
+      "params": {
+        "t": "2/3",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 8/15",
+      "params": {
+        "t": "4/5",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 8/15",
+      "params": {
+        "t": "14/15",
+        "u": "8/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 2/3",
+      "params": {
+        "t": "-14/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 2/3",
+      "params": {
+        "t": "-4/5",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 2/3",
+      "params": {
+        "t": "-2/3",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 2/3",
+      "params": {
+        "t": "-8/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 2/3",
+      "params": {
+        "t": "-2/5",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 2/3",
+      "params": {
+        "t": "-4/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 2/3",
+      "params": {
+        "t": "-2/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = 0, u = 2/3",
+      "params": {
+        "t": "0",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 2/3",
+      "params": {
+        "t": "2/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 2/3",
+      "params": {
+        "t": "4/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 2/3",
+      "params": {
+        "t": "2/5",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 2/3",
+      "params": {
+        "t": "8/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 2/3",
+      "params": {
+        "t": "2/3",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 2/3",
+      "params": {
+        "t": "4/5",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 2/3",
+      "params": {
+        "t": "14/15",
+        "u": "2/3"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 4/5",
+      "params": {
+        "t": "-14/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 4/5",
+      "params": {
+        "t": "-4/5",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 4/5",
+      "params": {
+        "t": "-2/3",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 4/5",
+      "params": {
+        "t": "-8/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 4/5",
+      "params": {
+        "t": "-2/5",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 4/5",
+      "params": {
+        "t": "-4/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 4/5",
+      "params": {
+        "t": "-2/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 0, u = 4/5",
+      "params": {
+        "t": "0",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 4/5",
+      "params": {
+        "t": "2/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 4/5",
+      "params": {
+        "t": "4/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 4/5",
+      "params": {
+        "t": "2/5",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 4/5",
+      "params": {
+        "t": "8/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 4/5",
+      "params": {
+        "t": "2/3",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 4/5",
+      "params": {
+        "t": "4/5",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 4/5",
+      "params": {
+        "t": "14/15",
+        "u": "4/5"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = -14/15, u = 14/15",
+      "params": {
+        "t": "-14/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/5, u = 14/15",
+      "params": {
+        "t": "-4/5",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/3, u = 14/15",
+      "params": {
+        "t": "-2/3",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -8/15, u = 14/15",
+      "params": {
+        "t": "-8/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/5, u = 14/15",
+      "params": {
+        "t": "-2/5",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -4/15, u = 14/15",
+      "params": {
+        "t": "-4/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "none"
+      },
+      "prediction": "none",
+      "established": null,
+      "verdict": "consistent",
+      "detail": "no certified positive response at any tested scale"
+    },
+    {
+      "label": "t = -2/15, u = 14/15",
+      "params": {
+        "t": "-2/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 0, u = 14/15",
+      "params": {
+        "t": "0",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/15, u = 14/15",
+      "params": {
+        "t": "2/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/15, u = 14/15",
+      "params": {
+        "t": "4/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/5, u = 14/15",
+      "params": {
+        "t": "2/5",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 8/15, u = 14/15",
+      "params": {
+        "t": "8/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 2/3, u = 14/15",
+      "params": {
+        "t": "2/3",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 4/5, u = 14/15",
+      "params": {
+        "t": "4/5",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    },
+    {
+      "label": "t = 14/15, u = 14/15",
+      "params": {
+        "t": "14/15",
+        "u": "14/15"
+      },
+      "features": {
+        "germ_gamma": "2"
+      },
+      "prediction": "2",
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
+    }
+  ],
+  "recorded_with": {
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "short": "4b96915",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-7406333ed8b8"
+  }
+}

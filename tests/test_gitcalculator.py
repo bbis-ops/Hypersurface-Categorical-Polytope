@@ -326,6 +326,70 @@ def test_the_recorded_tape_has_not_drifted():
     assert drifted == {}
 
 
+GERM_ON_PRESETS = {  # Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md on each preset: (status, q_all, gamma)
+    "tilted-simplex": ("law", "1/4", "4/3"), "sheared-simplex": ("law", "1/4", "4/3"),
+    "signed-channel": ("law", "2/3", "3"), "signed-sharp": ("law", "2/3", "3"),
+    "curved-cancellation": ("unresolved", None, None), "interior-zero": ("unresolved", None, None),
+    "active-set": ("law", "1/4", "4/3"), "tied-faces": ("law", "1/4", "4/3"), "cross-term": ("law", "1/2", "2"),
+    "loss-absorption": ("zero", "1", None), "critical-layer": ("zero", "1", None), "cube-3d": ("law", "1/6", "6/5"),
+    "tied-maximizers": ("outside", None, None), "pyramid-apex": ("outside", None, None),
+}
+
+
+def test_germ_layer_decides_the_presets_it_covers():
+    from gitcalculator.germ import germ
+    from gitcalculator.presets import PRESETS
+    assert set(GERM_ON_PRESETS) == set(PRESETS)
+    found = {}
+    for name in PRESETS:
+        t3 = germ(preset_request(name))["theorem3"]
+        found[name] = (t3["status"], t3["q_all"], t3["gamma"])
+    assert found == GERM_ON_PRESETS
+    # Where both decide, Theorem 3 agrees with the face theorem and with V.22, as recorded on the tape.
+    for path in sorted(TAPE.glob("*.json")):
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        t3, answer = stored["germ"]["theorem3"], stored["answer"]
+        if t3["status"] == "law" and answer["verdict"] in {"proved", "proved-v22"}:
+            assert t3["gamma"] == answer["gamma"], stored["name"]
+        if t3["status"] == "zero":
+            assert answer["verdict"] == "proved" and answer["gamma"] is None, stored["name"]
+
+
+def test_germ_layer_says_why_it_makes_no_claim():
+    from gitcalculator.germ import germ
+    assert "Hypothesis 0" in germ(preset_request("tied-maximizers"))["theorem3"]["reason"]
+    assert "simple vertex" in germ(preset_request("pyramid-apex"))["theorem3"]["reason"]
+    assert "(N2) fails" in germ(preset_request("interior-zero"))["theorem3"]["reason"]
+    # The layer needs the certificate's exact Hypothesis 0, and gives no answer without it. Here the base
+    # (c1 - c0)^2 + c0^4 has a unique maximizer, but the certificate proves isolation only with a diagonal
+    # principal part, so the layer stays out rather than assume it.
+    square = "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])"
+    t3 = germ({"system": square, "base": "-((x1-x0)**2 + x0**4)", "perturbation": "x0"})["theorem3"]
+    assert t3["status"] == "outside" and "Hypothesis 0" in t3["reason"]
+
+
+def test_a_zero_response_records_no_exponent():
+    for name in ("loss-absorption", "critical-layer"):
+        answer = calculate(preset_request(name), budget="quick")["answer"]
+        assert answer["verdict"] == "proved" and answer["gamma"] is None and answer["q_star"] is None, name
+
+
+def test_the_tape_reports_germ_drift(tmp_path):
+    source = TAPE / "interior-zero.json"
+    stored = json.loads(source.read_text(encoding="utf-8"))
+    stored["germ"]["theorem3"]["status"] = "law"
+    (tmp_path / "interior-zero.json").write_text(json.dumps(stored), encoding="utf-8")
+    (row,) = verify(tmp_path)
+    assert not row["unchanged"] and any(line.startswith("germ.theorem3.status") for line in row["drift"])
+
+
+def test_the_tape_records_only_exact_coefficients():
+    for path in sorted(TAPE.glob("*.json")):
+        coefficient = json.loads(path.read_text(encoding="utf-8"))["answer"]["coefficient"]
+        assert coefficient is None or set(coefficient) == {"exact", "source"}, path.name
+    assert json.loads((TAPE / "signed-channel.json").read_text(encoding="utf-8"))["answer"]["coefficient"]["exact"] == "1/432"
+
+
 def test_exact_toolkit():
     assert X.curvature(X.parse("-((x0+x1-1)**2 + x0**4)", 2)) == "concave"
     assert X.curvature(X.parse("-(x0**2+x0*x1+x1**2)", 2)) == "unknown"

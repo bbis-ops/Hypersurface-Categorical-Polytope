@@ -6,12 +6,16 @@
     "base": "-(x0**6+x1**6)",
     "perturbation": "-x0**2+x0*x1**2"
   },
-  "receipt_id": "gc-a70337d0015c2626",
+  "receipt_id": "gc-5b3eb06e4627af16",
   "answer": {
     "verdict": "proved-v22",
     "headline": "Δ(s) ~ 1/432·s^3",
     "gamma": "3",
-    "q_star": null
+    "q_star": null,
+    "coefficient": {
+      "exact": "1/432",
+      "source": "V.22 exact"
+    }
   },
   "signature": {
     "verdict": "proved-v22",
@@ -72,9 +76,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "law",
+      "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      "q_all": "2/3",
+      "gamma": "3"
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "c2f1e7db9c833a08e2e615488743604567dfa17f",
-    "code_id": "code-23ad9e729a48",
-    "calculator_id": "calc-47973d185bc6"
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-3f7afa77338f",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

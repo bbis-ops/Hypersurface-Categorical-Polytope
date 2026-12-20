@@ -34,7 +34,7 @@ Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce 
 - Figure: `experiments/figures/gap_vs_epsilon.png`
 - Table: `experiments/results.json`
 - 3-block failure mode when $\varepsilon \gt  0.25$
-- **Non-quadratic:** `experiments/nonlinear_results.json` — `face_bowl` interaction shows grid max $\gt $ vertex max (Theorem 1 requires hypotheses)
+- **Non-quadratic:** `experiments/nonlinear_results.json` — `face_bowl` interaction shows grid max $\gt$ vertex max (Theorem 1 requires hypotheses)
 
 ## 6. Categorical discussion
 

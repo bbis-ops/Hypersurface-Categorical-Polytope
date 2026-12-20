@@ -88,7 +88,7 @@ C(\theta)=c^\top\theta-\frac12\theta^\top F\theta.
 $$
 
 The joint maximizer is $(4/5,4/5)$. One coordinate pass from zero, in the
-order used by `separable_block_optimization`, gives $(1,3/4)`. Both points
+order used by `separable_block_optimization`, gives $(1,3/4)$. Both points
 lie in $[0,1]^2$. Their objective gap is
 
 $$

@@ -112,3 +112,22 @@ Inline code spans are not math: `$0<q<1$` and `\operatorname{ext}`.
 
 Ordinary prose with a < b and c > d is untouched, as is an unmatched dollar
 sign like $5 in a sentence.
+
+1.3.0: inside a fold-out, display math does not render.
+
+<details>
+<summary><strong>Read the proof</strong></summary>
+
+$$
+A_Sv=b_S,\qquad A_Su_i=-e_i.
+$$
+
+```math
+\rho=\|D\|_2\lt 1.
+```
+
+</details>
+
+A space just inside a dollar: grid max $\gt $ vertex max.
+
+A typo that leaves a dollar open: $(1,3/4)`. Both points.

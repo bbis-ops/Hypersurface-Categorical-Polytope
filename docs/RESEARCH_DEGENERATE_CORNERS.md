@@ -86,7 +86,7 @@ q=\min\lbrace q_k:\ P_k\text{ in case 2}\rbrace,\qquad
 B=\max\lbrace B_k:\ q_k=q\rbrace,
 $$
 
-and $\Delta(s)\sim(1-q)\,q^{q/(1-q)}(Bs)^{1/(1-q)}$.
+and $`\Delta(s)\sim(1-q)\,q^{q/(1-q)}(Bs)^{1/(1-q)}`$.
 
 **(c)** Assume also that $D\circ\varphi_k$ and $R\circ\varphi_k$ are real
 analytic at $0$ for every $k$ (true if $F,G$ are analytic near $v$). Let
@@ -95,9 +95,9 @@ $(D\circ\varphi_k,R\circ\varphi_k)$ in the orthant, computed from **all** open
 faces $S_I$ of the orthant, walls included. If Proposition A holds, then, with
 $q:=\infty$ in case 1,
 
-$$
+```math
 \min(q,1)=\min_k\,\min(q^\Gamma_k,1).
-$$
+```
 
 The right side therefore does not depend on the cover. When $n=2$ for the
 pieces (never the case at a non-simple vertex, but relevant for subdividing a
@@ -157,11 +157,11 @@ $P$ directly. For each face $\Phi\neq\lbrace0\rbrace$ of the cone $T_vP$ let
 $S_\Phi=v+\mathrm{relint}\Phi$ (relatively open in its linear span
 translated to $v$), and
 
-$$
+```math
 \Gamma_\Phi=\lbrace x\in S_\Phi:\ d(R|_{S_\Phi}),\,d(D|_{S_\Phi})
 \text{ linearly dependent at }x\rbrace,\qquad
 \Gamma(P)=\bigcup_\Phi\Gamma_\Phi ,
-$$
+```
 
 and define $q_\Gamma(P)$ as in the note, over real-analytic arcs in $\Gamma(P)$
 from $v$ with $R\gt 0$.

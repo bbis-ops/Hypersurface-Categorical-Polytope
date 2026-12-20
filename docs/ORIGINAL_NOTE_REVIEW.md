@@ -173,3 +173,7 @@ manuscript, and proof source. The older LaTeX note is labeled as historical.
 For the one-pass counterexample above, the corrected residual upper bound is
 $3/32$, which exceeds the true gap $3/40$. The independent solve has gap
 $1/5\le1/3$. The reproduction script verifies both using rational arithmetic.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

@@ -197,7 +197,7 @@ python experiments/plot_loop_closure.py
 python -m categorical_polytope loop
 ```
 
-Artifacts: `experiments/loop_closure_session.json`, `docs/LOOP_CLOSURE.md`, `experiments/figures/loop_closure_timeline.png`.
+Artifacts: [`experiments/loop_closure_session.json`](../experiments/loop_closure_session.json), [`experiments/LOOP_CLOSURE.md`](../experiments/LOOP_CLOSURE.md), [`experiments/figures/loop_closure_timeline.png`](../experiments/figures/loop_closure_timeline.png).
 
 The loop: Set obstruction → learner reports $(\lambda,\sigma,\text{confusion})$ → live $\hat\varepsilon$ + grid–vertex gap → `INTERIOR_SEARCH` when face_bowl coupling wins.
 
@@ -217,4 +217,8 @@ python -m categorical_polytope friday
 | Sheafified certificate | `sheaf_certificate.py` | `sheafified_certificate` |
 | Category-learning session | `category_learning_session.py` | `category_learning_phenomenology` |
 
-Artifacts: `experiments/friday_discoveries.json`, `docs/FRIDAY_DISCOVERIES.md`, `experiments/CATEGORY_LEARNING_PHENOMENOLOGY.md`.
+Artifacts: [`experiments/friday_discoveries.json`](../experiments/friday_discoveries.json), [`docs/FRIDAY_DISCOVERIES.md`](FRIDAY_DISCOVERIES.md), [`experiments/CATEGORY_LEARNING_PHENOMENOLOGY.md`](../experiments/CATEGORY_LEARNING_PHENOMENOLOGY.md).
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

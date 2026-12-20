@@ -407,8 +407,8 @@ the [mathematical audit](MATHEMATICAL_AUDIT.md) describes:
 
 | Code state | Answer |
 | :--- | :--- |
-| `64db362` · backend introduced | The exact core **licenses** $\gamma=6$; the certified bounds contradict it |
-| `90105c2` · *Correct curved-channel face selection* | The license is withheld (`higher_order_unresolved`); V.22 returns $\gamma=3$ with coefficient $1/432$ |
+| [`64db362`](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/commit/64db362024739faf900b30d6a2eb7b6abd14de2c) · backend introduced | The exact core **licenses** $\gamma=6$; the certified bounds contradict it |
+| [`90105c2`](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/commit/90105c24aacdceebf4ce6067bb9bdb5b8c09f76e) · *Correct curved-channel face selection* | The license is withheld (`higher_order_unresolved`); V.22 returns $\gamma=3$ with coefficient $1/432$ |
 | Later states | Unchanged |
 
 The replay runs each state's own code in this process, with its copy of

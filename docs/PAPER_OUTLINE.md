@@ -51,3 +51,7 @@ Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce 
 
 - `docs/FORMAL_THEOREMS.md`
 - Test suite: `tests/test_firsts.py`
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

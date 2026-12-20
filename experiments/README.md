@@ -16,6 +16,7 @@ their reports. Run everything from the repository root.
 | [`curved_reduction_request.json`](curved_reduction_request.json) · [`curved_reduction_certificate.json`](curved_reduction_certificate.json) | V.22 curved reduction and its certificate |
 | [`curved_finite_scale_requests.json`](curved_finite_scale_requests.json) | Finite-scale accuracy requests |
 | [`probe_backend.py`](probe_backend.py) | Sends one request and shows exactly what came back |
+| [`face_selection_end_to_end.py`](face_selection_end_to_end.py) | The law's predictions against direct maximization, layer by layer: presets, localization, ambient axes, leading channels, term classes, phase walls, seeded polygons and phase maps ([described here](../docs/GITCALCULATOR.md#end-to-end-against-direct-maximization)); needs sympy and mpmath |
 
 The [runbook](../docs/RUNBOOK.md#choose-a-result-to-reproduce) gives the command
 and the expected answer for each request.

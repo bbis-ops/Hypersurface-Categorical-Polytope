@@ -646,6 +646,12 @@ every push and pull request.
 | `verify-windows` | The regression tests again on Windows, and a UTF-8 receipt |
 | `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
 
+An optional workflow,
+[`face-selection-end-to-end.yml`](.github/workflows/face-selection-end-to-end.yml),
+checks the law's predictions against direct maximization, layer by layer, in
+five parallel jobs. It needs sympy and mpmath, so it is kept apart from the
+required checks; [what it covers](docs/GITCALCULATOR.md#end-to-end-against-direct-maximization).
+
 The full regression suite is `python -m pytest -q` ([Quick start](#quick-start)).
 
 ## Publication control

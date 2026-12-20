@@ -15,6 +15,36 @@ faces, and scale by $\gamma=1/(1-q_\ast)$. The
 [mathematical audit](MATHEMATICAL_AUDIT.md) is where it stops, and the
 [gitcalculator](GITCALCULATOR.md) computes, certifies and attacks it on any input.
 
+## Find what you need
+
+| I want to… | Start with | Then |
+| :--- | :--- | :--- |
+| Understand the central theorem | [Polyhedral face-selection theorem](FORMAL_FACE_SELECTION.md) | [Worked case: the tilted simplex](FORMAL_FACE_SELECTION.md#9-worked-case-the-tilted-simplex) |
+| Check the hypotheses before using a prediction | [Hypotheses, with uniform remainders](FORMAL_FACE_SELECTION.md#4-hypotheses-with-uniform-remainders) | [Scope](FORMAL_FACE_SELECTION.md#10-scope) and the [backend's status meanings](FACE_SELECTION_BACKEND.md#face-selection-status-semantics) |
+| See where the theorem stops | [Mathematical audit](MATHEMATICAL_AUDIT.md) | [V.22 curved reduction](FORMAL_CURVED_REDUCTION.md) |
+| Find a result by its number, V.1 to V.22 | [The face-selection law](#the-face-selection-law) | Each row links the code that implements it |
+| Run or reproduce something | [Runbook](RUNBOOK.md) | [Experiment index](../experiments/README.md) |
+| Compute an answer for my own input | [gitcalculator](GITCALCULATOR.md#quick-start) | The [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) |
+| Follow the research beyond the theorem | [Research notes](#research-notes) | [The feasible-germ line in review](#the-feasible-germ-line-in-review) |
+| Read the project's origin | [Short note](SHORT_NOTE.md) | [The categorical origin](#the-categorical-origin) |
+| Know whether a note was corrected | [Audits and revision records](#audits-and-revision-records) | — |
+
+## Reading paths
+
+**First read.** The README's [main theorem](../README.md#main-theorem),
+then the theorem's [setup](FORMAL_FACE_SELECTION.md#1-setup) and [worked case](FORMAL_FACE_SELECTION.md#9-worked-case-the-tilted-simplex),
+then the [audit's counterexample](MATHEMATICAL_AUDIT.md#1-an-exact-counterexample-with-a-sharp-constant),
+and one [calculator run](GITCALCULATOR.md#quick-start).
+
+**Checking the proofs.** The [orthant law](FORMAL_NEWTON_TROPICAL.md), the
+polyhedral theorem from [global isolation](FORMAL_FACE_SELECTION.md#2-global-isolation) through
+[qualified selection](FORMAL_FACE_SELECTION.md#8-selection-qualified), then the
+[audit's corrected theorem](MATHEMATICAL_AUDIT.md#3-a-sufficient-corrected-selection-theorem)
+and the [revision record](PRINCIPLE_DOCUMENTATION_REVIEW.md).
+
+**Using the code.** The [runbook](RUNBOOK.md), the [backend contract](FACE_SELECTION_BACKEND.md),
+then the [codification](FACE_SELECTION_CODIFICATION.md), which maps each clause to its code.
+
 ## How the notes depend on each other
 
 ```mermaid

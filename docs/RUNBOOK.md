@@ -46,9 +46,9 @@ python experiments/reproduce_principle.py
 ```
 
 The [reproduction runner](../experiments/reproduce_principle.py) executes
-**13 evidence cases**. It sends requests through the public JSON process,
-checks expected mathematical invariants and statuses, and runs the two exact
-algebra scripts. An expected refusal is checked as carefully as a successful
+**14 evidence cases**. It sends requests through the public JSON process,
+checks expected mathematical invariants and statuses, runs the two exact
+algebra scripts, and checks that the Markdown renders on GitHub. An expected refusal is checked as carefully as a successful
 prediction. Each case prints `PASS` or `FAIL`; the final line reports the
 number passed. Exit zero means every selected reproduction matched its checks.
 
@@ -118,6 +118,7 @@ the evidence to inspect when working without the runner.
 | `phase-unlicensed` | [Missing analytic warrant](#inverse-diagnosis-and-missing-hypotheses) | The wall is computed, but the result is `unlicensed` |
 | `activation` | [Activation/contact expansion](#activation-and-contact-with-the-critical-curve) | Exact coexistence, zero value, and stationarity through degree 20 |
 | `corrected-note` | [Corrected categorical note](#corrected-categorical-note) | Rational counterexamples, valid residual bounds, and scaling checks pass |
+| `docs-rendering` | [Document rendering](#document-rendering) | `ghmath` finds no rendering errors in the Markdown |
 
 ---
 

@@ -8,9 +8,9 @@ Question: for analytic $D,R$ in the edge chart ($n=2$, $J\not\equiv0$), find a c
 
 The number of terms is governed by one invariant of $D$ alone, the **Łojasiewicz exponent of $D$ on the closed quadrant**,
 
-$$
+```math
 L=\min\lbrace\lambda:\ D(c)\ge a\,|c|^\lambda\ \text{on } Q\cap B(0,r)\text{ for some }a,r\gt 0\rbrace .
-$$
+```
 
 $D$ is needed to degree $\lfloor L\rfloor$ and $R$ to degree $\lfloor q_\Gamma L\rfloor$ when $q_\Gamma\lt 1$, or $\lceil L\rceil-1$ when there is no response. Both degrees are sharp. $L$ is **not** bounded by any fixed jet, by the Newton polygon of $D$, or by $\mathrm{ord}D$ (counterexample family in §4), so no a priori $N$ of that form exists. But $L$ is computable from jets by a stopping rule that certifies itself: compute $L_k=L(j^kD)$ exactly for $k=1,2,\dots$ and stop at the first $k$ with $L_k\lt k+1$; then $L=L_k$ and $k=\lfloor L\rfloor$. The same Lemma T procedure computes $L_k$ (applied to the pair $`(c_0+c_1,\ j^kD)`$). A second loop over the degree $m$ of $R$ certifies $\min(q_\Gamma,1)$ and the response class: $q_\Gamma$ and $B$ when $q_\Gamma\lt 1$, and $\Delta\equiv0$ when $q_\Gamma\ge1$. In the second case the degrees read do not determine the exact $q_\Gamma$ (§4, (S5)), and Proposition A only uses it through $\Delta\equiv0$. Under (N1) no loop is needed: $L=\max(\mathrm{ord}D(c_0,0),\mathrm{ord}D(0,c_1))$, read from the Newton polygon.
 
@@ -114,7 +114,7 @@ python experiments/feasible_side_polar_truncation_check.py
 | Named cases: $2-2\cos(c_0-c_1)+c_0^4e^{c_1}$, $(e^{c_0}-e^{c_1})^2+\sin^6c_0$, $L=13/2$, $J\equiv0$ after truncation, two zero responses, family (S1) with $N=4,6,8,10$ | 10 | All agree; $L=13/2$ case reads $D$ to degree 6 only; $J\equiv0$ case needed $k=5$ |
 | Seeded random analytic pairs (repository's random polynomial pairs + two random analytic terms in each of $D$, $R$) | 24 | 17 power laws, 7 zero responses, all agree |
 
-Totals: 50 power laws and 8 zero responses. Worst exponent error $0.0020$ and worst constant error $0.05\%$. In every case the rule read exactly the degrees $\lfloor L\rfloor$ and $\lfloor qL\rfloor$ (or $\lceil L\rceil-1$) that Theorems B and D predict. One degree lower in $D$, the jet was not even an isolated zero on $Q$ in all 58 cases, so the procedure could not have been run on it. One degree lower in $R$, the truncated pair sometimes still gives the right answer (for polynomial rows that is often because $R$ already has degree $\le\lfloor qL\rfloor$); the rule cannot certify it there, which is what (S2) and (S3) say.
+Totals: 50 power laws and 8 zero responses. Worst exponent error $0.0020$ and worst constant error $`0.05\%`$. In every case the rule read exactly the degrees $\lfloor L\rfloor$ and $\lfloor qL\rfloor$ (or $\lceil L\rceil-1$) that Theorems B and D predict. One degree lower in $D$, the jet was not even an isolated zero on $Q$ in all 58 cases, so the procedure could not have been run on it. One degree lower in $R$, the truncated pair sometimes still gives the right answer (for polynomial rows that is often because $R$ already has degree $\le\lfloor qL\rfloor$); the rule cannot certify it there, which is what (S2) and (S3) say.
 
 **Sharpness families** with the rule: (S1) $N=3,5$, $\lambda=1,2$: $B=1$ vs $2^{-1/N}$ (0.7937, 0.8706); (S1, $L=13/2$): $B=1$ vs $2^{-2/13}=0.8989$; (S2) $D=c_0^6+c_1^2$, $R=\lambda c_0^2$: $q=1/3$, $B=\lambda$, $R$ read to degree 2; (S3) $D=c_0^5+c_1^2$, $R=\pm c_0^4$: $q=4/5$ vs no response, $R$ read to degree 4; $D=c_0+c_1$, $R=c_0$: $L=1$, no response, $R$ read to degree 0.
 

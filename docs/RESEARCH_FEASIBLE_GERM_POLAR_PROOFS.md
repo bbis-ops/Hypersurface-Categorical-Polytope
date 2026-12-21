@@ -23,7 +23,7 @@ a specialist to check, not a check. The
 ## 1. The two-variable procedure
 
 Throughout this section $n=2$, $Q=[0,\infty)^2$, $Q^\circ=(0,\infty)^2$,
-$J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D$, and
+$`J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D`$, and
 
 $$
 \Gamma=A_0\cup A_1\cup\bigl(\lbrace J=0\rbrace\cap Q^\circ\bigr),\qquad
@@ -67,17 +67,17 @@ Its edge polynomial is $\varphi_E(\xi)=\sum_{(i,j)\in E}g_{ij}\xi^{j-j_E}$, wher
 $j_E$ is the least $j$ on $E$, so $\varphi_E(0)\ne0$. The **slide** along
 $(E,\xi)$ is
 
-$$
+```math
 T=T'^{\,q},\qquad u=T'^{\,p}(\xi+u'),\qquad
 g'(T',u')=T'^{\,-M_E}\,g\bigl(T'^{\,q},T'^{\,p}(\xi+u')\bigr).
-$$
+```
 
 **Nodes.** A node $\nu$ carries integers $N_\nu\ge1$, $e_\nu\ge0$ and a real
 polynomial $\phi_\nu(T)$, meaning $c_0=T^{N_\nu}$ and
 $c_1=\phi_\nu(T)+T^{e_\nu}u$. For $h\in\lbrace R,D\rbrace$ put
 $h_\nu(T,u)=h\bigl(T^{N_\nu},\phi_\nu(T)+T^{e_\nu}u\bigr)$. The root has $N=1$,
 $e=0$ and $\phi=0$. The child made by the slide along $(E,\xi)$ has $N'=qN$,
-$e'=qe+p$ and $\phi'(T')=\phi(T'^{\,q})+\xi T'^{\,e'}$.
+$e'=qe+p$ and $`\phi'(T')=\phi(T'^{\,q})+\xi T'^{\,e'}`$.
 
 **Leaf test.** For $h(T,u)=\sum h_{ij}T^iu^j\not\equiv0$, let $i_0$ be the least
 $i$ with some $h_{ij}\ne0$. The test passes when $h_{i_0,0}\ne0$, and it then
@@ -108,8 +108,8 @@ power of $T$ has a coefficient that is nonzero at $u=0$.
 **Lemma T.** Assume (H1)–(H4).
 
 1. **Termination.** Every tree in (P2) is finite. Its depth is at most
-   $\lceil m_f\kappa_f\rceil+A_f+1$, where $m_f=\mathrm{ord}_{c_1}f(0,c_1)$,
-   $\kappa_f=\frac12\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)$ and
+   $\lceil m_f\kappa_f\rceil+A_f+1$, where $`m_f=\mathrm{ord}_{c_1}f(0,c_1)`$,
+   $`\kappa_f=\frac12\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)`$ and
    $A_f=\deg f\cdot\max(\deg D,\deg R)$.
 2. **Completeness.** The kept axes and branches are pairwise distinct, and
    their union is the germ at $0$ of $\Gamma\cap\lbrace R\gt0\rbrace$.
@@ -150,7 +150,7 @@ $c_0\nmid f$, and let $Y_f$ be its roots of positive order in $c_1$, as Puiseux
 series in $c_0$. The Weierstrass polynomial of $f$ in $c_1$ is
 $\prod_{y\in Y_f}(c_1-y(c_0))$, so for small $c_0\gt0$ the zeros of $f$ near $0$
 are the numbers $y(c_0)$. If $y$ has a non-real coefficient, then
-$\mathrm{Im}\,y(c_0)$ is a nonzero convergent series in $c_0^{1/N}$, which does
+$`\mathrm{Im}\,y(c_0)`$ is a nonzero convergent series in $c_0^{1/N}$, which does
 not vanish for small $c_0\gt0$. So the real half-branches of $f$ in $Q^\circ$
 are the graphs of the $y\in Y_f$ with real coefficients and positive leading
 coefficient. Distinct such $y$ give distinct germs, since their difference has
@@ -161,13 +161,13 @@ $c_1$. By Gauss's lemma it is squarefree, hence separable, over $K(c_0)$. So
 $\mathrm{Disc}_{c_1}(f)\not\equiv0$, and its $d$ roots $y_1,\dots,y_d$ in the
 Puiseux field are distinct. For any two $y\ne y'$ in $Y_f$,
 
-$$
+```math
 \mathrm{ord}_{c_0}(y-y')\le\kappa_f=\tfrac12\,\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f).
-$$
+```
 
-*Proof.* Write $v=\mathrm{ord}_{c_0}$, let $\ell$ be the leading coefficient of
-$f$ in $c_1$, and put $w_i=\min(v(y_i),0)$. Then
-$\mathrm{Disc}_{c_1}(f)=\ell^{2d-2}\prod_{i\lt j}(y_i-y_j)^2$. If $k$ roots have
+*Proof.* Write $`v=\mathrm{ord}_{c_0}`$, let $`\ell`$ be the leading coefficient of
+$`f`$ in $`c_1`$, and put $`w_i=\min(v(y_i),0)`$. Then
+$`\mathrm{Disc}_{c_1}(f)=\ell^{2d-2}\prod_{i\lt j}(y_i-y_j)^2`$. If $k$ roots have
 negative order, the coefficient of $c_1^{d-k}$ is $\pm\ell$ times an elementary
 symmetric function whose unique term of least order is the product of those $k$
 roots. That coefficient is a polynomial, so $v(\ell)+\sum_iw_i\ge0$. A pair
@@ -238,26 +238,26 @@ parameter.
 
 - If $u\mid g$, then $u_y\equiv0$. Step (a) reads $R$ and $D$ on the branch
   exactly, and $g/u$ is a unit at $0$, so (b) makes no child.
-- Otherwise $s=\mathrm{ord}_Tg(T,0)\ge1$, and the only compact edge runs from
-  $(0,1)$ to $(s,0)$. So $q=1$, $p=s$, and $\varphi_E$ is linear with one real
-  root. The only child again has a one-root cluster, and $e'=e_\nu+s\ge e_\nu+1$.
+- Otherwise $`s=\mathrm{ord}_Tg(T,0)\ge1`$, and the only compact edge runs from
+  $`(0,1)`$ to $`(s,0)`$. So $`q=1`$, $`p=s`$, and $`\varphi_E`$ is linear with one real
+  root. The only child again has a one-root cluster, and $`e'=e_\nu+s\ge e_\nu+1`$.
 
 *The leaf test is sound at every node.* Let $u(T)$ be any root of positive order
 of a node's polynomial and $h\in\lbrace R,D\rbrace$. Along the corresponding
 branch, $h=h_\nu(T,u(T))$. If the test passes with $(i_0,h_{i_0,0})$, then
 
-$$
+```math
 h_\nu(T,u(T))=T^{i_0}\Bigl(\sum_jh_{i_0,j}\,u(T)^j+O(T)\Bigr)
 =T^{i_0}\bigl(h_{i_0,0}+o(1)\bigr),
-$$
+```
 
 so the data read are the leading term of $h$ along the branch.
 
 *It passes eventually.* $h_\nu(T,u)-h_\nu(T,0)$ is divisible by $T^{e_\nu}u$,
 because $h(c_0,c_1+w)-h(c_0,c_1)$ is divisible by $w$. So every monomial of
 $h_\nu$ that contains $u$ has $T$-degree at least $e_\nu$, and
-$h_\nu(T,0)=h|_\beta+O(T^{e_\nu+1})$ since $u_y=O(T)$. Let
-$A_h=\mathrm{ord}_Th|_\beta$. Once $e_\nu\ge A_h$, $h_\nu(T,0)$ has order $A_h$
+$`h_\nu(T,0)=h|_\beta+O(T^{e_\nu+1})`$ since $u_y=O(T)$. Let
+$`A_h=\mathrm{ord}_Th|_\beta`$. Once $e_\nu\ge A_h$, $h_\nu(T,0)$ has order $A_h$
 and the leading coefficient of $h|_\beta$, every monomial with $u$ has degree at
 least $A_h$, and the test passes. Along the chain $e$ rises by at least one per
 node, so the chain ends within $\max(A_R,A_D)$ further nodes. Step 4 shows
@@ -265,8 +265,8 @@ these orders are finite.
 
 **Step 4 · Finite orders.** Let $y\in Y_f$ be real with positive leading
 coefficient, with branch $\beta$ and parameter $T$. By (H4), $D\gt0$ on $\beta$
-near $0$, so $D|_\beta\not\equiv0$ and its leading coefficient $b$ is positive.
-Suppose $R|_\beta\equiv0$. Then $R$ vanishes on the image of a small complex
+near $0$, so $`D|_\beta\not\equiv0`$ and its leading coefficient $`b`$ is positive.
+Suppose $`R|_\beta\equiv0`$. Then $R$ vanishes on the image of a small complex
 disc under $T\mapsto(T^{N_y},y(T^{N_y}))$, an infinite set of common zeros of
 $f$ and $R$. Coprime polynomials in two variables have finitely many common
 zeros, so $f$ and $R$ have a common factor over $\mathbb C$, hence over $K$,
@@ -309,7 +309,7 @@ and the note now states them.
 
 1. **Irreducible over which field.** Over a field $K\subset\mathbb R$ that
    contains the coefficients of $D$ and $R$, such as $\mathbb Q$ for rational
-   input. This is what makes "$f\nmid R$" imply that $R$ has finite order on
+   input. This is what makes "$`f\nmid R`$" imply that $R$ has finite order on
    every branch of $f$ (Step 4).
 2. **An exact branch does not end the search at its node.** When $u$ divides
    the polynomial at a node whose root has multiplicity two or more, the branch
@@ -355,7 +355,7 @@ numeric script's procedure returns.
 | Seeded sparse random factors | 100 factors, 48 half-branches | All agree |
 | Seeded pairs $(D,R)$, half from the numeric script's generator and half denser: branches of $J$ with $R\gt0$ and with $R\lt0$ | 200 pairs, 173 half-branches | All agree |
 
-The counts are exact, but "$\varepsilon$ small enough" is not certified, which
+The counts are exact, but "$`\varepsilon`$ small enough" is not certified, which
 is why three values must agree. This is evidence about the lemma and the
 implementation, not a proof. The full run took 9 minutes on a Windows PC, and
 `--quick`, with a fifth of the random cases, took 2.
@@ -391,12 +391,12 @@ note, $\rho$ does not depend on this choice for small $t$.
 
 In U5, $\Gamma\cap B(0,r_0)$ is the union over nonempty $I$ of
 
-$$
+```math
 \Gamma_I=\lbrace c\in B(0,r_0):c_i\gt0\ (i\in I),\ c_i=0\ (i\notin I),\
 \partial_iR\,\partial_jD-\partial_jR\,\partial_iD=0\ (i,j\in I)\rbrace,
-$$
+```
 
-since $d(R|_{S_I})$ and $d(D|_{S_I})$ are dependent exactly when these
+since $`d(R|_{S_I})`$ and $`d(D|_{S_I})`$ are dependent exactly when these
 $2\times2$ minors vanish. For $\lvert I\rvert=1$ there are no minors. So $A$ is a
 finite union of sets cut out by finitely many equations and inequalities between
 functions analytic on $W$. That makes it semianalytic in $W$, and, being bounded
@@ -499,8 +499,8 @@ The note cites
   $\Gamma\cup\lbrace0\rbrace$, not $\Gamma$. The origin is a g.c. point for
   every $t$: there the gradient of $R$ and the $n$ gradients of the active
   constraints $c_i\ge0$ are $n+1$ vectors in $\mathbb R^n$. At $c\in S_I$ with
-  $D(c)\lt t$, the condition says $d(R|_{S_I})=0$, and with $D(c)=t$ it says
-  that $d(R|_{S_I})$ and $d(D|_{S_I})$ are dependent. Either way $c\in\Gamma_I$.
+  $D(c)\lt t$, the condition says $`d(R|_{S_I})=0`$, and with $`D(c)=t`$ it says
+  that $`d(R|_{S_I})`$ and $d(D|_{S_I})$ are dependent. Either way $c\in\Gamma_I$.
   Conversely, a point of $\Gamma_I$ with $D(c)\gt0$ is a g.c. point for
   $t=D(c)$, and near $0$, $D\gt0$ off the origin.
 

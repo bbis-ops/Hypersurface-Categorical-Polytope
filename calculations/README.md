@@ -27,10 +27,10 @@ it in the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-P
 | [`signed-sharp`](signed-sharp.json) | Proved by V.22, $\Delta(s)\sim s^3/432$ | $3$ | A face qualifies with $\gamma=6$, but the curved channel still gives order $s^3$ |
 | [`curved-cancellation`](curved-cancellation.json) | Proved by V.22, $\Delta(s)\sim 3125s^6/46656$ | no claim, (N2) fails | Cancellation in the reduced layer ([V.22](../docs/FORMAL_CURVED_REDUCTION.md#two-exact-resolutions)) |
 | [`loss-absorption`](loss-absorption.json) | Proved, $\Delta(s)=0$ for small $s$ | zero | The loss absorbs the gain ([Lemma A](../docs/FORMAL_LOSS_ABSORPTION.md)) |
-| [`absorption-broken`](absorption-broken.json) | Not licensed, candidate $\Theta(s^4)$ from Theorem 3 | $4$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, so the face candidate $2$ is wrong. Theorem 3 and direct maximization give $4$ |
-| [`absorption-shared`](absorption-shared.json) | Not licensed, candidate $\Delta(s)=0$ from Theorem 3 | zero | Two loss terms together absorb $x_0^3x_1$, which Lemma A's one-term test misses; the face candidate is $12$ |
-| [`absorption-far`](absorption-far.json) | Not licensed, candidate $\Theta(s^8)$ from Theorem 3 | $8$ | A mixed loss term outranks $x_1^6$; the face candidate is $3$ |
-| [`absorption-slow`](absorption-slow.json) | Not licensed, candidate $\Theta(s^{12/5})$ from Theorem 3 | $12/5$ | The face candidate is $2$; direct maximization reaches slope $12/5$ only near $s=10^{-20}$ |
+| [`absorption-broken`](absorption-broken.json) | Not licensed, candidate $\Theta(s^2)$ | $4$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, so the face candidate $2$ is wrong. Theorem 3 and direct maximization give $4$ |
+| [`absorption-shared`](absorption-shared.json) | Not licensed, candidate $\Theta(s^{12})$ | zero | Two loss terms together absorb $x_0^3x_1$, which Lemma A's one-term test misses, so the face candidate $12$ is wrong |
+| [`absorption-far`](absorption-far.json) | Not licensed, candidate $\Theta(s^3)$ | $8$ | A mixed loss term outranks $x_1^6$, so the face candidate $3$ is wrong |
+| [`absorption-slow`](absorption-slow.json) | Not licensed, candidate $\Theta(s^2)$ | $12/5$ | The face candidate $2$ is wrong; direct maximization reaches slope $12/5$ only near $s=10^{-20}$ |
 | [`critical-layer`](critical-layer.json) | Proved, $\Delta(s)=0$ for small $s$ | zero | At $q=1$ the calculator proves the response is zero for small $s$ |
 | [`interior-zero`](interior-zero.json) | Not licensed, candidate $\Theta(s^4)$ | no claim, (N2) fails | Negative axis forms, yet the diagonal $x=y$ gains ([audit §2](../docs/MATHEMATICAL_AUDIT.md#2-why-uniform-remainders-did-not-repair-the-proof)) |
 | [`tied-maximizers`](tied-maximizers.json) | Not licensed, candidate $\Theta(s^2)$ | outside, Hypothesis 0 | $F$ is maximal at $(0,0)$ and $(1,0)$, so global isolation fails |

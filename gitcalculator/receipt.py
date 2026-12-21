@@ -45,8 +45,6 @@ VERDICTS = {
     "refused": "The input lies outside the law as stated.",
     "contradicted": "Certified lower bounds contradict a licensed exponent: a candidate counterexample.",
 }
-GERM_DECIDES = ("The face law does not license an answer here; Theorem 3 of the feasible-germ note decides it "
-                "(proved there, not independently reviewed).")
 ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A)."
 
 
@@ -244,18 +242,13 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
     else:
         gamma = universality.get("response_exponent_label") or certificate.get("gamma")
         q_star = universality.get("weighted_degree_label") or certificate.get("q_star")
-    candidate = None
-    if verdict == "unlicensed" and germ_law["status"] in {"law", "zero"}:
-        # The face law does not license its candidate here, but Theorem 3 decides the input: its exponent
-        # replaces the face candidate, which the receipt keeps beside it. Still a candidate: the note that
-        # proves Theorem 3 has not been independently reviewed.
-        candidate = {"source": GERM_SOURCE, "face_gamma": gamma, "face_q_star": q_star}
-        if germ_law["status"] == "zero":
-            gamma, q_star = None, None
-            headline = "candidate Δ(s) = 0 for small s (Theorem 3), not licensed by the face law"
-        elif germ_law["gamma"] != gamma:
-            gamma, q_star = germ_law["gamma"], germ_law["q_all"]
-            headline = f"candidate Δ(s) = Θ(s^{gamma}) (Theorem 3), not licensed by the face law"
+    # Theorem 3 of the feasible-germ note, beside the answer and never in it: the note has not been
+    # independently reviewed, so no verdict, exponent or headline rests on it. It is shown where the
+    # calculator's own theorems leave the input open.
+    beside = None
+    if verdict in {"unlicensed", "refused"} and germ_law["status"] in {"law", "zero"}:
+        beside = {"status": germ_law["status"], "gamma": germ_law["gamma"], "q_all": germ_law["q_all"],
+                  "source": GERM_SOURCE}
     coefficient = None
     if curved_ok and verdict == "proved-v22":
         coefficient = {"exact": alternatives["curved_reduction"]["coefficient"], "source": "V.22 exact"}
@@ -276,10 +269,9 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         "schema": SCHEMA,
         "input": inputs,
         "answer": {
-            "verdict": verdict, "meaning": (ABSORBED if verdict == "proved" and absorbed(certificate)
-                        else GERM_DECIDES if candidate and candidate["face_gamma"] != gamma else VERDICTS[verdict]),
+            "verdict": verdict, "meaning": ABSORBED if verdict == "proved" and absorbed(certificate) else VERDICTS[verdict],
             "headline": headline,
-            "gamma": gamma, "q_star": q_star, "coefficient": coefficient, "candidate": candidate,
+            "gamma": gamma, "q_star": q_star, "coefficient": coefficient, "theorem3": beside,
             "backend_status": response.get("status"), "certificate_status": certificate.get("status"),
         },
         "steps": steps,
@@ -323,17 +315,19 @@ def _exponent_line(receipt: Mapping[str, Any]) -> str:
     """γ and q* for the printed tape; a proved zero response has no exponent."""
     a = receipt["answer"]
     if a["gamma"] is None and a["q_star"] is None:
-        zero = receipt.get("certificate", {}).get("status") == "zero_response" or a.get("candidate")
+        zero = receipt.get("certificate", {}).get("status") == "zero_response"
         return "γ = none (zero response)" if zero else "γ = none   q* = none"
     return f"γ = {a['gamma']}   q* = {a['q_star']}"
 
 
-def _face_candidate(answer: Mapping[str, Any]) -> str:
-    """Where Theorem 3 replaced the face law's candidate, the replaced value, so it stays visible."""
-    c = answer.get("candidate")
-    if not c or c["face_gamma"] == answer["gamma"]:
-        return ""
-    return f"   (face law's candidate γ = {c['face_gamma']}; Theorem 3 replaces it)"
+def _beside(answer: Mapping[str, Any]) -> list[str]:
+    """Theorem 3's answer, printed under the calculator's own and labelled as unreviewed."""
+    t3 = answer.get("theorem3")
+    if not t3:
+        return []
+    said = f"γ = {t3['gamma']}" if t3["status"] == "law" else "Δ(s) = 0 for small s"
+    return [f"          beside it, Theorem 3 of the feasible-germ note gives {said}; the note is not independently "
+            "reviewed, so no verdict uses it"]
 
 
 def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
@@ -346,10 +340,10 @@ def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
     out += [f"INPUT     P = {{x : A·x ≤ b}} with (A, b) = {inp['system']}",
             f"          F = {inp['base']}", f"          G = {inp['perturbation']}", rule]
     out += [f"ANSWER    {a['verdict'].upper()}   {a['headline']}",
-            f"          {_exponent_line(receipt)}" + _face_candidate(a) +
+            f"          {_exponent_line(receipt)}" +
             (f"   C = {a['coefficient'].get('exact') or format(a['coefficient'].get('value'), '.6g')} ({a['coefficient']['source']})"
              if a.get("coefficient") else ""),
-            f"          {a['meaning']}", rule, "THEOREM LEDGER   clause · backend · exact certificate · challenged by"]
+            f"          {a['meaning']}", *_beside(a), rule, "THEOREM LEDGER   clause · backend · exact certificate · challenged by"]
     for step in receipt["steps"]:
         cert = step["certificate"]
         out.append(f" {MARK.get(cert['status'], '?')} {step['clause']:<40} {cert['status']}")

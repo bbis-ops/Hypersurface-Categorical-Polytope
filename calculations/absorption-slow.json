@@ -6,18 +6,18 @@
     "base": "-(x0**3 + x1**6 + 3*x0**2*x1)",
     "perturbation": "x0**2/100 + x1**4 + x0*x1/100"
   },
-  "receipt_id": "gc-a973700aab4445ea",
+  "receipt_id": "gc-1df733c717a0709d",
   "answer": {
     "verdict": "unlicensed",
-    "headline": "candidate Δ(s) = Θ(s^12/5) (Theorem 3), not licensed by the face law",
-    "gamma": "12/5",
-    "q_star": "7/12",
+    "headline": "candidate Δ(s) = Θ(s^2), not licensed",
+    "gamma": "2",
+    "q_star": "1/2",
     "coefficient": null
   },
   "signature": {
     "verdict": "unlicensed",
-    "gamma": "12/5",
-    "q_star": "7/12",
+    "gamma": "2",
+    "q_star": "1/2",
     "backend": {
       "status": "unlicensed",
       "licensed": false,
@@ -80,9 +80,9 @@
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },
   "recorded_with": {
-    "commit": "8d9f31952851a56eb6a331c2a29aa757b6a01133",
+    "commit": "69ce27c2afddd574e40baaacd73382b9088e593f",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-f35185fa3efd",
+    "calculator_id": "calc-5bb1b09e970c",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

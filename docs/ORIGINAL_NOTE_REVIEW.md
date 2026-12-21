@@ -17,7 +17,7 @@ They are not a review of the separate Newton–tropical theorem series.
 | Every maximizer is a vertex under assumptions on summands | At least one maximizing vertex, assuming the full objective is separately quasiconvex on a box |
 | The original $\Phi(\varepsilon)$ is a universal upper bound | Exact quadratic residual identity, a spectral residual bound, and curvature-normalized separation bounds |
 | One cross block and the full off-diagonal matrix share one norm convention | Leakage is explicitly defined using the entire off-diagonal matrix; the two-block factor $\sqrt2$ is recorded |
-| Top-$k$ search inherits a Fisher certificate for its objective | A candidate needs a proved upper bound on the same objective and actual feasible set |
+| Top-$`k`$ search inherits a Fisher certificate for its objective | A candidate needs a proved upper bound on the same objective and actual feasible set |
 | Candidate cost is the whole certification cost | Full-reference and auxiliary-model costs are stated separately |
 | Fixed leakage cutoffs certify accuracy | Accuracy is tested against a proved objective-gap bound |
 | A local Hessian supplies a nonlinear global certificate | A uniform remainder or other applicable global upper bound is required |
@@ -73,11 +73,11 @@ objective already disproves that stronger conclusion.
 
 The original expression is
 
-$$
+```math
 \Phi(\varepsilon)=\frac12
 \frac{\varepsilon^2}{\lambda_{\min}(F_{\mathrm{diag}})}
 \|\theta^\star\|^2\|F_{\mathrm{diag}}\|_F.
-$$
+```
 
 Consider the exact positive-definite quadratic model
 
@@ -88,7 +88,7 @@ C(\theta)=c^\top\theta-\frac12\theta^\top F\theta.
 $$
 
 The joint maximizer is $(4/5,4/5)$. One coordinate pass from zero, in the
-order used by `separable_block_optimization`, gives $(1,3/4)`. Both points
+order used by `separable_block_optimization`, gives $(1,3/4)$. Both points
 lie in $[0,1]^2$. Their objective gap is
 
 $$
@@ -97,8 +97,8 @@ $$
 
 Using the implementation's full off-diagonal norm gives
 $\varepsilon=1/4$, $\lambda_{\min}(F_{\mathrm{diag}})=4$,
-$\|\theta^\star\|^2=32/25$, and
-$\|F_{\mathrm{diag}}\|_F=4\sqrt2$. Hence
+$`\|\theta^\star\|^2=32/25`$, and
+$`\|F_{\mathrm{diag}}\|_F=4\sqrt2`$. Hence
 
 $$
 \Phi(\varepsilon)=\frac{\sqrt2}{25}
@@ -113,12 +113,12 @@ There is a second mismatch. The prose defines leakage using one cross block
 $F_{AB}$, while the implementation uses the entire off-diagonal matrix $E$.
 For two symmetric blocks,
 
-$$
+```math
 \|E\|_F=\sqrt2\,\|F_{AB}\|_F.
-$$
+```
 
-The Overview's proof line $\|E\|_F\le\varepsilon\|F_{\mathrm{diag}}\|_F$
-therefore fails under its written single-block definition when $F_{AB}\ne0$.
+The Overview's proof line $`\|E\|_F\le\varepsilon\|F_{\mathrm{diag}}\|_F`$
+therefore fails under its written single-block definition when $`F_{AB}\ne0`$.
 Using that smaller leakage in the example makes the displayed bound still
 smaller; it does not repair the counterexample.
 
@@ -173,3 +173,7 @@ manuscript, and proof source. The older LaTeX note is labeled as historical.
 For the one-pass counterexample above, the corrected residual upper bound is
 $3/32$, which exceeds the true gap $3/40$. The independent solve has gap
 $1/5\le1/3$. The reproduction script verifies both using rational arithmetic.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

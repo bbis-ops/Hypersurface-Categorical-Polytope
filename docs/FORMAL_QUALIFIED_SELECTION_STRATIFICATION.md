@@ -165,17 +165,11 @@ The degrees never cross. The change comes entirely from qualification.
 
 On $[0,1]^2$, take
 
-$$
-F(x,y)=-x^4-y^2,\qquad
-G_\theta(x,y)=\left(\theta-\frac13\right)x+y.
-$$
+$`\displaystyle F(x,y)=-x^4-y^2,\qquad G_\theta(x,y)=\left(\theta-\frac13\right)x+y.`$
 
 Writing $a_+(\theta)=\max(\theta-1/3,0)$, independent maximization gives
 
-$$
-\Delta(s;\theta)
-=\frac{3}{4^{4/3}}a_+(\theta)^{4/3}s^{4/3}+\frac14s^2
-$$
+$`\displaystyle \Delta(s;\theta) =\frac{3}{4^{4/3}}a_+(\theta)^{4/3}s^{4/3}+\frac14s^2`$
 
 for $0\lt s\le2$ and $0\le\theta\le1$. The maximizers are
 $x=(sa_+/4)^{1/3}$ and $y=s/2$.

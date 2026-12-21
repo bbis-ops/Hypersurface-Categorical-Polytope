@@ -117,16 +117,16 @@ $Q(\theta)=c^\top\theta-\tfrac12\theta^\top F\theta$ with $F\succ0$, any
 candidate $z$ has residual $r_z=c-Fz$. With a proved spectral lower bound
 $0\lt \mu\le\lambda_{\min}(F)$,
 
-$$
+```math
 \begin{aligned}
 Q(F^{-1}c)-Q(z)&=\frac12r_z^\top F^{-1}r_z\cr
 &\le\frac{\|r_z\|_2^2}{2\mu}.
 \end{aligned}
-$$
+```
 
 For the independent block solve $z_0=D^{-1}c$, where $D$ is the block-diagonal
 part of $F$, the normalized coupling
-$\rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1$ gives the bound
+$`\rho=\|D^{-1/2}(F-D)D^{-1/2}\|_2\lt 1`$ gives the bound
 
 $$
 Q(F^{-1}c)-Q(z_0)
@@ -179,7 +179,7 @@ objective rescaling and an equality case for the separation bound.
 
 | Worked example | Exact gap | Proved bound |
 | :--- | :--- | :--- |
-| One coordinate pass for $F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)$, $c=(4,4)$ | $3/40$ | $3/32$ |
+| One coordinate pass for $`F=\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)`$, $c=(4,4)$ | $3/40$ | $3/32$ |
 | Independent block solve for the same model | $1/5$ | $1/3$ |
 | Marginal-pruning example in the script | $2$ | $2$ |
 

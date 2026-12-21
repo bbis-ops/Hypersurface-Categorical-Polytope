@@ -146,3 +146,7 @@ python -m categorical_polytope.adjudication.polyhedra.backend \
 python -m pytest -q tests/test_face_selection.py \
   tests/test_face_selection_portable_asset.py
 ```
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

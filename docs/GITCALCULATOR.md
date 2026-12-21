@@ -125,7 +125,7 @@ The verdict combines all four columns.
 | `proved` | Every hypothesis of the polyhedral theorem is discharged in exact arithmetic, or Lemma 2 proves $\Delta(s)=0$ for small $s$ |
 | `proved-v22` | The separately scoped curved-reduction theorem [V.22](FORMAL_CURVED_REDUCTION.md) applies, with its own exact checks |
 | `licensed` | The backend licenses the answer, but at least one hypothesis rests on a numerical probe or fails the exact check |
-| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved |
+| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved. Where Theorem 3 of the [feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) decides the input, its exponent (or zero response) is the candidate, and the face law's candidate is printed beside it ([the germ layer](#the-germ-layer)) |
 | `refused` | The input lies outside the law as stated |
 | `contradicted` | Certified lower bounds outgrow a licensed exponent: a candidate counterexample to the backend |
 
@@ -625,13 +625,32 @@ rest of the entry.
 
 On the presets it agrees with the face theorem and V.22 wherever both decide,
 and it decides `cross-term`, whose face answer is only licensed. It does not
-decide `interior-zero` or `curved-cancellation`, where (N2) fails. The hand-added
-entry `absorption-broken` shows the layer correcting the face candidate: it is
-`loss-absorption` with $x_1^3$ added to $G$. The loss still absorbs $x_0x_1$,
-so the unlicensed face candidate stays at $\gamma=2$, while Theorem 3 selects the
-$x_1^3$ term on the $x_1$ edge, $q=3/4$ and $\gamma=4$. Direct maximization
-measures slope $4$, and the certified measurement marks the candidate
-inconclusive. Theorem 3 is
+decide `interior-zero` or `curved-cancellation`, where (N2) fails.
+
+When the face law leaves its candidate unlicensed and Theorem 3 decides the
+input, the receipt's candidate is Theorem 3's: its exponent, or zero response.
+The verdict stays `unlicensed`, and the face law's candidate is kept in the
+receipt beside it. Where Hypothesis 2 fails, a mixed term of the loss can
+outrank the pure powers whose weights the face law reads, and the face
+candidate is then usually wrong. In a search of 5000 random inputs on the unit
+square, 190 had a face candidate that differed from Theorem 3. Every one was
+unlicensed or refused, and 185 failed Hypothesis 2. Direct maximization agreed
+with Theorem 3 on all 190, and with Theorem 3, the calculator and the face law
+on 300 inputs where they agree. Four hand-added entries on the tape come from
+that search.
+
+| Entry | Face candidate | Theorem 3 | What happens |
+| :--- | :--- | :--- | :--- |
+| `absorption-broken` | $2$ | $4$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, and the $x_1^3$ term on the $x_1$ edge gives $q=3/4$ |
+| `absorption-shared` | $12$ | zero | No single loss term divides $x_0^3x_1$, so Lemma A does not apply, but $x_0^3x_1\le\tfrac23x_0^4+\tfrac13x_0x_1^3$ absorbs it |
+| `absorption-far` | $3$ | $8$ | The mixed loss term $x_0x_1^2/2$ outranks $x_1^6$ |
+| `absorption-slow` | $2$ | $12/5$ | Direct maximization approaches $12/5$ slowly: slopes $2.93$, $2.70$, $2.49$, $2.43$, $2.41$, $2.40$ from $s=10^{-8}$ to $10^{-20}$ |
+
+The certified measurement compares only the face law's candidate. It
+samples $s\ge10^{-3}$, which can lie before the asymptotic regime of these
+inputs, so it does not test Theorem 3's. In the web calculator, the full
+Python run gives the same receipt as the command line; the instant JavaScript
+engine does not run Theorem 3 and still shows the face candidate. Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.

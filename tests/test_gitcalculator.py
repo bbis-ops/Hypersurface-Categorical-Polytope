@@ -351,8 +351,8 @@ def test_germ_layer_decides_the_presets_it_covers():
         t3, answer = stored["germ"]["theorem3"], stored["answer"]
         if t3["status"] == "law" and answer["verdict"] in {"proved", "proved-v22"}:
             assert t3["gamma"] == answer["gamma"], stored["name"]
-        if t3["status"] == "zero":
-            assert answer["verdict"] == "proved" and answer["gamma"] is None, stored["name"]
+        if t3["status"] == "zero":  # proved by Lemma 2 or A, or Theorem 3's unlicensed candidate
+            assert answer["verdict"] in {"proved", "unlicensed"} and answer["gamma"] is None, stored["name"]
 
 
 def test_germ_layer_says_why_it_makes_no_claim():
@@ -381,13 +381,36 @@ def test_the_text_receipt_says_a_zero_response_has_no_exponent():
 
 
 def test_the_germ_layer_corrects_the_candidate_when_absorption_breaks():
-    # loss-absorption with x1^3 added: the loss still absorbs x0*x1, so the face
-    # candidate stays at 2, but the x1^3 term on the x1 edge gives q = 3/4, gamma = 4.
+    # loss-absorption with x1^3 added: the loss still absorbs x0*x1, so the face candidate stays at 2,
+    # but the x1^3 term on the x1 edge gives q = 3/4, gamma = 4, and Theorem 3's answer is the candidate.
     stored = json.loads((TAPE / "absorption-broken.json").read_text(encoding="utf-8"))
     assert stored["input"]["perturbation"] == "x0*x1 + x1**3"
-    assert stored["answer"]["verdict"] == "unlicensed" and stored["answer"]["gamma"] == "2"
+    assert stored["answer"]["verdict"] == "unlicensed" and stored["answer"]["gamma"] == "4"
+    assert stored["signature"]["backend"]["gamma"] == "2"
     assert stored["germ"]["theorem3"]["status"] == "law" and stored["germ"]["theorem3"]["gamma"] == "4"
-    assert stored["signature"]["measurement"]["backend"] == "inconclusive"
+
+
+# The found cases on the tape: (face candidate, Theorem 3's candidate; None is zero response).
+THEOREM3_CANDIDATES = {"absorption-broken": ("2", "4"), "absorption-shared": ("12", None),
+                       "absorption-far": ("3", "8"), "absorption-slow": ("2", "12/5")}
+
+
+@pytest.mark.parametrize("name", sorted(THEOREM3_CANDIDATES))
+def test_an_unlicensed_candidate_comes_from_theorem_3_where_it_decides(name):
+    stored = json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))
+    receipt = calculate(stored["input"], budget="quick")
+    face, theorem3 = THEOREM3_CANDIDATES[name]
+    answer = receipt["answer"]
+    assert answer["verdict"] == "unlicensed" and answer["gamma"] == theorem3
+    assert answer["candidate"]["face_gamma"] == face and "Theorem 3" in answer["headline"]
+    assert "Theorem 3" in answer["meaning"] and "not independently reviewed" in answer["meaning"]
+    assert f"face law's candidate γ = {face}" in render_text(receipt)
+
+
+def test_a_licensed_or_proved_answer_is_not_replaced_by_theorem_3():
+    for name in ("cross-term", "tilted-simplex", "loss-absorption"):
+        answer = calculate(preset_request(name), budget="quick")["answer"]
+        assert answer["candidate"] is None, name
 
 
 def test_the_tape_reports_germ_drift(tmp_path):

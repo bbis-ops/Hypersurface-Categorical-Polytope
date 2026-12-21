@@ -65,9 +65,7 @@ $F+sG$ lies in $U$ for small $s$, so $\Delta(s)=\max_U(sR-D)$. If $x\in U$ and
 $t=D(x)$, then $sR(x)-D(x)\le s\rho(t)-t$. Conversely, for $t\ge0$ choose
 $x_t\in U$ with $D(x_t)\le t$ and $R(x_t)=\rho(t)$. Then
 
-$$
-s\rho(t)-t\le sR(x_t)-D(x_t)\le\Delta(s).
-$$
+$`\displaystyle s\rho(t)-t\le sR(x_t)-D(x_t)\le\Delta(s).`$
 
 The two suprema agree, and the right side is attained at $t=D(x_s)$ for any
 maximizer $x_s$. $\square$
@@ -108,9 +106,9 @@ one of these cases holds.
 2. **Power law.** There are a rational $q\in(0,1)$ and $B\gt0$ with
    $\rho(t)\sim Bt^q$ as $t\downarrow0$, and
 
-$$
+```math
 \boxed{\Delta(s)\sim(1-q)\,q^{q/(1-q)}\,(Bs)^{1/(1-q)}.}
-$$
+```
 
 The case, $q$, and $B$ depend only on $T_vP$, the $N$-jet of $F$ at $v$, and the
 $(N-1)$-jet of $G$ at $v$.
@@ -126,19 +124,12 @@ $N$-jet and $G$ with its $(N-1)$-jet. Taylor's theorem gives
 $D-D_1=o(\lvert x-v\rvert^N)$ and $R-R_1=O(\lvert x-v\rvert^N)$. By the growth
 bound, for each $\varepsilon\in(0,1)$ there is a small neighborhood on which
 
-$$
-(1-\varepsilon)D\le D_1\le(1+\varepsilon)D,\qquad
-\lvert R-R_1\rvert\le K_1D,
-$$
+$`\displaystyle (1-\varepsilon)D\le D_1\le(1+\varepsilon)D,\qquad \lvert R-R_1\rvert\le K_1D,`$
 
 with $K_1$ independent of $\varepsilon$. Let $\rho_1$ be the profile of
 $(D_1,R_1)$. Comparing sublevel sets gives, for small $t$,
 
-$$
-\rho(t)\le\rho_1\bigl((1+\varepsilon)t\bigr)+K_1t,\qquad
-\rho_1(t)\le\rho\Bigl(\frac{t}{1-\varepsilon}\Bigr)
-+\frac{K_1t}{1-\varepsilon}.
-$$
+$`\displaystyle \rho(t)\le\rho_1\bigl((1+\varepsilon)t\bigr)+K_1t,\qquad \rho_1(t)\le\rho\Bigl(\frac{t}{1-\varepsilon}\Bigr) +\frac{K_1t}{1-\varepsilon}.`$
 
 Take $U$ to be the intersection of $P$ with a small closed ball. Then $\rho_1$
 is a semialgebraic function of one variable, by Tarski–Seidenberg (Theorem 1.5
@@ -156,9 +147,7 @@ If $q\lt1$, the comparison gives $\rho(t)\sim Bt^q$, letting
 $\varepsilon\downarrow0$. Since $\rho(t)/t\to\infty$, the first case fails. For
 $b\gt0$,
 
-$$
-\max_{t\ge0}(sbt^q-t)=(1-q)\,q^{q/(1-q)}\,(bs)^{1/(1-q)},
-$$
+$`\displaystyle \max_{t\ge0}(sbt^q-t)=(1-q)\,q^{q/(1-q)}\,(bs)^{1/(1-q)},`$
 
 attained at $t=(qbs)^{1/(1-q)}$, which tends to zero. The maximizers in
 Theorem 1 also tend to zero, so bounding $\rho$ between $(1\pm\delta)Bt^q$ and
@@ -176,7 +165,7 @@ function that is flat at $v$ changes no jet. As long as $v$ remains the unique
 maximizer, the leading law is unchanged. If the base itself is flat, the
 hypothesis fails. For $F=-e^{-1/x^2}$ and $G=x$ on $[0,1]$, the
 profile is $\rho(t)=(\log(1/t))^{-1/2}$ and
-$\Delta(s)\sim s\,(\log(1/s))^{-1/2}$, which is not a power law.
+$`\Delta(s)\sim s\,(\log(1/s))^{-1/2}`$, which is not a power law.
 
 The formula reproduces the sharp constants already proved in this repository:
 
@@ -247,18 +236,15 @@ $s^{1/(1-q_{\mathrm{all}})}$, but it can be larger.
 
 For $\xi\in(0,\infty)^n$ write $t^w\xi=(t^{w_i}\xi_i)_i$. Then
 
-$$
-f(t^w\xi)=t^{\mathrm{ord}_w(f)}\bigl(f_w(\xi)+o(1)\bigr)
-\qquad(t\downarrow0).
-$$
+$`\displaystyle f(t^w\xi)=t^{\mathrm{ord}_w(f)}\bigl(f_w(\xi)+o(1)\bigr) \qquad(t\downarrow0).`$
 
 Applied to $D\ge0$, this gives $D_w\ge0$ on the open orthant.
 
 **Lower bound.** Let $r(w)=q_{\mathrm{all}}\lt1$ and $R_w(\xi)\gt0$. The curve
-$c=t^w\xi$ is feasible for small $t$. Along it, $R\ge k_1t^{\mathrm{ord}_w(R)}$
-and $D\le k_2t^{\mathrm{ord}_w(D)}$ with positive constants. Hence
-$\rho(\tau)\ge k\tau^{q_{\mathrm{all}}}$ for small $\tau$ and some $k\gt0$. This
-excludes case 1 of Theorem 2 and forces $q\le q_{\mathrm{all}}$. Neither (N1)
+$c=t^w\xi$ is feasible for small $t$. Along it, $`R\ge k_1t^{\mathrm{ord}_w(R)}`$
+and $`D\le k_2t^{\mathrm{ord}_w(D)}`$ with positive constants. Hence
+$`\rho(\tau)\ge k\tau^{q_{\mathrm{all}}}`$ for small $`\tau`$ and some $`k\gt0`$. This
+excludes case 1 of Theorem 2 and forces $`q\le q_{\mathrm{all}}`$. Neither (N1)
 nor (N2) was used.
 
 **Upper bound.** Suppose case 2 holds with
@@ -266,35 +252,24 @@ $q=a/b\lt\min(q_{\mathrm{all}},1)$, where $a,b$ are positive integers. Points
 attaining $\rho(t)$ satisfy $R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$.
 The origin is therefore in the closure of the semianalytic set
 
-$$
-A=\lbrace c\in[0,\delta)^n:R(c)\gt0,\
-R(c)^b\ge(B/2)^bD(c)^a\rbrace.
-$$
+$`\displaystyle A=\lbrace c\in[0,\delta)^n:R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
 
 By the curve selection lemma there is a real-analytic arc $c(\tau)$ with
 $c(0)=0$ and $c(\tau)\in A$ for small $\tau\gt0$. Let $S$ be the set of indices
 with $c_i\not\equiv0$. For $i\in S$,
 
-$$
-c_i(\tau)=\xi_i\tau^{w_i}(1+O(\tau)),\qquad
-\xi_i\gt0,\quad w_i\text{ a positive integer}.
-$$
+$`\displaystyle c_i(\tau)=\xi_i\tau^{w_i}(1+O(\tau)),\qquad \xi_i\gt0,\quad w_i\text{ a positive integer}.`$
 
 For $i\notin S$ put $\xi_i=1$ and $w_i=\Lambda$, a large integer. Both $D$ and
 $R$ are positive on the arc for $\tau\gt0$, so for $\Lambda$ large enough no
 monomial involving a coordinate outside $S$ enters $D_w$ or $R_w$, and
 
-$$
-\begin{aligned}
-D(c(\tau))&=\tau^{\mathrm{ord}_w(D)}\bigl(D_w(\xi)+O(\tau)\bigr),\cr
-R(c(\tau))&=\tau^{\mathrm{ord}_w(R)}\bigl(R_w(\xi)+O(\tau)\bigr).
-\end{aligned}
-$$
+$`\displaystyle \begin{aligned} D(c(\tau))&=\tau^{\mathrm{ord}_w(D)}\bigl(D_w(\xi)+O(\tau)\bigr),\cr R(c(\tau))&=\tau^{\mathrm{ord}_w(R)}\bigl(R_w(\xi)+O(\tau)\bigr). \end{aligned}`$
 
 By (N1), $D_w(\xi)\gt0$. The inequality defining $A$ then forces
-$b\,\mathrm{ord}_w(R)\le a\,\mathrm{ord}_w(D)$, that is,
-$r(w)\le q\lt\min(q_{\mathrm{all}},1)$. By the definition of
-$q_{\mathrm{all}}$, $R_w\le0$ on the open orthant, so (N2) gives
+$`b\,\mathrm{ord}_w(R)\le a\,\mathrm{ord}_w(D)`$, that is,
+$`r(w)\le q\lt\min(q_{\mathrm{all}},1)`$. By the definition of
+$`q_{\mathrm{all}}`$, $R_w\le0$ on the open orthant, so (N2) gives
 $R_w(\xi)\lt0$. Then $R(c(\tau))\lt0$ for small $\tau$, contradicting
 $R\gt0$ on $A$.
 
@@ -325,11 +300,7 @@ If $u_j$ has a zero entry, then $\mathrm{ord}_{u_j}(D)=0$, because $D$ contains
 a pure power of that coordinate. Since $\mathrm{ord}_w(D)\gt0$, some $u_j$ lies
 in the open orthant, and
 
-$$
-r(w)=\frac{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(R)}
-{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(D)}
-\ge\min_{u_j\in(0,\infty)^n}r(u_j).
-$$
+$`\displaystyle r(w)=\frac{\sum_j\lambda_j\,\mathrm{ord}_{u_j}(R)} {\sum_j\lambda_j\,\mathrm{ord}_{u_j}(D)} \ge\min_{u_j\in(0,\infty)^n}r(u_j).`$
 
 For such a $u_j$, the lowest $w$-part of $R_{u_j}$ is $R_w$. If
 $R_w(\xi)\gt0$, then $R_{u_j}(t^w\xi)\gt0$ for small $t$, so $u_j$ also
@@ -350,10 +321,10 @@ fails it, yet has no zero in the open quadrant.
 **Nonnegative coefficients need no second condition.** If every coefficient of
 $R$ is nonnegative, every weight qualifies, (N2) is vacuous, and
 
-$$
+```math
 q_{\mathrm{all}}=\max\lbrace\lambda\gt0:
 \mathcal N(R)\subseteq\lambda\,\mathcal N(D)\rbrace.
-$$
+```
 
 For a diagonal base this is the least degree $\min_\alpha\sum_i\alpha_i/\beta_i$
 over the monomials of $R$, as in
@@ -422,9 +393,9 @@ So $c\in\Gamma$ when some nonzero combination $\mu_0R-\mu_1D$ is stationary
 at $c$ along its own face. On a one-dimensional face, $\Gamma_I=S_I$. For $n=2$
 the open quadrant contributes the zero set of
 
-$$
+```math
 J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D.
-$$
+```
 
 No sign condition enters. Define
 
@@ -456,10 +427,10 @@ $v$ is the unique maximizer. Assume also the setting of this section. Then:
    with $a_\beta,b_\beta\gt0$, and $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$
    is rational. When $q_\Gamma\lt1$, the constant of Theorem 2 is
 
-$$
+```math
 B=\max\lbrace a_\beta\,b_\beta^{-q_\Gamma}:
 \alpha_\beta/\delta_\beta=q_\Gamma\rbrace.
-$$
+```
 
    When $q_\Gamma\ge1$, there is no power-law response, by part 2, and $B$ is
    not defined.
@@ -475,22 +446,22 @@ germ of $P$.
 **Relation to Theorem 3.** Let $m=\min(q_{\mathrm{all}},1)$. Under (N1) and
 (N2), $\min(q_\Gamma,1)=m$. The two inequalities have different sources.
 
-- *$\min(q_\Gamma,1)\le m$, with no sign conditions.* If $m=1$ there is nothing
+- *$`\min(q_\Gamma,1)\le m`$, with no sign conditions.* If $m=1$ there is nothing
   to prove. If $q_{\mathrm{all}}\lt1$, the lower bound in the proof of
   Theorem 3 uses neither (N1) nor (N2). It gives case 2 of Theorem 2 with
   $q\le q_{\mathrm{all}}$. By part 2, case 2 holds only when $q_\Gamma\lt1$,
   and then $q=q_\Gamma$. So $q_\Gamma\le q_{\mathrm{all}}$.
-- *$q_\Gamma\ge m$, under (N1) and (N2).* It is enough that no arc with
+- *$`q_\Gamma\ge m`$, under (N1) and (N2).* It is enough that no arc with
   $R\gt0$ has ratio below $m$. The orders along an arc need not be the Newton
   orders, and (N2) does not give that for every weight. Take an arc with
   $R\gt0$, leading weight $w$ and leading coefficients
   $\xi\in(0,\infty)^n$, as in the proof of Theorem 3. By (N1), the order of
-  $D$ along it is $\mathrm{ord}_w(D)$. The order of $R$ is at least
-  $\mathrm{ord}_w(R)$, so the ratio is at least $r(w)$. If the ratio were below
-  $m$, then $r(w)\lt m$, so $w$ does not qualify and $R_w\le0$ on the open
-  orthant. Then (N2) gives $R_w(\xi)\lt0$, so $R\lt0$ along the arc, which is a
+  $D$ along it is $`\mathrm{ord}_w(D)`$. The order of $`R`$ is at least
+  $`\mathrm{ord}_w(R)`$, so the ratio is at least $`r(w)`$. If the ratio were below
+  $`m`$, then $`r(w)\lt m`$, so $`w`$ does not qualify and $`R_w\le0`$ on the open
+  orthant. Then (N2) gives $`R_w(\xi)\lt0`$, so $`R\lt0`$ along the arc, which is a
   contradiction. Only these potentially minimizing arcs need (N2). The arcs
-  that define $q_\Gamma$ are among them, so $q_\Gamma\ge m$.
+  that define $`q_\Gamma`$ are among them, so $`q_\Gamma\ge m`$.
 
 Together the two give $\min(q_\Gamma,1)=m$. The equality is between minima
 with $1$. When $q_{\mathrm{all}}\ge1$, $q_\Gamma$ and $q_{\mathrm{all}}$ can
@@ -530,9 +501,7 @@ $\bar B(0,r)$. By part 1, the points attaining $\rho(t)$ lie in $\Gamma$, tend
 to $0$, and satisfy $R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$. So $0$ is in
 the closure of
 
-$$
-A=\lbrace c\in\Gamma\cap B(0,r):R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.
-$$
+$`\displaystyle A=\lbrace c\in\Gamma\cap B(0,r):R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
 
 $A$ is semianalytic and bounded, and its closure lies where $D$ and $R$ are
 analytic, so it is globally subanalytic. The curve selection lemma for such
@@ -560,10 +529,7 @@ expansion. Discard those with $R\le0$. Along each remaining branch, $D$
 and $R$ increase near $0$, so the part with $D\le t$ is an initial segment,
 and the largest $R$ on it is
 
-$$
-a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\,
-t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).
-$$
+$`\displaystyle a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\, t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).`$
 
 By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and,
 when $q_\Gamma\lt1$, case 2 of Theorem 2 with this $B$. When $q_\Gamma\ge1$,
@@ -619,7 +585,7 @@ not been independently reviewed. The bullets below summarize it.
 - **Branches separate.** Each $f$ is squarefree, so Newton–Puiseux separates
   its branches after finitely many slides. Two distinct roots $y\ne y'$ of $f$
   in $c_1$, as Puiseux series in $c_0$, have
-  $\mathrm{ord}_{c_0}(y-y')\le\frac12\,\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)$,
+  $`\mathrm{ord}_{c_0}(y-y')\le\frac12\,\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)`$,
   and this bounds the depth at which they separate. Keeping only real roots
   prunes the tree but does not lengthen it.
 - **Leading terms settle.** After a root becomes simple, every later slide has
@@ -665,7 +631,7 @@ section 5. The last column says whether Theorem 3 decides the case.
 | Base condition: $(c_0-c_1)^2+c_0^4$, $R=c_0$ | Diagonal, ratio $1/4$; axis, ratio $1/2$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ | Abstains: (N1) fails |
 | Coefficients, $\kappa=1/4$ | $c_0\approx c_1^2/2$, ratio $5/6$ | $5/6$ | $1$ | $\frac{3125}{46656}s^6$ | Abstains: (N2) fails |
 | Audit: $c_0^6+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $c_0\approx c_1^2/2$, ratio $2/3$ | $2/3$ | $1/4$ | $s^3/432$ | Decides |
-| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $c_0\approx\sqrt{3/2}\,c_1^3$, ratio $5/6$ | $5/6$ | $(108/3125)^{1/6}\approx0.5707$ | $s^6/432$ | Decides |
+| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $`c_0\approx\sqrt{3/2}\,c_1^3`$, ratio $5/6$ | $5/6$ | $(108/3125)^{1/6}\approx0.5707$ | $s^6/432$ | Decides |
 
 The same loss $(c_0-c_1)^2+c_0^4$ is what the cone example's $F$ gives on the
 unit square $[0,1]^2$ at $v=(0,1)$. There the diagonal is the valley
@@ -698,7 +664,7 @@ row above matched both $\gamma$ and the constant to seven digits. The script
 also runs 30 seeded random pairs, 10 of them with a base for which (N1) fails.
 The procedure predicted 24 power laws and 6 zero responses, and the
 maximization found no disagreement. The worst exponent error was $0.0006$, and
-the worst error in the constant was $0.08\%$.
+the worst error in the constant was $`0.08\%`$.
 
 ```
 python experiments/feasible_side_polar_numeric.py --quick
@@ -804,9 +770,9 @@ of the germ **together with its feasible corner**.
 maps the orthant $[0,\infty)^n$ onto itself near $0$. After a permutation
 $\pi$ of the coordinates,
 
-$$
+```math
 \Psi_i(c)=c_{\pi(i)}\,u_i(c),\qquad u_i(0)\gt0.
-$$
+```
 
 For every nonzero $f$, the polyhedra $\mathcal N(f\circ\Psi)$ and $\mathcal N(f)$
 agree up to relabelling the axes, and corresponding face parts differ only by a
@@ -825,11 +791,7 @@ invertible, and positive because $\Psi_i\ge0$ on the orthant.
 
 Substituting $\Psi$ into $c^\alpha$ gives
 
-$$
-\prod_i\bigl(c_{\pi(i)}u_i(c)\bigr)^{\alpha_i}
-=\prod_iu_i(0)^{\alpha_i}\cdot\prod_ic_{\pi(i)}^{\alpha_i}
-+\text{strictly higher monomials}.
-$$
+$`\displaystyle \prod_i\bigl(c_{\pi(i)}u_i(c)\bigr)^{\alpha_i} =\prod_iu_i(0)^{\alpha_i}\cdot\prod_ic_{\pi(i)}^{\alpha_i} +\text{strictly higher monomials}.`$
 
 For positive weights, the additional monomials have strictly larger order.
 Distinct $\alpha$ have distinct leading monomials, so nothing cancels in the
@@ -870,9 +832,7 @@ restriction is not critical at $0$, and to $1$ when $S=\varnothing$. If the
 ideal $(c_1\partial_1D,\ldots,c_n\partial_nD)$ has finite colength $m$ in the
 ring of convergent power series, then
 
-$$
-m=\sum_S\mu_S.
-$$
+$`\displaystyle m=\sum_S\mu_S.`$
 
 Indeed colength is additive over a product in any one generator. Expanding all
 $n$ products leaves the ideals generated by $c_i$ for $i\notin S$ and

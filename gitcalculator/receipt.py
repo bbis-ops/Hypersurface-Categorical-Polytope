@@ -299,6 +299,15 @@ def _wrap(label: str, text: str, width: int, indent: int = 15) -> list[str]:
     return [f"{label:<{indent}}{lines[0]}"] + [" " * indent + line for line in lines[1:]]
 
 
+def _exponent_line(receipt: Mapping[str, Any]) -> str:
+    """γ and q* for the printed tape; a proved zero response has no exponent."""
+    a = receipt["answer"]
+    if a["gamma"] is None and a["q_star"] is None:
+        zero = receipt.get("certificate", {}).get("status") == "zero_response"
+        return "γ = none (zero response)" if zero else "γ = none   q* = none"
+    return f"γ = {a['gamma']}   q* = {a['q_star']}"
+
+
 def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
     """The printed tape."""
     rule = "─" * width
@@ -309,7 +318,7 @@ def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
     out += [f"INPUT     P = {{x : A·x ≤ b}} with (A, b) = {inp['system']}",
             f"          F = {inp['base']}", f"          G = {inp['perturbation']}", rule]
     out += [f"ANSWER    {a['verdict'].upper()}   {a['headline']}",
-            f"          γ = {a['gamma']}   q* = {a['q_star']}" +
+            f"          {_exponent_line(receipt)}" +
             (f"   C = {a['coefficient'].get('exact') or format(a['coefficient'].get('value'), '.6g')} ({a['coefficient']['source']})"
              if a.get("coefficient") else ""),
             f"          {a['meaning']}", rule, "THEOREM LEDGER   clause · backend · exact certificate · challenged by"]
@@ -328,7 +337,8 @@ def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
     if m.get("status") == "complete" and m.get("rows"):
         for row in m["rows"][-5:]:
             out.append(f"   s = {row['s']:<12} L(s) ≥ {row['lower_bound']:<20} support {{{', '.join(row['support'])}}}")
-        out.append(f"   measured exponent {m.get('measured_exponent')}")
+        measured = m.get("measured_exponent")
+        out.append(f"   measured exponent {'none' if measured is None else measured}")
         for v in m.get("verdicts", []):
             out += _wrap(f"   {v['id']:<14} γ = {v['gamma']:<6}", f"{v.get('verdict')}: {v.get('detail', '')}", width, indent=29)
     else:

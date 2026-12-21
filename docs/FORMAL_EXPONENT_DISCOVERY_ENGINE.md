@@ -41,11 +41,11 @@ possible perturbations.
 
 For each relevant class with $0\lt q_\ast\lt 1$, the engine emits the candidate law
 
-$$
+```math
 \Delta(s)=\Theta\!\left(s^{\gamma}\right),
 \qquad
 \gamma=\frac1{1-q_\ast}.
-$$
+```
 
 A class absent from `known_class_ids` is labeled `unregistered`. This means
 only that it is absent from the caller-supplied registry. The backend reports

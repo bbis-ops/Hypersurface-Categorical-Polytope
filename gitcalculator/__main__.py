@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import re
 import sys
 from pathlib import Path
 
 from .presets import MAP_PRESETS, PRESETS, preset_request
+
+
+def _utf8_output() -> None:
+    """Print UTF-8 into pipes and files too. Windows gives a redirected stream its ANSI code page,
+    which cannot encode the γ, Δ and ≤ that receipts and sheets print."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and codecs.lookup(stream.encoding).name != "utf-8":
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
 
 
 def _request(args: argparse.Namespace) -> dict:
@@ -34,6 +43,7 @@ def _inputs(parser: argparse.ArgumentParser) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _utf8_output()
     parser = argparse.ArgumentParser(prog="python -m gitcalculator", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 

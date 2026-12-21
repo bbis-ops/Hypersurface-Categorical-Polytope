@@ -4,7 +4,7 @@
 
 ## Abstract (draft)
 
-Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce extremal selection on compact polytopes and componentwise probes as an operational substitute, with Fisher off-diagonal leakage $\varepsilon$ certifying when coproduct-style factorization is stable. Main results: vertex localization (Theorem 1), separable near-optimality bound $\Phi(\varepsilon)$ (Theorem 2), and a constructive top-$k$ vertex algorithm (Theorem 3). Numerical experiments on 2- and 3-block models confirm gap growth with $\varepsilon$ and strict certification thresholds.
+Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce extremal selection on compact polytopes and componentwise probes as an operational substitute, with Fisher off-diagonal leakage $\varepsilon$ certifying when coproduct-style factorization is stable. Main results: vertex localization (Theorem 1), separable near-optimality bound $\Phi(\varepsilon)$ (Theorem 2), and a constructive top-$`k`$ vertex algorithm (Theorem 3). Numerical experiments on 2- and 3-block models confirm gap growth with $\varepsilon$ and strict certification thresholds.
 
 ## 1. Introduction
 
@@ -34,7 +34,7 @@ Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce 
 - Figure: `experiments/figures/gap_vs_epsilon.png`
 - Table: `experiments/results.json`
 - 3-block failure mode when $\varepsilon \gt  0.25$
-- **Non-quadratic:** `experiments/nonlinear_results.json` — `face_bowl` interaction shows grid max $\gt $ vertex max (Theorem 1 requires hypotheses)
+- **Non-quadratic:** `experiments/nonlinear_results.json` — `face_bowl` interaction shows grid max $\gt$ vertex max (Theorem 1 requires hypotheses)
 
 ## 6. Categorical discussion
 
@@ -51,3 +51,7 @@ Coexponentials (left adjoints to coproduct) do not exist in `Set`. We introduce 
 
 - `docs/FORMAL_THEOREMS.md`
 - Test suite: `tests/test_firsts.py`
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

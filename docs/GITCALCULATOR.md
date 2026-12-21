@@ -313,8 +313,8 @@ sweep interpolates them exactly, takes their real roots as coefficient walls
 samples in one chamber disagree, it bisects on the certified outcome and
 reports a bracket whose two ends are both certified. That finds walls no
 coefficient predicts. For $D_0=x^4+y^4$ and
-$G_t=-x^2+t\,xy-y^2$, every coefficient is constant for $t\gt0$, yet the
-outcome changes at $t=2$, where $-x^2+t\,xy-y^2$ first becomes positive inside
+$`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
+outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
 the cone. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
@@ -351,7 +351,7 @@ python -m gitcalculator map --preset signed-channel
     c1^5         weighted degree 5/6    a(t, u) = u
 ```
 
-In the signed channel, $G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5$ on the
+In the signed channel, $`G_{t,u} = -x_0^2 + t\,x_0x_1^2 + u\,x_1^5`$ on the
 square with $F = -(x_0^6+x_1^6)$. Where the cross term is positive, the V.22
 curved channel sets $\gamma = 3$ whatever $u$ is. Where it is negative, the
 face law gives $\gamma = 6$ for $u \gt 0$, and nothing at all for $u \lt 0$. The
@@ -407,8 +407,8 @@ the [mathematical audit](MATHEMATICAL_AUDIT.md) describes:
 
 | Code state | Answer |
 | :--- | :--- |
-| `64db362` · backend introduced | The exact core **licenses** $\gamma=6$; the certified bounds contradict it |
-| `90105c2` · *Correct curved-channel face selection* | The license is withheld (`higher_order_unresolved`); V.22 returns $\gamma=3$ with coefficient $1/432$ |
+| [`64db362`](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/commit/64db362024739faf900b30d6a2eb7b6abd14de2c) · backend introduced | The exact core **licenses** $\gamma=6$; the certified bounds contradict it |
+| [`90105c2`](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/commit/90105c24aacdceebf4ce6067bb9bdb5b8c09f76e) · *Correct curved-channel face selection* | The license is withheld (`higher_order_unresolved`); V.22 returns $\gamma=3$ with coefficient $1/432$ |
 | Later states | Unchanged |
 
 The replay runs each state's own code in this process, with its copy of
@@ -684,7 +684,9 @@ the page without the Python bundle; the exact engine still runs.
 
 The [`gitcalculator` workflow](../.github/workflows/gitcalculator.yml) runs the
 tests, the counter-argument witnesses and the tape on every push and pull
-request. When GitHub Pages is switched on with the *GitHub Actions* source
+request. A second job runs the regression tests on Windows, where the checkout
+has CRLF line endings, and checks that a receipt redirected to a file is UTF-8.
+When GitHub Pages is switched on with the *GitHub Actions* source
 (Settings → Pages), each push to `main` also publishes the calculator at
 `https://<owner>.github.io/<repository>/`. For this repository that is
 https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/. Until Pages is

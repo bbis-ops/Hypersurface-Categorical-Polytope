@@ -85,6 +85,12 @@ def render_page(head: dict, *, fragment: bool = False) -> str:
     return page if fragment else PAGE.format(fragment=page)
 
 
+def write_page(path: Path, page: str) -> None:
+    """Write ``page`` with ``\\n`` line ends on every platform. Text mode on Windows writes ``\\r\\n``,
+    and the inlined engine would no longer hash to the blob ids stamped beside it."""
+    path.write_text(page, encoding="utf-8", newline="\n")
+
+
 class _Quiet(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:
         pass
@@ -137,7 +143,7 @@ def build(out: Path, *, pyodide: Path | None = None, fragment: bool = False, liv
                                    "receipt": receipt, "history": replay(receipt["input"])}
     (out / "ledger.json").write_text(json.dumps(ledger, ensure_ascii=False), encoding="utf-8")
 
-    (out / "index.html").write_text(render_page(bundle["head"], fragment=fragment), encoding="utf-8")
+    write_page(out / "index.html", render_page(bundle["head"], fragment=fragment))
     if pyodide and live:
         target = out / "pyodide"
         target.mkdir(exist_ok=True)

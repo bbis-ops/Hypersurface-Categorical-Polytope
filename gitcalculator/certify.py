@@ -252,12 +252,22 @@ def _faces(model: LocalModel, response: Mapping[str, Any]):
                 entry.update(status="non_positive", reason="every initial coefficient is negative")
             else:
                 point = _witness(initial, face, n, backend_points.get(face, ()))
-                if point is None:
+                decided = None
+                if point is None and len(face) == 2:
+                    point, roots = _binary_sign(initial, face, n)
+                    decided = roots
+                if point is None and decided is not None:
+                    entry.update(status="non_positive", sign_method="exact root isolation", positive_roots=decided,
+                                 reason=f"the initial form is ≤ 0 on the open face: on {model.axes[face[1]]} = 1 it is a "
+                                 f"polynomial in {model.axes[face[0]]} with {decided} positive root(s) and no positive "
+                                 "value (Sturm's theorem, exact)")
+                elif point is None:
                     entry.update(status="unresolved", reason="mixed signs and no rational witness found")
                 else:
                     entry.update(status="qualified", witness=[X.label(p) for p in point],
                                  witness_value=X.label(X.poly_evaluate(initial, point)),
-                                 reason="0 < q_S < 1 with an exact positive relative-interior witness")
+                                 reason="0 < q_S < 1 with an exact positive relative-interior witness" +
+                                 (" (found by exact root isolation)" if decided is not None else ""))
             entry["_q"] = q
             table.append(entry)
     qualified = [e for e in table if e["status"] == "qualified"]
@@ -265,6 +275,38 @@ def _faces(model: LocalModel, response: Mapping[str, Any]):
     for e in table:
         e["winning"] = q_star is not None and e["status"] == "qualified" and e["_q"] == q_star
     return table, q_star
+
+
+def _binary_sign(initial: Mapping[X.Signature, Fraction], face: Sequence[int], n: int) -> tuple[tuple | None, int]:
+    """Exact sign of a weighted-homogeneous form on the open two-edge face {i, j}.
+
+    Positive weights scale every point of the open face to one with c_j = 1,
+    and multiply the form by a positive factor, so the form is positive
+    somewhere on the open face exactly when g(z) = form(c_i = z, c_j = 1) is
+    positive somewhere on z > 0. Returns a rational witness point or None, and
+    the number of distinct positive roots of g.
+    """
+    i, j = face
+    g: dict[int, Fraction] = {}
+    for signature, coefficient in initial.items():
+        g[signature[i]] = g.get(signature[i], Fraction(0)) + coefficient
+    z, roots = X.positive_point(g)
+    if z is None:
+        return None, roots
+    return tuple(z if k == i else (Fraction(1) if k == j else Fraction(0)) for k in range(n)), roots
+
+
+def _sign_envelope(model: LocalModel) -> int | None:
+    """R ≤ 0 on the whole orthant, decided exactly, for a two-edge vertex whose
+    R is one weighted layer. Returns the number of positive roots on c1 = 1 when
+    R ≤ 0 there, else None. Then R₊ = 0, which every envelope bound allows.
+    """
+    if model.dimension != 2 or not model.gain:
+        return None
+    if len({X.weighted_degree(s, model.weights) for s in model.gain}) != 1:
+        return None
+    point, roots = _binary_sign(model.gain, (0, 1), 2)
+    return None if point is not None else roots
 
 
 def _envelope(model: LocalModel, cutoff: Fraction) -> tuple[bool, list[str], list[str]]:
@@ -548,11 +590,19 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
 
     cutoff = q_star if q_star is not None else Fraction(1)
     envelope_ok, uncontrolled, absorbed = _envelope(model, cutoff)
-    ledger.add("H5", "exact" if envelope_ok else "unresolved", "monomial domination and absorption (sufficient test)",
-               (f"Every positive monomial has weighted degree ≥ {X.label(cutoff)}" +
-                (f" or is absorbed ({'; '.join(absorbed)})" if absorbed else "") + ".") if envelope_ok else
-               f"Positive terms below {X.label(cutoff)} are not controlled: {', '.join(uncontrolled)}. A curved approach "
-               "can open a channel that no coordinate face sees.", uncontrolled=uncontrolled, absorbed=absorbed)
+    sign_roots = None if envelope_ok else _sign_envelope(model)
+    if sign_roots is not None:
+        ledger.add("H5", "exact", "exact sign of R on the orthant (Sturm's theorem)",
+                   f"R is one weighted layer and R ≤ 0 on the whole orthant: on {model.axes[1]} = 1 it is a polynomial "
+                   f"in {model.axes[0]} with {sign_roots} positive root(s) and no positive value. So R₊ = 0 ≤ "
+                   f"K·D₀^{X.label(cutoff)}; the monomial test alone leaves {', '.join(uncontrolled)} uncontrolled.",
+                   uncontrolled=[], absorbed=absorbed, sign_roots=sign_roots)
+    else:
+        ledger.add("H5", "exact" if envelope_ok else "unresolved", "monomial domination and absorption (sufficient test)",
+                 (f"Every positive monomial has weighted degree ≥ {X.label(cutoff)}" +
+                  (f" or is absorbed ({'; '.join(absorbed)})" if absorbed else "") + ".") if envelope_ok else
+                 f"Positive terms below {X.label(cutoff)} are not controlled: {', '.join(uncontrolled)}. A curved approach "
+                 "can open a channel that no coordinate face sees.", uncontrolled=uncontrolled, absorbed=absorbed)
 
     backend = _backend_selection(response)
     ours = _minimal([e["edges"] for e in table if e["winning"]])

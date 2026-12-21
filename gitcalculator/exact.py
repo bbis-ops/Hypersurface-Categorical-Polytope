@@ -336,6 +336,114 @@ def divides(small: Signature, large: Signature) -> bool:
     return small != large and all(a <= b for a, b in zip(small, large))
 
 
+# --- the sign of a univariate polynomial on the positive half-line ---------------
+# Dense coefficient lists, lowest degree first, with Fraction entries.
+
+def _trim(p: list[Fraction]) -> list[Fraction]:
+    p = list(p)
+    while p and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def _value(p: Sequence[Fraction], x: Fraction) -> Fraction:
+    total = Fraction(0)
+    for c in reversed(p):
+        total = total * x + c
+    return total
+
+
+def _remainder(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
+    a = _trim(a)
+    while len(a) >= len(b):
+        factor, shift = a[-1] / b[-1], len(a) - len(b)
+        for i, c in enumerate(b):
+            a[i + shift] -= factor * c
+        a = _trim(a)
+    return a
+
+
+def _quotient(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
+    a, q = _trim(a), [Fraction(0)] * max(len(a) - len(b) + 1, 1)
+    while len(a) >= len(b):
+        factor, shift = a[-1] / b[-1], len(a) - len(b)
+        q[shift] = factor
+        for i, c in enumerate(b):
+            a[i + shift] -= factor * c
+        a = _trim(a)
+    return _trim(q)
+
+
+def _derivative(p: Sequence[Fraction]) -> list[Fraction]:
+    return _trim([c * k for k, c in enumerate(p)][1:])
+
+
+def _gcd(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
+    a, b = _trim(a), _trim(b)
+    while b:
+        a, b = b, _remainder(a, b)
+    return a
+
+
+def _sturm(p: list[Fraction]) -> list[list[Fraction]]:
+    chain = [p, _derivative(p)]
+    while chain[-1]:
+        chain.append([-c for c in _remainder(chain[-2], chain[-1])])
+    return [q for q in chain if q]
+
+
+def _changes(chain: Sequence[Sequence[Fraction]], x: Fraction) -> int:
+    signs = [v for v in (_value(q, x) for q in chain) if v != 0]
+    return sum(1 for a, b in zip(signs, signs[1:]) if (a > 0) != (b > 0))
+
+
+def positive_point(coefficients: Mapping[int, Fraction]) -> tuple[Fraction | None, int]:
+    """Decide exactly whether g(z) = Σ c_k z^k is positive somewhere on z > 0.
+
+    Returns ``(z, roots)``: a rational z > 0 with g(z) > 0, or ``None`` when
+    g ≤ 0 on the whole open half-line, together with the number of distinct
+    positive roots of g. The roots of the square-free part are isolated by
+    Sturm's theorem in intervals whose ends are not roots; g has one sign on
+    each component of (0, ∞) minus its roots, and every component contains an
+    interval end, so testing the ends decides the sign everywhere.
+    """
+    top = max((k for k, c in coefficients.items() if c), default=None)
+    if top is None:
+        return None, 0
+    low = min(k for k, c in coefficients.items() if c)
+    g = _trim([Fraction(coefficients.get(k, 0)) for k in range(low, top + 1)])  # z^low > 0 on z > 0
+    p = _quotient(g, _gcd(g, _derivative(g))) if len(g) > 1 else g
+    if len(p) == 1:
+        return (Fraction(1) if g[0] > 0 else None), 0
+    upper = 1 + max(abs(c / p[-1]) for c in p[:-1])  # every root has |z| < upper
+    lower = 1 / (1 + max(abs(c / p[0]) for c in p[1:])) / 2  # every root has |z| > 2·lower
+    chain = _sturm(p)
+
+    def count(a: Fraction, b: Fraction) -> int:  # roots in (a, b]; neither end is a root
+        return _changes(chain, a) - _changes(chain, b)
+
+    def split(a: Fraction, b: Fraction) -> Fraction:
+        for k in (2, 3, 4, 5, 6, 7, 8):
+            m = a + (b - a) / k
+            if _value(p, m) != 0:
+                return m
+        raise AssertionError("a square-free polynomial has too many roots")  # pragma: no cover
+
+    ends, stack = {lower, upper}, [(lower, upper)]
+    while stack:
+        a, b = stack.pop()
+        if count(a, b) <= 1:
+            continue
+        m = split(a, b)
+        ends.add(m)
+        stack.extend([(a, m), (m, b)])
+    roots = count(lower, upper)
+    for z in sorted(ends):
+        if _value(g, z) > 0:
+            return z, roots
+    return None, roots
+
+
 # --- linear algebra and feasibility ---------------------------------------------
 
 def solve(matrix: Sequence[Sequence[Fraction]], rhs: Sequence[Fraction]) -> list[Fraction] | None:

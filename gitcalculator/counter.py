@@ -170,6 +170,14 @@ def _interior(ctx: Context):
     if stuck:
         names = "; ".join(f"{{{', '.join(f['face'])}}}: {f.get('initial_form')}" for f in stuck)
         return "blocks", f"Mixed-sign initial forms without a positive witness: {names}."
+    touching = [f for f in ctx.faces() if f.get("status") == "non_positive" and (f.get("positive_roots") or 0) > 0]
+    if touching:
+        names = "; ".join(f"{{{', '.join(f['face'])}}}: {f.get('initial_form')}" for f in touching)
+        if ctx.status("H5") == "exact":
+            return "averted", (f"An initial form ≤ 0 vanishes inside its face ({names}), but the envelope is exact, "
+                               "so no higher term can open a channel there.")
+        return "blocks", (f"An initial form ≤ 0 vanishes inside its face ({names}); higher terms can open a curved "
+                          "channel along its zeros, and the envelope is not proved.")
     return "clear", "Every initial form is decided by its signs or an exact witness."
 
 

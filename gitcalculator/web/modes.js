@@ -46,7 +46,15 @@
     },
     "interior-zero": (ctx) => {
       const stuck = faces(ctx).filter((f) => f.status === "unresolved");
-      return stuck.length ? ["blocks", `Mixed-sign initial forms without a positive witness: ${stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ")}.`] : ["clear", "Every initial form is decided by its signs or an exact witness."];
+      if (stuck.length) return ["blocks", `Mixed-sign initial forms without a positive witness: ${stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ")}.`];
+      const touching = faces(ctx).filter((f) => f.status === "non_positive" && (f.positive_roots || 0) > 0);
+      if (touching.length) {
+        const names = touching.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ");
+        return linkOf(ctx, "H5").status === "exact"
+          ? ["averted", `An initial form ≤ 0 vanishes inside its face (${names}), but the envelope is exact, so no higher term can open a channel there.`]
+          : ["blocks", `An initial form ≤ 0 vanishes inside its face (${names}); higher terms can open a curved channel along its zeros, and the envelope is not proved.`];
+      }
+      return ["clear", "Every initial form is decided by its signs or an exact witness."];
     },
     "empty-not-zero": (ctx) => {
       if (ctx.certificate.status === "zero_response") return ["averted", `${linkOf(ctx, "absorption").status === "exact" ? "Lemma A (absorption by the loss)" : "Lemma 2"} certifies Δ(s) = 0 for small s, so here the refusal does mean no response.`];

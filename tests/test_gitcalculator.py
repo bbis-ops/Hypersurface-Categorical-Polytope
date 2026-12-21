@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import random
 import re
 import shutil
 import socket
@@ -437,7 +438,41 @@ def test_sweep_finds_exact_and_positivity_walls():
     positivity = sweep(SQUARE, "-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", "0", "4")
     wall = next(w for w in positivity["walls"] if w["kind"] == "outcome")
     assert Fraction(wall["lo"]) <= 2 <= Fraction(wall["hi"]) and Fraction(wall["hi"]) - Fraction(wall["lo"]) < Fraction(1, 10**12)
-    assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["refused", "proved"]
+    # Below t = 2 the form is negative definite; the exact sign test proves zero response there.
+    assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["proved", "proved"]
+    assert [c["outcome"]["gamma"] for c in positivity["chambers"]] == [None, "2"]
+
+
+def test_positive_point_decides_the_sign_on_the_half_line_exactly():
+    F = Fraction
+    assert X.positive_point({0: F(-1), 1: F(1, 2), 2: F(-1, 2)}) == (None, 0)          # negative definite
+    assert X.positive_point({0: F(-1), 1: F(1), 2: F(-1, 4)}) == (None, 1)             # -(z/2 - 1)^2, the curve
+    z, roots = X.positive_point({0: F(-1), 1: F(5, 6), 2: F(-1, 6)})                    # positive on (2, 3)
+    assert roots == 2 and 2 < z < 3
+    z, _ = X.positive_point({2: F(1), 3: F(-1)})                                       # z^2 (1 - z)
+    assert 0 < z < 1
+    assert X.positive_point({4: F(-1)}) == (None, 0)
+    rng = random.Random(5)
+    for _ in range(300):
+        g = {k: F(rng.randint(-4, 4), rng.randint(1, 3)) for k in range(rng.randint(1, 6))}
+        z, _ = X.positive_point(g)
+        grid = [F(k, 64) for k in range(1, 64 * 8)]
+        value = lambda x: sum(c * x ** k for k, c in g.items())
+        if z is None:
+            assert all(value(x) <= 0 for x in grid)
+        else:
+            assert z > 0 and value(z) > 0
+
+
+def test_exact_sign_test_decides_the_quadratic_form_cells_the_monomial_test_refused():
+    from gitcalculator.receipt import calculate
+    cells = {("-1/2", "1/2"): ("proved", None), ("-1/4", "1"): ("proved", None),  # inside, and on the curve
+             ("-1/6", "5/6"): ("proved", "2"), ("1/2", "1/2"): ("proved", "2")}
+    for (t, u), (verdict, gamma) in cells.items():
+        r = calculate({"system": SQUARE, "base": "-(x0**4+x1**4)",
+                       "perturbation": f"({t})*x0**2 + ({u})*x0*x1 - x1**2"}, budget="quick")
+        assert r["certificate"]["status"] in {"theorem", "zero_response"}, (t, u)
+        assert r["answer"]["gamma"] == gamma, (t, u)
 
 
 def test_attack_generates_counterexamples_and_keeps_the_control():
@@ -704,6 +739,23 @@ def test_browser_engine_applies_lemma_a_identically():
         assert (js["absorption"] or {}).get("detail") == (mine or {}).get("detail"), request
         assert (js["absorption"] or {}).get("values") == (mine or {}).get("values"), request
         assert dict(js["counters"])["loss-absorption"] in {"averted", "caveat", "clear"}
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_decides_two_variable_face_signs_identically():
+    from gitcalculator.certify import certify
+    perturbations = ["(-1/2)*x0**2 + (1/2)*x0*x1 - x1**2", "(-1/4)*x0**2 + x0*x1 - x1**2",
+                     "(-1/6)*x0**2 + (5/6)*x0*x1 - x1**2", "-(x0-x1)**2+x0**3", "-x0**2 + 2*x0*x1 - x1**2",
+                     "(1/10)*x0*x1 - 2*x1**2", "x0**2*x1 - 3*x0*x1**2 + x1**3"]
+    requests = [{"system": SQUARE, "base": "-(x0**4+x1**4)", "perturbation": g} for g in perturbations]
+    for request, js in zip(requests, _browser([{"mode": "certificate", "request": r} for r in requests])):
+        python, _ = certify(request, {})
+        assert js["status"] == python["status"], request
+        assert js["links"] == {l["id"]: l["status"] for l in python["links"]}, request
+    effects = {r["perturbation"]: dict(js["counters"])["interior-zero"]
+               for r, js in zip(requests, _browser([{"mode": "certificate", "request": r} for r in requests]))}
+    assert effects["-(x0-x1)**2+x0**3"] == "blocks"          # a zero inside the face, and the envelope open
+    assert effects["(-1/4)*x0**2 + x0*x1 - x1**2"] == "averted"  # the curve: a zero, but R <= 0 everywhere
 
 
 def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_33():

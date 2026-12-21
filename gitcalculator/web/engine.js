@@ -480,6 +480,60 @@
     };
   }
 
+  // ===== The sign of a univariate polynomial on z > 0, as exact.positive_point =====
+  // Dense coefficient arrays of Q, lowest degree first.
+  const utrim = (p) => { const r = p.slice(); while (r.length && r[r.length - 1].isZero()) r.pop(); return r; };
+  const uval = (p, x) => { let t = Q.ZERO; for (let i = p.length - 1; i >= 0; i--) t = t.mul(x).add(p[i]); return t; };
+  function urem(a, b) {
+    a = utrim(a);
+    while (a.length >= b.length) { const f = a[a.length - 1].div(b[b.length - 1]), sh = a.length - b.length; b.forEach((c, i) => { a[i + sh] = a[i + sh].sub(f.mul(c)); }); a = utrim(a); }
+    return a;
+  }
+  function uquo(a, b) {
+    a = utrim(a); const q = new Array(Math.max(a.length - b.length + 1, 1)).fill(Q.ZERO);
+    while (a.length >= b.length) { const f = a[a.length - 1].div(b[b.length - 1]), sh = a.length - b.length; q[sh] = f; b.forEach((c, i) => { a[i + sh] = a[i + sh].sub(f.mul(c)); }); a = utrim(a); }
+    return utrim(q);
+  }
+  const uder = (p) => utrim(p.map((c, k) => c.mul(new Q(BigInt(k)))).slice(1));
+  function ugcd(a, b) { a = utrim(a); b = utrim(b); while (b.length) { const r = urem(a, b); a = b; b = r; } return a; }
+  function usturm(p) { const chain = [p, uder(p)]; while (chain[chain.length - 1].length) chain.push(urem(chain[chain.length - 2], chain[chain.length - 1]).map((c) => c.neg())); return chain.filter((q) => q.length); }
+  function uchanges(chain, x) { const s = chain.map((q) => uval(q, x).sign()).filter((v) => v !== 0); let n = 0; for (let i = 1; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; }
+  function positivePoint(coefficients) { // Map degree -> Q; returns { z: Q | null, roots }
+    const ks = [...coefficients].filter(([, c]) => !c.isZero()).map(([k]) => k);
+    if (!ks.length) return { z: null, roots: 0 };
+    const low = Math.min(...ks), top = Math.max(...ks), g = [];
+    for (let k = low; k <= top; k++) g.push(coefficients.get(k) || Q.ZERO);
+    const gt = utrim(g), p = gt.length > 1 ? uquo(gt, ugcd(gt, uder(gt))) : gt;
+    if (p.length === 1) return { z: gt[0].sign() > 0 ? Q.ONE : null, roots: 0 };
+    let mu = Q.ZERO; p.slice(0, -1).forEach((c) => { const v = c.div(p[p.length - 1]).abs(); if (v.gt(mu)) mu = v; });
+    let ml = Q.ZERO; p.slice(1).forEach((c) => { const v = c.div(p[0]).abs(); if (v.gt(ml)) ml = v; });
+    const upper = Q.ONE.add(mu), lower = Q.ONE.div(Q.ONE.add(ml)).div(new Q(2n)), chain = usturm(p);
+    const count = (a, b) => uchanges(chain, a) - uchanges(chain, b);
+    const split = (a, b) => { for (const k of [2n, 3n, 4n, 5n, 6n, 7n, 8n]) { const m = a.add(b.sub(a).div(new Q(k))); if (!uval(p, m).isZero()) return m; } throw new Error("a square-free polynomial has too many roots"); };
+    const ends = [lower, upper], stack = [[lower, upper]];
+    while (stack.length) { const [a, b] = stack.pop(); if (count(a, b) <= 1) continue; const m = split(a, b); ends.push(m); stack.push([a, m], [m, b]); }
+    const roots = count(lower, upper);
+    ends.sort((a, b) => a.cmp(b));
+    for (const z of ends) if (uval(gt, z).sign() > 0) return { z, roots };
+    return { z: null, roots };
+  }
+  // As certify._binary_sign: the form on the open two-edge face {i, j}, scaled to c_j = 1.
+  function binarySign(initial, face, n) {
+    const [i, j] = face, g = new Map();
+    for (const [k, c] of initial) { const e = exps(k); g.set(e[i], (g.get(e[i]) || Q.ZERO).add(c)); }
+    const { z, roots } = positivePoint(g);
+    if (!z) return { point: null, roots };
+    return { point: new Array(n).fill(Q.ZERO).map((_, k) => (k === i ? z : k === j ? Q.ONE : Q.ZERO)), roots };
+  }
+  // As certify._sign_envelope: R <= 0 on the whole orthant for a two-edge vertex whose R is one weighted layer.
+  function signEnvelope(model, gain) {
+    if (model.n !== 2 || !gain.size) return null;
+    const degs = new Set([...gain.keys()].map((k) => String(wdeg(exps(k), model.weights))));
+    if (degs.size !== 1) return null;
+    const { point, roots } = binarySign(gain, [0, 1], 2);
+    return point ? null : roots;
+  }
+
   function faceTable(model, gain) {
     const n = model.n, w = model.weights, table = [];
     const grid = [new Q(1n, 4n), new Q(1n, 2n), Q.ONE, new Q(2n), new Q(4n)];
@@ -499,8 +553,11 @@
           const walk = (depth, acc) => { if (depth === face.length) { const pt = new Array(n).fill(Q.ZERO); face.forEach((i, j) => { pt[i] = acc[j]; }); candidates.push(pt); return; } for (const g of grid) walk(depth + 1, [...acc, g]); };
           walk(0, []);
         }
-        const witness = candidates.find((pt) => face.every((i) => pt[i].sign() > 0) && pevalQ(initial, pt).sign() > 0);
-        if (witness) Object.assign(entry, { status: "qualified", witness: witness.map(String), witness_value: String(pevalQ(initial, witness)), reason: "0 < q_S < 1 with an exact positive relative-interior witness" });
+        let witness = candidates.find((pt) => face.every((i) => pt[i].sign() > 0) && pevalQ(initial, pt).sign() > 0), decided = null;
+        if (!witness && face.length === 2) { const b = binarySign(initial, face, n); witness = b.point; decided = b.roots; }
+        if (!witness && decided !== null) Object.assign(entry, { status: "non_positive", sign_method: "exact root isolation", positive_roots: decided,
+          reason: `the initial form is ≤ 0 on the open face: on ${model.axes[face[1]]} = 1 it is a polynomial in ${model.axes[face[0]]} with ${decided} positive root(s) and no positive value (Sturm's theorem, exact)` });
+        else if (witness) Object.assign(entry, { status: "qualified", witness: witness.map(String), witness_value: String(pevalQ(initial, witness)), reason: "0 < q_S < 1 with an exact positive relative-interior witness" + (decided !== null ? " (found by exact root isolation)" : "") });
         else Object.assign(entry, { status: "unresolved", reason: "mixed signs and no rational witness found" });
       }
       table.push(entry);
@@ -598,7 +655,11 @@
       (qStar ? `q* = ${qStar} on ${nWinning} face(s); ` : "No face qualifies; ") + Object.keys(counts).sort().map((k) => `${counts[k]} ${k}`).join(", ") + ".", { faces: publicTable }));
     const cutoff = qStar || Q.ONE;
     const env = envelope(model, gain, cutoff);
-    links.push(link("H5", env.ok ? "exact" : "unresolved", "monomial domination and absorption (sufficient test)",
+    const signRoots = env.ok ? null : signEnvelope(model, gain);
+    if (signRoots !== null) links.push(link("H5", "exact", "exact sign of R on the orthant (Sturm's theorem)",
+      `R is one weighted layer and R ≤ 0 on the whole orthant: on ${model.axes[1]} = 1 it is a polynomial in ${model.axes[0]} with ${signRoots} positive root(s) and no positive value. So R₊ = 0 ≤ K·D₀^${cutoff}; the monomial test alone leaves ${env.uncontrolled.join(", ")} uncontrolled.`,
+      { uncontrolled: [], absorbed: env.absorbed, sign_roots: signRoots }));
+    else links.push(link("H5", env.ok ? "exact" : "unresolved", "monomial domination and absorption (sufficient test)",
       env.ok ? `Every positive monomial has weighted degree ≥ ${cutoff}` + (env.absorbed.length ? ` or is absorbed (${env.absorbed.join("; ")})` : "") + "."
         : `Positive terms below ${cutoff} are not controlled: ${env.uncontrolled.join(", ")}. A curved approach can open a channel that no coordinate face sees.`,
       { uncontrolled: env.uncontrolled, absorbed: env.absorbed }));
@@ -796,6 +857,6 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, curvedReduction, ambientAxes, measure, NonPolynomial,
+    localize, analyze, faceTable, envelope, absorption, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial,
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);

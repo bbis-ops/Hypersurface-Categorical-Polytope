@@ -113,8 +113,9 @@ $$
 =\max_k\max_{x\in P_k}\bigl(sR(x)-D(x)\bigr)=\max_k\Delta_k(s).
 $$
 
-The same argument with $\lbrace x\in U:D(x)\le t\rbrace=\bigcup_k\lbrace x\in
-U_k:D(x)\le t\rbrace$ gives $\rho=\max_k\rho_k$. $\square$
+The same argument with
+$\lbrace x\in U:D(x)\le t\rbrace=\bigcup_k\lbrace x\in U_k:D(x)\le t\rbrace$
+gives $\rho=\max_k\rho_k$. $\square$
 
 *Proof of (b).* The bound $D\ge a\lvert x-v\rvert^N$ and the smoothness
 restrict to $P_k$. By Theorem 2, each piece is in exactly one case. In case 1,
@@ -192,9 +193,9 @@ $\mathrm{cl}A\setminus A$, an arc into $A$ that extends analytically to
 $`(-1,1)`$), and the lower and upper bounds go through word for word, using
 Theorem 2 for $P$. $\square$
 
-So, under Proposition A and A\*, $\min(q_\Gamma(P),1)=\min(q,1)=
-\min_k\min(q^\Gamma_k,1)$: the intrinsic and the subdivided computations agree
-below $1$.
+So, under Proposition A and A\*,
+$\min(q_\Gamma(P),1)=\min(q,1)=\min_k\min(q^\Gamma_k,1)$: the intrinsic and the
+subdivided computations agree below $1$.
 
 **(e) Exactness above 1.** Proposition A only pins $q_\Gamma$ below $1$. In
 fact more is true.
@@ -271,8 +272,8 @@ $\mathrm{cone}(\cdot,o)$. Write $y=(x_1+x_2)/2$.
 | E3 | $x_3^4+(x_1-x_2)^2$ | $x_1+x_2-2x_3+x_3^2$ | edge $a$ | $1/2$ | $1$ | $s^2/4$ for $0\lt s\le2$ |
 | E4 | $x_3^6+(x_1-x_2)^2$ | $-y^2+yx_3^2$ | curve $x_1=x_2=x_3^2/2$, interior of $P$ | $2/3$ | $1/4$ | $s^3/432$ for $0\lt s\le6$ |
 
-Each $D$ satisfies the finite-order hypothesis on $P$, since $\lvert x\rvert^2\le
-3x_3^2$ there ($N=4,4,4,6$). The closed forms are elementary, and each holds
+Each $D$ satisfies the finite-order hypothesis on $P$,
+since $\lvert x\rvert^2\le3x_3^2$ there ($N=4,4,4,6$). The closed forms are elementary, and each holds
 only while its optimizer stays below the top face $x_3=1$ of $P$; beyond that
 range the bounded feasible set changes the optimizer. In E1,
 $\Delta=\max_{0\lt h\le1}(sh-h^4)$, attained at $h=(s/4)^{1/3}$, so the formula

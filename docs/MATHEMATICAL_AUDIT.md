@@ -187,7 +187,7 @@ that a hidden positive channel exists. The backend retains candidate
 exponents as unlicensed calculations when available.
 
 Regression tests cover the exact identity and witness bounds, the incorrect
-exponent-$6$ candidate, cancellation, absorbable remainders, critical terms,
+exponent-$`6`$ candidate, cancellation, absorbable remainders, critical terms,
 and the backend's scope propagation. Run:
 
 ```bash
@@ -215,3 +215,7 @@ rescaled profile lies on the $x$ axis. Reports of released and binding
 constraints based solely on minimal winning faces describe candidate
 leading channels; identifying the optimizer's exact support requires the
 reduced maximization and possibly subleading analysis.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

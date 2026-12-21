@@ -21,6 +21,10 @@ jobs:
       - run: python -m pip install pytest
       - name: Regression tests, including Python against the browser engine
         run: python -m pytest -q -p no:cacheprovider tests/test_gitcalculator.py
+      - name: GitHub math rendering, the check's own tests
+        run: python -m pytest -q -p no:cacheprovider tests/test_ghmath.py
+      - name: GitHub math rendering (publication control, standard library)
+        run: python experiments/ghmath.py README.md docs categorical_polytope experiments
       - name: Sign checks behind the recorded conjecture findings
         run: python -m pytest -q -p no:cacheprovider tests/test_feasible_germ_check.py
       - name: Subdivision rule at a non-simple vertex (standard library, seconds)
@@ -33,6 +37,30 @@ jobs:
         run: python -m gitcalculator tape verify
       - name: Recorded conjectures still stand where they stood
         run: python -m gitcalculator conjecture verify
+
+  verify-windows:
+    # The regression tests again on Windows, where the checkout has CRLF line
+    # endings, text-mode writes turn \n into \r\n, and Python uses the ANSI code
+    # page (cp1252) for a redirected stdout and for a subprocess's text output.
+    # Setting PYTHONUTF8 or PYTHONIOENCODING, or moving to Python 3.15 (UTF-8
+    # mode by default), would hide those encoding bugs.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # history replays need every commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - name: Regression tests, including Python against the browser engine
+        run: python -m pytest -q -p no:cacheprovider tests/test_gitcalculator.py
+      - name: A receipt redirected to a file is UTF-8
+        shell: bash
+        run: |
+          python -m gitcalculator calc --preset cube-3d --budget quick > receipt.txt
+          python -c "open('receipt.txt', encoding='utf-8').read()"  # fails unless the bytes are UTF-8
+          grep -F 'γ = 6/5' receipt.txt
 
   pages-enabled:
     # Finds where GitHub Pages publishes this repository, when Pages is switched

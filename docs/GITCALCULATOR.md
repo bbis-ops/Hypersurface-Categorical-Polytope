@@ -221,6 +221,15 @@ A finite sequence of scales cannot disprove an asymptotic statement. A
 contradiction is certified evidence at the tested scales, and it is reported as
 exactly that.
 
+Before it reports one, the search goes ten half-decades further, down to
+$s=10^{-13}$ on the standard budget, and judges again on the deepest scales. A
+higher-order term can hold the maximizer on a plateau until $s$ is small: for
+$F=-(x_0^4+x_1^3)$ and $G=x_0^2/100-x_0^3$ on the square, the bounds grow like
+$s^{1.56}$ for $s\ge10^{-3}$, and the proved $\gamma=2$ shows only below that.
+The receipt's `deepened` field records the extra range and which contradictions
+faded there, and the verdict's detail says so. A contradiction that persists,
+such as the rival maximizer at `tied-maximizers`, is reported as before.
+
 ## Counter-arguments
 
 [`counter.py`](../gitcalculator/counter.py) turns the repository's refuted claims

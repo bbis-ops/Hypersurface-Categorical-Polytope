@@ -685,6 +685,7 @@
 
   // ===== certified measurement ===============================================
   const BUDGETS = { quick: { steps: 12, need: 6, starts: 2, iterations: 80 }, standard: { steps: 17, need: 7, starts: 3, iterations: 140 } };
+  const DEEPEN = 10; // half-decades searched beyond the budget before a contradiction is reported, as measure.DEEPEN
   const DECADES = 16, GRID_STEP = { 1: 0.25, 2: 0.8, 3: 1.6, 4: 2.67 };
   function nelderMead(f, start, step, iterations) {
     const n = start.length;
@@ -756,22 +757,28 @@
         witness_x: x.map((v) => v.toNumber()), support: model.axes.filter((_, i) => !c[i].isZero()), feasible, pullback_consistent: gain.eq(chartGain), interior: c.every((v) => v.le(model.rho.div(new Q(4n)))) };
     }
     const rows = [];
-    for (let k = 0; k < budget.steps; k++) {
+    const step = (k) => {
       const s = Q.parse(Math.pow(10, -k / 2).toExponential(5));
       const row = certifyPoint(best(s.toNumber()), s);
       row.s_value = String(s.toNumber());
       rows.push(row);
+    };
+    for (let k = 0; k < budget.steps; k++) {
+      step(k);
       if (rows.length >= budget.need && rows.slice(-budget.need).every((r) => r.lower_bound !== "0")) break;
     }
-    const series = [];
-    for (let i = rows.length - 1; i >= 0; i--) { if (rows[i].lower_bound === "0") { if (series.length) break; continue; } series.unshift(rows[i]); }
+    const trailing = () => {
+      const out = [];
+      for (let i = rows.length - 1; i >= 0; i--) { if (rows[i].lower_bound === "0") { if (out.length) break; continue; } out.unshift(rows[i]); }
+      return out;
+    };
     const slopes = (ser) => {
       const pts = ser.map((p) => [Math.log10(Number(p.s_value)), log10Q(Q.parse(p.lower_bound))]);
       const sl = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / (p[0] - pts[i][0]));
       const tail = sl.slice(-3).sort((a, b) => a - b);
       return [pts, tail.length ? tail[Math.floor(tail.length / 2)] : null];
     };
-    const verdicts = predictions.map((pr) => {
+    const judge = (series) => predictions.map((pr) => {
       const [pts, measured] = slopes(series);
       const out = { id: pr.id, label: pr.label, gamma: String(pr.gamma) };
       if (measured == null || series.length < 3) return Object.assign(out, { verdict: "insufficient" });
@@ -785,12 +792,27 @@
       if (pr.coefficient) out.coefficient_ratio = +(Math.pow(10, ratios[ratios.length - 1]) / pr.coefficient).toFixed(6);
       return out;
     });
+    let series = trailing(), verdicts = judge(series), deepened = null;
+    if (verdicts.some((v) => v.verdict === "contradicted")) { // as measure.measure: search deeper before calling it
+      const start = rows[rows.length - 1].s;
+      for (let k = rows.length; k < budget.steps + DEEPEN; k++) step(k);
+      const before = new Map(verdicts.map((v) => [v.id, v.verdict]));
+      series = trailing(); verdicts = judge(series);
+      const to = rows[rows.length - 1].s;
+      const cleared = [...before].filter(([id, v]) => v === "contradicted" && verdicts.find((w) => w.id === id).verdict !== "contradicted").map(([id]) => id).sort();
+      deepened = { from: start, to, cleared };
+      for (const v of verdicts) {
+        if (cleared.includes(v.id)) v.detail += `; at s down to ${start} the bounds outgrew s^${v.gamma}, which faded when the search went on to s = ${to}`;
+        else if (v.verdict === "contradicted") v.detail += `; it persists down to s = ${to}`;
+      }
+    }
     const smallest = series.length ? series[series.length - 1] : rows[rows.length - 1];
     const [, measured] = series.length >= 2 ? slopes(series) : [null, null];
     return { status: "complete", method: "log-coordinate face search; witnesses certified by exact rational evaluation in P", budget: budgetName, rows,
       series_length: series.length, measured_exponent: measured == null ? null : +measured.toFixed(4), positive_gain_found: rows.some((r) => r.lower_bound !== "0"),
       support_at_smallest_s: smallest ? smallest.support : [], boundary_dominated: !!smallest && !smallest.interior,
-      all_witnesses_feasible: rows.every((r) => r.feasible), pullback_consistent: rows.every((r) => r.pullback_consistent), verdicts };
+      all_witnesses_feasible: rows.every((r) => r.feasible), pullback_consistent: rows.every((r) => r.pullback_consistent), verdicts,
+      ...(deepened ? { deepened } : {}) };
   }
 
   global.GitCalc = Object.assign(global.GitCalc || {}, {

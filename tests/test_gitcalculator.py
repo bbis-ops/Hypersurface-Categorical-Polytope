@@ -805,6 +805,39 @@ def test_lemma_a_proves_zero_response_where_the_face_law_cannot():
     assert effects(calculate(preset_request("cross-term"), budget="quick"))["loss-absorption"] == "caveat"
 
 
+PLATEAU = {"system": SQUARE, "base": "-(x0**4 + x1**3)", "perturbation": "1/100*x0**2 - 1*x0**3"}
+
+
+def test_a_contradiction_that_fades_at_smaller_s_is_not_reported():
+    # The maximizer sits near x0 = 0.0066 for s >= 1e-3, so bounds grow like s^1.56 there; gamma = 2 holds below.
+    receipt = calculate(PLATEAU, budget="quick")
+    m = receipt["measurement"]
+    assert receipt["answer"]["verdict"] == "proved" and receipt["answer"]["gamma"] == "2"
+    assert m["deepened"]["cleared"] == ["backend"] and {v["verdict"] for v in m["verdicts"]} == {"consistent"}
+    assert "faded" in m["verdicts"][0]["detail"]
+
+
+def test_a_persistent_contradiction_is_still_reported():
+    m = calculate(preset_request("tied-maximizers"), budget="quick")["measurement"]
+    assert m["deepened"]["cleared"] == [] and m["verdicts"][0]["verdict"] == "contradicted"
+    assert "persists" in m["verdicts"][0]["detail"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_deepens_before_a_contradiction():
+    completed = subprocess.run([NODE, "-e", (
+        "const fs=require('fs'),path=require('path'),vm=require('vm');"
+        "for (const f of ['engine.js','modes.js']) vm.runInThisContext(fs.readFileSync(path.join(process.argv[1],f),'utf8'),{filename:f});"
+        "const r=globalThis.GitCalc.solve(JSON.parse(process.argv[2]),{budget:'quick'});"
+        "process.stdout.write(JSON.stringify({verdict:r.answer.verdict,deepened:r.measurement.deepened,"
+        "verdicts:r.measurement.verdicts.map(v=>v.verdict)}));"), str(ROOT / "gitcalculator" / "web"), json.dumps(PLATEAU)],
+        capture_output=True, encoding="utf-8", timeout=120, check=True)
+    js = json.loads(completed.stdout)
+    python = calculate(PLATEAU, budget="quick")["measurement"]["deepened"]
+    assert js["verdict"] == "proved" and js["verdicts"] == ["consistent"]
+    assert (js["deepened"]["from"], js["deepened"]["to"]) == (python["from"], python["to"]) and len(js["deepened"]["cleared"]) == 1
+
+
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_browser_engine_applies_lemma_a_identically():
     from gitcalculator.certify import certify

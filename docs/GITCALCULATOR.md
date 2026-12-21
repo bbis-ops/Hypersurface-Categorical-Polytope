@@ -626,7 +626,13 @@ rest of the entry.
 
 On the presets it agrees with the face theorem and V.22 wherever both decide,
 and it decides `cross-term`, whose face answer is only licensed. It does not
-decide `interior-zero` or `curved-cancellation`, where (N2) fails. Theorem 3 is
+decide `interior-zero` or `curved-cancellation`, where (N2) fails. The hand-added
+entry `absorption-broken` shows the layer correcting the face candidate: it is
+`loss-absorption` with $x_1^3$ added to $G$. The loss still absorbs $x_0x_1$,
+so the unlicensed face candidate stays at $\gamma=2$, while Theorem 3 selects the
+$x_1^3$ term on the $x_1$ edge, $q=3/4$ and $\gamma=4$. Direct maximization
+measures slope $4$, and the certified measurement marks the candidate
+inconclusive. Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.

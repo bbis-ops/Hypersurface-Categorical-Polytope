@@ -1,0 +1,107 @@
+{
+  "schema": "gitcalculator.tape.v1",
+  "name": "absorption-broken",
+  "input": {
+    "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
+    "base": "-(x0**4+x1**4+x0*x1)",
+    "perturbation": "x0*x1 + x1**3"
+  },
+  "receipt_id": "gc-25378cca5c0ad7c6",
+  "answer": {
+    "verdict": "unlicensed",
+    "headline": "candidate Δ(s) = Θ(s^2), not licensed",
+    "gamma": "2",
+    "q_star": "1/2",
+    "coefficient": null
+  },
+  "signature": {
+    "verdict": "unlicensed",
+    "gamma": "2",
+    "q_star": "1/2",
+    "backend": {
+      "status": "unlicensed",
+      "licensed": false,
+      "gamma": "2",
+      "q_star": "1/2",
+      "blockers": [
+        "weighted principal part"
+      ],
+      "refusal": null
+    },
+    "certificate": {
+      "status": "incomplete",
+      "links": {
+        "standing": "exact",
+        "vertex": "exact",
+        "transport": "exact",
+        "H2": "failed",
+        "H1": "unresolved",
+        "H0": "exact",
+        "H3": "exact",
+        "faces": "exact",
+        "H5": "exact",
+        "selection": "unresolved"
+      }
+    },
+    "curved": {
+      "status": "outside_scope",
+      "blockers": [
+        "no exact feasible simple vertex satisfies the quadratic-reduction hypotheses"
+      ]
+    },
+    "ambient_gamma": "2",
+    "measurement": {
+      "backend": "inconclusive"
+    },
+    "counter": {
+      "finite-scale": "caveat",
+      "loss-absorption": "caveat",
+      "homogeneity-probe": "averted",
+      "isolation-probe": "averted",
+      "ambient-axes": "clear",
+      "signed-channel": "clear",
+      "signed-sharp": "clear",
+      "interior-zero": "clear",
+      "empty-not-zero": "clear",
+      "active-set": "clear",
+      "critical-layer": "clear",
+      "tied-coefficient": "clear",
+      "inverse-tolerance": "clear",
+      "non-simple": "clear"
+    }
+  },
+  "germ": {
+    "theorem3": {
+      "status": "law",
+      "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      "q_all": "3/4",
+      "gamma": "4"
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)",
+    "proposition_a": {
+      "status": "law",
+      "reason": "q_Γ < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_Γ) and C from Theorem 2",
+      "q_gamma": "3/4",
+      "gamma": "4",
+      "B_power": {
+        "power": 4,
+        "exact": "1",
+        "decimal": "1"
+      },
+      "C_power": {
+        "power": 1,
+        "exact": "27/256",
+        "decimal": "0.10546875"
+      },
+      "C": "0.10546875",
+      "source": "Proposition A of docs/RESEARCH_FEASIBLE_GERM_LAW.md: conditional, its proof is a sketch that has not been independently reviewed"
+    }
+  },
+  "recorded_with": {
+    "commit": "2632a7c10af1d4fb0fc86524e3274a098359d36a",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-7f0520d2a1bf",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
+    "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
+  }
+}

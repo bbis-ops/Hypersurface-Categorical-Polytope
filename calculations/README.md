@@ -1,7 +1,7 @@
 # Recorded calculations
 
-The calculator's tape: fourteen canonical calculations, each recorded with its
-input, receipt id and answer. CI recomputes every one on each push and fails if
+The calculator's tape: the fourteen presets and one case added by hand, each
+recorded with its input, receipt id and answer. CI recomputes every one on each push and fails if
 an answer drifts.
 [← Repository README](../README.md) · [Layout](../README.md#layout) · [gitcalculator guide](../docs/GITCALCULATOR.md#the-tape) · [Conjectures](../conjectures/README.md)
 
@@ -9,11 +9,11 @@ an answer drifts.
 python -m gitcalculator tape verify
 ```
 
-A passing run ends with `14/14 recorded calculations unchanged`. To see one
+A passing run ends with `15/15 recorded calculations unchanged`. To see one
 calculation in full, run `python -m gitcalculator calc --preset <name>` or open
 it in the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/).
 
-## The fourteen calculations
+## The fifteen calculations
 
 | Calculation | Recorded answer | Theorem 3 | Proposition A | What it shows |
 | :--- | :--- | :--- | :--- | :--- |
@@ -27,6 +27,7 @@ it in the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-P
 | [`signed-sharp`](signed-sharp.json) | Proved by V.22, $\Delta(s)\sim s^3/432$ | $3$ | $3$, $C=1/432$ | A face qualifies with $\gamma=6$, but the curved channel still gives order $s^3$ |
 | [`curved-cancellation`](curved-cancellation.json) | Proved by V.22, $\Delta(s)\sim 3125s^6/46656$ | no claim, (N2) fails | $6$, $C=3125/46656$ | Cancellation in the reduced layer ([V.22](../docs/FORMAL_CURVED_REDUCTION.md#two-exact-resolutions)) |
 | [`loss-absorption`](loss-absorption.json) | Proved, $\Delta(s)=0$ for small $s$ | zero | zero | The loss absorbs the gain ([Lemma A](../docs/FORMAL_LOSS_ABSORPTION.md)) |
+| [`absorption-broken`](absorption-broken.json) | Not licensed, candidate $\Theta(s^2)$ | $4$ | $4$, $C=27/256$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, so the face candidate $2$ is wrong. Theorem 3, Proposition A and direct maximization give $4$, and the measurement marks the candidate inconclusive |
 | [`critical-layer`](critical-layer.json) | Proved, $\Delta(s)=0$ for small $s$ | zero | zero | At $q=1$ the calculator proves the response is zero for small $s$ |
 | [`interior-zero`](interior-zero.json) | Not licensed, candidate $\Theta(s^4)$ | no claim, (N2) fails | $4$, $C=27/2048$ | Negative axis forms, yet the diagonal $x=y$ gains ([audit §2](../docs/MATHEMATICAL_AUDIT.md#2-why-uniform-remainders-did-not-repair-the-proof)) |
 | [`tied-maximizers`](tied-maximizers.json) | Not licensed, candidate $\Theta(s^2)$ | outside, Hypothesis 0 | outside, Hypothesis 0 | $F$ is maximal at $(0,0)$ and $(1,0)$, so global isolation fails |

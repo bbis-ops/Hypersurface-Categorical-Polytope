@@ -23,7 +23,7 @@ from gitcalculator.history import BUNDLE_SCHEMA, BundleSource, replay
 from gitcalculator.measure import floor_decimal
 from gitcalculator.presets import preset_request
 from gitcalculator.provenance import ROOT, blob_id
-from gitcalculator.receipt import backend, calculate
+from gitcalculator.receipt import backend, calculate, render_text
 from gitcalculator.site import LEDGER_SCHEMA, PYODIDE_VERSION, render_page, server, write_page
 from gitcalculator.tape import TAPE, verify
 from gitcalculator.visit import visit
@@ -402,6 +402,22 @@ def test_a_zero_response_records_no_exponent():
     for name in ("loss-absorption", "critical-layer"):
         answer = calculate(preset_request(name), budget="quick")["answer"]
         assert answer["verdict"] == "proved" and answer["gamma"] is None and answer["q_star"] is None, name
+
+
+def test_the_text_receipt_says_a_zero_response_has_no_exponent():
+    receipt = calculate(preset_request("loss-absorption"), budget="quick")
+    text = render_text(receipt)
+    assert "γ = none (zero response)" in text and "None" not in text
+
+
+def test_the_germ_layer_corrects_the_candidate_when_absorption_breaks():
+    # loss-absorption with x1^3 added: the loss still absorbs x0*x1, so the face
+    # candidate stays at 2, but the x1^3 term on the x1 edge gives q = 3/4, gamma = 4.
+    stored = json.loads((TAPE / "absorption-broken.json").read_text(encoding="utf-8"))
+    assert stored["input"]["perturbation"] == "x0*x1 + x1**3"
+    assert stored["answer"]["verdict"] == "unlicensed" and stored["answer"]["gamma"] == "2"
+    assert stored["germ"]["theorem3"]["status"] == "law" and stored["germ"]["theorem3"]["gamma"] == "4"
+    assert stored["signature"]["measurement"]["backend"] == "inconclusive"
 
 
 def test_the_tape_reports_germ_drift(tmp_path):

@@ -6,17 +6,17 @@
     "base": "-(x0**4+x1**4)",
     "perturbation": "-(x0-x1)**2+x0**3"
   },
-  "receipt_id": "gc-4b287cafc904c68e",
+  "receipt_id": "gc-f9f37acfe7428d3d",
   "answer": {
-    "verdict": "unlicensed",
-    "headline": "candidate Δ(s) = Θ(s^4), not licensed",
+    "verdict": "proved",
+    "headline": "Δ(s) = Θ(s^4)",
     "gamma": "4",
-    "q_star": "3/4"
+    "q_star": null
   },
   "signature": {
-    "verdict": "unlicensed",
+    "verdict": "proved",
     "gamma": "4",
-    "q_star": "3/4",
+    "q_star": null,
     "backend": {
       "status": "unlicensed",
       "licensed": false,
@@ -28,7 +28,7 @@
       "refusal": null
     },
     "certificate": {
-      "status": "incomplete",
+      "status": "theorem",
       "links": {
         "standing": "exact",
         "vertex": "exact",
@@ -39,7 +39,8 @@
         "H3": "exact",
         "faces": "exact",
         "H5": "unresolved",
-        "selection": "not_reached"
+        "selection": "not_reached",
+        "newton": "exact"
       }
     },
     "curved": {
@@ -56,10 +57,10 @@
       "signed-channel": "blocks",
       "interior-zero": "blocks",
       "finite-scale": "caveat",
+      "signed-sharp": "averted",
       "homogeneity-probe": "averted",
       "isolation-probe": "averted",
       "ambient-axes": "clear",
-      "signed-sharp": "clear",
       "empty-not-zero": "clear",
       "active-set": "clear",
       "critical-layer": "clear",
@@ -70,8 +71,8 @@
     }
   },
   "recorded_with": {
-    "commit": "0f76970f0a9f34ff5dce1efb16ef67508c5d6159",
+    "commit": "6534213f30552923ff978926f74aea066c079076",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-1a0510f38f93"
+    "calculator_id": "calc-0b34266d8c5a"
   }
 }

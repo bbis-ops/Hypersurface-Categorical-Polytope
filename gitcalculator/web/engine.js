@@ -346,6 +346,7 @@
     H5: ["Hypothesis 5 · positive-gain envelope", `${THEOREM}#6-upper-control-on-unqualified-faces`, "R₊ ≤ K·D₀^q* near zero (with q* = 1 and Lemma 2 when no face qualifies)."],
     selection: ["§8 Selection, qualified", `${THEOREM}#8-selection-qualified`, "Under Hypotheses 0–5, Δ(s) = Θ(s^γ) with γ = 1/(1 − q*)."],
     absorption: ["Lemma A · absorption by the loss", "docs/FORMAL_LOSS_ABSORPTION.md#statement", "If every coefficient of D is nonnegative and each positive monomial of R is divisible by a positive monomial of D, then s·R ≤ D near zero for small s; with Hypothesis 0, Δ(s) = 0."],
+    newton: ["Criterion N · Newton polygon of −D + sR", "docs/CRITERION_N.md#the-criterion", "Two edges: every positive term of −D + sR is covered by weighted AM-GM with the negative terms (faces decided exactly), and one monomial curve reaches the same exponent."],
   };
   const ORDER = Object.keys(LINKS);
   function link(id, status, method, detail, values) {
@@ -534,6 +535,220 @@
     return point ? null : roots;
   }
 
+  // ===== Criterion N, as gitcalculator/newton.py =================================
+  // Points [h, i, j] of -D + sR; exact rationals throughout.
+  const N = (() => {
+    const cmpPt = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
+    const ptKey = (p) => p.join(",");
+    const RANK = { x0: 1, x1: 2, s: 0 };
+    const GRID = [];
+    for (let k = 0; k <= 20; k++) GRID.push(new Q(1n, 2n ** BigInt(k)));
+    for (let k = 1; k <= 3; k++) GRID.push(new Q(2n ** BigInt(k)));
+    const SEARCH = 10;
+    const qn = (v) => new Q(BigInt(v));
+    function termsOf(loss, gain) {
+      const t = new Map();
+      const add = (p, c) => { const k = ptKey(p); const v = (t.has(k) ? t.get(k).c : Q.ZERO).add(c); t.set(k, { p, c: v }); };
+      for (const [k, c] of loss) { const e = exps(k); add([0, e[0], e[1]], c.neg()); }
+      for (const [k, c] of gain) { const e = exps(k); add([1, e[0], e[1]], c); }
+      return [...t.values()].filter((x) => !x.c.isZero()).sort((a, b) => cmpPt(a.p, b.p));
+    }
+    function solve(matrix, rhs) {
+      const n = matrix.length, a = matrix.map((row, r) => [...row.map(qn), Q.of(rhs[r])]);
+      for (let col = 0; col < n; col++) {
+        let pivot = -1; for (let r = col; r < n; r++) if (!a[r][col].isZero()) { pivot = r; break; }
+        if (pivot < 0) return null;
+        [a[col], a[pivot]] = [a[pivot], a[col]];
+        for (let r = 0; r < n; r++) if (r !== col && !a[r][col].isZero()) { const f = a[r][col].div(a[col][col]); a[r] = a[r].map((x, i) => x.sub(f.mul(a[col][i]))); }
+      }
+      return a.map((row, r) => row[n].div(row[r]));
+    }
+    function solveQ2(matrix, rhs) { // rational matrix entries
+      const n = matrix.length, a = matrix.map((row, r) => [...row.map((x) => Q.of(x)), Q.of(rhs[r])]);
+      for (let col = 0; col < n; col++) {
+        let pivot = -1; for (let r = col; r < n; r++) if (!a[r][col].isZero()) { pivot = r; break; }
+        if (pivot < 0) return null;
+        [a[col], a[pivot]] = [a[pivot], a[col]];
+        for (let r = 0; r < n; r++) if (r !== col && !a[r][col].isZero()) { const f = a[r][col].div(a[col][col]); a[r] = a[r].map((x, i) => x.sub(f.mul(a[col][i]))); }
+      }
+      return a.map((row, r) => row[n].div(row[r]));
+    }
+    const sumQ = (xs) => xs.reduce((acc, x) => acc.add(x), Q.ZERO);
+    function dominate(point, negatives) {
+      const [h, m0, m1] = point, rhs = { x0: m0, x1: m1, s: h };
+      const out = { zero: null, critical: [], gamma: null, support: null };
+      const names = ["x0", "x1", "s", "sum"];
+      for (let size = 1; size <= 4; size++) {
+        for (const idx of combinations(negatives.length, size)) {
+          const chosen = idx.map((i) => negatives[i]);
+          for (const ti of combinations(4, size)) {
+            const tight = ti.map((i) => names[i]);
+            const a = solve(tight.map((t) => (t === "sum" ? new Array(size).fill(1) : chosen.map((n) => n[RANK[t]]))), tight.map((t) => (t === "sum" ? 1 : rhs[t])));
+            if (!a || a.some((x) => x.sign() < 0) || sumQ(a).gt(Q.ONE)) continue;
+            const c0 = sumQ(a.map((x, k) => x.mul(qn(chosen[k][1])))), c1 = sumQ(a.map((x, k) => x.mul(qn(chosen[k][2])))), cs = sumQ(a.map((x, k) => x.mul(qn(chosen[k][0]))));
+            if (c0.gt(qn(m0)) || c1.gt(qn(m1))) continue;
+            const support = a.map((x, k) => [x, chosen[k]]).filter(([x]) => x.sign() > 0);
+            const total = sumQ(a);
+            if (total.eq(Q.ONE)) {
+              if (cs.gt(qn(h))) continue;
+              if (c0.lt(qn(m0)) || c1.lt(qn(m1)) || cs.lt(qn(h))) out.zero = out.zero || support;
+              else out.critical.push(support);
+              continue;
+            }
+            if (qn(h).sub(cs).sign() <= 0) continue;
+            const g = qn(h).sub(cs).div(Q.ONE.sub(total));
+            if (out.gamma === null || g.gt(out.gamma)) { out.gamma = g; out.support = support; }
+          }
+        }
+      }
+      return out;
+    }
+    function faceSign(point, support, terms) {
+      const pts = [point, ...support.map(([, n]) => n)], h = point[0], [i0, j0] = [point[1], point[2]];
+      const other = pts.slice(1).map((q) => [q[1], q[2]]);
+      const d = other.find(([i, j]) => i !== i0 || j !== j0);
+      if (!d) return [null, []];
+      let w0 = d[1] - j0, w1 = -(d[0] - i0);
+      if (w0 < 0 || (w0 === 0 && w1 < 0)) { w0 = -w0; w1 = -w1; }
+      if (w0 <= 0 || w1 <= 0) return [null, []];
+      const level = i0 * w0 + j0 * w1;
+      if (other.some(([i, j]) => i * w0 + j * w1 !== level)) return [null, []];
+      const face = terms.filter((t) => t.p[0] === h && t.p[1] * w0 + t.p[2] * w1 === level);
+      const g = new Map(); face.forEach((t) => g.set(t.p[1], (g.get(t.p[1]) || Q.ZERO).add(t.c)));
+      const { z, roots } = positivePoint(g);
+      if (z) return ["positive", face];
+      return [roots ? "zeros" : "negative", face];
+    }
+    function upper(terms) {
+      const coef = new Map(terms.map((t) => [ptKey(t.p), t.c]));
+      let negatives = terms.filter((t) => t.c.sign() < 0).map((t) => t.p);
+      const covered = new Set(), faces = [];
+      for (const t of terms.filter((x) => x.c.sign() > 0)) {
+        const p = t.p;
+        if (covered.has(ptKey(p))) continue;
+        const d = dominate(p, negatives);
+        if (d.zero) continue;
+        for (const support of d.critical) {
+          const [sign, face] = faceSign(p, support, terms);
+          if (sign === "negative") { face.filter((f) => f.c.sign() > 0).forEach((f) => covered.add(ptKey(f.p))); faces.push({ face: face.map((f) => f.p), sign: "< 0" }); break; }
+          if (sign === "zeros") { face.forEach((f) => covered.add(ptKey(f.p))); faces.push({ face: face.map((f) => f.p), sign: "≤ 0, vanishing inside" }); break; }
+        }
+      }
+      const rest = terms.filter((t) => !covered.has(ptKey(t.p)));
+      negatives = rest.filter((t) => t.c.sign() < 0).map((t) => t.p);
+      const rows = []; let gamma = null, binding = null;
+      for (const t of rest.filter((x) => x.c.sign() > 0)) {
+        const d = dominate(t.p, negatives);
+        if (d.zero) rows.push({ term: t.p, kind: "absorbed", support: d.zero });
+        else if (d.gamma !== null) {
+          rows.push({ term: t.p, kind: "gamma", gamma: d.gamma, support: d.support });
+          if (gamma === null || d.gamma.lt(gamma)) { gamma = d.gamma; binding = [t.p, d.support]; }
+        } else rows.push({ term: t.p, kind: "uncovered" });
+      }
+      const status = rows.some((r) => r.kind === "uncovered") ? "open" : gamma === null ? "zero" : "gamma";
+      void coef;
+      return { status, gamma, rows, faces, binding };
+    }
+    const bgcd = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; };
+    function integer(ws) { let l = 1n; ws.forEach((w) => { l = (l * w.d) / bgcd(l, w.d); }); return ws.map((w) => Number(w.mul(new Q(l)).n)); }
+    function dualWeights(binding, gamma, terms) {
+      const [p, support] = binding;
+      const eqs = [p, ...support.map(([, n]) => n)].map((q) => [q[1], q[2], gamma.sub(qn(q[0]))]);
+      const cands = []; let unique = null;
+      for (const [e1, e2] of combinations(eqs.length, 2)) {
+        const sol = solveQ2([[eqs[e1][0], eqs[e1][1]], [eqs[e2][0], eqs[e2][1]]].map((r) => r.map(qn)), [eqs[e1][2], eqs[e2][2]]);
+        if (sol) { unique = sol; break; }
+      }
+      if (unique) cands.push(unique);
+      else {
+        const [a, b, r] = eqs[0];
+        for (let k = 1; k <= 4 * SEARCH; k++) {
+          const v = new Q(BigInt(k), 2n);
+          if (b !== 0) cands.push([v, r.sub(qn(a).mul(v)).div(qn(b))]);
+          if (a !== 0) cands.push([r.sub(qn(b).mul(v)).div(qn(a)), v]);
+        }
+      }
+      void terms;
+      return cands.filter(([w0, w1]) => w0.sign() > 0 && w1.sign() > 0).map(([w0, w1]) => integer([w0, w1, Q.ONE]));
+    }
+    function curve(terms, [w0, w1, sigma]) {
+      const ex = terms.map((t) => t.p[0] * sigma + t.p[1] * w0 + t.p[2] * w1);
+      const low = Math.min(...ex);
+      const layer = terms.filter((_, k) => ex[k] === low);
+      const points = [];
+      for (const y of GRID) {
+        const onY = new Map(), onX = new Map();
+        for (const t of layer) {
+          onY.set(t.p[1], (onY.get(t.p[1]) || Q.ZERO).add(t.c.mul(y.pow(t.p[2]))));
+          onX.set(t.p[2], (onX.get(t.p[2]) || Q.ZERO).add(t.c.mul(y.pow(t.p[1]))));
+        }
+        let r = positivePoint(onY); if (r.z) points.push([r.z, y]);
+        r = positivePoint(onX); if (r.z) points.push([y, r.z]);
+      }
+      for (const a of GRID.slice(0, 12)) for (const b of GRID.slice(0, 12)) points.push([a, b]);
+      let best = null;
+      for (const [x, y] of points) {
+        const series = new Map();
+        terms.forEach((t, k) => series.set(ex[k], (series.get(ex[k]) || Q.ZERO).add(t.c.mul(x.pow(t.p[1])).mul(y.pow(t.p[2])))));
+        const nz = [...series].filter(([, v]) => !v.isZero()).map(([e]) => e);
+        if (!nz.length) continue;
+        const lead = Math.min(...nz);
+        if (series.get(lead).sign() > 0) {
+          const g = new Q(BigInt(lead), BigInt(sigma));
+          if (!best || g.lt(best[0])) best = [g, [x, y], series.get(lead)];
+        }
+      }
+      return best;
+    }
+    function lower(terms, target, binding) {
+      const tried = binding && target ? dualWeights(binding, target, terms) : [];
+      let best = null;
+      const consider = (weights) => {
+        const f = curve(terms, weights);
+        if (f && (!best || f[0].lt(best.gamma))) best = { gamma: f[0], weights, point: f[1], coefficient: f[2] };
+        return best && target && best.gamma.le(target);
+      };
+      for (const w of tried) if (consider(w)) return best;
+      for (let w0 = 1; w0 <= SEARCH; w0++) for (let w1 = 1; w1 <= SEARCH; w1++) for (let sigma = 1; sigma <= 2 * SEARCH; sigma++) {
+        const m = Math.min(...terms.map((t) => t.p[0] * sigma + t.p[1] * w0 + t.p[2] * w1));
+        if (best && new Q(BigInt(m), BigInt(sigma)).ge(best.gamma)) continue;
+        if (consider([w0, w1, sigma])) return best;
+      }
+      return best;
+    }
+    function monomial([h, i, j]) {
+      const parts = [...(h ? ["s"] : []), ...(i ? [i > 1 ? `c0^${i}` : "c0"] : []), ...(j ? [j > 1 ? `c1^${j}` : "c1"] : [])];
+      return parts.join("·") || "1";
+    }
+    function certificate(loss, gain) {
+      const terms = termsOf(loss, gain), up = upper(terms), result = { upper: up };
+      if (up.status === "zero") result.status = "zero";
+      else if (up.status === "gamma") {
+        const low = lower(terms, up.gamma, up.binding);
+        result.lower = low;
+        if (low && low.gamma.eq(up.gamma)) Object.assign(result, { status: "gamma", gamma: up.gamma });
+        else result.status = "abstain";
+      } else result.status = "abstain";
+      return result;
+    }
+    function describe(cert) {
+      const up = cert.upper, pieces = [];
+      for (const f of up.faces) pieces.push(`the face {${f.face.map(monomial).join(", ")}} is ${f.sign} (Sturm)`);
+      for (const r of up.rows) {
+        const w = (r.support || []).map(([a, n]) => `${a}·[${monomial(n)}]`).join(" + ");
+        if (r.kind === "absorbed") pieces.push(`${monomial(r.term)} ≥ ${w} with room to spare`);
+        else if (r.kind === "gamma") pieces.push(`${monomial(r.term)} = ${w} + ${Q.ONE.sub(sumQ(r.support.map(([a]) => a)))}·[s^γ], γ = ${r.gamma}`);
+      }
+      const low = cert.lower;
+      if (cert.status === "gamma" && low) {
+        const [[x, y], [w0, w1, sigma]] = [low.point, low.weights];
+        pieces.push(`lower bound along c = (${x}·λ^${w0}, ${y}·λ^${w1}), s = λ^${sigma}: leading coefficient ${low.coefficient} > 0`);
+      }
+      return pieces.join("; ");
+    }
+    return { certificate, describe, termsOf };
+  })();
+
   function faceTable(model, gain) {
     const n = model.n, w = model.weights, table = [];
     const grid = [new Q(1n, 4n), new Q(1n, 2n), Q.ONE, new Q(2n), new Q(4n)];
@@ -635,9 +850,29 @@
       Object.assign(result, { status: "zero_response", conclusion: "Δ(s) = 0 for all sufficiently small s > 0", q_star: null, gamma: null });
       return true;
     };
+    const concludeByNewton = () => { // Criterion N decides two-edge vertices where the face law and Lemma A cannot
+      if (model.n !== 2 || !gain.size) return false;
+      if (["standing", "vertex", "transport", "H0", "H3"].some((id) => status(id) !== "exact")) return false;
+      const v22 = curvedReduction(model); // V.22 already decides its own family; keep its answer and its receipt
+      if (v22 && v22.status === "licensed") return false;
+      const faceQ = result.q_star ?? null;
+      const cert = N.certificate(model.loss, gain);
+      if (cert.status === "abstain") return false;
+      const detail = N.describe(cert);
+      delete result.open_links;
+      if (cert.status === "zero") {
+        links.push(link("newton", "exact", "weighted AM-GM with exact face signs", `Every positive term is covered: ${detail}. With Hypothesis 0, Δ(s) = 0 for small s > 0.`, { certificate: detail }));
+        Object.assign(result, { status: "zero_response", conclusion: "Δ(s) = 0 for all sufficiently small s > 0", q_star: null, gamma: null, basis: "Criterion N", face_q_star: faceQ });
+        return true;
+      }
+      const gamma = String(cert.gamma);
+      links.push(link("newton", "exact", "weighted AM-GM and a monomial curve", `${detail}. So Δ(s) = Θ(s^${gamma}).`, { certificate: detail, gamma }));
+      Object.assign(result, { status: "theorem", conclusion: `Δ(s) = Θ(s^${gamma})`, q_star: null, gamma, basis: "Criterion N", face_q_star: faceQ });
+      return true;
+    };
     if (!model.weights) {
       ["faces", "H5", "selection"].forEach((id) => links.push(link(id, "not_reached", "—", "Face weights need the exact principal part (H1/H2).")));
-      result.status = "incomplete"; concludeByAbsorption(); return { result, gain };
+      result.status = "incomplete"; concludeByAbsorption() || concludeByNewton(); return { result, gain };
     }
     if (!gain.size) {
       links.push(link("faces", "exact", "exact face restriction", "Every face is inactive."));
@@ -676,7 +911,8 @@
       links.push(link("selection", qStar ? "unresolved" : "not_reached", "conditional on the open links",
         (qStar ? `The exact face data give q* = ${qStar} and γ = ${gamma}, but ` : "No qualified face; ") + `open links: ${open.join(", ")}.`, { open_links: open }));
       Object.assign(result, { status: "incomplete", conclusion: null, open_links: open, q_star: qStar ? String(qStar) : null, gamma: gamma ? String(gamma) : null });
-      concludeByAbsorption();
+      if (qStar) result.face_gamma = String(gamma);
+      concludeByAbsorption() || concludeByNewton();
     }
     result._table = table; result._qStar = qStar;
     return { result, gain };

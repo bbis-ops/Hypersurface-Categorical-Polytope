@@ -1,0 +1,119 @@
+# Criterion N: the Newton polygon of the perturbed objective
+
+**Status: new, not independently reviewed.** Each instance comes with an
+explicit certificate (rational AM-GM weights, exact face signs, and a rational
+point on a monomial curve) that can be checked by hand. The certificate is
+implemented twice, in [`newton.py`](../gitcalculator/newton.py) and in the
+browser engine, and the two agree on every input in the tests.
+
+## Setting
+
+A vertex $v$ of $P$ with two edges, and the edge chart $\Phi$, so that near $v$
+
+$$
+P(s,c)=F(\Phi(c))+sG(\Phi(c))-F(v)-sG(v)=-D(c)+sR(c),\qquad \Delta(s)=\max P .
+$$
+
+$D$ and $R$ are the exact pullbacks of [V.20](FORMAL_AMBIENT_FACE_TRANSPORT.md#statement).
+Hypothesis 0 holds exactly, so for small $s$ every maximizer lies in a small box
+$[0,\rho]^2$ of the chart (Lemma 1 of the
+[face-selection theorem](FORMAL_FACE_SELECTION.md)). Hypothesis 2 is **not**
+assumed: the loss may have mixed terms.
+
+Write each term $\kappa s^hc_0^ic_1^j$ of $P$ ($h=0$ for the loss, $h=1$ for the
+gain) as the point $(h,i,j)$. It is negative or positive with $\kappa$. The
+negative points are the loss monomials **and the negative gain monomials**.
+
+## The criterion
+
+**Upper bound.** A positive point $p$ is *covered with exponent* $\gamma$ when
+
+$$
+p\ \ge\ \sum_k a_kN_k+a_0(\gamma,0,0)\quad\text{coordinate by coordinate},\qquad
+a_k,a_0\ge0,\ \sum_k a_k+a_0=1,
+$$
+
+with negative points $N_k$. If $a_0=0$ and some coordinate is strict, $p$ is
+*absorbed*. If $a_0=0$ and every coordinate is tight, $p$ lies on a *face*
+spanned by negative points of one height; the face polynomial $f$ (every term of
+that height on the face's line) is weighted-homogeneous with positive weights,
+and its sign on the open quadrant is the sign of $f(z,1)$ on $z\gt0$, decided
+exactly by Sturm's theorem:
+
+- $f\lt0$: the positive terms of the face are covered, and a fixed fraction of
+  its negative terms stays free for the others;
+- $f\le0$ with a zero inside: the whole face is set aside, since its sum is
+  $\le0$;
+- $f\gt0$ somewhere: $p$ needs a finite exponent.
+
+If every positive point is absorbed or covered by its face, $\Delta(s)=0$ for
+small $s$. Otherwise $\Delta(s)\le Ks^{\gamma^\ast}$ with $\gamma^\ast$ the least
+of the largest exponents with which each remaining positive point is covered.
+
+**Lower bound.** For integers $w_0,w_1,\sigma\gt0$ and a rational point
+$(X,Y)$, along $c=(X\lambda^{w_0},Y\lambda^{w_1})$, $s=\lambda^\sigma$, $P$ is a
+polynomial in $\lambda$. If its lowest nonzero coefficient, at $\lambda^E$, is
+positive, then $\Delta(s)\ge ks^{E/\sigma}$ for small $s$.
+
+**Conclusion.** If the upper bound gives zero, $\Delta(s)=0$ for small $s$. If
+the lower exponent $E/\sigma$ equals $\gamma^\ast$, $\Delta(s)=\Theta(s^{\gamma^\ast})$.
+Otherwise the criterion abstains.
+
+## Proof
+
+*Covering.* Weighted AM-GM gives, for $u_k,u_0\ge0$,
+$\prod_ku_k^{a_k}u_0^{a_0}\le\sum_ka_ku_k+a_0u_0$. Take
+$u_k=\varepsilon\lvert N_k\text{-term}\rvert$ and $u_0=K s^\gamma$; the product is
+a constant times $s^{\sum a_kh_k+a_0\gamma}c^{\sum a_k(i_k,j_k)}$, which bounds
+$\lvert\kappa\rvert s^hc^m$ on the box when $p$ dominates the combination
+coordinate by coordinate ($s,c_0,c_1\le1$), once $K$ is large enough for the
+chosen $\varepsilon$. So $\lvert\kappa\rvert s^hc^m\le\varepsilon\sum_k\lvert
+N_k\text{-term}\rvert+K_\varepsilon s^\gamma$. With $a_0=0$ and a strict
+coordinate, the extra factor $s$ or $c_i$ is small, so the same bound holds with
+$K=0$ for small $s$ and a small box. Each positive term uses an $\varepsilon$
+share of finitely many negative terms, so all of them together use at most half
+of each.
+
+*Faces.* $f$ is weighted-homogeneous with positive weights, so every point of
+the open quadrant is a weighted rescaling of one with $c_1=1$, and $f$ scales by
+a positive factor. If $f(z,1)\lt0$ for all $z\gt0$, its extreme terms are
+negative, and on the compact weighted section $f\le-\delta\sum\lvert\text{its
+negative terms}\rvert$ for some $\delta\gt0$. If $f\le0$, it can be dropped from
+an upper bound.
+
+*Upper bound.* Summing, $P\le-\tfrac12\sum(\text{free negative terms})+Ks^{\gamma^\ast}\le Ks^{\gamma^\ast}$
+on the box, and every maximizer lies in the box for small $s$.
+
+*Lower bound.* The curve lies in $\Phi([0,\rho]^2)\subset P$ for small
+$\lambda$, and $P=\lambda^E(\text{coefficient}+O(\lambda))$ along it. $\square$
+
+The criterion contains Lemma 2 (faces with $R\le0$), Lemma A (absorption by a
+loss monomial, strict in $s$), and the monomial domination of
+Hypothesis 5's sufficient test as special cases. It does not use Theorem 3 of
+the [feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md).
+
+## Where the calculator uses it
+
+The certificate tries Criterion N on a two-edge vertex when Hypotheses 0 and 3,
+the vertex and the transport are exact, the face law and Lemma A leave the
+answer open, and V.22 does not apply (V.22 keeps its own receipts). The receipt
+shows the AM-GM weights of every positive term, the face signs, and the curve.
+
+Examples, with the AM-GM weights in brackets:
+
+| Input on the square | $\gamma$ | Certificate |
+| :--- | :--- | :--- |
+| $F=-(x_0^4+x_1^4+x_0x_1)$, $G=x_0x_1+x_1^3$ | 4 | $s c_0c_1$ absorbed by $c_0c_1$; $s c_1^3=\tfrac34[c_1^4]+\tfrac14[s^\gamma]$ |
+| $F=-(x_0^4+x_1^6+x_0x_1^2/2)$, $G=2x_0^2x_1$ | 8 | $\tfrac38[c_0^4]+\tfrac12[c_0c_1^2]+\tfrac18[s^\gamma]$ |
+| $F=-(x_0^3+x_1^6+3x_0^2x_1)$, $G=x_0^2/100+x_1^4+x_0x_1/100$ | 12/5 | $s c_0c_1=\tfrac1{12}[c_1^6]+\tfrac12[c_0^2c_1]+\tfrac5{12}[s^\gamma]$ |
+| $F=-(x_0^6+x_1^6)$, $G=-x_0^3+x_0x_1^3+tx_1^5$ | 4 | $s c_0c_1^3=\tfrac12[c_1^6]+\tfrac13[s c_0^3]+\tfrac16[s^\gamma]$ |
+| $F=-(x_0^4+x_1^4)$, $G=-(x_0-x_1)^2+x_0^3$ | 4 | the face $-(c_0-c_1)^2$ is $\le0$ with a zero; $s c_0^3=\tfrac34[c_0^4]+\tfrac14[s^\gamma]$, reached along $c_0=c_1$ |
+| $F=-(x_0^4+x_1^4)$, $G=tx_0^2+ux_0x_1-x_1^2$, $t\lt0\lt u$, $u^2\le-4t$ | zero | $s c_0c_1$ lies on the face $\lbrace s c_0^2,s c_1^2\rbrace$, whose polynomial is $\le0$ |
+| $F=-(x_0^2+x_0x_1+x_1^2)$, $G=x_0$ (`cross-term`) | 2 | $s c_0=\tfrac12[c_0^2]+\tfrac12[s^\gamma]$ |
+
+## Tested
+
+On 2,583 inputs of the square (1,500 the face law decides, 593 it leaves open,
+and 490 failing Hypothesis 2 from an earlier search), Criterion N decided every
+input, and none disagreed with the face-selection theorem, Lemma 2, Lemma A,
+V.22, Theorem 3 or direct maximization where those decide.

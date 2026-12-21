@@ -162,6 +162,7 @@ It shares no numerics with the backend's predictor.
 | [Faces](FORMAL_FACE_SELECTION.md#5-faces-and-admissibility-defined-from-the-data-alone) | Exact restriction, first nonzero layer, and a rational relative-interior witness |
 | [Hypothesis 5](FORMAL_FACE_SELECTION.md#6-upper-control-on-unqualified-faces) | Monomial domination and absorption, a sufficient test |
 | [Lemma A](FORMAL_LOSS_ABSORPTION.md#statement) | Zero response where the face law cannot decide: a nonnegative loss, and every positive monomial of $R$ divisible by a positive monomial of $D$ |
+| [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, not independently reviewed; every instance prints its own checkable certificate |
 
 The envelope test needs one line of algebra. A positive monomial whose weighted
 degree is at least the cutoff is bounded by the base on the compact normalized
@@ -433,7 +434,7 @@ python -m gitcalculator conjecture test --rule "min(face_gamma, curved_gamma)"
 
 | Feature | Meaning |
 | :--- | :--- |
-| `theorem_gamma` | $\gamma$ where an established theorem decides it: the face law, V.22, or `none` for proved zero response |
+| `theorem_gamma` | $\gamma$ where an established theorem decides it: the face law, V.22, Criterion N, or `none` for proved zero response |
 | `face_gamma`, `face_q` | $\gamma$ and $q^\ast$ from the exact face data, licensed or not |
 | `curved_gamma` | $\gamma$ of the V.22 curved reduction, where it is licensed |
 | `ambient_gamma` | $\gamma$ read along the ambient axes instead of the edge chart |
@@ -493,26 +494,24 @@ line of thought, on the presets and on two families.
 | Least positive monomial | `1/(1 - min_positive_q)` | Refuted three times by the V.22 theorem: signed terms and curved channels matter |
 | The fastest channel wins | `min(face_gamma, curved_gamma)` | Agrees with all eight theorems that decide an input. Contradicted at `tied-maximizers`, whose rival maximizer gives $\Delta(s) \ge 10^{-3}$ at $s = 10^{-3}$, witnessed by the point $(1, 0)$. Refuted by Lemma A at `loss-absorption` |
 | The fastest channel wins at an isolated maximizer | `if(isolated, min(face_gamma, curved_gamma), unknown)` | Refuted by Lemma A at `loss-absorption`: isolation alone does not stop the loss from absorbing the gain |
-| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Survives on the presets: 8 inputs agree with theorems, and `cross-term`, which no theorem decides, is consistent with certified bounds. False all the same, as the last row shows |
-| Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Survives on a $6 \times 6$ grid of the quadratic-form family. 27 inputs agree with theorems, and 9 that the certificate cannot decide are consistent with certified bounds. Theorem 3 of the feasible-germ note proves it everywhere except on one curve, where the response is trivially zero |
-| The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Contradicted at all 4 inputs: the rule claims $\gamma=6$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, so the law is false |
+| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Agrees with the theorems on the presets: all 9 claims fall on decided inputs, `cross-term` included now that Criterion N proves its $\gamma=2$. False all the same, as the last row shows |
+| Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Agrees with the theorems at all 36 points of a $6 \times 6$ grid of the quadratic-form family, once the certificate decides the sign of the face form exactly. Proved on the whole family, the curve included |
+| The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Refuted at all 4 inputs: the rule claims $\gamma=6$, and Criterion N proves $\gamma=4$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$ |
 
-The quadratic-form law reaches past the certificate. The certificate's sufficient
-tests refuse the cells where the form $t c_0^2 + u c_0 c_1 - c_1^2$ is negative
-on the orthant with $u \gt 0$. The conjecture predicts zero response there, and
-no certified bound finds any response.
-[Theorem 3](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) of the feasible-germ note
-decides those cells as well: it proves the law at every $(t, u)$ off the curve
-$u^2 = -4t$, $u \gt 0$. Its finite reduction still needs zero and sign checks of
-the face parts on the open quadrant. Those of the base do not depend on $(t, u)$,
-and every face part of $G$ is a monomial except $G$ itself,
-$x_1^2(tz^2 + uz - 1)$ with $z = x_0/x_1$, whose sign and positive roots depend
-only on the signs of $t$, $u$ and $u^2 + 4t$. So one exact check in each of the
-13 resulting cells covers the family. On the curve
-$G = -(x_1 - u x_0/2)^2 \le 0$, so the response is zero, as the law says. Given
-Theorem 3, the law holds on the whole family. The note has not been
-independently reviewed, so the calculator does not use the theorem and the
-record keeps those cells consistent;
+The quadratic-form law used to reach past the certificate. Its sufficient tests
+worked monomial by monomial, and in the cells where the form
+$t c_0^2 + u c_0 c_1 - c_1^2$ is negative on the orthant with $u \gt 0$, no
+negative monomial divides $u c_0c_1$, so they refused. The certificate now
+decides the sign of a two-edge face form exactly: the form is
+$c_1^2(tz^2+uz-1)$ with $z=c_0/c_1$, and Sturm's theorem on $z \gt 0$ either
+finds a rational point where it is positive, which qualifies the face, or
+proves it $\le0$ everywhere, which gives zero response by Lemma 2. On the curve
+$u^2 = -4t$, $u \gt 0$, $G = -(x_1 - u x_0/2)^2 \le 0$. So every point of the
+grid is decided, and the trial only restates theorems. The whole family is
+proved by one scaling argument as well, since $F$ and $G$ are homogeneous
+([elementary note](QUADRATIC_FORM_ELEMENTARY.md)).
+[Theorem 3](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) of the feasible-germ note,
+not independently reviewed, agrees off the curve;
 [the tests](../tests/test_feasible_germ_check.py) check every sign cell and
 every recorded verdict exactly.
 
@@ -527,7 +526,8 @@ $G=x_0x_1$ showed a face that qualifies under the diagonal weights while the
 response is zero. That input became Lemma A, the counter-argument
 `loss-absorption`, and the fourteenth preset, which now refutes the rule. The
 refinement `if(isolated and not principal and loss_mixed_q >= 1, face_gamma, unknown)`
-abstains there, and `cross-term` keeps it alive.
+abstains there, and `cross-term` kept it alive until Criterion N decided
+`cross-term` as well.
 
 The combined rule of row five fails off the presets. Its guard checks isolation
 and the shape of the loss, but not whether the face-selection theorem applies,
@@ -540,11 +540,12 @@ V.22 is not licensed either, so `min` has only the face exponent to return,
 which repeats the claim that the counter-argument `signed-sharp` refutes. The term $x_0x_1^3$
 opens a curved channel: at $x=(s/16, s^{2/3}/4)$,
 $F+sG = s^4/2048 - s^6/16^6 + ts^{13/3}/1024$, so $\Delta(s) \ge s^4/4096$ for
-$0 \lt s \le 1$, and $\Theta(s^6)$ is false. Theorem 3 gives $\gamma=4$, at the
-weight $(3,2)$; $t$ enters its sign checks only through its sign, so one exact
-check covers every $t \gt 0$. The last row records the trial: the calculator
-finds the rule contradicted at every input, its strongest verdict where none of
-its theorems decides the input. The measured slopes of $4.05$ to $4.33$ sit
+$0 \lt s \le 1$, and $\Theta(s^6)$ is false.
+[Criterion N](CRITERION_N.md) proves $\gamma=4$: weighted AM-GM covers
+$s c_0c_1^3$ by $\tfrac12[c_1^6]+\tfrac13[s c_0^3]+\tfrac16[s^4]$, with the
+negative gain term $-s c_0^3$ in the decomposition, and the curve of weight
+$(3,2)$ reaches $s^4$. Theorem 3 agrees. The last row records the trial: the
+calculator refutes the rule at every input. The measured slopes of $4.05$ to $4.33$ sit
 above $4$ because $tx_1^5$ is only one weighted order above the leading part at
 the weight $(3,2)$. It adds a correction of relative size about $ts^{1/3}$, which
 steepens the fitted slope at the measured scales, more for larger $t$, and fades

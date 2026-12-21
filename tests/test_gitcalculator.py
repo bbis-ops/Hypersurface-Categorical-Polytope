@@ -69,11 +69,13 @@ def test_signed_sharp_contradicts_the_face_minimum_and_proves_v22(receipts):
     assert effects(receipt)["signed-sharp"] == "blocks"
 
 
-def test_cross_term_is_licensed_by_the_backend_but_fails_h2_exactly(receipts):
+def test_cross_term_fails_h2_exactly_and_criterion_n_proves_its_exponent(receipts):
     receipt = receipts["cross-term"]
-    assert receipt["answer"]["verdict"] == "licensed"
+    assert receipt["backend"]["signature"]["status"] == "licensed"  # from a homogeneity probe
     assert links(receipt)["H2"] == "failed"
     assert effects(receipt)["homogeneity-probe"] == "blocks"
+    assert receipt["answer"]["verdict"] == "proved" and receipt["answer"]["gamma"] == "2"
+    assert links(receipt)["newton"] == "exact" and receipt["certificate"]["basis"] == "Criterion N"
 
 
 def test_critical_layer_proves_zero_response(receipts):
@@ -686,7 +688,8 @@ def test_command_line_tests_a_conjecture():
     with redirect_stdout(out):
         assert main(["conjecture", "test", "--rule", "if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)",
                      "--budget", "quick"]) == 0
-    assert "SURVIVES EVERY TEST" in out.getvalue() and "1 of 9 claims goes beyond" in out.getvalue()
+    # Criterion N now decides cross-term, so every claim of the rule falls on a decided input.
+    assert "All 9 claims fall on inputs that an established theorem decides" in out.getvalue()
     with pytest.raises(SystemExit):
         main(["conjecture", "test", "--rule", "__import__('os')"])
 
@@ -773,8 +776,9 @@ def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_
     assert "Lemma A (absorption by the loss) proves zero response" in issue["instances"][0]["detail"]
     refined = C.run({"rule": "if(isolated and not principal and loss_mixed_q >= 1, face_gamma, unknown)"}, corpus, "quick")
     assert [i["features"].get("loss_mixed_q") for i in refined["instances"]] == ["1/2", "1"]
-    assert {i["label"]: i["verdict"] for i in refined["instances"]} == {"absorbed": "no claim", "cross-term": "consistent"}
-    assert refined["status"] == "survives" and refined["claims"]["beyond"] == 1
+    assert {i["label"]: i["verdict"] for i in refined["instances"]} == {"absorbed": "no claim", "cross-term": "agrees"}
+    # Criterion N decides cross-term, so the refinement now only restates theorems.
+    assert refined["status"] == "theorems-only" and refined["claims"]["beyond"] == 0
     no_mixed, _, _ = C.features({"system": SQUARE, "base": "-(x0**4+x1**2)", "perturbation": "x0"}, {})
     assert no_mixed["loss_mixed_q"] is C.NONE  # no mixed term: infinitely far above any degree
 
@@ -784,7 +788,8 @@ def test_a_curved_channel_refutes_the_unabsorbed_rule_on_the_sextic():
     stored = json.loads((C.FOLDER / "unabsorbed-fastest-channel.json").read_text(encoding="utf-8"))
     sextic = {"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3 + x0*x1**3 + x1**5"}
     found, established, _ = C.features(sextic, {})
-    assert established is None and C.evaluate(C.parse_rule(stored["rule"]), found) == 6
+    assert C.evaluate(C.parse_rule(stored["rule"]), found) == 6
+    assert established == {"gamma": 4, "by": "Criterion N"}  # the rule's 6 is refuted
     # The point x = (s/16, s^(2/3)/4) of the square, with s = sigma^3 so that it is
     # rational, gives Delta(s) >= s^4/4096: the response is not O(s^6).
     for t in (Fraction(1, 8), Fraction(1, 2), Fraction(1)):  # the family has t > 0

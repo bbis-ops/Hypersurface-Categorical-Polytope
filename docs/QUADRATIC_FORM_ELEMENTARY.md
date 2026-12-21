@@ -23,7 +23,7 @@ it. So the gap is a decision gap on one binary form, not a gap in the theory.
 
 ## Proposition Q (elementary)
 
-Let $g(z)=tz^2+uz-1$, so $G=x_1^2\,g(x_0/x_1)$, and $G(x_0,0)=tx_0^2$.
+Let $g(z)=tz^2+uz-1$, so $G=x_1^2 g(x_0/x_1)$, and $G(x_0,0)=tx_0^2$.
 
 1. **Zero cells.** If $G\le0$ on the closed quadrant, then $F+sG\le F\le0$ on
    $P$, so $\Delta(s)=0$ for **every** $s\ge0$. This needs nothing but $G\le0$.
@@ -32,7 +32,7 @@ Let $g(z)=tz^2+uz-1$, so $G=x_1^2\,g(x_0/x_1)$, and $G(x_0,0)=tx_0^2$.
 
 $$
 \Delta(s)=\kappa s^2,\qquad
-\kappa=\sup_{c\ge0,\ c\ne0}\frac{G_+(c)^2}{4\,(c_0^4+c_1^4)}\in\left(0,\tfrac{M^2}{2}\right].
+\kappa=\sup_{c\ge0,\ c\ne0}\frac{G_+(c)^2}{4 (c_0^4+c_1^4)}\in\left(0,\tfrac{M^2}{2}\right].
 $$
 
 *Proof of 2.* Both $F$ and $G$ are homogeneous, of degrees 4 and 2. Along the
@@ -126,7 +126,7 @@ $$
 So $\gamma=4$ for every $t$, elementary. The same scaling gives the leading
 constant $\max_{X,Y\ge0}(-Y^6-X^3+XY^3)=1/432$, so
 $\Delta(s)\sim s^4/432$. Evidence: direct maximization gives
-$\Delta/s^4=0.00240,\,0.00249,\,0.00259$ at $s=10^{-5}$ for $t=1/4,1/2,3/4$,
+$\Delta/s^4=0.00240, 0.00249, 0.00259$ at $s=10^{-5}$ for $t=1/4,1/2,3/4$,
 falling toward $1/432\approx0.00231$, with local slopes $4.02$ to $4.06$ there.
 That matches the guide's explanation of its fitted $4.05$ to $4.33$.
 

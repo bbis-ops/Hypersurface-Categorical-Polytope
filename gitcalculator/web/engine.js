@@ -620,21 +620,48 @@
       return [roots ? "zeros" : "negative", face];
     }
     function upper(terms) {
-      const coef = new Map(terms.map((t) => [ptKey(t.p), t.c]));
-      let negatives = terms.filter((t) => t.c.sign() < 0).map((t) => t.p);
-      const covered = new Set(), faces = [];
-      for (const t of terms.filter((x) => x.c.sign() > 0)) {
+      let rest = terms.slice();
+      const faces = [];
+      // 1. Faces <= 0 with a zero inside are set aside whole, one at a time, each
+      //    decided on the terms still in play; nothing set aside is used again.
+      for (;;) {
+        let found = null;
+        const negs = rest.filter((t) => t.c.sign() < 0).map((t) => t.p);
+        for (const t of rest.filter((x) => x.c.sign() > 0)) {
+          const d = dominate(t.p, negs);
+          if (d.zero) continue;
+          for (const support of d.critical) {
+            const [sign, face] = faceSign(t.p, support, rest);
+            if (sign === "zeros") found = face;
+            if (sign === "zeros" || sign === "negative") break;
+          }
+          if (found) break;
+        }
+        if (!found) break;
+        const gone = new Set(found.map((f) => ptKey(f.p)));
+        rest = rest.filter((t) => !gone.has(ptKey(t.p)));
+        faces.push({ face: found.map((f) => f.p), sign: "≤ 0, vanishing inside" });
+      }
+      // 2. Faces < 0 on the remaining terms; each negative term serves at most one face.
+      let negatives = rest.filter((t) => t.c.sign() < 0).map((t) => t.p);
+      const covered = new Set(), used = new Set();
+      for (const t of rest.filter((x) => x.c.sign() > 0)) {
         const p = t.p;
         if (covered.has(ptKey(p))) continue;
         const d = dominate(p, negatives);
         if (d.zero) continue;
         for (const support of d.critical) {
-          const [sign, face] = faceSign(p, support, terms);
-          if (sign === "negative") { face.filter((f) => f.c.sign() > 0).forEach((f) => covered.add(ptKey(f.p))); faces.push({ face: face.map((f) => f.p), sign: "< 0" }); break; }
-          if (sign === "zeros") { face.forEach((f) => covered.add(ptKey(f.p))); faces.push({ face: face.map((f) => f.p), sign: "≤ 0, vanishing inside" }); break; }
+          const [sign, face] = faceSign(p, support, rest);
+          if (sign !== "negative") continue;
+          const own = face.filter((f) => f.c.sign() < 0).map((f) => ptKey(f.p));
+          if (own.some((k) => used.has(k))) continue;
+          own.forEach((k) => used.add(k));
+          face.filter((f) => f.c.sign() > 0).forEach((f) => covered.add(ptKey(f.p)));
+          faces.push({ face: face.map((f) => f.p), sign: "< 0" });
+          break;
         }
       }
-      const rest = terms.filter((t) => !covered.has(ptKey(t.p)));
+      rest = rest.filter((t) => !covered.has(ptKey(t.p)));
       negatives = rest.filter((t) => t.c.sign() < 0).map((t) => t.p);
       const rows = []; let gamma = null, binding = null;
       for (const t of rest.filter((x) => x.c.sign() > 0)) {
@@ -646,7 +673,6 @@
         } else rows.push({ term: t.p, kind: "uncovered" });
       }
       const status = rows.some((r) => r.kind === "uncovered") ? "open" : gamma === null ? "zero" : "gamma";
-      void coef;
       return { status, gamma, rows, faces, binding };
     }
     const bgcd = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; };

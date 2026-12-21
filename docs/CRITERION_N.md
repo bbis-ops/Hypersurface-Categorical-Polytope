@@ -40,10 +40,14 @@ that height on the face's line) is weighted-homogeneous with positive weights,
 and its sign on the open quadrant is the sign of $f(z,1)$ on $z\gt0$, decided
 exactly by Sturm's theorem:
 
-- $f\lt0$: the positive terms of the face are covered, and a fixed fraction of
-  its negative terms stays free for the others;
 - $f\le0$ with a zero inside: the whole face is set aside, since its sum is
-  $\le0$;
+  $\le0$. Faces are set aside first, one at a time, each decided on the terms
+  still in play, and nothing set aside is used again: no other face and no
+  AM-GM decomposition may use its negative terms;
+- $f\lt0$ (decided on the terms left after that): the positive terms of the
+  face are covered, and a fixed fraction of its negative terms stays free for
+  the others. A face is used this way only if it shares no negative term with
+  another face used this way;
 - $f\gt0$ somewhere: $p$ needs a finite exponent.
 
 If every positive point is absorbed or covered by its face, $\Delta(s)=0$ for
@@ -70,9 +74,22 @@ coordinate by coordinate ($s,c_0,c_1\le1$), once $K$ is large enough for the
 chosen $\varepsilon$. So $\lvert\kappa\rvert s^hc^m\le\varepsilon\sum_k\lvert
 N_k\text{-term}\rvert+K_\varepsilon s^\gamma$. With $a_0=0$ and a strict
 coordinate, the extra factor $s$ or $c_i$ is small, so the same bound holds with
-$K=0$ for small $s$ and a small box. Each positive term uses an $\varepsilon$
-share of finitely many negative terms, so all of them together use at most half
-of each.
+$K=0$ for small $s$ and a small box. Each AM-GM row uses an $\varepsilon$
+share of finitely many negative terms; a face with $f\lt0$ uses a share
+$1-\delta$ of its own negative terms and no other face uses them; a face set
+aside uses all of its terms and nothing else uses them. Taking
+$\varepsilon\le\delta/(2\cdot\#\text{rows})$, no negative term is used more
+than once in total, and each term not set aside keeps a free share of at least
+$\delta/2$.
+
+Without these two conditions the sum fails: two faces can each need almost all
+of a shared negative term, and a face set aside can take a term that another
+face counts on. For example $F=-(x_0^{12}+x_1^{14})$,
+$G=-x_0^6+\tfrac32x_0^4x_1-x_0^2x_1^2+2x_0x_1^3-x_1^4$: the face
+$\lbrace sc_0^2c_1^2,sc_0c_1^3,sc_1^4\rbrace$ is $-sc_1^2(c_0-c_1)^2\le0$ and
+the face $\lbrace sc_0^6,sc_0^4c_1,sc_0^2c_1^2\rbrace$ is $\lt0$, but they share
+$sc_0^2c_1^2$, and along $c_0=c_1=t$ one has
+$P=s(\tfrac32t^5-t^6)-t^{12}-t^{14}\gt0$, so $\Delta(s)\gt0$.
 
 *Faces.* $f$ is weighted-homogeneous with positive weights, so every point of
 the open quadrant is a weighted rescaling of one with $c_1=1$, and $f$ scales by

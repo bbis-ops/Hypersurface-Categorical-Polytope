@@ -129,25 +129,54 @@ def face_sign(point: Point, support, terms: Mapping[Point, Fraction]):
 
 
 def upper(terms: Mapping[Point, Fraction]) -> dict[str, Any]:
-    negatives = sorted(q for q, c in terms.items() if c < 0)
-    covered, faces = set(), []
-    for p in sorted(q for q, c in terms.items() if c > 0):
+    rest = dict(terms)
+    faces = []
+    # 1. Faces whose polynomial is <= 0 with a zero inside are set aside whole, one
+    #    at a time, each decided on the terms still in play; nothing set aside is
+    #    used again (a face set aside uses all of its negative terms).
+    while True:
+        found = None
+        negatives = sorted(q for q, c in rest.items() if c < 0)
+        for p in sorted(q for q, c in rest.items() if c > 0):
+            d = dominate(p, negatives)
+            if d["zero"]:
+                continue
+            for support in d["critical"]:
+                sign, face = face_sign(p, support, rest)
+                if sign == "zeros":
+                    found = face
+                if sign in ("zeros", "negative"):
+                    break
+            if found:
+                break
+        if not found:
+            break
+        for q in found:
+            del rest[q]
+        faces.append({"face": sorted(found), "sign": "≤ 0, vanishing inside"})
+    # 2. Faces < 0 on the remaining terms cover their positive terms with a fixed
+    #    fraction of their own negative terms. A face is used only if it shares no
+    #    negative term with a face already used, so each negative term serves at
+    #    most one face and keeps a free fraction for the AM-GM rows.
+    negatives = sorted(q for q, c in rest.items() if c < 0)
+    covered, used = set(), set()
+    for p in sorted(q for q, c in rest.items() if c > 0):
         if p in covered:
             continue
         d = dominate(p, negatives)
         if d["zero"]:
             continue
         for support in d["critical"]:
-            sign, face = face_sign(p, support, terms)
+            sign, face = face_sign(p, support, rest)
             if sign == "negative":
-                covered |= {q for q in face if terms[q] > 0}
+                own = {q for q in face if rest[q] < 0}
+                if own & used:
+                    continue
+                used |= own
+                covered |= {q for q in face if rest[q] > 0}
                 faces.append({"face": sorted(face), "sign": "< 0"})
                 break
-            if sign == "zeros":
-                covered |= set(face)
-                faces.append({"face": sorted(face), "sign": "≤ 0, vanishing inside"})
-                break
-    rest = {q: c for q, c in terms.items() if q not in covered}
+    rest = {q: c for q, c in rest.items() if q not in covered}
     negatives = sorted(q for q, c in rest.items() if c < 0)
     rows, gamma, binding = [], None, None
     for p in sorted(q for q, c in rest.items() if c > 0):

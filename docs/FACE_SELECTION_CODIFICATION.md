@@ -152,3 +152,7 @@ minimal winning channel is `{c1}`. The selected response exponent is exactly
 These boundaries keep the codification faithful to the conditional result:
 the software automates the finite Newton-face selection without converting
 diagnostics or assumptions into stronger mathematical claims.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

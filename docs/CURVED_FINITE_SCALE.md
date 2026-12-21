@@ -235,3 +235,7 @@ envelope, without a special-case crossover formula.
 python -m categorical_polytope.adjudication.polyhedra.backend --input experiments/curved_finite_scale_requests.json --pretty
 python -m pytest -q -p no:cacheprovider tests/test_curved_finite_scale.py tests/test_curved_reduction.py tests/test_curved_reduction_backend.py
 ```
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

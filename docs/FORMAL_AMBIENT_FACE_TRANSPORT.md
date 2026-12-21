@@ -86,18 +86,7 @@ flowchart TD
 <details>
 <summary><strong>Read the symbolic hierarchy</strong> · the same five stages</summary>
 
-$$
-\boxed{
-\text{ambient polynomial}
-\longrightarrow
-\text{exact feasible-chart pullback}
-\longrightarrow
-\text{face restriction}
-\longrightarrow
-\text{weighted selection}
-\longrightarrow
-\text{response exponent}.}
-$$
+$`\displaystyle \boxed{ \text{ambient polynomial} \longrightarrow \text{exact feasible-chart pullback} \longrightarrow \text{face restriction} \longrightarrow \text{weighted selection} \longrightarrow \text{response exponent}.}`$
 
 </details>
 

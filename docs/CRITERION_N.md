@@ -78,7 +78,7 @@ $K=0$ for small $s$ and a small box. Each AM-GM row uses an $\varepsilon$
 share of finitely many negative terms; a face with $f\lt0$ uses a share
 $1-\delta$ of its own negative terms and no other face uses them; a face set
 aside uses all of its terms and nothing else uses them. Taking
-$\varepsilon\le\delta/(2\cdot\#\text{rows})$, no negative term is used more
+$\varepsilon\le\delta/(2n)$, with $n$ the number of AM-GM rows, no negative term is used more
 than once in total, and each term not set aside keeps a free share of at least
 $\delta/2$.
 

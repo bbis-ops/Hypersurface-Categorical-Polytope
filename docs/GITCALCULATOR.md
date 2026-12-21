@@ -660,7 +660,9 @@ that search, and record the face candidate with Theorem 3's answer beside it.
 
 The certified measurement compares only the calculator's own predictions, so
 it tests the face candidate and not Theorem 3's answer. The browser engine has
-its own exact copy of Theorem 3 and prints the same line, from the same rule.
+its own exact copy of Theorem 3, which agrees with the note's script on 1900
+random two- and three-variable pairs, and prints the same line from the same
+rule.
 Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a

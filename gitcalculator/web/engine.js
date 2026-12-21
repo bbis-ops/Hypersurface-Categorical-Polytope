@@ -532,6 +532,144 @@
     for (const [bk, total] of demand) { const v = model.loss.get(bk).div(total); if (!s0 || v.lt(s0)) s0 = v; }
     return { ok: true, pairs, s0 };
   }
+  // Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md, ported from experiments/feasible_germ_check.decide:
+  // exact rational arithmetic, two or three variables. Polynomials are Maps from "a,b" keys to Q.
+  const T3 = (() => {
+    const igcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+    const dotI = (w, m) => w.reduce((acc, x, i) => acc + x * m[i], 0);
+    const part = (f, w) => { // weighted order and lowest-weight part
+      let low = Infinity;
+      for (const m of f.keys()) low = Math.min(low, dotI(w, exps(m)));
+      return [low, new Map([...f].filter(([m]) => dotI(w, exps(m)) === low))];
+    };
+    const trim = (p) => { p = p.slice(); while (p.length && p[p.length - 1].isZero()) p.pop(); return p; };
+    const derivative = (p) => trim(p.slice(1).map((c, k) => c.mul(Q.of(k + 1))));
+    const subtract = (p, q) => trim(Array.from({ length: Math.max(p.length, q.length) }, (_, i) => (p[i] || Q.ZERO).sub(q[i] || Q.ZERO)));
+    const divide = (a, b) => {
+      a = trim(a); b = trim(b);
+      const quotient = Array.from({ length: Math.max(a.length - b.length + 1, 0) }, () => Q.ZERO);
+      while (a.length >= b.length) {
+        const shift = a.length - b.length, factor = a[a.length - 1].div(b[b.length - 1]);
+        quotient[shift] = factor;
+        b.forEach((c, i) => { a[i + shift] = a[i + shift].sub(factor.mul(c)); });
+        a = trim(a);
+      }
+      return [quotient, a];
+    };
+    const monicGcd = (a, b) => { a = trim(a); b = trim(b); while (b.length) [a, b] = [b, divide(a, b)[1]]; const lc = a[a.length - 1]; return a.map((c) => c.div(lc)); };
+    const positiveRoots = (p) => { // Sturm's theorem on (0, ∞); p(0) ≠ 0
+      const chain = [trim(p), derivative(p)];
+      while (chain[chain.length - 1].length) chain.push(divide(chain[chain.length - 2], chain[chain.length - 1])[1].map((c) => c.neg()));
+      const used = chain.filter((q) => q.length);
+      const changes = (values) => { const signs = values.filter((v) => !v.isZero()).map((v) => v.sign() > 0); let k = 0; for (let i = 1; i < signs.length; i++) if (signs[i] !== signs[i - 1]) k++; return k; };
+      return changes(used.map((q) => q[0])) - changes(used.map((q) => q[q.length - 1]));
+    };
+    const squarefreeFactors = (p) => { // Yun
+      let a = monicGcd(p, derivative(p)), b = divide(p, a)[0], d = subtract(divide(derivative(p), a)[0], derivative(b));
+      const factors = []; let multiplicity = 1;
+      while (b.length > 1) {
+        a = monicGcd(b, d); b = divide(b, a)[0]; d = subtract(divide(d, a)[0], derivative(b));
+        factors.push([a, multiplicity]); multiplicity++;
+      }
+      return factors;
+    };
+    const faceSigns2 = (f) => { // (positive somewhere, has a zero) on the open quadrant
+      if (f.size === 1) return [[...f.values()][0].sign() > 0, false];
+      const monomials = [...f.keys()].map(exps).sort(cmpExps);
+      const first = monomials[0], last = monomials[monomials.length - 1];
+      const steps = igcd(last[0] - first[0], Math.abs(last[1] - first[1]));
+      const step = [(last[0] - first[0]) / steps, (last[1] - first[1]) / steps];
+      const p = Array.from({ length: steps + 1 }, () => Q.ZERO);
+      for (const [mk, c] of f) {
+        const m = exps(mk), k = (m[0] - first[0]) / step[0];
+        if (first[0] + k * step[0] !== m[0] || first[1] + k * step[1] !== m[1]) throw new Error("a face part in two variables must lie on a segment");
+        p[k] = c;
+      }
+      let odd = 0;
+      for (const [a, k] of squarefreeFactors(p)) if (k % 2) odd += positiveRoots(a);
+      return [p[0].sign() > 0 || odd > 0, positiveRoots(p) > 0];
+    };
+    const DIRECTIONS = [];
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (let c = -3; c <= 3; c++) if (a || b || c) DIRECTIONS.push([a, b, c]);
+    const faceSigns3 = (f) => {
+      const signs = new Set([...f.values()].map((c) => c.sign() > 0));
+      if (signs.size === 1) return [[...signs][0], false];
+      const ms = [...f].map(([k, c]) => [exps(k), c]);
+      for (const [m, c] of ms)
+        if (c.sign() > 0 && DIRECTIONS.some((d) => ms.every(([o]) => o === m || dotI(d, m) < dotI(d, o)))) return [true, null];
+      return null;
+    };
+    const crossI = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const pairs = (xs) => { const out = []; for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) out.push([xs[i], xs[j]]); return out; };
+    const candidateRays = (D, R, n) => {
+      const vectors = new Map();
+      for (const f of [D, R]) for (const [p, q] of pairs([...f.keys()].map(exps).sort(cmpExps))) { const v = p.map((x, i) => x - q[i]); vectors.set(key(v), v); }
+      for (let i = 0; i < n; i++) { const v = Array.from({ length: n }, (_, j) => +(i === j)); vectors.set(key(v), v); }
+      const vs = [...vectors.values()];
+      const normals = n === 2 ? vs.map((d) => [d[1], -d[0]]) : pairs(vs).map(([a, b]) => crossI(a, b));
+      const rays = new Map();
+      for (let w of normals) {
+        if (w.every((x) => x <= 0)) w = w.map((x) => -x);
+        if (w.some((x) => x < 0) || !w.some((x) => x)) continue;
+        const g = w.reduce((acc, x) => igcd(acc, x), 0);
+        const r = w.map((x) => x / g); rays.set(key(r), r);
+      }
+      return [...rays.values()];
+    };
+    function decide(D, R) { // [status, q_all as Q or null], as feasible_germ_check.decide
+      const n = exps([...D.keys()][0]).length;
+      for (let i = 0; i < n; i++)
+        if (![...D.keys()].map(exps).some((m) => m[i] && m.reduce((a, b) => a + b, 0) === m[i])) throw new Error("the base must contain a pure power of every coordinate");
+      const rays = candidateRays(D, R, n);
+      const weights = new Map(rays.filter((w) => Math.min(...w) > 0).map((w) => [key(w), w]));
+      if (n > 2) for (const [a, b] of pairs(rays)) { const w = a.map((x, i) => x + b[i]); if (Math.min(...w) > 0) weights.set(key(w), w); }
+      const signs = n === 2 ? faceSigns2 : faceSigns3;
+      const cache = new Map(), rows = [];
+      const sig = (f) => [...f].map(([k, c]) => `${k}:${c}`).sort().join(";");
+      for (const w of weights.values()) {
+        const [orderD, dPart] = part(D, w), [orderR, rPart] = part(R, w);
+        const kd = "D" + sig(dPart), kr = "R" + sig(rPart);
+        if (!cache.has(kd)) cache.set(kd, signs(dPart));
+        if (!cache.has(kr)) cache.set(kr, signs(rPart));
+        const dSign = cache.get(kd), rSign = cache.get(kr);
+        if (dSign == null || rSign == null || dSign[1] == null) return ["undecided", null];
+        rows.push({ r: new Q(BigInt(orderR), BigInt(orderD)), rPart, rSign, dSign });
+      }
+      let qAll = null;
+      for (const row of rows) if (row.rSign[0] && (!qAll || row.r.lt(qAll))) qAll = row.r;
+      if (rows.some((row) => row.dSign[1])) return ["base", qAll];
+      const cut = !qAll ? Q.ONE : (qAll.lt(Q.ONE) ? qAll : Q.ONE);
+      const zeros = rows.filter((row) => row.rSign[1]).map((row) => new Set(row.rPart.keys()));
+      if (zeros.length) {
+        const low = rows.filter((row) => row.r.lt(cut)).map((row) => new Set(row.rPart.keys()));
+        if (zeros.some((z) => low.some((face) => [...z].every((m) => face.has(m))))) return ["unresolved", qAll];
+      }
+      return qAll && qAll.lt(Q.ONE) ? ["law", qAll] : ["zero", qAll];
+    }
+    const REASONS = {
+      law: "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      zero: "(N1) and (N2) hold and q_all ≥ 1 (or no weight qualifies): Δ(s) = 0 for all small s",
+      unresolved: "(N2) fails: a face part of R with a zero lies below the selected degree",
+      base: "(N1) fails: a face part of D vanishes in the open orthant; q_all only bounds q above",
+      undecided: "a three-variable sign question that the exact test cannot settle",
+    };
+    const outside = (reason) => ({ status: "outside", reason, q_all: null, gamma: null });
+    // As gitcalculator.germ.theorem3, on the certificate's exact local model.
+    function theorem3(model, gain, status) {
+      if (!model) return outside("no simple vertex with an edge chart");
+      const D = new Map([...model.loss].filter(([, c]) => !c.isZero())), R = new Map([...(gain || new Map())].filter(([, c]) => !c.isZero()));
+      if (!D.size || !R.size) return outside("D or R is not a nonzero polynomial in the edge chart");
+      if (status("H0") !== "exact") return outside("v is not shown to be the unique maximizer of F (Hypothesis 0)");
+      if (model.n !== 2 && model.n !== 3) return outside("the exact sign tests are implemented for two and three variables");
+      let found;
+      try { found = decide(D, R); } catch (error) { return outside(error.message); }
+      const [st, q] = found;
+      const gamma = st === "law" ? Q.ONE.div(Q.ONE.sub(q)) : null;
+      return { status: st, reason: REASONS[st], q_all: q ? String(q) : null, gamma: gamma ? String(gamma) : null };
+    }
+    return { decide, theorem3 };
+  })();
+
   function envelope(model, gain, cutoff) {
     const entries = [...gain].map(([k, c]) => [exps(k), c]);
     const negatives = entries.filter(([, c]) => c.sign() < 0).map(([e]) => e);
@@ -818,6 +956,6 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, curvedReduction, ambientAxes, measure, NonPolynomial,
+    localize, analyze, faceTable, envelope, absorption, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide,
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);

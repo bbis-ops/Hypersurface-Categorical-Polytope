@@ -137,6 +137,7 @@
 
   // ===== receipts ==============================================================
   const STEP_CHALLENGES = { standing: [], vertex: ["non-simple"], transport: ["ambient-axes"], H0: ["isolation-probe"], H1: [], H2: ["homogeneity-probe", "loss-absorption"], H3: [], faces: ["interior-zero", "critical-layer", "tied-coefficient"], H5: ["signed-channel", "signed-sharp"], selection: ["empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"], absorption: ["loss-absorption"] };
+  const GERM_SOURCE = "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)";
   const ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A).";
   const VERDICTS = {
     proved: "Every hypothesis of the theorem is discharged in exact arithmetic.",
@@ -204,6 +205,12 @@
     const gamma = zero ? null : verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
     const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;
     const coefficient = verdict === "proved-v22" ? { exact: curved.coefficient, source: "V.22 exact" } : null;
+    // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed).
+    let beside = null;
+    if (verdict === "unlicensed" || verdict === "refused") {
+      const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
+      if (law.status === "law" || law.status === "zero") beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
+    }
     const steps = (cert.links || []).slice().sort((a, b) => G.ORDER.indexOf(a.id) - G.ORDER.indexOf(b.id)).map((l) => ({
       id: l.id, clause: l.clause, statement: l.statement, doc: l.doc, backend: null,
       certificate: { status: l.status, method: l.method, detail: l.detail },
@@ -215,7 +222,7 @@
       measurement: Object.fromEntries((measurement.verdicts || []).map((v) => [v.id, v.verdict])), counter: Object.fromEntries(counter.map((c) => [c.id, c.effect])) };
     const receipt = {
       schema: "gitcalculator.receipt.v1", engine: ENGINE_VERSION, input: inputs,
-      answer: { verdict, meaning: verdict === "proved" && (cert.links || []).some((l) => l.id === "absorption" && l.status === "exact") ? ABSORBED : VERDICTS[verdict], headline, gamma, q_star: qStar, coefficient, backend_status: "not run (browser engine)", certificate_status: cert.status },
+      answer: { verdict, meaning: verdict === "proved" && (cert.links || []).some((l) => l.id === "absorption" && l.status === "exact") ? ABSORBED : VERDICTS[verdict], headline, gamma, q_star: qStar, coefficient, theorem3: beside, backend_status: "not run (browser engine)", certificate_status: cert.status },
       steps, certificate, alternatives, measurement, counterarguments: counter,
       newton: newtonData(model || local.model, cert), geometry: geometryData(local, measurement),
       provenance: { git: options.git || {}, code_id: "browser engine", calculator_id: options.engineBlob || ENGINE_VERSION, sources: {}, documents: {}, runtime: { engine: "javascript", python: "—" } },
@@ -682,5 +689,12 @@
     return out.join("\n");
   }
 
-  Object.assign(G, { ENGINE_VERSION, normalize, assess, REGISTRY, solve, outcome, design, sweep, attack, spectrumOf, affineText, slackMonomial, decimalText, phaseMap, substituteParameters, sheet, sheetLink, sheetCommand, githubRepository, pagesUrl });
+  /* Theorem 3 of the feasible-germ note on one input, as gitcalculator.germ.germ(...)["theorem3"]. */
+  function germ(request) {
+    const inputs = normalize(request), local = localize(inputs);
+    const { result } = analyze(local, inputs, null);
+    return G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((result.links || []).find((l) => l.id === id) || {}).status);
+  }
+
+  Object.assign(G, { ENGINE_VERSION, normalize, assess, REGISTRY, solve, outcome, germ, design, sweep, attack, spectrumOf, affineText, slackMonomial, decimalText, phaseMap, substituteParameters, sheet, sheetLink, sheetCommand, githubRepository, pagesUrl });
 })(typeof globalThis !== "undefined" ? globalThis : this);

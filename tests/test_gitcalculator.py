@@ -805,6 +805,22 @@ def test_lemma_a_proves_zero_response_where_the_face_law_cannot():
     assert effects(calculate(preset_request("cross-term"), budget="quick"))["loss-absorption"] == "caveat"
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_runs_theorem_3_as_the_python_layer_does():
+    from gitcalculator.germ import germ
+    stored = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(TAPE.glob("*.json"))]
+    requests = [s["input"] for s in stored]
+    for request, law in zip(requests, _browser([{"mode": "germ", "request": r} for r in requests])):
+        assert law == germ(request)["theorem3"], request
+    # Beside the answer, never in it: the browser's verdict and gamma stay the certificate's own.
+    sextic = {"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3+x0*x1**3+x1**5/2"}
+    found = [json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))["input"] for name in sorted(THEOREM3_BESIDE)]
+    for request, answer in zip(found + [sextic], _browser([{"mode": "answer", "request": r} for r in found + [sextic]])):
+        python = calculate(request, budget="quick")["answer"]
+        assert answer["theorem3"] == python["theorem3"] and "Theorem 3" not in answer["headline"], request
+        assert answer["gamma"] == python["gamma"] or python["verdict"] == "refused", request
+
+
 PLATEAU = {"system": SQUARE, "base": "-(x0**4 + x1**3)", "perturbation": "1/100*x0**2 - 1*x0**3"}
 
 

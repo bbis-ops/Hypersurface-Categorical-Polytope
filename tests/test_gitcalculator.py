@@ -11,6 +11,7 @@ import subprocess
 import threading
 from contextlib import redirect_stdout
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -23,7 +24,7 @@ from gitcalculator.measure import floor_decimal
 from gitcalculator.presets import preset_request
 from gitcalculator.provenance import ROOT, blob_id
 from gitcalculator.receipt import backend, calculate
-from gitcalculator.site import LEDGER_SCHEMA, PYODIDE_VERSION, render_page, server
+from gitcalculator.site import LEDGER_SCHEMA, PYODIDE_VERSION, render_page, server, write_page
 from gitcalculator.tape import TAPE, verify
 from gitcalculator.visit import visit
 
@@ -176,7 +177,7 @@ def test_bundled_snapshots_are_checked_against_their_blob_ids(tmp_path):
 
 def _site(root, head, blobs, page=None):
     """A small published calculator: the real page, a one-preset ledger, a bundle and a stub Pyodide."""
-    (root / "index.html").write_text(page or render_page(head), encoding="utf-8")
+    write_page(root / "index.html", page or render_page(head))
     ledger = {"schema": LEDGER_SCHEMA, "head": head, "live_engine": True,
               "presets": {"tilted-simplex": {"receipt": {"id": "gc-0"}, "history": {"states": []}}}}
     (root / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
@@ -245,6 +246,23 @@ def test_visit_checks_every_file_a_browser_loads(tmp_path, published):
         closed = f"http://127.0.0.1:{probe.getsockname()[1]}/"
     unreachable = visit(closed)
     assert not unreachable["ok"] and unreachable["files"][0]["status"] is None
+
+
+def test_the_page_keeps_its_blob_ids_where_text_mode_writes_crlf(tmp_path, published, monkeypatch):
+    """Regression: on Windows, text mode wrote index.html with "\\r\\n", so the inlined engine.js and
+    modes.js no longer hashed to their stamped blob ids. Here every platform writes text as Windows does."""
+    write_text = Path.write_text
+
+    def as_on_windows(self, data, encoding=None, errors=None, newline=None):
+        return write_text(self, data, encoding, errors, "\r\n" if newline is None else newline)
+
+    monkeypatch.setattr(Path, "write_text", as_on_windows)
+    good = "print('ok')\n"
+    _site(tmp_path, {"commit": "f" * 40, "short": "fffffff", "dirty": False}, {blob_id(good.encode()): good})
+    assert (tmp_path / "pyodide" / "pyodide.js").read_bytes() == b"// loader\r\n"  # the simulation is on
+    assert b"\r\n" not in (tmp_path / "index.html").read_bytes()
+    report = visit(published)
+    assert report["ok"], report["problems"]
 
 
 def _git_text(spec):
@@ -351,8 +369,9 @@ ATTACKS = [(SIMPLEX, "-((x0+x1-1)**2 + x0**4)", "x0**2"), (SQUARE, "-(x0**4+x1**
 
 
 def _browser(jobs):
+    # Node writes UTF-8; without an encoding, text mode decodes with the locale's (cp1252 on Windows).
     completed = subprocess.run([NODE, str(ROOT / "tests" / "engine_conformance.js")], input=json.dumps(jobs),
-                               capture_output=True, text=True, timeout=300, check=True)
+                               capture_output=True, encoding="utf-8", timeout=300, check=True)
     results = json.loads(completed.stdout)
     assert not [r for r in results if "error" in r], results
     return results
@@ -497,12 +516,34 @@ def test_the_browser_writes_the_same_proof_sheet(every_receipt):
     assert {n: check(r["markdown"]) for n, r in zip(sorted(PRESETS), results[len(expected):]) if check(r["markdown"])} == {}
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_the_browser_runner_is_read_as_utf8_whatever_the_locale(every_receipt, monkeypatch):
+    """Regression: on Windows the runner's UTF-8 output was decoded as cp1252, so "·" arrived as "Â·".
+    Here every platform's locale encoding is cp1252; text mode asks for it on Python 3.11 and later."""
+    import locale
+    from gitcalculator.sheet import sheet
+    receipt = every_receipt["cube-3d"]
+    expected = sheet(receipt)
+    monkeypatch.setattr(locale, "getencoding", lambda: "cp1252", raising=False)
+    [result] = _browser([{"mode": "sheet", "receipt": receipt}])
+    assert result["markdown"] == expected
+
+
 def test_command_line_prints_a_proof_sheet():
     out = io.StringIO()
     with redirect_stdout(out):
         assert main(["calc", "--preset", "cube-3d", "--budget", "quick", "--markdown"]) == 0
     text = out.getvalue()
     assert text.startswith("### Δ(s) = Θ(s^6/5) · proved\n\n```math\n") and "python -m gitcalculator calc --system" in text
+
+
+def test_command_line_prints_utf8_into_a_pipe():
+    """Regression: piped or redirected on Windows, stdout used the ANSI code page, which has no γ or Δ."""
+    pipe = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")  # stdout as Windows opens it for a pipe
+    with redirect_stdout(pipe):
+        assert main(["calc", "--preset", "cube-3d", "--budget", "quick"]) == 0
+    pipe.flush()
+    assert "γ = 6/5" in pipe.buffer.getvalue().decode("utf-8")
 
 
 def test_a_new_calculation_can_be_recorded_on_the_tape(tmp_path):

@@ -32,10 +32,10 @@ Suppose that:
 
 Then
 
-$$
+```math
 \Delta(s)=\max_P\,(F+sG)-F(v)-sG(v)=0
 \qquad\text{for all sufficiently small } s\gt0.
-$$
+```
 
 If $R$ has no positive monomial, condition 3 holds vacuously.
 
@@ -67,7 +67,7 @@ slacks. The set $U=\lbrace x\in P:\max_i c_i(x)\lt\rho'\rbrace$ is therefore
 a relatively open neighborhood of $v$ in $P$ contained in
 $\Phi([0,\rho']^n)$. The set $P\setminus U$ is compact and misses $v$. By
 condition 1, $F\le F(v)-\delta$ there for some $\delta\gt0$. Let
-$\omega=\max_P G-\min_P G$. Then $s\,(G-G(v))\le s\omega\lt\delta$ for every
+$\omega=\max_P G-\min_P G$. Then $`s\,(G-G(v))\le s\omega\lt\delta`$ for every
 $s\gt0$ when $\omega=0$, and for $s\lt\delta/\omega$ otherwise. So
 $F+sG\lt F(v)+sG(v)$ on $P\setminus U$ as well.
 
@@ -104,3 +104,7 @@ is typically positive.
 python -m gitcalculator calc --system "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])" --base "-(x0**4+x1**4+x0*x1)" --perturbation "x0*x1"
 python -m gitcalculator counter
 ```
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

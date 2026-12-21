@@ -62,7 +62,7 @@ $$
 $$
 
 Thus the outer crossover's boundary $\lambda=-1/4$ is the limiting boundary;
-the full finite-$s$ problem activates on a displaced analytic curve.
+the full finite-$`s`$ problem activates on a displaced analytic curve.
 
 This is a boundary for **positive response**, not a boundary for the accuracy
 of a leading asymptotic formula. For example, $\varepsilon=s\gt 0$ is above the
@@ -359,7 +359,7 @@ the same leading displacement scales.
 
 At each sufficiently small fixed $s$, the origin and the nonzero point coexist
 on the critical curve. Crossing that curve changes the maximizing displacement
-by order $s$ in $y$. This finite-$s$ displacement change tends to zero as
+by order $s$ in $y$. This finite-$`s`$ displacement change tends to zero as
 $s\to0$; it is not a macroscopic jump persisting in the original coordinates.
 
 Now let $P$ be any bounded full-dimensional polyhedron with a simple vertex
@@ -406,3 +406,7 @@ envelope arguments used here are standard tools. The specific result established
 in this note is the global activation/contact law for the repository's family
 and its exact polyhedral transport; a literature-priority assessment would
 require a separate, broader comparison.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

@@ -96,3 +96,7 @@ Not currently distributed, kept for reference:
 
 Built PDFs are gitignored and rebuilt on demand; they are not part of the
 repository.
+
+---
+
+[↑ Repository guide](../README.md#navigate-the-repository) · [All documents](README.md)

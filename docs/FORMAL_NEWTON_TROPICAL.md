@@ -94,17 +94,13 @@ remainders give the corresponding asymptotic law $\Delta(s)\sim Cs^p$.
 
 For $\varphi_s(x)=-Ax^\beta+s\gamma x^\alpha$, stationarity gives
 
-$$
-x_s=\left(\frac{s\gamma\alpha}{A\beta}\right)^{1/(\beta-\alpha)}.
-$$
+$`\displaystyle x_s=\left(\frac{s\gamma\alpha}{A\beta}\right)^{1/(\beta-\alpha)}.`$
 
 The derivative has the sign of $s\gamma\alpha-A\beta x^{\beta-\alpha}$:
 it is positive before $x_s$ and negative afterwards. Thus $x_s$ is the
 global maximum. Using $Ax_s^\beta=(s\gamma\alpha/\beta)x_s^\alpha$,
 
-$$
-\varphi_s(x_s)=s\gamma\left(1-\frac\alpha\beta\right)x_s^\alpha=Cs^p.
-$$
+$`\displaystyle \varphi_s(x_s)=s\gamma\left(1-\frac\alpha\beta\right)x_s^\alpha=Cs^p.`$
 
 For a remainder extension, localization, a uniform upper bound, and uniform
 convergence under this rescaling are required; a pointwise expansion alone
@@ -169,28 +165,18 @@ Terms of greater degree affect the remainder and the finite-scale behavior.
 Set $\delta_t z=(t^{1/\beta_i}z_i)_i$. On the compact section $Q(z)=1$,
 each monomial is bounded, and
 
-$$
-P(\delta_tz)=t^{q_\ast}W(z)+\sum_{q_j\gt q_\ast}
-\gamma_jt^{q_j}z^{\alpha_j}.
-$$
+$`\displaystyle P(\delta_tz)=t^{q_\ast}W(z)+\sum_{q_j\gt q_\ast} \gamma_jt^{q_j}z^{\alpha_j}.`$
 
 For $0\lt t\le1$, this gives $P(x)\le KQ(x)^{q_\ast}$ uniformly.
 Localization reduces the compact problem to this range. At a maximizer
 with positive gain,
 
-$$
-0\lt-Q(x)+sP(x)\le-Q(x)+sKQ(x)^{q_\ast},
-$$
+$`\displaystyle 0\lt-Q(x)+sP(x)\le-Q(x)+sKQ(x)^{q_\ast},`$
 
 so $Q(x)\le(sK)^p$. Put $x=\delta_{s^p}y$. The maximizing $y$ therefore
 lies in a fixed compact set, and uniformly there,
 
-$$
-s^{-p}f_s(\delta_{s^p}y)
-=-Q(y)+W(y)+\sum_{q_j\gt q_\ast}
-\gamma_js^{p(q_j-q_\ast)}y^{\alpha_j}
-\longrightarrow-Q(y)+W(y).
-$$
+$`\displaystyle s^{-p}f_s(\delta_{s^p}y) =-Q(y)+W(y)+\sum_{q_j\gt q_\ast} \gamma_js^{p(q_j-q_\ast)}y^{\alpha_j} \longrightarrow-Q(y)+W(y).`$
 
 Every fixed $y$ is feasible after rescaling for sufficiently small $s$.
 Uniform convergence on the bounded maximizing set identifies the limiting

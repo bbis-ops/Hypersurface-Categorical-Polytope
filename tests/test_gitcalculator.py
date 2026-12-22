@@ -397,14 +397,15 @@ def test_the_text_receipt_says_a_zero_response_has_no_exponent():
 
 
 CUBE = "([[-1,0,0],[0,-1,0],[0,0,-1],[1,0,0],[0,1,0],[0,0,1]], [0,0,0,1,1,1])"
-# The four found cases on the tape, lifted to the cube by adding x2^4 to the loss. Criterion N decides only
-# vertices with two edges, so it proves the tape's versions on the square and leaves these open.
+# The four found cases on the tape, lifted to the cube by adding x2^4 to the loss and x0·x2^3 to the gain. The
+# gain has a positive term in every variable, so the edge reduction drops no edge, and Criterion N, which decides
+# two edges, leaves these open. The added terms do not change the exponent, since c0·c2^3 ≤ c0^4 + c2^4 ≤ D there.
 # (base, perturbation, face candidate, Theorem 3's answer; None is zero response)
 THEOREM3_BESIDE = {
-    "absorption-broken": ("-(x0**4 + x1**4 + x0*x1 + x2**4)", "x0*x1 + x1**3", "2", "4"),
-    "absorption-shared": ("-(x0**4 + x1**6 + x0*x1**3/2 + x2**4)", "x0**3*x1", "12", None),
-    "absorption-far": ("-(x0**4 + x1**6 + x0*x1**2/2 + x2**4)", "2*x0**2*x1", "3", "8"),
-    "absorption-slow": ("-(x0**3 + x1**6 + 3*x0**2*x1 + x2**4)", "x0**2/100 + x1**4 + x0*x1/100", "2", "12/5"),
+    "absorption-broken": ("-(x0**4 + x1**4 + x0*x1 + x2**4)", "x0*x1 + x1**3 + x0*x2**3", "2", "4"),
+    "absorption-shared": ("-(x0**4 + x1**6 + x0*x1**3/2 + x2**4)", "x0**3*x1 + x0*x2**3", "12", None),
+    "absorption-far": ("-(x0**4 + x1**6 + x0*x1**2/2 + x2**4)", "2*x0**2*x1 + x0*x2**3", "3", "8"),
+    "absorption-slow": ("-(x0**3 + x1**6 + 3*x0**2*x1 + x2**4)", "x0**2/100 + x1**4 + x0*x1/100 + x0*x2**3", "2", "12/5"),
 }
 
 
@@ -422,6 +423,12 @@ def test_criterion_n_and_theorem_3_agree_on_the_found_cases(name):
     assert stored["answer"]["verdict"] == "proved" and stored["answer"]["gamma"] == theorem3
     assert stored["germ"]["theorem3"]["status"] == ("law" if theorem3 else "zero")
     assert stored["germ"]["theorem3"]["gamma"] == theorem3
+    # On the cube without the added gain term, x2 can only lower the response, and the edge reduction drops it.
+    from gitcalculator.certify import certify
+    cube = _on_the_cube(name)
+    certificate, _ = certify(dict(cube, perturbation=cube["perturbation"].removesuffix(" + x0*x2**3")), {})
+    assert (certificate["gamma"], certificate["basis"]) == (theorem3, "Criterion N")
+    assert [l["values"]["dropped"] for l in certificate["links"] if l["id"] == "reduction"] == [["c2"]]
 
 
 @pytest.mark.parametrize("name", sorted(THEOREM3_BESIDE))
@@ -445,12 +452,12 @@ def test_theorem_3_is_not_shown_where_the_calculator_decides():
     assert calculate(stored["input"], budget="quick")["answer"]["theorem3"] is None  # Criterion N decides it
 
 
-SEXTIC_ON_THE_CUBE = {"system": CUBE, "base": "-(x0**6+x1**6+x2**6)", "perturbation": "-x0**3+x0*x1**3+x1**5/2"}
+SEXTIC_ON_THE_CUBE = {"system": CUBE, "base": "-(x0**6+x1**6+x2**6)", "perturbation": "-x0**3+x0*x1**3+x1**5/2+x0*x2**5"}
 
 
 def test_theorem_3_beside_a_refusal_on_the_sextic():
-    # The sextic of the issue #33 record with a third variable, which Criterion N does not cover: the face data
-    # suggest 6, Theorem 3 gives 4, and the verdict stays refused.
+    # The sextic of the issue #33 record with a third variable that the gain uses, so three edges stay and
+    # Criterion N does not apply: the face data suggest 6, Theorem 3 gives 4, and the verdict stays refused.
     receipt = calculate(SEXTIC_ON_THE_CUBE, budget="quick")
     answer = receipt["answer"]
     assert (answer["verdict"], answer["gamma"], answer["theorem3"]["gamma"]) == ("refused", "6", "4")
@@ -633,9 +640,29 @@ def test_a_form_that_loses_a_term_to_a_face_set_aside_is_also_searched():
     from types import SimpleNamespace
     from gitcalculator.modes import _forms
     aside, form = [(2, 3), (1, 5), (0, 7)], [(2, 3), (3, 2), (4, 1), (5, 0)]
-    found = [set(f) for _, _, f in _forms(sorted(set(aside + form)), SimpleNamespace(dimension=2, weights=(Fraction(1, 9), Fraction(1, 9))))]
+    model = SimpleNamespace(dimension=2, weights=(Fraction(1, 9), Fraction(1, 9)))
+    found = [set(f) for _, _, f in _forms(sorted(set(aside + form)), model, {(0, 1)})]
     assert set(form) in found and set(form[1:]) in found and set(aside) in found
     assert all(len(f) >= 3 for f in found)
+
+
+def test_a_fan_on_three_edges_has_the_walls_of_the_face_that_the_edge_reduction_keeps():
+    # x2 occurs only in the loss, so Criterion N decides the other two edges, on lines that the base's own
+    # weights do not see. The walls and chambers are those of the same family on the square, in both engines.
+    from gitcalculator.modes import sweep
+    lifted = [(base.replace("-(", "-(x2**2+", 1), family, span) for base, family, span, _ in FORM_WALLS[1:4]]
+    jobs = [{"mode": "sweep", "request": {"system": CUBE, "base": b, "perturbation": g, "from": lo, "to": hi}}
+            for b, g, (lo, hi) in lifted]
+    browser = _browser(jobs) if NODE else [None] * len(jobs)
+    for (flat, family, span, expected), (base, _, _), js in zip(FORM_WALLS[1:4], lifted, browser):
+        square, cube = sweep(SQUARE, flat, family, *span), sweep(CUBE, base, family, *span)
+        assert [w["at"] for w in cube["walls"] if w["kind"] == "face form"] == expected, family
+        assert [(w["kind"], w["at"], w["value"]) for w in cube["walls"]] == [(w["kind"], w["at"], w["value"]) for w in square["walls"]]
+        chambers = [[c["outcome"]["verdict"], c["outcome"]["gamma"]] for c in cube["chambers"]]
+        assert chambers == [[c["outcome"]["verdict"], c["outcome"]["gamma"]] for c in square["chambers"]], family
+        assert all(verdict.startswith("proved") for verdict, _ in chambers), family
+        if js:
+            assert [w[:2] for w in js["walls"]] == [[w["kind"], w["at"]] for w in cube["walls"]] and js["chambers"] == chambers
 
 
 def test_a_wall_on_three_edges_close_to_the_end_of_the_range_is_found():
@@ -773,6 +800,20 @@ def test_the_browser_writes_the_same_proof_sheet(every_receipt):
     assert [r["markdown"] for r in results[:len(expected)]] == expected
     check = _ghmath().check_text
     assert {n: check(r["markdown"]) for n, r in zip(sorted(PRESETS), results[len(expected):]) if check(r["markdown"])} == {}
+
+
+def test_an_irrational_constant_of_v22_is_measured_and_typeset():
+    """Regression: V.22's constant (3/28) * (1/7)**(4/3) stopped the receipt, and the sheet split it at its first slash."""
+    from gitcalculator.sheet import sheet
+    receipt = calculate({"system": SQUARE, "base": "-(x0**6+x1**7)", "perturbation": "-x0**2+x0*x1**2"}, budget="quick")
+    assert receipt["answer"]["verdict"] == "proved-v22" and receipt["answer"]["coefficient"]["exact"] == "(3/28) * (1/7)**(4/3)"
+    (measured,) = [v for v in receipt["measurement"]["verdicts"] if v["id"] == "curved"]
+    assert measured["verdict"] == "consistent" and measured["coefficient_ratio"] == pytest.approx(1, abs=0.01)
+    markdown = sheet(receipt)
+    assert "\\Delta(s) \\sim \\tfrac{3}{28} \\cdot \\big(\\tfrac{1}{7}\\big)^{4/3}\\, s^{7/3}" in markdown
+    assert _ghmath().check_text(markdown) == []
+    if NODE:
+        assert _browser([{"mode": "sheet", "receipt": receipt}])[0]["markdown"] == markdown
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

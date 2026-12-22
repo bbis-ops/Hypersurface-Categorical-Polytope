@@ -1,0 +1,89 @@
+{
+  "schema": "gitcalculator.tape.v1",
+  "name": "absorption-shared",
+  "input": {
+    "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
+    "base": "-(x0**4 + x1**6 + x0*x1**3/2)",
+    "perturbation": "x0**3*x1"
+  },
+  "receipt_id": "gc-78bf6282f4db7c18",
+  "answer": {
+    "verdict": "proved",
+    "headline": "Δ(s) = 0 for all sufficiently small s > 0",
+    "gamma": null,
+    "q_star": null,
+    "coefficient": null
+  },
+  "signature": {
+    "verdict": "proved",
+    "gamma": null,
+    "q_star": null,
+    "backend": {
+      "status": "unlicensed",
+      "licensed": false,
+      "gamma": "12",
+      "q_star": "11/12",
+      "blockers": [
+        "weighted principal part"
+      ],
+      "refusal": null
+    },
+    "certificate": {
+      "status": "zero_response",
+      "links": {
+        "standing": "exact",
+        "vertex": "exact",
+        "transport": "exact",
+        "H2": "failed",
+        "H1": "unresolved",
+        "H0": "exact",
+        "H3": "exact",
+        "faces": "exact",
+        "H5": "exact",
+        "selection": "unresolved",
+        "newton": "exact"
+      }
+    },
+    "curved": {
+      "status": "outside_scope",
+      "blockers": [
+        "no exact feasible simple vertex satisfies the quadratic-reduction hypotheses"
+      ]
+    },
+    "ambient_gamma": "12",
+    "measurement": {
+      "backend": "insufficient"
+    },
+    "counter": {
+      "finite-scale": "caveat",
+      "loss-absorption": "caveat",
+      "signed-sharp": "averted",
+      "empty-not-zero": "averted",
+      "homogeneity-probe": "averted",
+      "isolation-probe": "averted",
+      "ambient-axes": "clear",
+      "signed-channel": "clear",
+      "interior-zero": "clear",
+      "active-set": "clear",
+      "critical-layer": "clear",
+      "tied-coefficient": "clear",
+      "inverse-tolerance": "clear",
+      "non-simple": "clear"
+    }
+  },
+  "germ": {
+    "theorem3": {
+      "status": "zero",
+      "reason": "(N1) and (N2) hold and q_all ≥ 1 (or no weight qualifies): Δ(s) = 0 for all small s",
+      "q_all": "1",
+      "gamma": null
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
+  "recorded_with": {
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-8fffd1ef8191",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+  }
+}

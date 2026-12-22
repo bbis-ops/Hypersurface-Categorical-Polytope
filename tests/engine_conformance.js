@@ -32,6 +32,8 @@ function run(job) {
     return { status: r.certificate.status, meaning: r.answer.meaning, links: Object.fromEntries(r.certificate.links.map((l) => [l.id, l.status])),
       absorption: (r.certificate.links.find((l) => l.id === "absorption") || null), counters: r.counterarguments.map((c) => [c.id, c.effect]) };
   }
+  if (job.mode === "germ") return G.germ(job.request);
+  if (job.mode === "answer") { const a = G.solve(job.request, { measure: false }).answer; return { verdict: a.verdict, gamma: a.gamma, q_star: a.q_star, theorem3: a.theorem3, headline: a.headline }; }
   if (job.mode === "sheet") return { markdown: G.sheet(job.receipt, job.options || {}) };
   if (job.mode === "solve-sheet") return { markdown: G.sheet(G.solve(job.request, { budget: "quick" }), job.options || {}) };
   if (job.mode === "geometry") {

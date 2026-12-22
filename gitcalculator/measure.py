@@ -28,6 +28,7 @@ BUDGETS = {
     "standard": {"steps": 17, "need": 7, "starts": 3, "iterations": 140},
 }
 DECADES = 16.0
+DEEPEN = 10  # half-decades searched beyond the budget before a contradiction is reported
 GRID_STEP = {1: 0.25, 2: 0.8, 3: 1.6, 4: 2.67}
 MAX_DIMENSION = 4
 
@@ -231,22 +232,37 @@ def measure(model: LocalModel | None, predictions: Sequence[dict[str, Any]] = ()
     settings = BUDGETS[budget]
     search = _Search(model, settings)
     rows: list[dict[str, Any]] = []
-    for k in range(settings["steps"]):
+
+    def step(k: int) -> None:
         s = Fraction(f"{10 ** (-k / 2):.5e}")  # six significant digits, printed exactly
         row = _certify_point(model, search.best(float(s)), s)
         row["s_value"] = str(float(s))
         rows.append(row)
+
+    for k in range(settings["steps"]):
+        step(k)
         if len(rows) >= settings["need"] and all(_usable(r) for r in rows[-settings["need"]:]):
             break
-    # The asymptotic evidence is the trailing run of interior points with positive bounds.
-    series: list[dict[str, Any]] = []
-    for row in reversed(rows):
-        if not _usable(row):
-            if series:
-                break
-            continue
-        series.insert(0, row)
-    verdicts = [_verdict(series, p) for p in predictions]
+    series, verdicts = _judge(rows, predictions)
+    # A maximizer can sit on a plateau set by a higher-order term until s is small, so bounds can outgrow
+    # s^γ at the budget's scales and still settle on s^γ later. Before calling a prediction contradicted,
+    # the search goes DEEPEN half-decades further and judges again on the deepest scales.
+    deepened = None
+    if any(v["verdict"] == "contradicted" for v in verdicts):
+        start = rows[-1]["s"]
+        for k in range(len(rows), settings["steps"] + DEEPEN):
+            step(k)
+        before = {v["id"]: v["verdict"] for v in verdicts}
+        series, verdicts = _judge(rows, predictions)
+        deepened = {"from": start, "to": rows[-1]["s"],
+                    "cleared": sorted(i for i, v in before.items() if v == "contradicted"
+                                      and next(w for w in verdicts if w["id"] == i)["verdict"] != "contradicted")}
+        for v in verdicts:
+            if v["id"] in deepened["cleared"]:
+                v["detail"] += (f"; at s down to {start} the bounds outgrew s^{v['gamma']}, which faded when the "
+                                f"search went on to s = {deepened['to']}")
+            elif v["verdict"] == "contradicted":
+                v["detail"] += f"; it persists down to s = {deepened['to']}"
     smallest = series[-1] if series else (rows[-1] if rows else None)
     found = any(r["lower_bound"] != "0" for r in rows)
     measured = _slopes(series)[1] if len(series) >= 2 else None
@@ -265,4 +281,17 @@ def measure(model: LocalModel | None, predictions: Sequence[dict[str, Any]] = ()
         "all_witnesses_feasible": all(r["feasible"] for r in rows),
         "pullback_consistent": all(r["pullback_consistent"] for r in rows),
         "verdicts": verdicts,
+        **({"deepened": deepened} if deepened else {}),
     }
+
+
+def _judge(rows: list[dict[str, Any]], predictions: Sequence[dict[str, Any]]):
+    """The trailing run of rows with positive bounds (the asymptotic evidence), and each prediction's verdict."""
+    series: list[dict[str, Any]] = []
+    for row in reversed(rows):
+        if not _usable(row):
+            if series:
+                break
+            continue
+        series.insert(0, row)
+    return series, [_verdict(series, p) for p in predictions]

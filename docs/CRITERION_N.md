@@ -6,7 +6,7 @@ project has refereed it. The review found one gap, now closed by the two
 conditions on faces under [The criterion](#the-criterion): a face set aside
 could lend its negative terms to another face, which gave false proofs of zero
 response. The [edge reduction](#edges-that-can-only-lower-the-response) is newer
-than that review and has not been reviewed or refereed. Each instance comes with an
+than that review and had one of its own. Each instance comes with an
 explicit certificate (rational AM-GM weights, exact face signs, and a rational
 point on a monomial curve) that can be checked by hand. The certificate is
 implemented twice, in [`newton.py`](../gitcalculator/newton.py) and in the
@@ -117,9 +117,12 @@ the [feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md).
 
 ## Edges that can only lower the response
 
-**Status: new, not refereed.** Written on 22 December 2026, after the review
-above, which did not cover it. The criterion needs a vertex with two edges. This
-lemma lets it reach vertices with more, by dropping edges that cannot help.
+**Status: new.** Written on 22 December 2026. On the same day a separate Claude
+session that did not write it reviewed the lemma, the proof and the code, and found
+no error. No mathematician outside the project has refereed it.
+
+The criterion needs a vertex with two edges. This lemma lets it reach vertices with
+more, by dropping edges that cannot help.
 
 **Lemma (edge reduction).** Let $v$ be a simple vertex of $P$ with $n$ edges and
 edge chart $\Phi$, and let Hypothesis 0 hold. Suppose that no positive term of
@@ -132,14 +135,15 @@ $P_k$ at $v$.
 On $P_k$ the vertex $v$ is simple, its edges are the other $n-1$ edges, its
 pullbacks are $D$ and $R$ with $c_k=0$, and Hypothesis 0 still holds. So $P_k$ is
 again a vertex problem, with one edge less, and every theorem about vertices
-applies to it.
+applies to it. For $n=1$ it is the point $v$, and the response is zero.
 
-*Proof.* The coordinate $c_k$ is the slack of the $k$-th constraint active at
-$v$, so $P_k$ is the facet where that constraint stays tight. The other $n-1$
-active constraints remain independent on it, no further constraint is active at
-$v$, and the edges of $P_k$ at $v$ are the edges of $P$ along which $c_k$ stays
-$0$. Since $v$ is the only maximizer of $F$ on $P$, it is the only one on
-$P_k\subset P$.
+*Proof.* The coordinate $c_k$ is a positive multiple of the slack of the $k$-th
+constraint active at $v$, so $P_k$ is the facet where that constraint stays tight.
+It is full-dimensional in the hyperplane of that constraint, because $\Phi$ maps a
+small box of $\lbrace c\ge0:c_k=0\rbrace$ into $P$. The other $n-1$ active
+constraints remain independent on it, no further constraint is active at $v$, and
+the edges of $P_k$ at $v$ are the edges of $P$ along which $c_k$ stays $0$. Since
+$v$ is the only maximizer of $F$ on $P$, it is the only one on $P_k\subset P$.
 
 The response on $P_k$ is at most $\Delta(s)$, because $v\in P_k\subset P$. For the
 other direction, write $D(c)=\sum_md_mc^m$ and $R(c)=\sum_mr_mc^m$, and let $c'$
@@ -236,3 +240,10 @@ $P$, so an edge dropped by mistake could only make the answer too small. The max
 agrees with all 563 answers, and so does the note's Theorem 3, applied to all three
 edges. Neither uses the reduction. The bounds are floating point and the note is not
 independently reviewed, so this is evidence for the lemma and the code, not a proof.
+
+The review of the edge reduction searched more widely: 4,140 inputs with up to five
+edges, among them negative loss terms and gains that nearly cancel. The calculator
+proved 3,943 answers, 1,667 of them through the reduction. The review had two oracles
+of its own that keep every edge and share no code with the calculator or with this
+script. At least one of them confirmed each answer, and neither contradicted any. Its
+scripts are not in the repository.

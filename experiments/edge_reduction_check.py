@@ -275,7 +275,7 @@ def main(argv=None):
             for judge, words in (("the direct maximum", [r[1] for r in results]), ("Theorem 3", [r[2] for r in results])):
                 for word, k in sorted(Counter(filter(None, words)).items()):
                     print(f"    {judge}: {k} {word}")
-                    failed |= word.startswith(("DISAGREES", "WRONG EDGES"))
+                    failed |= word.startswith(("DISAGREES", "WRONG EDGES", "does not settle"))
     if failed:
         return 1
     print(MARKER)

@@ -2,7 +2,7 @@
   "schema": "gitcalculator.conjecture.v1",
   "name": "quadratic-form-law",
   "title": "Positivity on the orthant decides the quadratic form",
-  "statement": "On the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, the response is $\\Theta(s^2)$ exactly when the form $t c_0^2 + u c_0 c_1 - c_1^2$ is positive somewhere on the open orthant, that is when $t \\gt 0$, or $u \\gt 0$ and $u^2 \\gt -4t$. Otherwise the response is zero. The certificate's sufficient tests decide only part of this window; certified bounds test the rest. Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md` proves the law at every $(t, u)$ off the curve $u^2 = -4t$, $u \\gt 0$, including the 9 inputs below that the certificate cannot decide. Its finite reduction still needs zero and sign checks of the face parts. Those of the base do not depend on $(t, u)$, and the only face part of $G$ that is not a monomial is $G$ itself, whose sign and zeros on the open quadrant depend only on the signs of $t$, $u$ and $u^2 + 4t$, so one exact check in each of the 13 sign cells covers the family. On that curve $G = -(x_1 - u x_0/2)^2 \\le 0$, so the response is zero, as the law says. The theorem has not been independently reviewed and the calculator does not use it, so those inputs stay consistent here.",
+  "statement": "On the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, the response is $\\Theta(s^2)$ exactly when the form $t c_0^2 + u c_0 c_1 - c_1^2$ is positive somewhere on the open orthant, that is when $t \\gt 0$, or $u \\gt 0$ and $u^2 \\gt -4t$. Otherwise the response is zero. The certificate decides every input: the sign of the face form $c_1^2(t z^2 + u z - 1)$, $z = c_0/c_1$, is decided exactly by Sturm's theorem on $z \\gt 0$, which gives a rational witness (the face law) or proves $R \\le 0$ (zero response by Lemma 2). On the curve $u^2 = -4t$, $u \\gt 0$, $G = -(x_1 - u x_0/2)^2 \\le 0$. Since $F$ and $G$ are homogeneous, one scaling argument proves the law on the whole family (`docs/QUADRATIC_FORM_ELEMENTARY.md`); Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md`, not independently reviewed, agrees off the curve.",
   "rule": "if(t > 0 or (u > 0 and u*u > -4*t), 2, none)",
   "corpus": {
     "kind": "family",
@@ -20,23 +20,21 @@
     "points": 6
   },
   "budget": "standard",
-  "status": "survives",
+  "status": "theorems-only",
   "counts": {
     "refuted": 0,
     "contradicted": 0,
-    "agrees": 27,
-    "consistent": 9,
+    "agrees": 36,
+    "consistent": 0,
     "inconclusive": 0,
     "untestable": 0,
     "no claim": 0
   },
   "claims": {
     "made": 36,
-    "decided": 27,
-    "beyond": 9,
-    "beyond_verdicts": {
-      "consistent": 9
-    }
+    "decided": 36,
+    "beyond": 0,
+    "beyond_verdicts": {}
   },
   "instances": [
     {
@@ -374,9 +372,12 @@
         "u": "1/6"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/2, u = 1/6",
@@ -389,9 +390,12 @@
         "u": "1/6"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/6, u = 1/6",
@@ -404,9 +408,12 @@
         "u": "1/6"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 1/6, u = 1/6",
@@ -473,9 +480,12 @@
         "u": "1/2"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/2, u = 1/2",
@@ -488,9 +498,12 @@
         "u": "1/2"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/6, u = 1/2",
@@ -503,9 +516,12 @@
         "u": "1/2"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 1/6, u = 1/2",
@@ -572,9 +588,12 @@
         "u": "5/6"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/2, u = 5/6",
@@ -587,9 +606,12 @@
         "u": "5/6"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -1/6, u = 5/6",
@@ -602,10 +624,12 @@
         "u": "5/6"
       },
       "prediction": "2",
-      "established": null,
-      "measured": "2.0",
-      "verdict": "consistent",
-      "detail": "local slopes approach 2.000 (prediction 2.000)"
+      "established": {
+        "gamma": "2",
+        "by": "the face-selection theorem"
+      },
+      "verdict": "agrees",
+      "detail": "proved by the face-selection theorem"
     },
     {
       "label": "t = 1/6, u = 5/6",
@@ -663,9 +687,9 @@
     }
   ],
   "recorded_with": {
-    "commit": "390f6c9f14b0b5b81049354fa44cd6623a26a790",
-    "short": "390f6c9",
+    "commit": "6534213f30552923ff978926f74aea066c079076",
+    "short": "6534213",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-d3770f8a5e11"
+    "calculator_id": "calc-0b34266d8c5a"
   }
 }

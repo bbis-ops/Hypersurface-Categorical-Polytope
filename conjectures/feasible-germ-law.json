@@ -8,23 +8,21 @@
     "kind": "presets"
   },
   "budget": "standard",
-  "status": "survives",
+  "status": "theorems-only",
   "counts": {
     "refuted": 0,
     "contradicted": 0,
-    "agrees": 9,
-    "consistent": 1,
+    "agrees": 10,
+    "consistent": 0,
     "inconclusive": 0,
     "untestable": 0,
     "no claim": 4
   },
   "claims": {
     "made": 10,
-    "decided": 9,
-    "beyond": 1,
-    "beyond_verdicts": {
-      "consistent": 1
-    }
+    "decided": 10,
+    "beyond": 0,
+    "beyond_verdicts": {}
   },
   "instances": [
     {
@@ -100,7 +98,10 @@
       "params": {},
       "features": {},
       "prediction": null,
-      "established": null,
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
       "verdict": "no claim",
       "detail": "the rule makes no prediction here"
     },
@@ -139,10 +140,12 @@
         "germ_gamma": "2"
       },
       "prediction": "2",
-      "established": null,
-      "measured": "2.0",
-      "verdict": "consistent",
-      "detail": "local slopes approach 2.000 (prediction 2.000)"
+      "established": {
+        "gamma": "2",
+        "by": "Criterion N"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Criterion N"
     },
     {
       "label": "loss-absorption",
@@ -206,9 +209,9 @@
     }
   ],
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
-    "short": "4b96915",
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "short": "49eea8f",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-7406333ed8b8"
+    "calculator_id": "calc-8fffd1ef8191"
   }
 }

@@ -6,18 +6,18 @@
     "base": "-(x0**2+x0*x1+x1**2)",
     "perturbation": "x0"
   },
-  "receipt_id": "gc-1f7624b459f50206",
+  "receipt_id": "gc-60063d18acf8bb42",
   "answer": {
-    "verdict": "licensed",
+    "verdict": "proved",
     "headline": "Δ(s) = Θ(s^2)",
     "gamma": "2",
-    "q_star": "1/2",
+    "q_star": null,
     "coefficient": null
   },
   "signature": {
-    "verdict": "licensed",
+    "verdict": "proved",
     "gamma": "2",
-    "q_star": "1/2",
+    "q_star": null,
     "backend": {
       "status": "licensed",
       "licensed": true,
@@ -27,7 +27,7 @@
       "refusal": null
     },
     "certificate": {
-      "status": "incomplete",
+      "status": "theorem",
       "links": {
         "standing": "exact",
         "vertex": "exact",
@@ -38,7 +38,8 @@
         "H3": "exact",
         "faces": "exact",
         "H5": "exact",
-        "selection": "unresolved"
+        "selection": "unresolved",
+        "newton": "exact"
       }
     },
     "curved": {
@@ -55,10 +56,10 @@
       "homogeneity-probe": "blocks",
       "finite-scale": "caveat",
       "loss-absorption": "caveat",
+      "signed-sharp": "averted",
       "isolation-probe": "averted",
       "ambient-axes": "clear",
       "signed-channel": "clear",
-      "signed-sharp": "clear",
       "interior-zero": "clear",
       "empty-not-zero": "clear",
       "active-set": "clear",
@@ -78,9 +79,9 @@
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
+    "calculator_id": "calc-8fffd1ef8191",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

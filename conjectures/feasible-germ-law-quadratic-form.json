@@ -2,7 +2,7 @@
   "schema": "gitcalculator.conjecture.v1",
   "name": "feasible-germ-law-quadratic-form",
   "title": "The feasible-germ law on the quadratic-form family",
-  "statement": "Theorem 3 of the feasible-germ note on the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, on a 15 by 15 grid. The face law refuses the cells where the form is negative on the orthant; Theorem 3 decides every cell, and its zero responses there are tested against certified lower bounds.",
+  "statement": "Theorem 3 of the feasible-germ note on the square with $F = -(x_0^4 + x_1^4)$ and $G = t x_0^2 + u x_0 x_1 - x_1^2$, on a 15 by 15 grid. Theorem 3 decides every cell. So does the calculator, which takes the sign of the form on the orthant exactly, and the two agree.",
   "rule": "germ_gamma",
   "corpus": {
     "kind": "family",
@@ -20,23 +20,21 @@
     "points": 15
   },
   "budget": "standard",
-  "status": "survives",
+  "status": "theorems-only",
   "counts": {
     "refuted": 0,
     "contradicted": 0,
-    "agrees": 178,
-    "consistent": 47,
+    "agrees": 225,
+    "consistent": 0,
     "inconclusive": 0,
     "untestable": 0,
     "no claim": 0
   },
   "claims": {
     "made": 225,
-    "decided": 178,
-    "beyond": 47,
-    "beyond_verdicts": {
-      "consistent": 47
-    }
+    "decided": 225,
+    "beyond": 0,
+    "beyond_verdicts": {}
   },
   "instances": [
     {
@@ -2089,9 +2087,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 2/15",
@@ -2103,9 +2104,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 2/15",
@@ -2117,9 +2121,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 2/15",
@@ -2131,9 +2138,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 2/15",
@@ -2145,9 +2155,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 2/15",
@@ -2159,9 +2172,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 2/15",
@@ -2173,9 +2189,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 0, u = 2/15",
@@ -2323,9 +2342,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 4/15",
@@ -2337,9 +2359,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 4/15",
@@ -2351,9 +2376,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 4/15",
@@ -2365,9 +2393,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 4/15",
@@ -2379,9 +2410,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 4/15",
@@ -2393,9 +2427,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 4/15",
@@ -2407,9 +2444,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 0, u = 4/15",
@@ -2557,9 +2597,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 2/5",
@@ -2571,9 +2614,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 2/5",
@@ -2585,9 +2631,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 2/5",
@@ -2599,9 +2648,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 2/5",
@@ -2613,9 +2665,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 2/5",
@@ -2627,9 +2682,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 2/5",
@@ -2641,9 +2699,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 0, u = 2/5",
@@ -2791,9 +2852,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 8/15",
@@ -2805,9 +2869,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 8/15",
@@ -2819,9 +2886,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 8/15",
@@ -2833,9 +2903,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 8/15",
@@ -2847,9 +2920,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 8/15",
@@ -2861,9 +2937,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 8/15",
@@ -2875,9 +2954,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 0, u = 8/15",
@@ -3025,9 +3107,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 2/3",
@@ -3039,9 +3124,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 2/3",
@@ -3053,9 +3141,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 2/3",
@@ -3067,9 +3158,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 2/3",
@@ -3081,9 +3175,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 2/3",
@@ -3095,9 +3192,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 2/3",
@@ -3109,9 +3209,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = 0, u = 2/3",
@@ -3259,9 +3362,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 4/5",
@@ -3273,9 +3379,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 4/5",
@@ -3287,9 +3396,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 4/5",
@@ -3301,9 +3413,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 4/5",
@@ -3315,9 +3430,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 4/5",
@@ -3329,9 +3447,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 4/5",
@@ -3496,9 +3617,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/5, u = 14/15",
@@ -3510,9 +3634,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/3, u = 14/15",
@@ -3524,9 +3651,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -8/15, u = 14/15",
@@ -3538,9 +3668,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/5, u = 14/15",
@@ -3552,9 +3685,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -4/15, u = 14/15",
@@ -3566,9 +3702,12 @@
         "germ_gamma": "none"
       },
       "prediction": "none",
-      "established": null,
-      "verdict": "consistent",
-      "detail": "no certified positive response at any tested scale"
+      "established": {
+        "gamma": "none",
+        "by": "Lemma 2"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Lemma 2"
     },
     {
       "label": "t = -2/15, u = 14/15",
@@ -3725,9 +3864,9 @@
     }
   ],
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
-    "short": "4b96915",
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "short": "49eea8f",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-7406333ed8b8"
+    "calculator_id": "calc-8fffd1ef8191"
   }
 }

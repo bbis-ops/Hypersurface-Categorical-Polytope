@@ -156,6 +156,9 @@ def _signed(ctx: Context):
 
 
 def _sharp(ctx: Context):
+    if ctx.certificate.get("basis") == "Criterion N":
+        return "averted", ("The face data alone would not be a theorem here, but Criterion N proves the answer "
+                           "without them.")
     if ctx.certificate.get("q_star") and ctx.status("H5") == "unresolved":
         gamma = ctx.certificate.get("gamma")
         verdict = ctx.verdict("exact-faces").get("verdict")
@@ -170,14 +173,24 @@ def _interior(ctx: Context):
     if stuck:
         names = "; ".join(f"{{{', '.join(f['face'])}}}: {f.get('initial_form')}" for f in stuck)
         return "blocks", f"Mixed-sign initial forms without a positive witness: {names}."
+    touching = [f for f in ctx.faces() if f.get("status") == "non_positive" and (f.get("positive_roots") or 0) > 0]
+    if touching:
+        names = "; ".join(f"{{{', '.join(f['face'])}}}: {f.get('initial_form')}" for f in touching)
+        if ctx.status("H5") == "exact":
+            return "averted", (f"An initial form ≤ 0 vanishes inside its face ({names}), but the envelope is exact, "
+                               "so no higher term can open a channel there.")
+        return "blocks", (f"An initial form ≤ 0 vanishes inside its face ({names}); higher terms can open a curved "
+                          "channel along its zeros, and the envelope is not proved.")
     return "clear", "Every initial form is decided by its signs or an exact witness."
 
 
 def _empty(ctx: Context):
     if ctx.certificate.get("status") == "zero_response":
-        lemma = "Lemma A (absorption by the loss)" if ctx.status("absorption") == "exact" else "Lemma 2"
+        lemma = ("Lemma A (absorption by the loss)" if ctx.status("absorption") == "exact" else
+                 "Criterion N" if ctx.certificate.get("basis") == "Criterion N" else "Lemma 2")
         return "averted", f"{lemma} certifies Δ(s) = 0 for small s, so here the refusal does mean no response."
-    if ctx.certificate.get("q_star") or ctx.response.get("status") in {"licensed", "unlicensed"}:
+    if ctx.certificate.get("status") == "theorem" or ctx.certificate.get("q_star") or \
+            ctx.response.get("status") in {"licensed", "unlicensed"}:
         return "clear", "A response exponent was produced."
     if ctx.measurement.get("positive_gain_found"):
         gain = ctx.measurement.get("measured_exponent")
@@ -187,6 +200,8 @@ def _empty(ctx: Context):
 
 
 def _active(ctx: Context):
+    if ctx.certificate.get("basis") == "Criterion N":
+        return "clear", "The answer comes from Criterion N's curve, not from a leading face."
     answered = ctx.certificate.get("status") == "theorem" or ctx.response.get("status") == "licensed"
     winners = [set(f["face"]) for f in ctx.faces() if f.get("winning")]
     minimal = [w for w in winners if not any(other < w for other in winners)]

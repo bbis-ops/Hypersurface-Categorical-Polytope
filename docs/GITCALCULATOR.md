@@ -162,7 +162,7 @@ It shares no numerics with the backend's predictor.
 | [Faces](FORMAL_FACE_SELECTION.md#5-faces-and-admissibility-defined-from-the-data-alone) | Exact restriction, first nonzero layer, and a rational relative-interior witness |
 | [Hypothesis 5](FORMAL_FACE_SELECTION.md#6-upper-control-on-unqualified-faces) | Monomial domination and absorption, a sufficient test |
 | [Lemma A](FORMAL_LOSS_ABSORPTION.md#statement) | Zero response where the face law cannot decide: a nonnegative loss, and every positive monomial of $R$ divisible by a positive monomial of $D$ |
-| [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, not independently reviewed; every instance prints its own checkable certificate |
+| [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, reviewed within the project and not refereed outside it; every instance prints its own checkable certificate |
 
 The envelope test needs one line of algebra. A positive monomial whose weighted
 degree is at least the cutoff is bounded by the base on the compact normalized
@@ -221,6 +221,15 @@ $x=y^2/2$ stays inside the search. Each available prediction is then judged.
 A finite sequence of scales cannot disprove an asymptotic statement. A
 contradiction is certified evidence at the tested scales, and it is reported as
 exactly that.
+
+Before it reports one, the search goes ten half-decades further, down to
+$s=10^{-13}$ on the standard budget, and judges again on the deepest scales. A
+higher-order term can hold the maximizer on a plateau until $s$ is small: for
+$F=-(x_0^4+x_1^3)$ and $G=x_0^2/100-x_0^3$ on the square, the bounds grow like
+$s^{1.56}$ for $s\ge10^{-3}$, and the proved $\gamma=2$ shows only below that.
+The receipt's `deepened` field records the extra range and which contradictions
+faded there, and the verdict's detail says so. A contradiction that persists,
+such as the rival maximizer at `tied-maximizers`, is reported as before.
 
 ## Counter-arguments
 
@@ -499,8 +508,9 @@ Lemma 2, V.22, or [Lemma A](FORMAL_LOSS_ABSORPTION.md).
 
 ### How a law gets sharpened
 
-The seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
-line of thought, on the presets and on two families.
+The first seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
+line of thought, on the presets and on two families. The last two record the
+feasible-germ law ([the germ layer](#the-germ-layer)).
 
 | Conjecture | Rule | Outcome |
 | :--- | :--- | :--- |
@@ -508,9 +518,11 @@ line of thought, on the presets and on two families.
 | Least positive monomial | `1/(1 - min_positive_q)` | Refuted three times by the V.22 theorem: signed terms and curved channels matter |
 | The fastest channel wins | `min(face_gamma, curved_gamma)` | Agrees with all eight theorems that decide an input. Contradicted at `tied-maximizers`, whose rival maximizer gives $\Delta(s) \ge 10^{-3}$ at $s = 10^{-3}$, witnessed by the point $(1, 0)$. Refuted by Lemma A at `loss-absorption` |
 | The fastest channel wins at an isolated maximizer | `if(isolated, min(face_gamma, curved_gamma), unknown)` | Refuted by Lemma A at `loss-absorption`: isolation alone does not stop the loss from absorbing the gain |
-| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Agrees with the theorems on the presets: all 9 claims fall on decided inputs, `cross-term` included now that Criterion N proves its $\gamma=2$. False all the same, as the last row shows |
+| The fastest channel wins where the loss cannot absorb it | `if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)` | Agrees with the theorems on the presets: all 9 claims fall on decided inputs, `cross-term` included now that Criterion N proves its $\gamma=2$. False all the same, as the curved-sextic row shows |
 | Positivity on the orthant decides the quadratic form | `if(t > 0 or (u > 0 and u*u > -4*t), 2, none)` | Agrees with the theorems at all 36 points of a $6 \times 6$ grid of the quadratic-form family, once the certificate decides the sign of the face form exactly. Proved on the whole family, the curve included |
 | The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Refuted at all 4 inputs: the rule claims $\gamma=6$, and Criterion N proves $\gamma=4$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$ |
+| The feasible-germ law (Theorem 3) | `germ_gamma` | Agrees with the theorems on the presets: all 10 claims fall on decided inputs, `cross-term` included now that Criterion N proves it. No claim on 4 (two where (N2) fails, `tied-maximizers` and `pyramid-apex`) |
+| The feasible-germ law on the quadratic-form family | `germ_gamma` | Agrees with the theorems at all 225 points of a $15 \times 15$ grid, 47 of which the certificate could not decide before it took the sign of the face form exactly |
 
 The quadratic-form law used to reach past the certificate. Its sufficient tests
 worked monomial by monomial, and in the cells where the form
@@ -558,7 +570,7 @@ $0 \lt s \le 1$, and $\Theta(s^6)$ is false.
 [Criterion N](CRITERION_N.md) proves $\gamma=4$: weighted AM-GM covers
 $s c_0c_1^3$ by $\tfrac12[c_1^6]+\tfrac13[s c_0^3]+\tfrac16[s^4]$, with the
 negative gain term $-s c_0^3$ in the decomposition, and the curve of weight
-$(3,2)$ reaches $s^4$. Theorem 3 agrees. The last row records the trial: the
+$(3,2)$ reaches $s^4$. Theorem 3 agrees. The curved-sextic row records the trial: the
 calculator refutes the rule at every input. The measured slopes of $4.05$ to $4.33$ sit
 above $4$ because $tx_1^5$ is only one weighted order above the leading part at
 the weight $(3,2)$. It adds a correction of relative size about $ts^{1/3}$, which
@@ -614,6 +626,73 @@ and its input:
 ```bash
 python -m gitcalculator tape record orthant-check --system "([[-1,0],[0,-1],[1,1]], [0,0,1])" --base "-((x0+x1-1)**2 + x0**4)" --perturbation "x0 + x1**3"
 ```
+
+### The germ layer
+
+Each entry also records what the
+[feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) answers for the
+same input. Its Theorem 3 minimizes the ratio of weighted orders over every
+weight, not only the base's own, and under its sign conditions (N1) and (N2)
+decides the exponent, or a zero response. The layer runs the note's own exact
+implementation, [`feasible_germ_check.py`](../experiments/feasible_germ_check.py),
+on the edge-chart polynomials $D$ and $R$ that the certificate computes
+([`germ.py`](../gitcalculator/germ.py)). `tape verify` recomputes it with the
+rest of the entry.
+
+| Germ status | Meaning |
+| :--- | :--- |
+| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, with no constant |
+| `zero` | (N1) and (N2) hold and no weight selects a degree below 1: zero response |
+| `unresolved` | (N2) fails, so Theorem 3 makes no claim |
+| `base` | (N1) fails; the selected degree only bounds the true one above |
+| `outside` | no simple vertex, a non-polynomial input, or no exact proof that $v$ is the unique maximizer |
+
+On the presets it agrees with the face theorem, V.22 and
+[Criterion N](CRITERION_N.md) wherever both decide. It does not decide
+`interior-zero` or `curved-cancellation`, where (N2) fails.
+
+Where the verdict is `unlicensed` or `refused` and Theorem 3 decides the input,
+the receipt also prints Theorem 3's answer, beside its own and labelled as
+coming from an unreviewed note. The verdict, $\gamma$, $q^\ast$ and the
+headline stay the calculator's own, and Design, Sweep, Attack, Map and the
+conjecture verdicts do not use Theorem 3, as
+[the quadratic-form law](#how-a-law-gets-sharpened) explains. The line is there
+because the face candidate is often wrong where Hypothesis 2 fails: a mixed
+term of the loss can outrank the pure powers whose weights the face law reads. In a search of 5000 random inputs on the unit
+square, made before the calculator had Criterion N, 190 had a face candidate
+that differed from Theorem 3. Every one was unlicensed or refused, and 185
+failed Hypothesis 2. Direct maximization agreed
+with Theorem 3 on all 190, and with Theorem 3, the calculator and the face law
+on 300 inputs where they agree. Four hand-added entries on the tape come from
+that search. Criterion N now proves all four, with the exponents Theorem 3
+gives, so their receipts no longer need the extra line; each entry still records
+the face candidate among the backend's fields. Criterion N covers only vertices
+with two edges. The same four inputs on the unit cube, with $x_2^4$ added to the
+loss, are still unlicensed with the same wrong candidates, and there the receipt
+prints Theorem 3's answer.
+
+| Entry | Face candidate | Theorem 3 and Criterion N | What happens |
+| :--- | :--- | :--- | :--- |
+| `absorption-broken` | $2$ | $4$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, and the $x_1^3$ term on the $x_1$ edge gives $q=3/4$ |
+| `absorption-shared` | $12$ | zero | No single loss term divides $x_0^3x_1$, so Lemma A does not apply, but $x_0^3x_1\le\tfrac23x_0^4+\tfrac13x_0x_1^3$ absorbs it |
+| `absorption-far` | $3$ | $8$ | The mixed loss term $x_0x_1^2/2$ outranks $x_1^6$ |
+| `absorption-slow` | $2$ | $12/5$ | Direct maximization approaches $12/5$ slowly: slopes $2.93$, $2.70$, $2.49$, $2.43$, $2.41$, $2.40$ from $s=10^{-8}$ to $10^{-20}$ |
+
+The certified measurement compares only the calculator's own predictions, so
+it tests the face candidate and not Theorem 3's answer. The browser engine has
+its own exact copy of Theorem 3, which agrees with the note's script on 1900
+random two- and three-variable pairs, and prints the same line from the same
+rule.
+Theorem 3 is
+proved in the note, which has not been independently reviewed, and the layer
+says so in every entry. The entry's `coefficient` is recorded only where a
+theorem gives it exactly (today V.22); a measured coefficient is not recorded.
+
+The conjecture feature `germ_gamma` carries the same answer. The recorded
+conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and
+[`feasible-germ-law-quadratic-form`](../conjectures/feasible-germ-law-quadratic-form.json)
+test it against every theorem the calculator knows and against certified lower
+bounds, on the presets and on a 15 by 15 grid of the quadratic-form family.
 
 ## Take it to GitHub
 

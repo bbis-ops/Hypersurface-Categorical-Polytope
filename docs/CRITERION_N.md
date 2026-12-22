@@ -1,6 +1,11 @@
 # Criterion N: the Newton polygon of the perturbed objective
 
-**Status: new, not independently reviewed.** Each instance comes with an
+**Status: new.** A separate Claude session that did not write it reviewed the
+criterion, the code and 81 certificates on 21 December 2026. No mathematician outside the
+project has refereed it. The review found one gap, now closed by the two
+conditions on faces under [The criterion](#the-criterion): a face set aside
+could lend its negative terms to another face, which gave false proofs of zero
+response. Each instance comes with an
 explicit certificate (rational AM-GM weights, exact face signs, and a rational
 point on a monomial curve) that can be checked by hand. The certificate is
 implemented twice, in [`newton.py`](../gitcalculator/newton.py) and in the

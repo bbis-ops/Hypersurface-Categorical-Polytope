@@ -346,6 +346,7 @@
     H5: ["Hypothesis 5 · positive-gain envelope", `${THEOREM}#6-upper-control-on-unqualified-faces`, "R₊ ≤ K·D₀^q* near zero (with q* = 1 and Lemma 2 when no face qualifies)."],
     selection: ["§8 Selection, qualified", `${THEOREM}#8-selection-qualified`, "Under Hypotheses 0–5, Δ(s) = Θ(s^γ) with γ = 1/(1 − q*)."],
     absorption: ["Lemma A · absorption by the loss", "docs/FORMAL_LOSS_ABSORPTION.md#statement", "If every coefficient of D is nonnegative and each positive monomial of R is divisible by a positive monomial of D, then s·R ≤ D near zero for small s; with Hypothesis 0, Δ(s) = 0."],
+    reduction: ["Edge reduction · response on a face", "docs/CRITERION_N.md#edges-that-can-only-lower-the-response", "Setting an edge coordinate that occurs in no positive term of −D + sR to 0 never lowers −D + sR, so with Hypothesis 0, Δ(s) is the response on the face of P where that coordinate is 0."],
     newton: ["Criterion N · Newton polygon of −D + sR", "docs/CRITERION_N.md#the-criterion", "Two edges: every positive term of −D + sR is covered by weighted AM-GM with the negative terms (faces decided exactly), and one monomial curve reaches the same exponent."],
   };
   const ORDER = Object.keys(LINKS);
@@ -742,9 +743,8 @@
       }
       return best;
     }
-    function monomial([h, i, j]) {
-      const parts = [...(h ? ["s"] : []), ...(i ? [i > 1 ? `c0^${i}` : "c0"] : []), ...(j ? [j > 1 ? `c1^${j}` : "c1"] : [])];
-      return parts.join("·") || "1";
+    function monomial([h, ...powers], axes) {
+      return [...(h ? ["s"] : []), ...powers.map((e, i) => (e > 1 ? `${axes[i]}^${e}` : e ? axes[i] : "")).filter(Boolean)].join("·") || "1";
     }
     function certificate(loss, gain) {
       const terms = termsOf(loss, gain), up = upper(terms), result = { upper: up };
@@ -757,18 +757,19 @@
       } else result.status = "abstain";
       return result;
     }
-    function describe(cert) {
-      const up = cert.upper, pieces = [];
-      for (const f of up.faces) pieces.push(`the face {${f.face.map(monomial).join(", ")}} is ${f.sign} (Sturm)`);
+    function describe(cert, axes) { // the two edges are named by axes
+      const up = cert.upper, pieces = [], mono = (q) => monomial(q, axes);
+      for (const f of up.faces) pieces.push(`the face {${f.face.map(mono).join(", ")}} is ${f.sign} (Sturm)`);
       for (const r of up.rows) {
-        const w = (r.support || []).map(([a, n]) => `${a}·[${monomial(n)}]`).join(" + ");
-        if (r.kind === "absorbed") pieces.push(`${monomial(r.term)} ≥ ${w} with room to spare`);
-        else if (r.kind === "gamma") pieces.push(`${monomial(r.term)} = ${w} + ${Q.ONE.sub(sumQ(r.support.map(([a]) => a)))}·[s^γ], γ = ${r.gamma}`);
+        const w = (r.support || []).map(([a, n]) => `${a}·[${mono(n)}]`).join(" + ");
+        if (r.kind === "absorbed") pieces.push(`${mono(r.term)} ≥ ${w} with room to spare`);
+        else if (r.kind === "gamma") pieces.push(`${mono(r.term)} = ${w} + ${Q.ONE.sub(sumQ(r.support.map(([a]) => a)))}·[s^γ], γ = ${r.gamma}`);
       }
       const low = cert.lower;
       if (cert.status === "gamma" && low) {
         const [[x, y], [w0, w1, sigma]] = [low.point, low.weights];
-        pieces.push(`lower bound along c = (${x}·λ^${w0}, ${y}·λ^${w1}), s = λ^${sigma}: leading coefficient ${low.coefficient} > 0`);
+        const curve = axes.join() === "c0,c1" ? "c" : `(${axes.join(", ")})`;
+        pieces.push(`lower bound along ${curve} = (${x}·λ^${w0}, ${y}·λ^${w1}), s = λ^${sigma}: leading coefficient ${low.coefficient} > 0`);
       }
       return pieces.join("; ");
     }
@@ -982,6 +983,35 @@
     return { ok: !uncontrolled.length, uncontrolled, absorbed };
   }
 
+  // The edges that occur in some positive term of −D + sR, as certify.positive_edges; the others can only lower it.
+  function positiveEdges(loss, gain, n) {
+    const positive = [...[...loss].filter(([, c]) => c.sign() < 0), ...[...gain].filter(([, c]) => c.sign() > 0)].map(([k]) => exps(k));
+    return Array.from({ length: n }, (_, i) => i).filter((i) => positive.some((e) => e[i]));
+  }
+  // The edge reduction, as certify._kept_edges: D and R on the face spanned by the positive edges, or null when that is all of them.
+  function keptEdges(model, gain) {
+    const kept = positiveEdges(model.loss, gain, model.n);
+    if (kept.length === model.n) return null;
+    const restrict = (p) => new Map([...p].map(([k, c]) => [exps(k), c]).filter(([e]) => e.every((x, i) => !x || kept.includes(i))).map(([e, c]) => [key(kept.map((i) => e[i])), c]));
+    return { n: kept.length, axes: kept.map((i) => model.axes[i]), loss: restrict(model.loss), gain: restrict(gain), weights: null };
+  }
+  // Hypotheses 1–5 on the kept edges, as certify._face_law: { qStar } when all of them hold exactly (null for zero response), else null.
+  function faceLaw(kept) {
+    const orders = [];
+    for (let i = 0; i < kept.n; i++) {
+      const pure = [...kept.loss].map(([k, c]) => [exps(k), c]).filter(([e]) => e[i] && e.every((x, j) => j === i || !x)).sort((a, b) => a[0][i] - b[0][i])[0];
+      if (!pure || pure[0][i] < 2 || pure[1].sign() <= 0) return null;
+      orders.push(pure[0][i]);
+    }
+    kept.weights = orders.map((b) => new Q(1n, BigInt(b)));
+    const principal = new Set(orders.map((b, i) => key(orders.map((_, j) => (j === i ? b : 0)))));
+    if ([...kept.loss.keys()].some((k) => !principal.has(k) && wdeg(exps(k), kept.weights).le(Q.ONE))) return null;
+    const { table, qStar } = faceTable(kept, kept.gain);
+    if (table.some((e) => e.status === "unresolved")) return null;
+    if (!envelope(kept, kept.gain, qStar || Q.ONE).ok && signEnvelope(kept, kept.gain) === null) return null;
+    return { qStar };
+  }
+
   /* Certify everything that depends on G, for a fixed value of the parameter t. */
   function analyze(local, request, t) {
     const { model } = local;
@@ -996,7 +1026,7 @@
     catch (error) { result.reason = `G is not a polynomial: ${error.message}`; result.status = "incomplete"; return { result, gain: null }; }
     model.perturbationTree = pertTree; model.t = t || null;
     model.perturbationAtVertex = evalQ(pertTree, model.vertex, t);
-    model.gain = gain;
+    model.gain = gain; model.kept = null;
     const at = (id) => links.findIndex((l) => l.id === id);
     links.splice(at("H0"), 0, link("transport", "exact", "exact symbolic substitution (independent of the repository's compiler)",
       `D(c) = ${polyText(model.loss, model.axes)}, R(c) = ${polyText(gain, model.axes)}.`, { loss: polyText(model.loss, model.axes), gain: polyText(gain, model.axes) }));
@@ -1015,14 +1045,15 @@
       return true;
     };
     const concludeByNewton = () => { // Criterion N decides two-edge vertices where the face law and Lemma A cannot
-      if (model.n !== 2 || !gain.size) return false;
+      const problem = model.kept || model;
+      if (problem.n !== 2 || !problem.gain.size) return false;
       if (["standing", "vertex", "transport", "H0", "H3"].some((id) => status(id) !== "exact")) return false;
-      const v22 = curvedReduction(model); // V.22 already decides its own family; keep its answer and its receipt
+      const v22 = curvedReduction(problem); // V.22 already decides its own family; keep its answer and its receipt
       if (v22 && v22.status === "licensed") return false;
       const faceQ = result.q_star ?? null;
-      const cert = N.certificate(model.loss, gain);
+      const cert = N.certificate(problem.loss, problem.gain);
       if (cert.status === "abstain") return false;
-      const detail = N.describe(cert);
+      const detail = N.describe(cert, problem.axes);
       delete result.open_links;
       if (cert.status === "zero") {
         links.push(link("newton", "exact", "weighted AM-GM with exact face signs", `Every positive term is covered: ${detail}. With Hypothesis 0, Δ(s) = 0 for small s > 0.`, { certificate: detail }));
@@ -1034,9 +1065,31 @@
       Object.assign(result, { status: "theorem", conclusion: `Δ(s) = Θ(s^${gamma})`, q_star: null, gamma, basis: "Criterion N", face_q_star: faceQ });
       return true;
     };
+    const concludeByReduction = () => { // drop the edges that can only lower the response; the face law, V.22 or Criterion N may decide the rest
+      if (["standing", "vertex", "transport", "H0", "H3"].some((id) => status(id) !== "exact")) return false;
+      const kept = model.kept = keptEdges(model, gain);
+      if (!kept) return false;
+      const dropped = model.axes.filter((a) => !kept.axes.includes(a)), lossText = polyText(kept.loss, kept.axes), gainText = polyText(kept.gain, kept.axes);
+      const reduction = link("reduction", "exact", "signs of the terms of −D + sR",
+        `${dropped.join(" and ")} occur${dropped.length === 1 ? "s" : ""} in no positive term of −D + sR, so for all sufficiently small s > 0, Δ(s) is the response on the face ${dropped.join(" = ")} = 0, where D = ${lossText} and R = ${gainText}.`,
+        { dropped, kept: kept.axes, loss: lossText, gain: gainText });
+      links.push(reduction);
+      const law = faceLaw(kept);
+      if (!law) return concludeByNewton();
+      delete result.open_links;
+      if (!law.qStar) {
+        reduction.detail += " Hypotheses 1–5 hold there exactly and no face qualifies, so Δ(s) = 0 for all sufficiently small s > 0 (Lemma 2).";
+        Object.assign(result, { status: "zero_response", conclusion: "Δ(s) = 0 for all sufficiently small s > 0", q_star: null, gamma: null });
+        return true;
+      }
+      const gamma = String(Q.ONE.div(Q.ONE.sub(law.qStar)));
+      reduction.detail += ` Hypotheses 1–5 hold there exactly with q* = ${law.qStar}, so Δ(s) = Θ(s^${gamma}).`;
+      Object.assign(result, { status: "theorem", conclusion: `Δ(s) = Θ(s^${gamma})`, q_star: String(law.qStar), gamma });
+      return true;
+    };
     if (!model.weights) {
       ["faces", "H5", "selection"].forEach((id) => links.push(link(id, "not_reached", "—", "Face weights need the exact principal part (H1/H2).")));
-      result.status = "incomplete"; concludeByAbsorption() || concludeByNewton(); return { result, gain };
+      result.status = "incomplete"; concludeByAbsorption() || concludeByNewton() || concludeByReduction(); return { result, gain };
     }
     if (!gain.size) {
       links.push(link("faces", "exact", "exact face restriction", "Every face is inactive."));
@@ -1076,7 +1129,7 @@
         (qStar ? `The exact face data give q* = ${qStar} and γ = ${gamma}, but ` : "No qualified face; ") + `open links: ${open.join(", ")}.`, { open_links: open }));
       Object.assign(result, { status: "incomplete", conclusion: null, open_links: open, q_star: qStar ? String(qStar) : null, gamma: gamma ? String(gamma) : null });
       if (qStar) result.face_gamma = String(gamma);
-      concludeByAbsorption() || concludeByNewton();
+      concludeByAbsorption() || concludeByNewton() || concludeByReduction();
     }
     result._table = table; result._qStar = qStar;
     return { result, gain };
@@ -1084,6 +1137,10 @@
 
   // ===== V.22: exact quadratic elimination ====================================
   function curvedReduction(model) {
+    if (model && model.n !== 2) { // only on two edges that the edge reduction left, and only where V.22 applies
+      const found = model.kept && model.kept.n === 2 ? curvedReduction(model.kept) : null;
+      return found && found.status === "licensed" ? Object.assign(found, { proof_basis: "edge reduction to two edges, then quadratic elimination on them" }) : null;
+    }
     if (!model || model.n !== 2 || !model.gain) return null;
     const base = [...model.loss].map(([k, c]) => [exps(k), c]), pert = [...model.gain].map(([k, c]) => [exps(k), c]);
     const out = (reason) => ({ status: "outside_scope", blockers: [reason] });
@@ -1279,7 +1336,7 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide,
+    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide,
   });
   global.GitCalc.poly = { uval, uquo, uder, ugcd, usturm, uchanges }; // dense polynomials, for the phase fan
 })(typeof globalThis !== "undefined" ? globalThis : this);

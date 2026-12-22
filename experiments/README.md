@@ -63,6 +63,7 @@ Each script reruns the computations behind one note.
 | Script | Note it checks | A passing run ends with |
 | :--- | :--- | :--- |
 | [`feasible_germ_check.py`](feasible_germ_check.py) | [Feasible-germ law](../docs/RESEARCH_FEASIBLE_GERM_LAW.md) | `All feasible-germ comparisons passed.` |
+| [`edge_reduction_check.py`](edge_reduction_check.py) | [Edge reduction](../docs/CRITERION_N.md#edges-that-can-only-lower-the-response) | `All edge-reduction comparisons passed.` |
 | [`activation_contact_check.py`](activation_contact_check.py) | [Activation contact law](../docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The path coefficients through $s^{19}$ |
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |

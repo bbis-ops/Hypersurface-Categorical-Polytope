@@ -34,7 +34,7 @@ mathematical core.
 | [`test_scope_verdict_separation.py`](test_scope_verdict_separation.py) | That scope and verdict stay separate fields |
 | [`test_polyhedra_domain.py`](test_polyhedra_domain.py) · [`test_polyhedra_predict.py`](test_polyhedra_predict.py) | The [polyhedra domain](../categorical_polytope/adjudication/README.md#the-public-backend-polyhedra) and its predictor |
 | [`test_gitcalculator.py`](test_gitcalculator.py) · [`engine_conformance.js`](engine_conformance.js) | The [gitcalculator](../gitcalculator/README.md), Python against the browser engine |
-| [`test_criterion_n.py`](test_criterion_n.py) | [Criterion N](../docs/CRITERION_N.md): the false proofs it must not repeat, and no exponent beside a proved zero response |
+| [`test_criterion_n.py`](test_criterion_n.py) | [Criterion N](../docs/CRITERION_N.md): the false proofs it must not repeat, no exponent beside a proved zero response, and the edge reduction in both engines and against a direct maximum |
 | [`test_ghmath.py`](test_ghmath.py) · [`ghmath_fixtures/`](ghmath_fixtures/) | The [rendering check](../experiments/ghmath.py) |
 
 ## Campaigns, evaluation design and earlier work

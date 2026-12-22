@@ -5,7 +5,8 @@ criterion, the code and 81 certificates on 21 December 2026. No mathematician ou
 project has refereed it. The review found one gap, now closed by the two
 conditions on faces under [The criterion](#the-criterion): a face set aside
 could lend its negative terms to another face, which gave false proofs of zero
-response. Each instance comes with an
+response. The [edge reduction](#edges-that-can-only-lower-the-response) is newer
+than that review and has not been reviewed or refereed. Each instance comes with an
 explicit certificate (rational AM-GM weights, exact face signs, and a rational
 point on a monomial curve) that can be checked by hand. The certificate is
 implemented twice, in [`newton.py`](../gitcalculator/newton.py) and in the
@@ -114,12 +115,90 @@ loss monomial, strict in $s$), and the monomial domination of
 Hypothesis 5's sufficient test as special cases. It does not use Theorem 3 of
 the [feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md).
 
+## Edges that can only lower the response
+
+**Status: new, not refereed.** Written on 22 December 2026, after the review
+above, which did not cover it. The criterion needs a vertex with two edges. This
+lemma lets it reach vertices with more, by dropping edges that cannot help.
+
+**Lemma (edge reduction).** Let $v$ be a simple vertex of $P$ with $n$ edges and
+edge chart $\Phi$, and let Hypothesis 0 hold. Suppose that no positive term of
+$-D+sR$ contains $c_k$: every monomial of $D$ that contains $c_k$ has a positive
+coefficient, and every monomial of $R$ that contains $c_k$ has a negative one. Let
+$P_k$ be the facet of $P$ on which $c_k=0$. Then, for all sufficiently small
+$s\gt0$, the response $\Delta(s)$ of $F$ and $G$ on $P$ equals their response on
+$P_k$ at $v$.
+
+On $P_k$ the vertex $v$ is simple, its edges are the other $n-1$ edges, its
+pullbacks are $D$ and $R$ with $c_k=0$, and Hypothesis 0 still holds. So $P_k$ is
+again a vertex problem, with one edge less, and every theorem about vertices
+applies to it.
+
+*Proof.* The coordinate $c_k$ is the slack of the $k$-th constraint active at
+$v$, so $P_k$ is the facet where that constraint stays tight. The other $n-1$
+active constraints remain independent on it, no further constraint is active at
+$v$, and the edges of $P_k$ at $v$ are the edges of $P$ along which $c_k$ stays
+$0$. Since $v$ is the only maximizer of $F$ on $P$, it is the only one on
+$P_k\subset P$.
+
+The response on $P_k$ is at most $\Delta(s)$, because $v\in P_k\subset P$. For the
+other direction, write $D(c)=\sum_md_mc^m$ and $R(c)=\sum_mr_mc^m$, and let $c'$
+be $c$ with $c_k$ replaced by $0$. The terms without $c_k$ agree at $c$ and at
+$c'$, and the terms with $c_k$ vanish at $c'$. So for $c\ge0$ and $s\gt0$,
+
+$$
+\bigl(-D(c)+sR(c)\bigr)-\bigl(-D(c')+sR(c')\bigr)
+=\sum_{m_k\ge1}(-d_m+sr_m)c^m\le0,
+$$
+
+because $d_m\ge0\ge r_m$ in every term of the sum. Take $\rho\gt0$ with
+$\Phi([0,\rho]^n)\subset P$. By Lemma 1, for small $s$ every maximizer over $P$ is
+$\Phi(c)$ with $c\in[0,\rho]^n$. Then $c'$ lies in the same box, so $\Phi(c')$ is a
+point of $P$, and of $P_k$, whose value is at least the maximum over $P$. $\square$
+
+The point $\Phi(c')$ need not lie in $P$ when $c$ is far from $0$. This is where
+Hypothesis 0 is used, through Lemma 1.
+
+**Several edges.** Leaving out $c_k$ removes only negative terms, so the positive
+terms, and with them the edges that qualify, stay the same. All such edges can
+therefore be dropped together, in any order. The edges that are kept are exactly
+those that occur in a positive term: a monomial of $D$ with a negative coefficient,
+or a monomial of $R$ with a positive one. If none is kept, $-D+sR\le0$ and the
+response is zero.
+
+One positive term is enough to keep an edge. With $G=x_1^3x_2/100+x_0x_1$ in the
+example below, $x_0$ occurs in $x_0x_1$ and stays, and the response has the order
+$s^3$, not $s^{12}$. A negative coefficient in $D$ counts as well. For
+$D=c_0^2+(c_1-c_2)^2+c_2^8$ and $R=c_1$, the term $-2c_1c_2$ of $D$ keeps $c_2$:
+the response has the order $s^{8/7}$, reached along $c_1=c_2$, while on the face
+$c_2=0$ it is only $s^2/4$.
+
+**Example.** On the unit cube, $F=-(x_0^2+x_1^6+x_2^6+x_1x_2^2)$ and
+$G=x_1^3x_2/100$. The edge $c_0$ occurs only in $-c_0^2$, so it is dropped. For
+$D=c_1^6+c_2^6+c_1c_2^2$ and $R=c_1^3c_2/100$ on the two edges left,
+
+$$
+sc_1^3c_2=\tfrac5{12}[c_1^6]+\tfrac12[c_1c_2^2]+\tfrac1{12}[s^\gamma],\qquad\gamma=12,
+$$
+
+and a monomial curve reaches $s^{12}$, so $\Delta(s)=\Theta(s^{12})$. The face law
+fails here because $c_1c_2^2$ lies below the diagonal weights, and its candidate
+$\gamma=3$ is wrong.
+
 ## Where the calculator uses it
 
 The certificate tries Criterion N on a two-edge vertex when Hypotheses 0 and 3,
 the vertex and the transport are exact, the face law and Lemma A leave the
 answer open, and V.22 does not apply (V.22 keeps its own receipts). The receipt
 shows the AM-GM weights of every positive term, the face signs, and the curve.
+
+If the answer is still open and the same hypotheses are exact, the certificate
+drops every edge that the edge reduction allows. The ledger link `reduction` names
+the dropped edges and prints $D$ and $R$ on the edges left. On those edges the
+certificate tries the face law again (any number of edges), then V.22 and Criterion N
+(two edges). Lemma A needs no second try. Its condition involves only the negative
+coefficients of $D$, the positive terms of $R$ and the monomials that divide them, and
+none of these contains a dropped edge.
 
 Examples, with the AM-GM weights in brackets:
 
@@ -139,3 +218,21 @@ On 2,583 inputs of the square (1,500 the face law decides, 593 it leaves open,
 and 490 failing Hypothesis 2 from an earlier search), Criterion N decided every
 input, and none disagreed with the face-selection theorem, Lemma 2, Lemma A,
 V.22, Theorem 3 or direct maximization where those decide.
+
+The edge reduction has its own seeded comparison,
+[`edge_reduction_check.py`](../experiments/edge_reduction_check.py). Of 4,000 random
+three-variable inputs from the generator of the
+[feasible-germ note](RESEARCH_FEASIBLE_GERM_LAW.md)'s script, the calculator decides
+3,335 without the reduction. The reduction decides 242 of the other 665, 192 by the
+face law and 50 by Criterion N on the edges left, and 423 stay open. Of 800 inputs
+aimed at the reduction, half of them at a vertex of a tilted simplex, it decides 321:
+137 by Criterion N, 100 by the face law and 84 by V.22.
+
+Each of these 563 answers was compared with the maximum of $-D+sR$ over all three
+coordinates in $[0,1]^3$, bounded from both sides by branch and bound at
+$s=2^{-1000}$ and $s=2^{-2000}$, which fixes the exponent to within $0.01$. The bound
+from above matters most: the response on a face is never larger than the response on
+$P$, so an edge dropped by mistake could only make the answer too small. The maximum
+agrees with all 563 answers, and so does the note's Theorem 3, applied to all three
+edges. Neither uses the reduction. The bounds are floating point and the note is not
+independently reviewed, so this is evidence for the lemma and the code, not a proof.

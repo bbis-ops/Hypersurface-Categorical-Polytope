@@ -23,6 +23,11 @@ jobs:
         run: python -m pytest -q -p no:cacheprovider tests/test_gitcalculator.py
       - name: Criterion N, with the false proofs it must not repeat
         run: python -m pytest -q -p no:cacheprovider tests/test_criterion_n.py
+      - name: Theorem code under the calculator, including V.20 transport
+        run: >-
+          python -m pytest -q -p no:cacheprovider
+          tests/test_newton_tropical.py tests/test_face_selection.py
+          tests/test_ambient_face_compiler.py tests/test_curved_reduction.py
       - name: GitHub math rendering, the check's own tests
         run: python -m pytest -q -p no:cacheprovider tests/test_ghmath.py
       - name: GitHub math rendering (publication control, standard library)

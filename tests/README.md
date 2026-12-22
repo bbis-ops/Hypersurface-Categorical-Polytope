@@ -16,12 +16,12 @@ for the mathematical core.
 
 | Test | Protects |
 | :--- | :--- |
-| [`test_newton_tropical.py`](test_newton_tropical.py) | The [orthant law](../docs/FORMAL_NEWTON_TROPICAL.md) |
-| [`test_face_selection.py`](test_face_selection.py) | The [polyhedral theorem](../docs/FORMAL_FACE_SELECTION.md)'s selection code |
-| [`test_ambient_face_compiler.py`](test_ambient_face_compiler.py) | [V.20 transport](../docs/FORMAL_AMBIENT_FACE_TRANSPORT.md) |
+| [`test_newton_tropical.py`](test_newton_tropical.py) | The [orthant law](../docs/FORMAL_NEWTON_TROPICAL.md); CI runs it |
+| [`test_face_selection.py`](test_face_selection.py) | The [polyhedral theorem](../docs/FORMAL_FACE_SELECTION.md)'s selection code; CI runs it |
+| [`test_ambient_face_compiler.py`](test_ambient_face_compiler.py) | [V.20 transport](../docs/FORMAL_AMBIENT_FACE_TRANSPORT.md); CI runs it |
 | [`test_face_selection_phase.py`](test_face_selection_phase.py) | [V.17](../docs/FORMAL_FACE_SELECTION_PHASE_FAN.md) and [V.18](../docs/FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md) |
 | [`test_face_selection_discovery.py`](test_face_selection_discovery.py) | [V.21 discovery](../docs/FORMAL_EXPONENT_DISCOVERY_ENGINE.md) |
-| [`test_curved_reduction.py`](test_curved_reduction.py) · [`test_curved_reduction_backend.py`](test_curved_reduction_backend.py) | [V.22](../docs/FORMAL_CURVED_REDUCTION.md), directly and through the backend |
+| [`test_curved_reduction.py`](test_curved_reduction.py) · [`test_curved_reduction_backend.py`](test_curved_reduction_backend.py) | [V.22](../docs/FORMAL_CURVED_REDUCTION.md), directly (CI runs this one) and through the backend |
 | [`test_curved_finite_scale.py`](test_curved_finite_scale.py) | [Finite-scale certificates](../docs/CURVED_FINITE_SCALE.md) |
 | [`test_vertex_threshold.py`](test_vertex_threshold.py) | [V.1–V.14](../docs/FORMAL_VERTEX_THRESHOLD.md) |
 | [`test_feasible_germ_check.py`](test_feasible_germ_check.py) | The [feasible-germ note](../docs/RESEARCH_FEASIBLE_GERM_LAW.md)'s sign checks; CI runs it |

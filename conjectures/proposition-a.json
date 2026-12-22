@@ -8,23 +8,21 @@
     "kind": "presets"
   },
   "budget": "standard",
-  "status": "survives",
+  "status": "theorems-only",
   "counts": {
     "refuted": 0,
     "contradicted": 0,
-    "agrees": 8,
-    "consistent": 2,
+    "agrees": 10,
+    "consistent": 0,
     "inconclusive": 0,
     "untestable": 0,
     "no claim": 4
   },
   "claims": {
     "made": 10,
-    "decided": 8,
-    "beyond": 2,
-    "beyond_verdicts": {
-      "consistent": 2
-    }
+    "decided": 10,
+    "beyond": 0,
+    "beyond_verdicts": {}
   },
   "instances": [
     {
@@ -104,10 +102,12 @@
         "polar_gamma": "4"
       },
       "prediction": "4",
-      "established": null,
-      "measured": "4.005",
-      "verdict": "consistent",
-      "detail": "local slopes approach 4.005 (prediction 4.000)"
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Criterion N"
     },
     {
       "label": "active-set",
@@ -142,10 +142,12 @@
         "polar_gamma": "2"
       },
       "prediction": "2",
-      "established": null,
-      "measured": "2.0",
-      "verdict": "consistent",
-      "detail": "local slopes approach 2.000 (prediction 2.000)"
+      "established": {
+        "gamma": "2",
+        "by": "Criterion N"
+      },
+      "verdict": "agrees",
+      "detail": "proved by Criterion N"
     },
     {
       "label": "loss-absorption",
@@ -207,9 +209,9 @@
     }
   ],
   "recorded_with": {
-    "commit": "cf383316eb6285d336fb676923e238b5d018dfb4",
-    "short": "cf38331",
+    "commit": "685535f9030954d04037b4a7a83cf1bb8cc013fc",
+    "short": "685535f",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-e5581fdb7c47"
+    "calculator_id": "calc-21de0017e556"
   }
 }

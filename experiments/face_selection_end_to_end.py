@@ -206,6 +206,8 @@ def predictions(name, inputs, D, R, receipt):
     if a["verdict"] in {"proved", "licensed", "proved-v22", "unlicensed"}:
         tag = {"proved": "face law (proved)", "licensed": "face law (licensed)", "unlicensed": "face law (unlicensed)",
                "proved-v22": "V.22 (proved)"}[a["verdict"]]
+        if a["verdict"] == "proved" and receipt["certificate"].get("basis") == "Criterion N":
+            tag = "Criterion N (proved)"
         coefficient = (a.get("coefficient") or {}).get("exact")
         out.append((tag, a["gamma"] or "zero", mp.mpf(sp.Rational(coefficient)) if coefficient else None))
     layer = germ(inputs)

@@ -6,18 +6,18 @@
     "base": "-(x0**4 + x1**6 + x0*x1**2/2)",
     "perturbation": "2*x0**2*x1"
   },
-  "receipt_id": "gc-78dfd260813af6e3",
+  "receipt_id": "gc-75ffa40b569162de",
   "answer": {
-    "verdict": "unlicensed",
-    "headline": "candidate Δ(s) = Θ(s^3), not licensed",
-    "gamma": "3",
-    "q_star": "2/3",
+    "verdict": "proved",
+    "headline": "Δ(s) = Θ(s^8)",
+    "gamma": "8",
+    "q_star": null,
     "coefficient": null
   },
   "signature": {
-    "verdict": "unlicensed",
-    "gamma": "3",
-    "q_star": "2/3",
+    "verdict": "proved",
+    "gamma": "8",
+    "q_star": null,
     "backend": {
       "status": "unlicensed",
       "licensed": false,
@@ -29,7 +29,7 @@
       "refusal": null
     },
     "certificate": {
-      "status": "incomplete",
+      "status": "theorem",
       "links": {
         "standing": "exact",
         "vertex": "exact",
@@ -40,7 +40,8 @@
         "H3": "exact",
         "faces": "exact",
         "H5": "exact",
-        "selection": "unresolved"
+        "selection": "unresolved",
+        "newton": "exact"
       }
     },
     "curved": {
@@ -51,16 +52,18 @@
     },
     "ambient_gamma": "3",
     "measurement": {
-      "backend": "inconclusive"
+      "backend": "inconclusive",
+      "exact-faces": "consistent",
+      "ambient-axes": "inconclusive"
     },
     "counter": {
       "finite-scale": "caveat",
       "loss-absorption": "caveat",
+      "ambient-axes": "averted",
+      "signed-sharp": "averted",
       "homogeneity-probe": "averted",
       "isolation-probe": "averted",
-      "ambient-axes": "clear",
       "signed-channel": "clear",
-      "signed-sharp": "clear",
       "interior-zero": "clear",
       "empty-not-zero": "clear",
       "active-set": "clear",
@@ -87,9 +90,9 @@
     }
   },
   "recorded_with": {
-    "commit": "61a61fb529fdcdd0adf290e839d4bc21595d2811",
+    "commit": "685535f9030954d04037b4a7a83cf1bb8cc013fc",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-84d7a159ecbb",
+    "calculator_id": "calc-21de0017e556",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
     "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }

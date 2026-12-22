@@ -235,6 +235,8 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
     curved_ok = (alternatives.get("curved_reduction") or {}).get("status") == "licensed"
     if certificate.get("status") == "theorem":
         gamma, q_star = certificate["gamma"], certificate["q_star"]
+    elif certificate.get("status") == "zero_response":
+        gamma, q_star = None, None  # Δ(s) = 0: no exponent, whatever the face data would have licensed
     elif verdict == "proved-v22" and curved_ok:
         gamma, q_star = alternatives["curved_reduction"]["gamma"], None
     else:

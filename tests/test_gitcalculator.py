@@ -600,11 +600,88 @@ def test_sweep_finds_exact_and_positivity_walls():
     assert [(w["kind"], w["at"]) for w in exact["walls"]] == [("coefficient", "1/3")]
     assert [c["outcome"]["gamma"] for c in exact["chambers"]] == ["2", "4/3"]
     positivity = sweep(SQUARE, "-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", "0", "4")
-    # The form's discriminant t^2 - 4 gives the positivity wall exactly, where bisection used to bracket it.
+    # The form gains a double root at t = 2, so the positivity wall is exact and not a bracket.
     assert [(w["kind"], w["at"]) for w in positivity["walls"]] == [("coefficient", "0"), ("face form", "2")]
     # Below t = 2 the form is negative definite; the exact sign test proves zero response there.
     assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["proved", "proved"]
     assert [c["outcome"]["gamma"] for c in positivity["chambers"]] == [None, "2"]
+
+
+# One family for each way the outcome can change where no coefficient of G vanishes: (F, G, range, form walls).
+FORM_WALLS = [
+    ("-(x0**4+x1**4)", "t*x0**2 + x0*x1/2 - x1**2", ("-1", "1"), ["-1/16"]),  # a form along the base's own weights
+    ("-(x0**4+x1**6)", "t*x0**2 + x0*x1/2 - x1**2", ("-1", "1"), ["-1/16"]),  # the same form along another line
+    ("-(x0**6+x1**3)", "t*x0**2 + x0*x1/2 - x1**2", ("-1", "1"), ["-1/16"]),
+    ("-(x0**6+x1**6)", "-x0**3 + t*x0**2*x1 + x0*x1**2/2 - x1**3", ("-1", "3"), [None]),  # irrational, near 1.4707
+    ("-(x0**10+x1**10)", "-x0**4 + 6*x0**3*x1 - t*x0**2*x1**2 + 6*x0*x1**3 - x1**4", ("5", "20"), ["11"]),  # two at once
+    ("-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", ("-4", "4"), ["2"]),  # the double root at t = -2 has z < 0: no wall
+]
+
+
+@pytest.mark.parametrize("base, family, span, expected", FORM_WALLS)
+def test_every_chamber_of_a_fan_holds_at_the_points_inside_it(base, family, span, expected):
+    from gitcalculator.modes import outcome, sweep
+    fan = sweep(SQUARE, base, family, *span)
+    assert [w["at"] for w in fan["walls"] if w["kind"] == "face form"] == expected
+    assert not [w for w in fan["walls"] if w["kind"] == "outcome"]  # bisection found nothing the walls had missed
+    for chamber in fan["chambers"]:
+        lo, hi, said = Fraction(chamber["from"]), Fraction(chamber["to"]), chamber["outcome"]
+        for z in (Fraction(1, 50), Fraction(3, 7), Fraction(49, 50)):  # none of them a point the fan sampled
+            t = lo + (hi - lo) * z
+            found = outcome({"system": SQUARE, "base": base, "perturbation": re.sub(r"\bt\b", f"({t})", family)})
+            assert found["verdict"].startswith("proved") and said["verdict"].startswith("proved"), (family, str(t))
+            assert found["gamma"] == said["gamma"], (family, str(t))
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_fan_has_the_same_form_walls_and_chambers():
+    from gitcalculator.modes import sweep
+    jobs = [{"mode": "sweep", "request": {"system": SQUARE, "base": b, "perturbation": g, "from": lo, "to": hi}}
+            for b, g, (lo, hi), _ in FORM_WALLS]
+    for (base, family, span, _), js in zip(FORM_WALLS, _browser(jobs)):
+        python = sweep(SQUARE, base, family, *span)
+        assert [w[:2] for w in js["walls"]] == [[w["kind"], w["at"]] for w in python["walls"]], family
+        assert [w[2] for w in js["walls"]] == pytest.approx([w["value"] for w in python["walls"]]), family
+        assert js["chambers"] == [[c["outcome"]["verdict"], c["outcome"]["gamma"]] for c in python["chambers"]], family
+
+
+def test_a_form_that_loses_a_term_to_a_face_set_aside_is_also_searched():
+    # -c1^3 (c0 - c1^2)^2 is set aside whatever t is, and takes c0^2 c1^3 out of the four-term form beside it.
+    from types import SimpleNamespace
+    from gitcalculator.modes import _forms
+    aside, form = [(2, 3), (1, 5), (0, 7)], [(2, 3), (3, 2), (4, 1), (5, 0)]
+    found = [set(f) for _, _, f in _forms(sorted(set(aside + form)), SimpleNamespace(dimension=2, weights=(Fraction(1, 9), Fraction(1, 9))))]
+    assert set(form) in found and set(form[1:]) in found and set(aside) in found
+    assert all(len(f) >= 3 for f in found)
+
+
+def test_a_wall_on_three_edges_close_to_the_end_of_the_range_is_found():
+    # -|x|^2 + t (x0 x1 + x1 x2 + x0 x2) is positive somewhere exactly for t > 1. Only the face with all three
+    # edges sees that, so it has no exact wall; the samples near both ends catch it.
+    from gitcalculator.modes import sweep
+    cube = "([[-1,0,0],[0,-1,0],[0,0,-1],[1,0,0],[0,1,0],[0,0,1]], [0,0,0,1,1,1])"
+    fan = sweep(cube, "-(x0**4+x1**4+x2**4)", "-x0**2-x1**2-x2**2+t*(x0*x1+x1*x2+x0*x2)", "19/20", "3")
+    (wall,) = [w for w in fan["walls"] if w["kind"] == "outcome"]
+    assert Fraction(wall["lo"]) <= 1 <= Fraction(wall["hi"])
+    assert all(c["outcome"]["gamma"] is None for c in fan["chambers"] if Fraction(c["to"]) <= Fraction(wall["hi"]))
+
+
+def test_the_fan_finds_every_real_root():
+    from gitcalculator.modes import _roots
+    F, rng = Fraction, random.Random(8)
+    assert [r["at"] for r in _roots({0: F(1), 1: F(-2), 2: F(1)}, F(-3), F(3))] == [1]  # a double root: no sign change
+    close = [F(1), F(1000001, 1000000)]  # far closer than any grid step
+    assert [r["at"] for r in _roots({0: close[0] * close[1], 1: -sum(close), 2: F(1)}, F(-3), F(3))] == close
+    assert [r["at"] for r in _roots({1: F(-1), 3: F(1)}, F(-1), F(1))] == [-1, 0, 1]  # both ends of the range count
+    for _ in range(60):
+        roots = [F(rng.randint(-9, 9), rng.randint(1, 7)) for _ in range(rng.randint(1, 4))]
+        law = {0: F(rng.choice([-2, 1, 3]))}
+        for r in [r for r in roots for _ in range(rng.randint(1, 2))] + [None] * rng.randint(0, 1):
+            factor = {1: F(1), 0: -r} if r is not None else {2: F(1), 0: F(-2)}  # t - r, or t^2 - 2
+            law = {k: sum((a * factor.get(k - i, 0) for i, a in law.items()), F(0)) for k in range(max(law) + max(factor) + 1)}
+        found = _roots(law, F(-10), F(10))
+        assert {r["at"] for r in found if "at" in r} == set(roots)
+        assert all(r["lo"] ** 2 != 2 and (r["lo"] ** 2 - 2) * (r["hi"] ** 2 - 2) < 0 for r in found if "lo" in r)
 
 
 def test_positive_point_decides_the_sign_on_the_half_line_exactly():
@@ -937,37 +1014,6 @@ def test_browser_engine_deepens_before_a_contradiction():
     python = calculate(PLATEAU, budget="quick")["measurement"]["deepened"]
     assert js["verdict"] == "proved" and js["verdicts"] == ["consistent"]
     assert (js["deepened"]["from"], js["deepened"]["to"]) == (python["from"], python["to"]) and len(js["deepened"]["cleared"]) == 1
-
-
-FACE_FORM_FANS = [  # (base, family, the face-form walls the fan must list on [-1, 1] or the given range)
-    ("-(x0**4+x1**4)", "t*x0**2 + 1/2*x0*x1 - x1**2", ("-1", "1"), ["-1/16"]),
-    ("-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", ("0", "4"), ["2"]),
-]
-
-
-@pytest.mark.parametrize("base, family, span, expected", FACE_FORM_FANS)
-def test_the_fan_lists_a_wall_where_a_face_form_gains_a_double_root(base, family, span, expected):
-    from gitcalculator.modes import sweep
-    fan = sweep(SQUARE, base, family, *span)
-    assert [w["at"] for w in fan["walls"] if w["kind"] == "face form"] == expected
-    # Every chamber's outcome holds at its points, so no sampled chamber straddles the wall.
-    from gitcalculator.modes import outcome
-    for c in fan["chambers"]:
-        lo, hi = Fraction(c["from"]), Fraction(c["to"])
-        for k in (1, 2, 3):
-            o = outcome({"system": SQUARE, "base": base, "perturbation": family.replace("t", f"({lo + (hi - lo) * k / 4})")})
-            assert (o["verdict"], o["gamma"]) == (c["outcome"]["verdict"], c["outcome"]["gamma"]), (family, c)
-
-
-@pytest.mark.skipif(NODE is None, reason="node is not installed")
-def test_browser_fan_lists_the_same_face_form_walls():
-    from gitcalculator.modes import sweep
-    jobs = [{"mode": "sweep", "request": {"system": SQUARE, "base": b, "perturbation": g, "from": lo, "to": hi}}
-            for b, g, (lo, hi), _ in FACE_FORM_FANS]
-    for (base, family, span, _), js in zip(FACE_FORM_FANS, _browser(jobs)):
-        python = sweep(SQUARE, base, family, *span)
-        assert js["walls"] == [[w["kind"], w["at"], w["value"]] for w in python["walls"]], family
-        assert js["chambers"] == [[c["outcome"]["verdict"], c["outcome"]["gamma"]] for c in python["chambers"]], family
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

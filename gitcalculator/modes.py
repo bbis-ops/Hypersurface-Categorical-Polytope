@@ -176,57 +176,49 @@ def _interpolate(points: list[tuple[Fraction, Fraction]]) -> dict[int, Fraction]
     return {p: c for p, c in result.items() if c}
 
 
+def _simplest(a: Fraction, b: Fraction) -> Fraction:
+    """The fraction with the least denominator in [a, b]."""
+    if a <= 0 <= b:
+        return Fraction(0)
+    if b < 0:
+        return -_simplest(-b, -a)
+    whole = a.numerator // a.denominator
+    if whole == a or whole + 1 <= b:
+        return Fraction(whole if whole == a else whole + 1)
+    return whole + 1 / _simplest(1 / (b - whole), 1 / (a - whole))
+
+
 def _roots(law: Mapping[int, Fraction], lo: Fraction, hi: Fraction) -> list[dict[str, Fraction]]:
-    def value(t: Fraction) -> Fraction:
-        return sum((c * t**p for p, c in law.items()), Fraction(0))
+    """Every real root in [lo, hi]: exact when rational, else a bracket with one root inside.
 
-    degree = max(law, default=0)
-    if degree == 0:
+    Sturm's theorem on the square-free part isolates them all, including double
+    roots and close pairs, which a grid of sign changes would miss.
+    """
+    top = max((k for k, c in law.items() if c), default=0)
+    if top == 0:
         return []
-    if degree == 1:
-        root = -law.get(0, Fraction(0)) / law[1]
-        return [{"at": root}] if lo <= root <= hi else []
-    if degree == 2:
-        a, b, c = law[2], law.get(1, Fraction(0)), law.get(0, Fraction(0))
-        disc = b * b - 4 * a * c
-        if disc < 0:
-            return []
-        rn, rd = _isqrt(disc.numerator), _isqrt(disc.denominator)
-        if rn is not None and rd is not None:
-            root = Fraction(rn, rd)
-            return [{"at": r} for r in sorted({(-b - root) / (2 * a), (-b + root) / (2 * a)}) if lo <= r <= hi]
-    found, steps = [], 256
-    previous, sign_previous = lo, _sign(value(lo))
-    if sign_previous == 0:
-        found.append({"at": lo})
-    for i in range(1, steps + 1):
-        x = lo + (hi - lo) * i / steps
-        sign_x = _sign(value(x))
-        if sign_x == 0:
-            found.append({"at": x})
-        elif sign_previous and sign_x != sign_previous:
-            left, right = previous, x
+    p = [Fraction(law.get(k, 0)) for k in range(top + 1)]
+    p = X._quotient(p, X._gcd(p, X._derivative(p)))
+    found: list[dict[str, Fraction]] = []
+    for end in (lo, hi):
+        if X._value(p, end) == 0:
+            found.append({"at": end})
+            p = X._quotient(p, [-end, Fraction(1)])
+    chain, stack = X._sturm(p) if len(p) > 1 else [], [(lo, hi)] if len(p) > 1 else []
+    while stack:
+        a, b = stack.pop()
+        inside = X._changes(chain, a) - X._changes(chain, b)
+        if inside > 1:  # len(p) + 1 candidates, and p has fewer roots
+            middle = next(m for m in (a + (b - a) / k for k in range(2, len(p) + 3)) if X._value(p, m) != 0)
+            stack += [(a, middle), (middle, b)]
+        elif inside == 1:
+            left = _sign(X._value(p, a))
             for _ in range(60):
-                middle = (left + right) / 2
-                if _sign(value(middle)) == sign_previous:
-                    left = middle
-                else:
-                    right = middle
-            found.append({"lo": left, "hi": right})
-        previous, sign_previous = x, sign_x
-    return found
-
-
-def _isqrt(value: int) -> int | None:
-    if value < 0:
-        return None
-    root = int(value**0.5)
-    for candidate in (root - 1, root, root + 1):
-        if candidate >= 0 and candidate * candidate == value:
-            return candidate
-    from math import isqrt
-    root = isqrt(value)
-    return root if root * root == value else None
+                middle = (a + b) / 2
+                a, b = (middle, b) if _sign(X._value(p, middle)) == left else (a, middle)
+            root = _simplest(a, b)
+            found.append({"at": root} if X._value(p, root) == 0 else {"lo": a, "hi": b})
+    return sorted(found, key=lambda r: r.get("at", r.get("lo")))
 
 
 def _sign(value: Fraction) -> int:
@@ -263,43 +255,67 @@ def _discriminant(coeffs: list[Fraction]) -> Fraction:
     return _determinant(rows)
 
 
+def _forms(points: list[tuple[int, ...]], model) -> list[tuple[int, int, list[tuple[int, ...]]]]:
+    """The two-edge forms of G whose sign the certificate may use, as (i, j, monomials).
+
+    Each is the part of G on one line with positive weights. At a vertex with two
+    edges Criterion N uses every such line, and a line loses the term it shares with
+    a face that was set aside, so those shorter forms count too. With more edges
+    only the lines along the base's own weights matter.
+    """
+    found: dict[tuple, None] = {}
+    two = model.dimension == 2
+    for i, j in combinations(range(model.dimension), 2):
+        plane = sorted(m for m in points if all(e == 0 for k, e in enumerate(m) if k not in (i, j)))
+        lines: dict[tuple[int, int, int], set] = {}
+        for p, q in combinations(plane, 2):
+            wi, wj = abs(q[j] - p[j]), abs(q[i] - p[i])
+            if (q[i] - p[i]) * (q[j] - p[j]) >= 0 or not (two or wi * model.weights[j] == wj * model.weights[i]):
+                continue
+            wi, wj = wi // gcd(wi, wj), wj // gcd(wi, wj)
+            lines.setdefault((wi, wj, wi * p[i] + wj * p[j]), set()).update((p, q))
+        long = [lines[k] for k in sorted(lines) if len(lines[k]) >= 3]  # two terms never gain a double root
+        for line in long:
+            shared = sorted(p for p in line if any(p in other for other in long if other is not line)) if two else []
+            for size in range(len(shared) + 1):
+                for gone in combinations(shared, size):
+                    form = tuple(sorted(line - set(gone)))
+                    if len(form) >= 3:
+                        found.setdefault((i, j, form))
+    return [(i, j, list(form)) for i, j, form in found]
+
+
 def _face_form_walls(laws: Mapping[tuple[int, ...], Mapping[int, Fraction]], model, low: Fraction,
                      high: Fraction) -> list[dict[str, Any]]:
-    """Walls where a two-edge face form of G changes its zeros on the open quadrant.
+    """Walls where a two-edge form of G changes its sign on the open quadrant though no coefficient vanishes.
 
-    The certificate decides the sign of a two-edge face form exactly (Sturm's theorem on z = c_i/c_j), so the
-    outcome can change where no coefficient vanishes: where the form, as a polynomial in z, acquires a double
-    root. That happens at the zeros in t of its discriminant, a polynomial in t found here by exact
-    interpolation of the Sylvester determinant at formal degree.
+    The certificate decides the sign of a two-edge form exactly (Sturm's theorem on z = c_i/c_j). Between the
+    zeros of its coefficients that sign can change only where the form, as a polynomial in z, has a double root:
+    at a zero in t of its discriminant, a polynomial in t found here by exact interpolation of the Sylvester
+    determinant at formal degree. A zero that leaves the sign alone (a double root at z < 0, say) is no wall.
     """
     walls = []
-    w = model.weights
-    for i, j in combinations(range(model.dimension), 2):
-        groups: dict[Fraction, list[tuple[int, ...]]] = {}
-        for mono in laws:
-            if all(e == 0 for k, e in enumerate(mono) if k not in (i, j)):
-                groups.setdefault(mono[i] * w[i] + mono[j] * w[j], []).append(mono)
-        for degree, monos in sorted(groups.items()):
-            if len(monos) < 2:
-                continue
-            monos.sort(key=lambda m: m[i])
-            base_i = monos[0][i]
-            step = 0
-            for mono in monos[1:]:
-                step = gcd(step, mono[i] - base_i)
-            top = (monos[-1][i] - base_i) // step
-            if top < 2:  # a linear form has no double root
-                continue
-            place = {(mono[i] - base_i) // step: laws[mono] for mono in monos}
-            dt = max(max(law) for law in place.values())
-            samples = [Fraction(k) for k in range((2 * top - 1) * dt + 1)]
-            values = []
-            for t in samples:
-                coeffs = [sum((c * t**p for p, c in place.get(k, {}).items()), Fraction(0)) for k in range(top + 1)]
-                values.append((t, _discriminant(coeffs)))
-            law = _interpolate(values)
-            face = "{" + f"{model.axes[i]},{model.axes[j]}" + "}"
-            walls += [dict(kind="face form", monomial=f"discriminant on {face}", **root) for root in _roots(law, low, high)]
+    beside = (high - low) / 2**50
+    for i, j, form in _forms(sorted(laws), model):
+        first = form[0][i]
+        step = gcd(*(m[i] - first for m in form[1:]))
+        place = {(m[i] - first) // step: laws[m] for m in form}
+        top = max(place)
+
+        def coefficients(t: Fraction) -> list[Fraction]:
+            return [sum((c * t**p for p, c in place.get(k, {}).items()), Fraction(0)) for k in range(top + 1)]
+
+        def sign(t: Fraction) -> str:
+            z, roots = X.positive_point(dict(enumerate(coefficients(t))))
+            return "positive" if z is not None else "zeros" if roots else "negative"
+
+        degree = (2 * top - 1) * max(max(law) for law in place.values())
+        law = _interpolate([(Fraction(k), _discriminant(coefficients(Fraction(k)))) for k in range(degree + 1)])
+        for root in _roots(law, low, high):
+            around = [root["at"] - beside, root["at"], root["at"] + beside] if "at" in root else [root["lo"], root["hi"]]
+            if len({sign(t) for t in around}) > 1:
+                terms = ", ".join(X.monomial_text(m, model.axes) for m in form)
+                walls.append(dict(kind="face form", monomial=f"double root of the form in {terms}", **root))
     return walls
 
 
@@ -328,20 +344,27 @@ def sweep(system: str, base: str, perturbation: str, lo: str = "-1", hi: str = "
     def signature_of(o):
         return f"{o['verdict']}|{o['gamma']}|{o['winners']}"
 
+    seen: dict[Fraction, dict[str, Any]] = {}
+
     def at(t: Fraction):
-        return outcome({"system": system, "base": base, "perturbation": _at(perturbation, t)})
+        if t not in seen:
+            seen[t] = outcome({"system": system, "base": base, "perturbation": _at(perturbation, t)})
+        return seen[t]
 
     walls.sort(key=position)
     unique = [w for i, w in enumerate(walls) if i == 0 or position(w) != position(walls[i - 1])]
     cuts = [low, *map(position, unique), high]
+    # With one or two edges the walls above are all of them. A form on three or more edges has no exact
+    # wall here, so those chambers are also sampled close to both ends.
+    where = [Fraction(k, 64) for k in ((16, 32, 48) if model.dimension <= 2 else (1, 16, 32, 48, 63))]
     chambers, extra = [], []
     for a, b in zip(cuts, cuts[1:]):
         if not a < b:
             continue
-        points = [a + (b - a) * Fraction(k, 4) for k in (1, 2, 3)]
+        points = [a + (b - a) * k for k in where]
         outs = [at(p) for p in points]
         start = a
-        for j in range(1, 3):
+        for j in range(1, len(points)):
             if signature_of(outs[j]) != signature_of(outs[j - 1]):
                 left, right, wanted = points[j - 1], points[j], signature_of(outs[j - 1])
                 for _ in range(48):

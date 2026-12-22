@@ -318,21 +318,30 @@ python -m gitcalculator design --preset tilted-simplex --target 3/2
 ### Sweep: the phase fan, compiled
 
 For a family $G_t$ the transported coefficients are polynomials in $t$. The
-sweep interpolates them exactly, takes their real roots as coefficient walls
-(exact when rational), and certifies sample points in every chamber. When two
-samples in one chamber disagree, it bisects on the certified outcome and
-reports a bracket whose two ends are both certified. The certificate decides
-the sign of a two-edge face form exactly, so the outcome can also change where
-no coefficient vanishes: where the form, as a polynomial in $z=c_i/c_j$, gains or
-loses a double root. The sweep therefore also takes the real roots of each such
-form's discriminant, found by exact interpolation, as **face-form walls**.
-Sampling alone can miss such a wall when all three samples of a chamber fall on
-one side of it. For $D_0=x^4+y^4$ and
+sweep interpolates them exactly and takes their real roots as **coefficient
+walls** (exact when rational).
+
+The outcome can also change where no coefficient vanishes. For $D_0=x^4+y^4$ and
 $`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
 outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
-the cone, and the discriminant $t^2-4$ gives that wall exactly. For
-$`G_t=tx^2+xy/2-y^2`$ the wall is $t=-1/16$, which the
-[end-to-end check](#end-to-end-against-direct-maximization) caught when the sampled chambers missed it. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
+the cone. The certificate decides the sign of such a two-edge form exactly, and
+that sign can change only where the form, as a polynomial in $z=x/y$, has a
+double root. So the sweep also takes the real roots of each form's discriminant
+in $z$, here $t^2-4$, and lists those where the sign changes as **face form
+walls**. At a vertex with two edges it does this for every line of terms with
+positive weights, not only the base's own weights, because
+[Criterion N](CRITERION_N.md) uses them all. With $D_0=x^4+y^6$ or $x^4+y^4$ alike,
+$`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$, which the
+[end-to-end check](#end-to-end-against-direct-maximization) found when the sampled
+chambers had missed it.
+
+The sweep then certifies sample points in every chamber. With one or two edges the
+two kinds of wall are all there are, so a chamber's outcome holds throughout it.
+With three or more edges a form on three edges can change sign where the sweep
+has no exact wall. There it also samples close to both ends of each chamber. When
+two samples disagree, it bisects on the certified outcome and reports a bracket
+whose two ends are both certified. A change between the samples could still be
+missed, so read such a chamber as certified at its samples. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
 ```bash
@@ -723,7 +732,7 @@ It then follows the README's hierarchy layer by layer.
 | Localization | At the smallest $s$ the maximizer is not pinned by a constraint inactive at $v$, no point of $P$ away from $v$ gains more, and the maximizer moves toward $v$. `tied-maximizers` is the control: its second maximizer must show. |
 | Selection | Where the ambient-axis exponent differs from the feasible one, the direct maximum contradicts it. |
 | Leading channel | $\Delta$ restricted to the union of the minimal winning faces equals $\Delta$ at leading order. |
-| Phase fans | Every wall of five exact one-parameter fans, each chamber's midpoint, points $1/64$ from each wall (judged at $s = 10^{-8}$ to $10^{-12}$), and a qualification wall the fan does not list. |
+| Phase fans | Every wall of five exact one-parameter fans, each chamber's midpoint, and points $1/64$ from each wall (judged at $s = 10^{-8}$ to $10^{-12}$). One is the face form wall at $t=-1/16$, where no coefficient vanishes. |
 | Families | Sixteen seeded random triangles with $F$ and $G$ written in ambient coordinates, put through every check above. |
 
 It needs sympy and mpmath, so it runs in its own workflow,

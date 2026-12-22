@@ -277,10 +277,9 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
     measurement["predictions"] = [{"id": p["id"], "label": p["label"], "gamma": X.label(p["gamma"])} for p in predictions]
     timings["measurement"] = time.perf_counter() - clock
 
-    ctx = Context(inputs, response, certificate, model, measurement, alternatives)
-    counter = assess(ctx)
-    effects = {c["id"]: c for c in counter}
     verdict, headline = _verdict(response, certificate, alternatives, measurement)
+    counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
+    effects = {c["id"]: c for c in counter}
 
     universality = response.get("universality_class") or {}
     curved_ok = (alternatives.get("curved_reduction") or {}).get("status") == "licensed"

@@ -237,8 +237,29 @@ such as the rival maximizer at `tied-maximizers`, is reported as before.
 [`counter.py`](../gitcalculator/counter.py) turns the repository's refuted claims
 into checks. Each entry carries the refuted claim, the counterexample as the
 documents state it, an executable witness with the outcome the current code
-must produce, and an assessment of how it bears on your input: `blocks`,
-`caveat`, `averted` or `clear`.
+must produce, and an assessment of how it bears on your input.
+
+| Effect | What it means for your input |
+| :--- | :--- |
+| `blocks` | It keeps the answer from being proved. |
+| `caveat` | It limits how to read the answer. |
+| `averted` | The input is exposed to it, and the calculator handled it. |
+| `clear` | It does not apply. |
+
+Most of the claims are about the face law, but the face law is not the only way
+to prove an answer. Where Criterion N, V.22, Lemma A or the edge reduction proves
+it, such a counter-argument is `averted`. Its sentence says why the face law alone
+would not prove the answer, and names the theorem that does. On `interior-zero`:
+
+> An initial form ≤ 0 vanishes inside its face ({c0, c1}: -c1^2 + 2·c0·c1 - c0^2)
+> and higher terms can open a curved channel along its zeros, so the face law alone
+> would not prove the answer; Criterion N proves γ = 4.
+
+So `blocks` never stands beside a proved answer, and a `caveat` there does not
+question it: it concerns the constant, the accuracy at a given $s$, the
+optimizer's support, a degree-one layer, or the matching of an observed exponent.
+The browser engine prints the same sentences, except where one depends on the
+numerical backend, which it does not run.
 
 | Id | Refuted claim | Source |
 | :--- | :--- | :--- |
@@ -266,12 +287,13 @@ Two calculations show what the combination adds.
   ambient axes predict $\gamma=2$. The certified bounds follow
   $s^{4/3}$, with $L(s)/s^{4/3}$ agreeing with the exact coefficient
   $3\cdot4^{-4/3}$ to eleven significant digits, and contradict the exponent $2$.
-- **A licensed answer can rest on a false hypothesis.** For
-  $F=-(x_0^2+x_0x_1+x_1^2)$ on the unit square the backend measures a
+- **A license can rest on a false hypothesis.** For
+  $F=-(x_0^2+x_0x_1+x_1^2)$ and $G=x_0$ on the unit square the backend measures a
   homogeneity of $1.0$ and licenses $\gamma=2$. The cross term $x_0x_1$ has the
   principal weight, so the diagonal principal part of Hypothesis 2 fails
-  exactly. The exponent agrees with the measurement, but the theorem as stated
-  does not deliver it. The receipt reports `licensed`, not `proved`.
+  exactly, and the face law does not deliver the exponent. The receipt reports
+  `proved` only because [Criterion N](CRITERION_N.md#the-criterion) proves it, and
+  `homogeneity-probe` says so.
 
 ## Design, Sweep, Map and Attack
 
@@ -742,8 +764,10 @@ measurement and the counter-arguments, using BigInt rationals. It computes its
 own pullbacks by symbolic substitution instead of calling the repository's
 compiler. [`tests/test_gitcalculator.py`](../tests/test_gitcalculator.py) runs
 it under Node and requires the same certificate status, $q_\ast$, $\gamma$ and
-status on all ten links for every preset, the same spectra, walls and chambers,
-and the same attack outcomes as the Python package. The browser engine does not
+status on all ten links for every preset, the same
+[counter-argument](#counter-arguments) sentences for every recorded calculation,
+the same spectra, walls and chambers, and the same attack outcomes as the Python
+package. The browser engine does not
 run the backend's numerical predictor, so it never reports `licensed`; where
 the Python receipt rests on a numerical probe, the browser receipt says the
 link is unresolved.

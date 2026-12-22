@@ -10,6 +10,12 @@ documents state it, and two executable parts:
   prevents a theorem conclusion), ``caveat`` (it limits how to read the answer),
   ``averted`` (your input is exposed to it and the procedure handled it), or
   ``clear`` (your input is outside its reach).
+
+Most of these claims are about the face law. Where the face law does not prove an
+answer but another theorem does (Criterion N, V.22, Lemma A, or the face law after
+the edge reduction), the counter-argument is ``averted`` and names that theorem:
+no assessment doubts an answer that is proved. ``web/modes.js`` prints the same
+sentences, except where one depends on the numerical backend, which it does not run.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from categorical_polytope.ambient_face_compiler import transport_ambient_polynom
 
 from . import exact as X
 from .certify import LocalModel, _faces, certify
+from .sheet import number
 
 SQUARE = "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])"
 SIMPLEX = "([[-1,0],[0,-1],[1,1]], [0,0,1])"
@@ -29,6 +36,24 @@ PYRAMID = ("([[-1,0,0],[0,-1,0],[1,0,0],[0,1,0],[0,0,-1],[1,0,1],[-1,0,1],[0,1,1
            "[0,0,1,1,0,1,0,1,0])")
 # Issue #33: a qualified face under the diagonal weights, a mixed loss term below them, and no response at all.
 ABSORPTION = {"system": SQUARE, "base": "-(x0**4+x1**4+x0*x1)", "perturbation": "x0*x1"}
+
+
+@dataclass(frozen=True)
+class Source:
+    """The theorem that an answer comes from, and what it proves."""
+
+    theorem: str
+    gamma: str | None  # None: zero response
+    by_face: bool  # the exponent is read off a winning face
+
+    @property
+    def result(self) -> str:
+        return f"{self.theorem} proves " + (f"γ = {self.gamma}" if self.gamma else "Δ(s) = 0 for small s")
+
+    @property
+    def beyond(self) -> str:
+        """The end of a sentence that says why the face law of the whole vertex does not prove the answer."""
+        return f"so the face law alone would not prove the answer; {self.result}."
 
 
 @dataclass
@@ -41,6 +66,27 @@ class Context:
     model: LocalModel | None
     measurement: Mapping[str, Any]
     alternatives: Mapping[str, Any] = field(default_factory=dict)
+    answer: str | None = None  # the receipt's verdict
+
+    @property
+    def source(self) -> Source | None:
+        """The theorem that the answer comes from, if any."""
+        gamma, basis = self.certificate.get("gamma"), self.certificate.get("basis")
+        if self.answer == "proved-v22":
+            gamma, theorem, by_face = self.alternatives["curved_reduction"]["gamma"], "V.22", False
+        elif self.certificate.get("status") == "theorem":
+            theorem, by_face = basis or "the face law", basis is None
+        elif self.certificate.get("status") == "zero_response":
+            lemma = "Lemma A (absorption by the loss)" if self.status("absorption") == "exact" else "Lemma 2"
+            theorem, by_face = basis or lemma, False
+        else:
+            return None
+        return Source(theorem + (" after the edge reduction" if self.status("reduction") == "exact" else ""), gamma, by_face)
+
+    @property
+    def proof(self) -> Source | None:
+        """The same where the answer is proved: certified bounds may contradict a source, and then it proves nothing."""
+        return self.source if self.answer in {"proved", "proved-v22"} else None
 
     def link(self, key: str) -> Mapping[str, Any]:
         return next((l for l in self.certificate.get("links", []) if l["id"] == key), {})
@@ -50,6 +96,13 @@ class Context:
 
     def faces(self) -> list[Mapping[str, Any]]:
         return (self.link("faces").get("values") or {}).get("faces") or []
+
+    def winners(self) -> list[Mapping[str, Any]]:
+        """The winning faces. Beside a proof without a face table, those of the edges left by the edge reduction."""
+        table = self.faces()
+        if not table and self.proof and self.proof.by_face:
+            table = _faces(self.model.kept, {})[0]
+        return [f for f in table if f.get("winning")]
 
     def verdict(self, prediction: str) -> Mapping[str, Any]:
         return next((v for v in self.measurement.get("verdicts", []) if v["id"] == prediction), {})
@@ -127,28 +180,30 @@ def _feasible_gamma(ctx: Context) -> str | None:
 
 
 def _ambient(ctx: Context):
-    naive = ctx.alternatives.get("ambient_axes")
-    feasible = _feasible_gamma(ctx)
-    if not naive or naive.get("gamma") is None or feasible is None:
+    naive, proof = ctx.alternatives.get("ambient_axes"), ctx.proof
+    feasible = proof.gamma if proof else _feasible_gamma(ctx)
+    if not naive or naive.get("gamma") is None or (feasible is None and not proof):
         return "clear", "No ambient-axis counterfactual applies to this input."
     if naive["gamma"] == feasible:
         return "clear", f"The ambient axes give the same exponent γ = {feasible} here."
     verdict = ctx.verdict("ambient-axes").get("verdict")
-    tail = {"contradicted": " Certified lower bounds contradict the ambient answer.",
-            "consistent": " The measurement does not separate the two exponents."}.get(verdict, "")
+    tail = (" Certified lower bounds contradict the ambient answer." if verdict == "contradicted" else
+            " The measurement does not separate the two exponents." if verdict == "consistent" and not proof else "")
     moves = naive.get("infeasible_directions") or []
+    answer = proof.result if proof and not proof.by_face else f"the feasible chart gives γ = {feasible}"
     return "averted", (f"Ambient axes would give γ = {naive['gamma']}"
-                       + (f" (direction {', '.join(moves)} leaves P)" if moves else "")
-                       + f"; the feasible chart gives γ = {feasible}." + tail)
+                       + (f" (direction {', '.join(moves)} leaves P)" if moves else "") + f"; {answer}." + tail)
 
 
 def _signed(ctx: Context):
     h5 = ctx.link("H5")
     if h5.get("status") == "unresolved":
         terms = ", ".join((h5.get("values") or {}).get("uncontrolled") or [])
+        if ctx.proof:
+            return "averted", f"Uncontrolled positive terms {terms} sit below the selection cutoff, {ctx.proof.beyond}"
         gain = ctx.measurement.get("measured_exponent")
         return "blocks", (f"Uncontrolled positive terms {terms} sit below the selection cutoff, so the license is withheld"
-                          + (f"; certified lower bounds grow like s^{gain}." if gain else "."))
+                          + (f"; certified lower bounds grow like s^{number(gain)}." if gain else "."))
     absorbed = (h5.get("values") or {}).get("absorbed") or []
     if absorbed:
         return "averted", f"Higher positive terms are absorbed by negative monomials ({'; '.join(absorbed)})."
@@ -159,10 +214,13 @@ def _sharp(ctx: Context):
     if ctx.certificate.get("basis") == "Criterion N":
         return "averted", ("The face data alone would not be a theorem here, but Criterion N proves the answer "
                            "without them.")
-    if ctx.certificate.get("q_star") and ctx.status("H5") == "unresolved":
-        gamma = ctx.certificate.get("gamma")
+    candidate = ctx.certificate.get("face_gamma")
+    if candidate and ctx.status("H5") == "unresolved":
+        if ctx.proof:
+            return "averted", (f"A face qualifies with γ = {candidate}, but a signed term below it is uncontrolled, "
+                               + ctx.proof.beyond)
         verdict = ctx.verdict("exact-faces").get("verdict")
-        return "blocks", (f"A face qualifies with γ = {gamma}, but a signed term below it is uncontrolled; "
+        return "blocks", (f"A face qualifies with γ = {candidate}, but a signed term below it is uncontrolled; "
                           f"the qualified minimum is not a theorem here." +
                           (" Certified lower bounds contradict it." if verdict == "contradicted" else ""))
     return "clear", "No qualified minimum rests on an uncontrolled signed layer."
@@ -172,6 +230,8 @@ def _interior(ctx: Context):
     stuck = [f for f in ctx.faces() if f.get("status") == "unresolved"]
     if stuck:
         names = "; ".join(f"{{{', '.join(f['face'])}}}: {f.get('initial_form')}" for f in stuck)
+        if ctx.proof:
+            return "averted", f"Mixed-sign initial forms have no positive witness ({names}), {ctx.proof.beyond}"
         return "blocks", f"Mixed-sign initial forms without a positive witness: {names}."
     touching = [f for f in ctx.faces() if f.get("status") == "non_positive" and (f.get("positive_roots") or 0) > 0]
     if touching:
@@ -179,6 +239,9 @@ def _interior(ctx: Context):
         if ctx.status("H5") == "exact":
             return "averted", (f"An initial form ≤ 0 vanishes inside its face ({names}), but the envelope is exact, "
                                "so no higher term can open a channel there.")
+        if ctx.proof:
+            return "averted", (f"An initial form ≤ 0 vanishes inside its face ({names}) and higher terms can open a curved "
+                               f"channel along its zeros, {ctx.proof.beyond}")
         return "blocks", (f"An initial form ≤ 0 vanishes inside its face ({names}); higher terms can open a curved "
                           "channel along its zeros, and the envelope is not proved.")
     return "clear", "Every initial form is decided by its signs or an exact witness."
@@ -186,27 +249,30 @@ def _interior(ctx: Context):
 
 def _empty(ctx: Context):
     if ctx.certificate.get("status") == "zero_response":
-        lemma = ("Lemma A (absorption by the loss)" if ctx.status("absorption") == "exact" else
-                 "Criterion N" if ctx.certificate.get("basis") == "Criterion N" else "Lemma 2")
-        return "averted", f"{lemma} certifies Δ(s) = 0 for small s, so here the refusal does mean no response."
-    if ctx.certificate.get("status") == "theorem" or ctx.certificate.get("q_star") or \
+        return "averted", (f"{ctx.source.theorem} certifies Δ(s) = 0 for small s, so here the refusal does mean "
+                           "no response.")
+    if ctx.proof and ctx.faces() and not ctx.winners():
+        return "averted", f"No face qualifies, {ctx.proof.beyond}"
+    if ctx.proof or ctx.certificate.get("status") == "theorem" or ctx.certificate.get("q_star") or \
             ctx.response.get("status") in {"licensed", "unlicensed"}:
         return "clear", "A response exponent was produced."
     if ctx.measurement.get("positive_gain_found"):
         gain = ctx.measurement.get("measured_exponent")
-        return "caveat", ("The selector finds no qualified face, yet certified lower bounds are positive"
-                          + (f" and scale like s^{gain}." if gain else "."))
+        return "caveat", ("No face qualifies, yet certified lower bounds are positive"
+                          + (f" and scale like s^{number(gain)}." if gain else "."))
     return "caveat", "No qualified face. That alone proves neither zero response nor a competing law."
 
 
 def _active(ctx: Context):
     if ctx.certificate.get("basis") == "Criterion N":
         return "clear", "The answer comes from Criterion N's curve, not from a leading face."
+    if ctx.proof and not ctx.proof.by_face:
+        return "clear", f"The answer comes from {ctx.proof.theorem}, not from a leading face."
     answered = ctx.certificate.get("status") == "theorem" or ctx.response.get("status") == "licensed"
-    winners = [set(f["face"]) for f in ctx.faces() if f.get("winning")]
+    winners = [set(f["face"]) for f in ctx.winners()]
     minimal = [w for w in winners if not any(other < w for other in winners)]
     if not answered or not minimal:
-        return "clear", "No licensed leading channel to compare with the optimizer."
+        return "clear", "No proved leading channel to compare with the optimizer."
     leading = set().union(*minimal)
     support = set(ctx.measurement.get("support_at_smallest_s") or [])
     extra = sorted(support - leading)
@@ -220,7 +286,9 @@ def _active(ctx: Context):
 def _homogeneity(ctx: Context):
     h2 = ctx.status("H2")
     if h2 == "exact":
-        return "averted", "H2 is verified exactly; the numerical homogeneity probe is not relied on."
+        return "averted", "H2 is verified exactly; no numerical homogeneity probe is relied on."
+    if h2 == "failed" and ctx.proof:
+        return "averted", f"H2 fails exactly, whatever a numerical homogeneity probe measures, {ctx.proof.beyond}"
     if h2 == "failed" and ctx.response.get("status") == "licensed":
         return "blocks", ("The backend licenses this from a homogeneity probe, but H2 fails exactly: "
                           + ctx.link("H2").get("detail", ""))
@@ -248,14 +316,18 @@ def _isolation(ctx: Context):
 def _critical(ctx: Context):
     critical = [f for f in ctx.faces() if f.get("status") == "critical"]
     if critical:
+        # A proof rests on an exact Hypothesis 0, and then D is at least a multiple of D₀ near v and of every such layer.
         return "caveat", ("A degree-one layer competes with the base at equal order on "
                           + ", ".join("{" + ", ".join(f["face"]) + "}" for f in critical)
-                          + "; it adds nothing for small s when dominated (Lemma 2).")
+                          + ("; the base dominates it, so it adds nothing for small s (Lemma 2)." if ctx.proof else
+                             "; it adds nothing for small s when dominated (Lemma 2)."))
     return "clear", "No face sits at the critical degree q = 1."
 
 
 def _ties(ctx: Context):
-    winners = [f for f in ctx.faces() if f.get("winning")]
+    if ctx.proof and not ctx.proof.by_face:
+        return "clear", f"The answer comes from {ctx.proof.theorem}, not from terms that tie at q*."
+    winners = ctx.winners()
     minimal = [f for f in winners if not any(set(g["face"]) < set(f["face"]) for g in winners)]
     initial_terms = max((f.get("initial_form", "").count(" + ") + f.get("initial_form", "").count(" - ") + 1
                          for f in minimal), default=0)
@@ -266,12 +338,14 @@ def _ties(ctx: Context):
 
 
 def _finite(ctx: Context):
-    rows = [v for v in ctx.measurement.get("verdicts", []) if v.get("coefficient_ratio")]
+    proof = ctx.proof
+    rows = [v for v in ctx.measurement.get("verdicts", [])
+            if v.get("coefficient_ratio") and (proof is None or v.get("gamma") == proof.gamma)]
     if rows:
         best = rows[0]
-        return "caveat", (f"At the smallest certified scale the lower bound is {best['coefficient_ratio']}× the "
+        return "caveat", (f"At the smallest certified scale the lower bound is {number(best['coefficient_ratio'])}× the "
                           f"leading term of '{best['id']}'. Asymptotic validity is not an accuracy statement at fixed s.")
-    if _feasible_gamma(ctx):
+    if proof.gamma if proof else _feasible_gamma(ctx):
         return "caveat", "The law is a limit s → 0; accuracy at a given s needs its own bound."
     return "clear", "No exponent to scale."
 
@@ -280,8 +354,10 @@ def _inverse(ctx: Context):
     inverse = ctx.response.get("inverse") or {}
     if "observed_exponent" not in ctx.request:
         return "clear", "No observed exponent was supplied."
+    elsewhere = ctx.proof and not ctx.proof.by_face
     return "caveat", (f"Inverse status {inverse.get('status')}: matching uses the numerical predictor's face degrees "
-                      f"within tolerance {inverse.get('tolerance')}, not exact reconstruction.")
+                      f"within tolerance {inverse.get('tolerance')}, not exact reconstruction."
+                      + (f" The answer comes from {ctx.proof.theorem}, not from a face degree." if elsewhere else ""))
 
 
 def _simple(ctx: Context):
@@ -298,6 +374,9 @@ def _absorbed(ctx: Context):
                            " absorbs every positive term of the gain" + (f" ({'; '.join(pairs)})" if pairs else "") +
                            ", so Lemma A proves Δ(s) = 0 for small s.")
     if ctx.status("H2") == "failed" and candidate:
+        if ctx.proof:
+            return "averted", ("Hypothesis 2 fails: a mixed term of the loss sits at or below the diagonal weights and "
+                               f"could absorb a gain that it divides, {ctx.proof.beyond}")
         return "caveat", ("Hypothesis 2 fails, so the face data's exponent is only a candidate: a mixed term of the loss "
                           "below the diagonal weights can absorb the gain it divides.")
     return "clear", "The principal part is diagonal, or no face candidate rests on a non-diagonal one."

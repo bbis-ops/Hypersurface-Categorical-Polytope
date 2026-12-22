@@ -6,12 +6,13 @@
     "base": "-(x0**2+x1**4+x2**6)",
     "perturbation": "x0*x1 + x2 - x1**2"
   },
-  "receipt_id": "gc-4b5888fceea39f6d",
+  "receipt_id": "gc-7d7935b02fc87a8e",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^6/5)",
     "gamma": "6/5",
-    "q_star": "1/6"
+    "q_star": "1/6",
+    "coefficient": null
   },
   "signature": {
     "verdict": "proved",
@@ -62,9 +63,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "law",
+      "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      "q_all": "1/6",
+      "gamma": "6/5"
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "c2f1e7db9c833a08e2e615488743604567dfa17f",
-    "code_id": "code-23ad9e729a48",
-    "calculator_id": "calc-47973d185bc6"
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-3f7afa77338f",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

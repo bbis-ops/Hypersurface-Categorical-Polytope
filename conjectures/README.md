@@ -9,9 +9,9 @@ CI rechecks every verdict on each push.
 python -m gitcalculator conjecture verify
 ```
 
-A passing run ends with `7/7 recorded conjectures unchanged`.
+A passing run ends with `9/9 recorded conjectures unchanged`.
 
-## The seven conjectures
+## The nine conjectures
 
 | Conjecture | Verdict | What happened |
 | :--- | :--- | :--- |
@@ -22,6 +22,8 @@ A passing run ends with `7/7 recorded conjectures unchanged`.
 | [The fastest channel wins where the loss cannot absorb it](unabsorbed-fastest-channel.json) | Theorems only | Every claim on the presets falls on a decided input, but the curved sextic below shows it false ([sharpening](../docs/GITCALCULATOR.md#how-a-law-gets-sharpened)) |
 | [The same, on a curved sextic](unabsorbed-curved-sextic.json) | Refuted | [Criterion N](../docs/CRITERION_N.md) proves $\gamma=4$ where the rule claims 6 |
 | [Positivity on the orthant decides the quadratic form](quadratic-form-law.json) | Theorems only | The certificate decides every grid point, with the exact sign of the face form; the whole family is proved ([note](../docs/QUADRATIC_FORM_ELEMENTARY.md)) |
+| [The feasible-germ law (Theorem 3)](feasible-germ-law.json) | Theorems only | Agrees with a theorem at every preset where it makes a claim, `cross-term` included ([germ layer](../docs/GITCALCULATOR.md#the-germ-layer)) |
+| [The feasible-germ law on the quadratic-form family](feasible-germ-law-quadratic-form.json) | Theorems only | Agrees with the theorems at all 225 grid points |
 
 "Survives" means no theorem or certified bound the calculator knows
 contradicts the law on its recorded inputs. It is not a proof. "Theorems only"

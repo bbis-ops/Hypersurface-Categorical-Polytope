@@ -6,12 +6,13 @@
     "base": "-(x0**2 + x1**2)",
     "perturbation": "x0**2"
   },
-  "receipt_id": "gc-34b39d7b1e41cdc7",
+  "receipt_id": "gc-e59b577ed128380c",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = 0 for all sufficiently small s > 0",
     "gamma": null,
-    "q_star": null
+    "q_star": null,
+    "coefficient": null
   },
   "signature": {
     "verdict": "proved",
@@ -65,9 +66,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "zero",
+      "reason": "(N1) and (N2) hold and q_all ≥ 1 (or no weight qualifies): Δ(s) = 0 for all small s",
+      "q_all": "1",
+      "gamma": null
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "c2f1e7db9c833a08e2e615488743604567dfa17f",
-    "code_id": "code-23ad9e729a48",
-    "calculator_id": "calc-47973d185bc6"
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-3f7afa77338f",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

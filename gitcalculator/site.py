@@ -4,7 +4,8 @@ The site is three files. ``index.html`` is the calculator. ``ledger.json``
 holds recorded receipts and histories for the presets, so the page is complete
 before any Python starts. ``bundle.json`` is a deduplicated store of git blobs:
 every code state of ``categorical_polytope`` that had the backend, the
-gitcalculator itself, and the documents it cites. In a browser that allows
+gitcalculator itself, the documents it cites, and the feasible-germ note's
+exact script that the tape's germ layer runs. In a browser that allows
 WebAssembly, the page loads Pyodide, writes those blobs into its file system,
 checks each against its git id, and runs the same Python as the command line.
 """
@@ -21,6 +22,7 @@ from pathlib import Path
 
 from .certify import LINKS
 from .counter import REGISTRY, check_witnesses
+from .germ import SCRIPT as GERM_SCRIPT
 from .history import export_bundle, replay
 from .presets import PRESETS, preset_request
 from .provenance import ROOT, blob_id, code_id, python_files
@@ -116,7 +118,10 @@ def build(out: Path, *, pyodide: Path | None = None, fragment: bool = False, liv
     bundle = export_bundle()
     bundle["head_state"] = code_id(python_files("categorical_polytope"))
     bundle["documents"] = {}
-    for path in cited_documents():
+    # The germ layer runs the feasible-germ note's own exact script, so the page needs it to record a
+    # tape entry byte for byte as the command line does.
+    germ_script = GERM_SCRIPT.relative_to(ROOT).as_posix()
+    for path in cited_documents() + ([germ_script] if GERM_SCRIPT.is_file() else []):
         data = (ROOT / path).read_bytes()
         blob = blob_id(data)
         bundle["documents"][path] = blob

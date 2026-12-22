@@ -751,7 +751,7 @@ every push and pull request.
 
 | Job | What it checks |
 | :--- | :--- |
-| `verify` | Calculator regression tests, Python against the browser engine; `ghmath` and its tests; the feasible-germ sign checks; counter-argument witnesses; the [recorded calculations](calculations/) and [conjectures](conjectures/) |
+| `verify` | Calculator regression tests, Python against the browser engine; the [Criterion N](docs/CRITERION_N.md) tests; `ghmath` and its tests; the feasible-germ sign checks; counter-argument witnesses; the [recorded calculations](calculations/) and [conjectures](conjectures/) |
 | `verify-windows` | The regression tests again on Windows, and a UTF-8 receipt |
 | `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
 

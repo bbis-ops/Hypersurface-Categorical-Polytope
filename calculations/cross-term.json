@@ -6,12 +6,13 @@
     "base": "-(x0**2+x0*x1+x1**2)",
     "perturbation": "x0"
   },
-  "receipt_id": "gc-a4eb3860130ad934",
+  "receipt_id": "gc-60063d18acf8bb42",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^2)",
     "gamma": "2",
-    "q_star": null
+    "q_star": null,
+    "coefficient": null
   },
   "signature": {
     "verdict": "proved",
@@ -68,9 +69,19 @@
       "non-simple": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "law",
+      "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      "q_all": "1/2",
+      "gamma": "2"
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "6534213f30552923ff978926f74aea066c079076",
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-0b34266d8c5a"
+    "calculator_id": "calc-8fffd1ef8191",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

@@ -6,12 +6,13 @@
     "base": "-(x0**4+x1**4)",
     "perturbation": "-(x0-x1)**2+x0**3"
   },
-  "receipt_id": "gc-f9f37acfe7428d3d",
+  "receipt_id": "gc-5bfe4bec4335bca9",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^4)",
     "gamma": "4",
-    "q_star": null
+    "q_star": null,
+    "coefficient": null
   },
   "signature": {
     "verdict": "proved",
@@ -70,9 +71,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "unresolved",
+      "reason": "(N2) fails: a face part of R with a zero lies below the selected degree",
+      "q_all": null,
+      "gamma": null
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "6534213f30552923ff978926f74aea066c079076",
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-0b34266d8c5a"
+    "calculator_id": "calc-8fffd1ef8191",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

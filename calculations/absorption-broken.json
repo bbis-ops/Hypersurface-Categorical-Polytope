@@ -1,0 +1,91 @@
+{
+  "schema": "gitcalculator.tape.v1",
+  "name": "absorption-broken",
+  "input": {
+    "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
+    "base": "-(x0**4+x1**4+x0*x1)",
+    "perturbation": "x0*x1 + x1**3"
+  },
+  "receipt_id": "gc-b79be464bb373554",
+  "answer": {
+    "verdict": "proved",
+    "headline": "Δ(s) = Θ(s^4)",
+    "gamma": "4",
+    "q_star": null,
+    "coefficient": null
+  },
+  "signature": {
+    "verdict": "proved",
+    "gamma": "4",
+    "q_star": null,
+    "backend": {
+      "status": "unlicensed",
+      "licensed": false,
+      "gamma": "2",
+      "q_star": "1/2",
+      "blockers": [
+        "weighted principal part"
+      ],
+      "refusal": null
+    },
+    "certificate": {
+      "status": "theorem",
+      "links": {
+        "standing": "exact",
+        "vertex": "exact",
+        "transport": "exact",
+        "H2": "failed",
+        "H1": "unresolved",
+        "H0": "exact",
+        "H3": "exact",
+        "faces": "exact",
+        "H5": "exact",
+        "selection": "unresolved",
+        "newton": "exact"
+      }
+    },
+    "curved": {
+      "status": "outside_scope",
+      "blockers": [
+        "no exact feasible simple vertex satisfies the quadratic-reduction hypotheses"
+      ]
+    },
+    "ambient_gamma": "2",
+    "measurement": {
+      "backend": "inconclusive",
+      "exact-faces": "consistent",
+      "ambient-axes": "inconclusive"
+    },
+    "counter": {
+      "finite-scale": "caveat",
+      "loss-absorption": "caveat",
+      "ambient-axes": "averted",
+      "signed-sharp": "averted",
+      "homogeneity-probe": "averted",
+      "isolation-probe": "averted",
+      "signed-channel": "clear",
+      "interior-zero": "clear",
+      "empty-not-zero": "clear",
+      "active-set": "clear",
+      "critical-layer": "clear",
+      "tied-coefficient": "clear",
+      "inverse-tolerance": "clear",
+      "non-simple": "clear"
+    }
+  },
+  "germ": {
+    "theorem3": {
+      "status": "law",
+      "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
+      "q_all": "3/4",
+      "gamma": "4"
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
+  "recorded_with": {
+    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-8fffd1ef8191",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+  }
+}

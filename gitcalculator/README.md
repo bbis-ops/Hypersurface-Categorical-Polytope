@@ -24,6 +24,7 @@ the guide's [Quick start](../docs/GITCALCULATOR.md#quick-start).
 | Replay an input across every commit | `history` | [`history.py`](history.py) | [History](../docs/GITCALCULATOR.md#history-answers-have-commits) |
 | Test a candidate law | `conjecture` | [`conjecture.py`](conjecture.py) | [Conjectures](../docs/GITCALCULATOR.md#conjectures), [recorded verdicts](../conjectures/README.md) |
 | Record or recheck calculations | `tape` | [`tape.py`](tape.py) | [The tape](../docs/GITCALCULATOR.md#the-tape), [recorded calculations](../calculations/README.md) |
+| Answer with the feasible-germ law beside the face law | `tape`, `conjecture` | [`germ.py`](germ.py) | [The germ layer](../docs/GITCALCULATOR.md#the-germ-layer) |
 | Write a proof sheet in GitHub Markdown | `calc --markdown` | [`sheet.py`](sheet.py) | [Take it to GitHub](../docs/GITCALCULATOR.md#take-it-to-github) |
 | Build or check the web calculator | `site`, `visit`, `serve` | [`site.py`](site.py), [`visit.py`](visit.py), [`web/`](web/) | [The web calculator](../docs/GITCALCULATOR.md#the-web-calculator) |
 

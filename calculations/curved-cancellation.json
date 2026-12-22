@@ -6,12 +6,16 @@
     "base": "-(x0**6+x1**6)",
     "perturbation": "-x0**2+x0*x1**2-x1**4/4+x1**5"
   },
-  "receipt_id": "gc-94be908677fd6d96",
+  "receipt_id": "gc-4f25900dbc957259",
   "answer": {
     "verdict": "proved-v22",
     "headline": "Δ(s) ~ 3125/46656·s^6",
     "gamma": "6",
-    "q_star": null
+    "q_star": null,
+    "coefficient": {
+      "exact": "3125/46656",
+      "source": "V.22 exact"
+    }
   },
   "signature": {
     "verdict": "proved-v22",
@@ -72,9 +76,19 @@
       "loss-absorption": "clear"
     }
   },
+  "germ": {
+    "theorem3": {
+      "status": "unresolved",
+      "reason": "(N2) fails: a face part of R with a zero lies below the selected degree",
+      "q_all": null,
+      "gamma": null
+    },
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+  },
   "recorded_with": {
-    "commit": "c2f1e7db9c833a08e2e615488743604567dfa17f",
-    "code_id": "code-23ad9e729a48",
-    "calculator_id": "calc-47973d185bc6"
+    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "code_id": "code-51ea683f6e91",
+    "calculator_id": "calc-3f7afa77338f",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

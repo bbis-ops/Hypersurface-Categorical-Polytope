@@ -664,8 +664,8 @@ The repository at a glance.
 │   └── adjudication/      the public backend and its domain adjudicators
 ├── gitcalculator/         the calculator: certificate, counter-arguments, history replay
 │   └── web/               the browser calculator and its exact JavaScript engine
-├── calculations/          14 recorded calculations, rechecked by CI
-├── conjectures/           7 recorded conjectures, rechecked by CI
+├── calculations/          18 recorded calculations, rechecked by CI
+├── conjectures/           9 recorded conjectures, rechecked by CI
 ├── experiments/           saved requests, reproduction and research scripts, reports
 ├── tests/                 the regression suite
 ├── notebooks/             one historical notebook
@@ -682,8 +682,8 @@ the folder. It lists every file with what it is for and where it is explained.
 | [`categorical_polytope/`](categorical_polytope/README.md) | The face-selection law in code, plus the earlier categorical modules | [Package index](categorical_polytope/README.md): every module, what it does, and the note it implements |
 | [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/README.md) | The public backend and the domain adjudicators behind it | [Backend index](categorical_polytope/adjudication/README.md): the backend files and the campaign harness |
 | [`gitcalculator/`](gitcalculator/README.md) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator | [Calculator index](gitcalculator/README.md): each command, its code, and its guide section |
-| [`calculations/`](calculations/README.md) | The calculator's recorded tape | [Calculation index](calculations/README.md): all fourteen, with their answers and what each shows |
-| [`conjectures/`](conjectures/README.md) | Recorded conjectures and their verdicts | [Conjecture index](conjectures/README.md): all seven, with what refuted or supports each |
+| [`calculations/`](calculations/README.md) | The calculator's recorded tape, with the feasible-germ layer beside each answer | [Calculation index](calculations/README.md): all eighteen, with their answers and what each shows |
+| [`conjectures/`](conjectures/README.md) | Recorded conjectures and their verdicts | [Conjecture index](conjectures/README.md): all nine, with what refuted or supports each |
 | [`experiments/`](experiments/README.md) | Saved requests, reproduction scripts, research checks, campaign runners, reports and data | [Experiment index](experiments/README.md): what to run, and which script wrote each data file |
 | [`tests/`](tests/README.md) | Regression tests and executable examples | [Test index](tests/README.md): every test file grouped by what it protects |
 | [`.github/workflows/`](.github/workflows/) | The CI workflow | [Continuous checks](#continuous-checks) |

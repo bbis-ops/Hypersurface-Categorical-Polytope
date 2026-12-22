@@ -10,12 +10,14 @@ import shutil
 import socket
 import subprocess
 import threading
+import time
 from contextlib import redirect_stdout
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
+from categorical_polytope.atomic_write import RETRY_WAITS
 from gitcalculator import exact as X
 from gitcalculator.__main__ import main
 from gitcalculator.certify import LINKS
@@ -198,6 +200,17 @@ def _site(root, head, blobs, page=None):
     (runtime / "pyodide-lock.json").write_text(json.dumps({"info": {"version": PYODIDE_VERSION}}))
 
 
+def _delete(path):
+    """Delete ``path``. Windows refuses while any other program has the file open, which happens for a
+    moment after a write, so wait that out on the schedule ``write_text_atomic`` uses."""
+    for wait in RETRY_WAITS:
+        try:
+            return path.unlink()
+        except PermissionError:
+            time.sleep(wait)
+    path.unlink()
+
+
 @pytest.fixture
 def published(tmp_path):
     """Serve ``tmp_path`` the way GitHub Pages serves the calculator, and yield its address."""
@@ -234,7 +247,7 @@ def test_visit_checks_every_file_a_browser_loads(tmp_path, published):
     ledger = json.loads((tmp_path / "ledger.json").read_text())
     ledger["head"] = {"commit": "e" * 40}
     (tmp_path / "ledger.json").write_text(json.dumps(ledger))
-    (tmp_path / "pyodide" / "python_stdlib.zip").unlink()
+    _delete(tmp_path / "pyodide" / "python_stdlib.zip")
     problems = visit(published)["problems"]
     assert "ledger.json: from build eeeeeee, but the page is build fffffff" in problems
     assert "pyodide/python_stdlib.zip: HTTP 404" in problems

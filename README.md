@@ -518,8 +518,8 @@ python -m pytest -q -p no:cacheprovider
 ```
 
 The [runbook's test section](docs/RUNBOOK.md#regression-tests) lists focused
-groups for the mathematical core, and [Continuous checks](#continuous-checks)
-lists what CI runs on every push.
+groups for the mathematical core. CI runs the whole suite on every push
+([Continuous checks](#continuous-checks)).
 
 ### Requirements and optional tools
 
@@ -752,7 +752,8 @@ every push and pull request.
 | Job | What it checks |
 | :--- | :--- |
 | `verify` | Calculator regression tests, Python against the browser engine; the [Criterion N](docs/CRITERION_N.md) tests; the tests of the theorem code under the calculator (orthant law, polyhedral theorem, [V.20 transport](docs/FORMAL_AMBIENT_FACE_TRANSPORT.md), V.22 curved reduction); `ghmath` and its tests; the feasible-germ sign checks; counter-argument witnesses; the [recorded calculations](calculations/) and [conjectures](conjectures/) |
-| `verify-windows` | The regression tests again on Windows, and a UTF-8 receipt |
+| `suite` | The rest of the regression suite: every file in [`tests/`](tests/README.md) except the calculator's own |
+| `verify-windows` | The calculator regression tests again on Windows, and a UTF-8 receipt |
 | `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
 
 The full regression suite is `python -m pytest -q` ([Run the tests](#run-the-tests)).

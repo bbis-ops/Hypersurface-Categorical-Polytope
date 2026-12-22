@@ -295,7 +295,8 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
         "curved_gamma": fraction(curved.get("gamma")) if curved.get("status") == "licensed" else None,
         "ambient_gamma": fraction(ambient.get("gamma")),
         "isolated": links.get("H0") == "exact", "principal": links.get("H2") == "exact",
-        "licensed": status in {"theorem", "zero_response"},
+        # The face-selection theorem's license, as the guide defines it; Criterion N is not that license.
+        "licensed": status in {"theorem", "zero_response"} and certificate.get("basis") != "Criterion N",
         "t": fraction(params.get("t")), "u": fraction(params.get("u")),
     }
     if model is not None:
@@ -309,10 +310,12 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
             found["loss_mixed_q"] = min(mixed) if mixed else NONE  # no mixed term: infinitely far above any degree
     established = None
     if status == "theorem" and certificate.get("gamma"):
-        established = {"gamma": X.to_fraction(certificate["gamma"]), "by": "the face-selection theorem"}
+        established = {"gamma": X.to_fraction(certificate["gamma"]),
+                       "by": certificate.get("basis") or "the face-selection theorem"}
     elif status == "zero_response":
         lemma = any(l["id"] == "absorption" and l["status"] == "exact" for l in certificate.get("links", []))
-        established = {"gamma": NONE, "by": "Lemma A (absorption by the loss)" if lemma else "Lemma 2"}
+        established = {"gamma": NONE, "by": certificate.get("basis") or
+                       ("Lemma A (absorption by the loss)" if lemma else "Lemma 2")}
     elif curved.get("status") == "licensed":
         established = {"gamma": X.to_fraction(curved["gamma"]), "by": "V.22"}
     found["theorem_gamma"] = established["gamma"] if established else None

@@ -1121,4 +1121,5 @@
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
     localize, analyze, faceTable, envelope, absorption, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial,
   });
+  global.GitCalc.poly = { uval, uquo, uder, ugcd, usturm, uchanges }; // dense polynomials, for the phase fan
 })(typeof globalThis !== "undefined" ? globalThis : this);

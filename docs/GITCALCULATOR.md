@@ -309,14 +309,28 @@ python -m gitcalculator design --preset tilted-simplex --target 3/2
 ### Sweep: the phase fan, compiled
 
 For a family $G_t$ the transported coefficients are polynomials in $t$. The
-sweep interpolates them exactly, takes their real roots as coefficient walls
-(exact when rational), and certifies sample points in every chamber. When two
-samples in one chamber disagree, it bisects on the certified outcome and
-reports a bracket whose two ends are both certified. That finds walls no
-coefficient predicts. For $D_0=x^4+y^4$ and
+sweep interpolates them exactly and takes their real roots as **coefficient
+walls** (exact when rational).
+
+The outcome can also change where no coefficient vanishes. For $D_0=x^4+y^4$ and
 $`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
 outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
-the cone. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
+the cone. The certificate decides the sign of such a two-edge form exactly, and
+that sign can change only where the form, as a polynomial in $z=x/y$, has a
+double root. So the sweep also takes the real roots of each form's discriminant
+in $z$, here $t^2-4$, and lists those where the sign changes as **face form
+walls**. At a vertex with two edges it does this for every line of terms with
+positive weights, not only the base's own weights, because
+[Criterion N](CRITERION_N.md) uses them all. With $D_0=x^4+y^6$ or $x^4+y^4$ alike,
+$`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$.
+
+The sweep then certifies sample points in every chamber. With one or two edges the
+two kinds of wall are all there are, so a chamber's outcome holds throughout it.
+With three or more edges a form on three edges can change sign where the sweep
+has no exact wall. There it also samples close to both ends of each chamber. When
+two samples disagree, it bisects on the certified outcome and reports a bracket
+whose two ends are both certified. A change between the samples could still be
+missed, so read such a chamber as certified at its samples. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
 ```bash

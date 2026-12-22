@@ -35,6 +35,7 @@ STEP_CHALLENGES = {
     "H5": ("signed-channel", "signed-sharp"),
     "selection": ("empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"),
     "absorption": ("loss-absorption",),
+    "newton": (),
 }
 VERDICTS = {
     "proved": "Every hypothesis of the theorem is discharged in exact arithmetic.",
@@ -45,6 +46,8 @@ VERDICTS = {
     "contradicted": "Certified lower bounds contradict a licensed exponent: a candidate counterexample.",
 }
 ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A)."
+NEWTON = ("Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve "
+          "reaches the same exponent, all checked exactly.")
 
 
 def absorbed(certificate: Mapping[str, Any]) -> bool:
@@ -99,7 +102,9 @@ def _predictions(response, certificate, alternatives) -> list[dict[str, Any]]:
                             "gamma": Fraction(backend_gamma),
                             "coefficient": coefficient.get("value") if coefficient.get("settled") else None})
     if certificate.get("gamma") and certificate["gamma"] != backend_gamma:
-        predictions.append({"id": "exact-faces", "label": f"exact face data ({certificate['status']})",
+        label = ("Newton polygon, Criterion N" if certificate.get("basis") == "Criterion N"
+                 else f"exact face data ({certificate['status']})")
+        predictions.append({"id": "exact-faces", "label": label,
                             "gamma": Fraction(certificate["gamma"])})
     curved = alternatives.get("curved_reduction") or {}
     if curved.get("status") == "licensed":
@@ -230,6 +235,8 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
     curved_ok = (alternatives.get("curved_reduction") or {}).get("status") == "licensed"
     if certificate.get("status") == "theorem":
         gamma, q_star = certificate["gamma"], certificate["q_star"]
+    elif certificate.get("status") == "zero_response":
+        gamma, q_star = None, None  # Δ(s) = 0: no exponent, whatever the face data would have licensed
     elif verdict == "proved-v22" and curved_ok:
         gamma, q_star = alternatives["curved_reduction"]["gamma"], None
     else:
@@ -255,7 +262,8 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         "schema": SCHEMA,
         "input": inputs,
         "answer": {
-            "verdict": verdict, "meaning": ABSORBED if verdict == "proved" and absorbed(certificate) else VERDICTS[verdict],
+            "verdict": verdict, "meaning": ABSORBED if verdict == "proved" and absorbed(certificate) else
+                       NEWTON if verdict == "proved" and certificate.get("basis") == "Criterion N" else VERDICTS[verdict],
             "headline": headline,
             "gamma": gamma, "q_star": q_star, "coefficient": coefficient,
             "backend_status": response.get("status"), "certificate_status": certificate.get("status"),

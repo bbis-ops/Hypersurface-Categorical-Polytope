@@ -67,8 +67,9 @@ def test_theorem_3_proves_every_recorded_verdict_of_the_quadratic_form_law():
         status, q = check.decide(base, gain)
         assert status in ("law", "zero"), item["label"]
         assert ("none" if status == "zero" else str(1 / (1 - q))) == item["prediction"], item["label"]
-    # Theorem 3 also decides the inputs that no theorem of the calculator decides.
-    assert sum(1 for item in record["instances"] if not item["established"]) == 9
+    # The calculator now decides every recorded input itself (the exact face sign
+    # and Criterion N), and Theorem 3 agrees with each of them.
+    assert all(item["established"] for item in record["instances"])
     # It abstains on the curve u^2 = -4t, u > 0, where G = -(x1 - u x0/2)^2 <= 0
     # and the response is zero without it.
     for u in (Q(1, 6), Q(1, 2), Q(1)):

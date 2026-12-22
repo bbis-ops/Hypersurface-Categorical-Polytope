@@ -162,7 +162,7 @@ It shares no numerics with the backend's predictor.
 | [Faces](FORMAL_FACE_SELECTION.md#5-faces-and-admissibility-defined-from-the-data-alone) | Exact restriction, first nonzero layer, and a rational relative-interior witness |
 | [Hypothesis 5](FORMAL_FACE_SELECTION.md#6-upper-control-on-unqualified-faces) | Monomial domination and absorption, a sufficient test |
 | [Lemma A](FORMAL_LOSS_ABSORPTION.md#statement) | Zero response where the face law cannot decide: a nonnegative loss, and every positive monomial of $R$ divisible by a positive monomial of $D$ |
-| [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, not independently reviewed; every instance prints its own checkable certificate |
+| [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, reviewed within the project and not refereed outside it; every instance prints its own checkable certificate |
 
 The envelope test needs one line of algebra. A positive monomial whose weighted
 degree is at least the cutoff is bounded by the base on the compact normalized

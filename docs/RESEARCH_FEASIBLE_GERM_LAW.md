@@ -819,6 +819,12 @@ for an exponent.
   cornered polar set, but its proof is only a sketch. Its procedure is claimed
   for exact polynomial input. Analytic data go through the remark after it,
   which needs a known $N$ and a truncated $J\not\equiv0$.
+  At a vertex with two edges and exact polynomial data,
+  [Criterion N](CRITERION_N.md) can also decide the exponent, with a
+  certificate checked by hand (weighted AM-GM and one monomial curve), and it
+  proves $\gamma$ in all six examples under Proposition A, including the two
+  where Theorem 3 abstains. It gives no constant, so $B$ still needs
+  Proposition A.
 - **It gives the exponent, not the constant.** The constant requires $B$, which
   V.16 and V.22 supply in their settings. Proposition A also gives $B$ for
   $n=2$ when $J\not\equiv0$.

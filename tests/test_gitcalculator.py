@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import random
 import re
 import shutil
 import socket
@@ -68,11 +69,13 @@ def test_signed_sharp_contradicts_the_face_minimum_and_proves_v22(receipts):
     assert effects(receipt)["signed-sharp"] == "blocks"
 
 
-def test_cross_term_is_licensed_by_the_backend_but_fails_h2_exactly(receipts):
+def test_cross_term_fails_h2_exactly_and_criterion_n_proves_its_exponent(receipts):
     receipt = receipts["cross-term"]
-    assert receipt["answer"]["verdict"] == "licensed"
+    assert receipt["backend"]["signature"]["status"] == "licensed"  # from a homogeneity probe
     assert links(receipt)["H2"] == "failed"
     assert effects(receipt)["homogeneity-probe"] == "blocks"
+    assert receipt["answer"]["verdict"] == "proved" and receipt["answer"]["gamma"] == "2"
+    assert links(receipt)["newton"] == "exact" and receipt["certificate"]["basis"] == "Criterion N"
 
 
 def test_critical_layer_proves_zero_response(receipts):
@@ -437,7 +440,41 @@ def test_sweep_finds_exact_and_positivity_walls():
     positivity = sweep(SQUARE, "-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", "0", "4")
     wall = next(w for w in positivity["walls"] if w["kind"] == "outcome")
     assert Fraction(wall["lo"]) <= 2 <= Fraction(wall["hi"]) and Fraction(wall["hi"]) - Fraction(wall["lo"]) < Fraction(1, 10**12)
-    assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["refused", "proved"]
+    # Below t = 2 the form is negative definite; the exact sign test proves zero response there.
+    assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["proved", "proved"]
+    assert [c["outcome"]["gamma"] for c in positivity["chambers"]] == [None, "2"]
+
+
+def test_positive_point_decides_the_sign_on_the_half_line_exactly():
+    F = Fraction
+    assert X.positive_point({0: F(-1), 1: F(1, 2), 2: F(-1, 2)}) == (None, 0)          # negative definite
+    assert X.positive_point({0: F(-1), 1: F(1), 2: F(-1, 4)}) == (None, 1)             # -(z/2 - 1)^2, the curve
+    z, roots = X.positive_point({0: F(-1), 1: F(5, 6), 2: F(-1, 6)})                    # positive on (2, 3)
+    assert roots == 2 and 2 < z < 3
+    z, _ = X.positive_point({2: F(1), 3: F(-1)})                                       # z^2 (1 - z)
+    assert 0 < z < 1
+    assert X.positive_point({4: F(-1)}) == (None, 0)
+    rng = random.Random(5)
+    for _ in range(300):
+        g = {k: F(rng.randint(-4, 4), rng.randint(1, 3)) for k in range(rng.randint(1, 6))}
+        z, _ = X.positive_point(g)
+        grid = [F(k, 64) for k in range(1, 64 * 8)]
+        value = lambda x: sum(c * x ** k for k, c in g.items())
+        if z is None:
+            assert all(value(x) <= 0 for x in grid)
+        else:
+            assert z > 0 and value(z) > 0
+
+
+def test_exact_sign_test_decides_the_quadratic_form_cells_the_monomial_test_refused():
+    from gitcalculator.receipt import calculate
+    cells = {("-1/2", "1/2"): ("proved", None), ("-1/4", "1"): ("proved", None),  # inside, and on the curve
+             ("-1/6", "5/6"): ("proved", "2"), ("1/2", "1/2"): ("proved", "2")}
+    for (t, u), (verdict, gamma) in cells.items():
+        r = calculate({"system": SQUARE, "base": "-(x0**4+x1**4)",
+                       "perturbation": f"({t})*x0**2 + ({u})*x0*x1 - x1**2"}, budget="quick")
+        assert r["certificate"]["status"] in {"theorem", "zero_response"}, (t, u)
+        assert r["answer"]["gamma"] == gamma, (t, u)
 
 
 def test_attack_generates_counterexamples_and_keeps_the_control():
@@ -651,7 +688,8 @@ def test_command_line_tests_a_conjecture():
     with redirect_stdout(out):
         assert main(["conjecture", "test", "--rule", "if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)",
                      "--budget", "quick"]) == 0
-    assert "SURVIVES EVERY TEST" in out.getvalue() and "1 of 9 claims goes beyond" in out.getvalue()
+    # Criterion N now decides cross-term, so every claim of the rule falls on a decided input.
+    assert "All 9 claims fall on inputs that an established theorem decides" in out.getvalue()
     with pytest.raises(SystemExit):
         main(["conjecture", "test", "--rule", "__import__('os')"])
 
@@ -706,6 +744,23 @@ def test_browser_engine_applies_lemma_a_identically():
         assert dict(js["counters"])["loss-absorption"] in {"averted", "caveat", "clear"}
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_decides_two_variable_face_signs_identically():
+    from gitcalculator.certify import certify
+    perturbations = ["(-1/2)*x0**2 + (1/2)*x0*x1 - x1**2", "(-1/4)*x0**2 + x0*x1 - x1**2",
+                     "(-1/6)*x0**2 + (5/6)*x0*x1 - x1**2", "-(x0-x1)**2+x0**3", "-x0**2 + 2*x0*x1 - x1**2",
+                     "(1/10)*x0*x1 - 2*x1**2", "x0**2*x1 - 3*x0*x1**2 + x1**3"]
+    requests = [{"system": SQUARE, "base": "-(x0**4+x1**4)", "perturbation": g} for g in perturbations]
+    for request, js in zip(requests, _browser([{"mode": "certificate", "request": r} for r in requests])):
+        python, _ = certify(request, {})
+        assert js["status"] == python["status"], request
+        assert js["links"] == {l["id"]: l["status"] for l in python["links"]}, request
+    effects = {r["perturbation"]: dict(js["counters"])["interior-zero"]
+               for r, js in zip(requests, _browser([{"mode": "certificate", "request": r} for r in requests]))}
+    assert effects["-(x0-x1)**2+x0**3"] == "blocks"          # a zero inside the face, and the envelope open
+    assert effects["(-1/4)*x0**2 + x0*x1 - x1**2"] == "averted"  # the curve: a zero, but R <= 0 everywhere
+
+
 def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_33():
     from gitcalculator import conjecture as C
     restated = C.run({"rule": "if(isolated and principal, min(face_gamma, curved_gamma), unknown)"},
@@ -721,8 +776,9 @@ def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_
     assert "Lemma A (absorption by the loss) proves zero response" in issue["instances"][0]["detail"]
     refined = C.run({"rule": "if(isolated and not principal and loss_mixed_q >= 1, face_gamma, unknown)"}, corpus, "quick")
     assert [i["features"].get("loss_mixed_q") for i in refined["instances"]] == ["1/2", "1"]
-    assert {i["label"]: i["verdict"] for i in refined["instances"]} == {"absorbed": "no claim", "cross-term": "consistent"}
-    assert refined["status"] == "survives" and refined["claims"]["beyond"] == 1
+    assert {i["label"]: i["verdict"] for i in refined["instances"]} == {"absorbed": "no claim", "cross-term": "agrees"}
+    # Criterion N decides cross-term, so the refinement now only restates theorems.
+    assert refined["status"] == "theorems-only" and refined["claims"]["beyond"] == 0
     no_mixed, _, _ = C.features({"system": SQUARE, "base": "-(x0**4+x1**2)", "perturbation": "x0"}, {})
     assert no_mixed["loss_mixed_q"] is C.NONE  # no mixed term: infinitely far above any degree
 
@@ -732,7 +788,8 @@ def test_a_curved_channel_refutes_the_unabsorbed_rule_on_the_sextic():
     stored = json.loads((C.FOLDER / "unabsorbed-fastest-channel.json").read_text(encoding="utf-8"))
     sextic = {"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3 + x0*x1**3 + x1**5"}
     found, established, _ = C.features(sextic, {})
-    assert established is None and C.evaluate(C.parse_rule(stored["rule"]), found) == 6
+    assert C.evaluate(C.parse_rule(stored["rule"]), found) == 6
+    assert established == {"gamma": 4, "by": "Criterion N"}  # the rule's 6 is refuted
     # The point x = (s/16, s^(2/3)/4) of the square, with s = sigma^3 so that it is
     # rational, gives Delta(s) >= s^4/4096: the response is not O(s^6).
     for t in (Fraction(1, 8), Fraction(1, 2), Fraction(1)):  # the family has t > 0

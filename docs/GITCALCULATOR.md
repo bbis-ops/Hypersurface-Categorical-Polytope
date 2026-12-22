@@ -221,6 +221,15 @@ A finite sequence of scales cannot disprove an asymptotic statement. A
 contradiction is certified evidence at the tested scales, and it is reported as
 exactly that.
 
+Before it reports one, the search goes ten half-decades further, down to
+$s=10^{-13}$ on the standard budget, and judges again on the deepest scales. A
+higher-order term can hold the maximizer on a plateau until $s$ is small: for
+$F=-(x_0^4+x_1^3)$ and $G=x_0^2/100-x_0^3$ on the square, the bounds grow like
+$s^{1.56}$ for $s\ge10^{-3}$, and the proved $\gamma=2$ shows only below that.
+The receipt's `deepened` field records the extra range and which contradictions
+faded there, and the verdict's detail says so. A contradiction that persists,
+such as the rival maximizer at `tied-maximizers`, is reported as before.
+
 ## Counter-arguments
 
 [`counter.py`](../gitcalculator/counter.py) turns the repository's refuted claims
@@ -516,7 +525,8 @@ only on the signs of $t$, $u$ and $u^2 + 4t$. So one exact check in each of the
 $G = -(x_1 - u x_0/2)^2 \le 0$, so the response is zero, as the law says. Given
 Theorem 3, the law holds on the whole family. The note has not been
 independently reviewed, so the calculator does not use the theorem and the
-record keeps those cells consistent;
+record keeps those cells consistent. A receipt prints Theorem 3's answer beside
+its own, labelled, and no verdict rests on it;
 [the tests](../tests/test_feasible_germ_check.py) check every sign cell and
 every recorded verdict exactly.
 
@@ -626,13 +636,35 @@ rest of the entry.
 
 On the presets it agrees with the face theorem and V.22 wherever both decide,
 and it decides `cross-term`, whose face answer is only licensed. It does not
-decide `interior-zero` or `curved-cancellation`, where (N2) fails. The hand-added
-entry `absorption-broken` shows the layer correcting the face candidate: it is
-`loss-absorption` with $x_1^3$ added to $G$. The loss still absorbs $x_0x_1$,
-so the unlicensed face candidate stays at $\gamma=2$, while Theorem 3 selects the
-$x_1^3$ term on the $x_1$ edge, $q=3/4$ and $\gamma=4$. Direct maximization
-measures slope $4$, and the certified measurement marks the candidate
-inconclusive. Theorem 3 is
+decide `interior-zero` or `curved-cancellation`, where (N2) fails.
+
+Where the verdict is `unlicensed` or `refused` and Theorem 3 decides the input,
+the receipt also prints Theorem 3's answer, beside its own and labelled as
+coming from an unreviewed note. The verdict, $\gamma$, $q^\ast$ and the
+headline stay the calculator's own, and Design, Sweep, Attack, Map and the
+conjecture verdicts do not use Theorem 3, as
+[the quadratic-form law](#how-a-law-gets-sharpened) explains. The line is there
+because the face candidate is often wrong where Hypothesis 2 fails: a mixed
+term of the loss can outrank the pure powers whose weights the face law reads. In a search of 5000 random inputs on the unit
+square, 190 had a face candidate that differed from Theorem 3. Every one was
+unlicensed or refused, and 185 failed Hypothesis 2. Direct maximization agreed
+with Theorem 3 on all 190, and with Theorem 3, the calculator and the face law
+on 300 inputs where they agree. Four hand-added entries on the tape come from
+that search, and record the face candidate with Theorem 3's answer beside it.
+
+| Entry | Face candidate | Theorem 3 | What happens |
+| :--- | :--- | :--- | :--- |
+| `absorption-broken` | $2$ | $4$ | `loss-absorption` with $x_1^3$ added to $G$: the loss still absorbs $x_0x_1$, and the $x_1^3$ term on the $x_1$ edge gives $q=3/4$ |
+| `absorption-shared` | $12$ | zero | No single loss term divides $x_0^3x_1$, so Lemma A does not apply, but $x_0^3x_1\le\tfrac23x_0^4+\tfrac13x_0x_1^3$ absorbs it |
+| `absorption-far` | $3$ | $8$ | The mixed loss term $x_0x_1^2/2$ outranks $x_1^6$ |
+| `absorption-slow` | $2$ | $12/5$ | Direct maximization approaches $12/5$ slowly: slopes $2.93$, $2.70$, $2.49$, $2.43$, $2.41$, $2.40$ from $s=10^{-8}$ to $10^{-20}$ |
+
+The certified measurement compares only the calculator's own predictions, so
+it tests the face candidate and not Theorem 3's answer. The browser engine has
+its own exact copy of Theorem 3, which agrees with the note's script on 1900
+random two- and three-variable pairs, and prints the same line from the same
+rule.
+Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.

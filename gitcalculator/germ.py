@@ -10,8 +10,10 @@ zero response when the selected degree is at least 1.
 This module runs Theorem 3 on the exact edge-chart polynomials D and R that
 the certificate already computes, with the note's own exact implementation,
 ``experiments/feasible_germ_check.decide`` (standard library, rational
-arithmetic). It adds nothing to the receipt; the tape records it beside each
-calculation, and the conjecture engine can use it as a feature.
+arithmetic). The receipt prints its answer beside the calculator's own where
+the verdict is unlicensed or refused, and no verdict uses it; the tape records
+the layer beside each calculation, and the conjecture engine can use it as a
+feature.
 
 Status of the result, stated with every answer: Theorem 3 is proved in the
 note, which has not been independently reviewed. Theorem 3 gives the exponent

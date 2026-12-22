@@ -6,7 +6,7 @@
     "base": "-(x0**4+x1**4+x0*x1)",
     "perturbation": "x0*x1 + x1**3"
   },
-  "receipt_id": "gc-25378cca5c0ad7c6",
+  "receipt_id": "gc-bcb460f9c0ad1b18",
   "answer": {
     "verdict": "unlicensed",
     "headline": "candidate Δ(s) = Θ(s^2), not licensed",
@@ -98,9 +98,9 @@
     }
   },
   "recorded_with": {
-    "commit": "2632a7c10af1d4fb0fc86524e3274a098359d36a",
+    "commit": "61a61fb529fdcdd0adf290e839d4bc21595d2811",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-7f0520d2a1bf",
+    "calculator_id": "calc-84d7a159ecbb",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
     "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }

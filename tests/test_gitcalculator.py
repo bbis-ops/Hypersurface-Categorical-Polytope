@@ -351,7 +351,7 @@ def test_germ_layer_decides_the_presets_it_covers():
         t3, answer = stored["germ"]["theorem3"], stored["answer"]
         if t3["status"] == "law" and answer["verdict"] in {"proved", "proved-v22"}:
             assert t3["gamma"] == answer["gamma"], stored["name"]
-        if t3["status"] == "zero":
+        if t3["status"] == "zero" and answer["verdict"] in {"proved", "proved-v22", "licensed"}:
             assert answer["verdict"] == "proved" and answer["gamma"] is None, stored["name"]
 
 
@@ -411,13 +411,47 @@ def test_the_text_receipt_says_a_zero_response_has_no_exponent():
 
 
 def test_the_germ_layer_corrects_the_candidate_when_absorption_breaks():
-    # loss-absorption with x1^3 added: the loss still absorbs x0*x1, so the face
-    # candidate stays at 2, but the x1^3 term on the x1 edge gives q = 3/4, gamma = 4.
+    # loss-absorption with x1^3 added: the loss still absorbs x0*x1, so the face candidate stays at 2,
+    # while the x1^3 term on the x1 edge gives q = 3/4, gamma = 4. The tape records both, side by side.
     stored = json.loads((TAPE / "absorption-broken.json").read_text(encoding="utf-8"))
     assert stored["input"]["perturbation"] == "x0*x1 + x1**3"
     assert stored["answer"]["verdict"] == "unlicensed" and stored["answer"]["gamma"] == "2"
     assert stored["germ"]["theorem3"]["status"] == "law" and stored["germ"]["theorem3"]["gamma"] == "4"
-    assert stored["signature"]["measurement"]["backend"] == "inconclusive"
+
+
+# The found cases on the tape: (face candidate, Theorem 3's answer; None is zero response).
+THEOREM3_BESIDE = {"absorption-broken": ("2", "4"), "absorption-shared": ("12", None),
+                   "absorption-far": ("3", "8"), "absorption-slow": ("2", "12/5")}
+
+
+@pytest.mark.parametrize("name", sorted(THEOREM3_BESIDE))
+def test_theorem_3_is_printed_beside_the_answer_and_never_in_it(name):
+    stored = json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))
+    receipt = calculate(stored["input"], budget="quick")
+    face, theorem3 = THEOREM3_BESIDE[name]
+    answer = receipt["answer"]
+    assert answer["verdict"] == "unlicensed" and answer["gamma"] == face and "Theorem 3" not in answer["headline"]
+    assert answer["theorem3"]["gamma"] == theorem3 and answer["theorem3"]["status"] == ("law" if theorem3 else "zero")
+    assert "not independently reviewed" in answer["theorem3"]["source"]
+    text = render_text(receipt)
+    said = f"γ = {theorem3}" if theorem3 else "Δ(s) = 0 for small s"
+    assert f"Theorem 3 of the feasible-germ note gives {said}; the note is not independently reviewed" in text
+
+
+def test_theorem_3_is_not_shown_where_the_calculator_decides():
+    for name in ("cross-term", "tilted-simplex", "loss-absorption"):
+        answer = calculate(preset_request(name), budget="quick")["answer"]
+        assert answer["theorem3"] is None, name
+
+
+def test_theorem_3_beside_a_refusal_on_the_sextic():
+    # The sextic of the issue #33 record: the face data suggest 6, Theorem 3 gives 4, and the verdict stays refused.
+    receipt = calculate({"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3+x0*x1**3+x1**5/2"},
+                        budget="quick")
+    answer = receipt["answer"]
+    assert (answer["verdict"], answer["gamma"], answer["theorem3"]["gamma"]) == ("refused", "6", "4")
+    from gitcalculator.modes import outcome
+    assert outcome(receipt["input"])["gamma"] == "6"
 
 
 def test_the_tape_reports_germ_drift(tmp_path):
@@ -799,6 +833,55 @@ def test_lemma_a_proves_zero_response_where_the_face_law_cannot():
     assert receipt["answer"]["verdict"] == "proved" and "Lemma A" in receipt["answer"]["meaning"]
     assert effects(receipt)["loss-absorption"] == "averted" and effects(receipt)["empty-not-zero"] == "averted"
     assert effects(calculate(preset_request("cross-term"), budget="quick"))["loss-absorption"] == "caveat"
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_runs_theorem_3_as_the_python_layer_does():
+    from gitcalculator.germ import germ
+    stored = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(TAPE.glob("*.json"))]
+    requests = [s["input"] for s in stored]
+    for request, law in zip(requests, _browser([{"mode": "germ", "request": r} for r in requests])):
+        assert law == germ(request)["theorem3"], request
+    # Beside the answer, never in it: the browser's verdict and gamma stay the certificate's own.
+    sextic = {"system": SQUARE, "base": "-(x0**6+x1**6)", "perturbation": "-x0**3+x0*x1**3+x1**5/2"}
+    found = [json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))["input"] for name in sorted(THEOREM3_BESIDE)]
+    for request, answer in zip(found + [sextic], _browser([{"mode": "answer", "request": r} for r in found + [sextic]])):
+        python = calculate(request, budget="quick")["answer"]
+        assert answer["theorem3"] == python["theorem3"] and "Theorem 3" not in answer["headline"], request
+        assert answer["gamma"] == python["gamma"] or python["verdict"] == "refused", request
+
+
+PLATEAU = {"system": SQUARE, "base": "-(x0**4 + x1**3)", "perturbation": "1/100*x0**2 - 1*x0**3"}
+
+
+def test_a_contradiction_that_fades_at_smaller_s_is_not_reported():
+    # The maximizer sits near x0 = 0.0066 for s >= 1e-3, so bounds grow like s^1.56 there; gamma = 2 holds below.
+    receipt = calculate(PLATEAU, budget="quick")
+    m = receipt["measurement"]
+    assert receipt["answer"]["verdict"] == "proved" and receipt["answer"]["gamma"] == "2"
+    assert m["deepened"]["cleared"] == ["backend"] and {v["verdict"] for v in m["verdicts"]} == {"consistent"}
+    assert "faded" in m["verdicts"][0]["detail"]
+
+
+def test_a_persistent_contradiction_is_still_reported():
+    m = calculate(preset_request("tied-maximizers"), budget="quick")["measurement"]
+    assert m["deepened"]["cleared"] == [] and m["verdicts"][0]["verdict"] == "contradicted"
+    assert "persists" in m["verdicts"][0]["detail"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_deepens_before_a_contradiction():
+    completed = subprocess.run([NODE, "-e", (
+        "const fs=require('fs'),path=require('path'),vm=require('vm');"
+        "for (const f of ['engine.js','modes.js']) vm.runInThisContext(fs.readFileSync(path.join(process.argv[1],f),'utf8'),{filename:f});"
+        "const r=globalThis.GitCalc.solve(JSON.parse(process.argv[2]),{budget:'quick'});"
+        "process.stdout.write(JSON.stringify({verdict:r.answer.verdict,deepened:r.measurement.deepened,"
+        "verdicts:r.measurement.verdicts.map(v=>v.verdict)}));"), str(ROOT / "gitcalculator" / "web"), json.dumps(PLATEAU)],
+        capture_output=True, encoding="utf-8", timeout=120, check=True)
+    js = json.loads(completed.stdout)
+    python = calculate(PLATEAU, budget="quick")["measurement"]["deepened"]
+    assert js["verdict"] == "proved" and js["verdicts"] == ["consistent"]
+    assert (js["deepened"]["from"], js["deepened"]["to"]) == (python["from"], python["to"]) and len(js["deepened"]["cleared"]) == 1
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

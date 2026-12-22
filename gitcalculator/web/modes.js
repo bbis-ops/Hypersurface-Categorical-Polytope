@@ -363,6 +363,76 @@
     }
     return out;
   }
+  // Walls where a two-edge face form changes its zeros, as modes._face_form_walls: zeros in t of the
+  // discriminant of the form in z = c_i/c_j, found by exact interpolation of the Sylvester determinant.
+  function determinantQ(rows) {
+    const m = rows.map((r) => r.slice()), n = m.length; let det = Q.ONE;
+    for (let col = 0; col < n; col++) {
+      let pivot = -1; for (let r = col; r < n; r++) if (!m[r][col].isZero()) { pivot = r; break; }
+      if (pivot < 0) return Q.ZERO;
+      if (pivot !== col) { [m[col], m[pivot]] = [m[pivot], m[col]]; det = det.neg(); }
+      det = det.mul(m[col][col]);
+      for (let r = col + 1; r < n; r++) if (!m[r][col].isZero()) { const f = m[r][col].div(m[col][col]); m[r] = m[r].map((a, k) => a.sub(f.mul(m[col][k]))); }
+    }
+    return det;
+  }
+  function discriminantQ(coeffs) {
+    const m = coeffs.length - 1, f = coeffs.slice().reverse(), g = [];
+    for (let k = m; k >= 1; k--) g.push(coeffs[k].mul(Q.of(k)));
+    const size = 2 * m - 1, zeros = (k) => Array.from({ length: k }, () => Q.ZERO), rows = [];
+    for (let i = 0; i < m - 1; i++) rows.push([...zeros(i), ...f, ...zeros(size - m - 1 - i)]);
+    for (let i = 0; i < m; i++) rows.push([...zeros(i), ...g, ...zeros(size - m - i)]);
+    return determinantQ(rows);
+  }
+  function interpolateQ(points) { // exact Lagrange interpolation, Map power -> Q
+    const result = new Map();
+    points.forEach(([ti, yi], i) => {
+      if (yi.isZero()) return;
+      let basis = new Map([[0, Q.ONE]]), den = Q.ONE;
+      points.forEach(([tj], j) => {
+        if (i === j) return;
+        const next = new Map();
+        for (const [p, c] of basis) { next.set(p + 1, (next.get(p + 1) || Q.ZERO).add(c)); next.set(p, (next.get(p) || Q.ZERO).sub(c.mul(tj))); }
+        basis = next; den = den.mul(ti.sub(tj));
+      });
+      for (const [p, c] of basis) result.set(p, (result.get(p) || Q.ZERO).add(yi.mul(c).div(den)));
+    });
+    return new Map([...result].filter(([, c]) => !c.isZero()));
+  }
+  function faceFormWalls(laws, model, lo, hi) {
+    const walls = [], w = model.weights;
+    for (const [i, j] of combinations(model.n, 2)) {
+      const groups = new Map();
+      for (const [ck, law] of laws) {
+        if (![...law.values()].some((c) => !c.isZero())) continue;
+        const e = exps(ck);
+        if (!e.every((x, k) => k === i || k === j || x === 0)) continue;
+        const d = String(w[i].mul(Q.of(e[i])).add(w[j].mul(Q.of(e[j]))));
+        if (!groups.has(d)) groups.set(d, { degree: w[i].mul(Q.of(e[i])).add(w[j].mul(Q.of(e[j]))), monos: [] });
+        groups.get(d).monos.push(e);
+      }
+      for (const { monos } of [...groups.values()].sort((a, b) => a.degree.cmp(b.degree))) {
+        if (monos.length < 2) continue;
+        monos.sort((a, b) => a[i] - b[i]);
+        const base = monos[0][i];
+        let step = 0; const gcdI = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+        for (const e of monos.slice(1)) step = gcdI(step, e[i] - base);
+        const top = (monos[monos.length - 1][i] - base) / step;
+        if (top < 2) continue; // a linear form has no double root
+        const place = new Map(monos.map((e) => [(e[i] - base) / step, laws.get(key(e))]));
+        const dt = Math.max(...[...place.values()].map((law) => Math.max(...law.keys())));
+        const values = [];
+        for (let k = 0; k < (2 * top - 1) * dt + 1; k++) {
+          const t = Q.of(k), coeffs = [];
+          for (let p = 0; p <= top; p++) { let v = Q.ZERO; for (const [pw, c] of (place.get(p) || new Map())) v = v.add(c.mul(t.pow(pw))); coeffs.push(v); }
+          values.push([t, discriminantQ(coeffs)]);
+        }
+        const face = `{${model.axes[i]},${model.axes[j]}}`;
+        for (const r of rootsIn(interpolateQ(values), lo, hi)) walls.push(Object.assign({ kind: "face form", monomial: `discriminant on ${face}` }, r));
+      }
+    }
+    return walls;
+  }
   function sweep(request) {
     const inputs = { system: request.system, base: request.base };
     const local = localize(inputs);
@@ -380,6 +450,7 @@
       law: polyText(new Map([...law].map(([p, c]) => [String(p), c])), ["t"]) }));
     const walls = [];
     for (const [ck, law] of laws) for (const r of rootsIn(law, lo, hi)) walls.push(Object.assign({ kind: "coefficient", monomial: monomialText(exps(ck), model.axes) }, r));
+    walls.push(...faceFormWalls(laws, model, lo, hi));
     const pos = (w) => (w.at ? w.at : w.lo.add(w.hi).div(new Q(2n)));
     walls.sort((a, b) => pos(a).cmp(pos(b)));
     const unique = walls.filter((w, i) => i === 0 || !pos(w).eq(pos(walls[i - 1])));

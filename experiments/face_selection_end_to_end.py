@@ -37,8 +37,9 @@ Five more sections follow the hierarchy of the README, layer by layer:
 7. leading channels: Delta restricted to the union of the minimal winning faces
    must agree with Delta at leading order;
 8. phase walls: every wall of five exact one-parameter phase fans, each
-   chamber's midpoint and points 1/64 inside it, and a qualification wall the
-   fan does not list, against the fan's outcome and Theorem 3;
+   chamber's midpoint and points 1/64 inside it, coefficient walls and the
+   face-form walls where a form's discriminant vanishes, against the fan's
+   outcome and Theorem 3;
 9. seeded polygons: random simple vertices of random triangles, with F and G
    written in ambient coordinates, put through sections 1, 2 and 5 to 7.
 
@@ -435,15 +436,11 @@ def wall_points(family):
         for edge, step in ((lo, sp.Rational(1, 64)), (hi, -sp.Rational(1, 64))):
             if hi - lo > sp.Rational(1, 16) and abs(edge) != 1:
                 points.append(("near wall", str(edge + step), c["outcome"]))
-    for at in EXTRA_POINTS.get(family, ()):
-        chamber = next(c for c in fan["chambers"] if sp.Rational(c["from"]) < sp.Rational(at) < sp.Rational(c["to"]))
-        points.append(("qualification wall", at, chamber["outcome"]))
     return [(family, kind, at, outcome) for kind, at, outcome in points]
 
 
-# The quadratic form t c0^2 + c0 c1/2 - c1^2 is positive inside the quadrant exactly when t > -1/16. That
-# qualification wall is not a coefficient or degree wall, so the exact fan does not list it.
-EXTRA_POINTS = {"quadratic form, u = 1/2": ("-3/32", "-1/16", "-1/32")}
+# The quadratic form t c0^2 + c0 c1/2 - c1^2 is positive inside the quadrant exactly when t > -1/16. No
+# coefficient vanishes there; the fan lists it as a face-form wall, where the form's discriminant vanishes.
 
 
 def wall_job(job):

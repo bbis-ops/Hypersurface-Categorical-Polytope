@@ -321,11 +321,18 @@ For a family $G_t$ the transported coefficients are polynomials in $t$. The
 sweep interpolates them exactly, takes their real roots as coefficient walls
 (exact when rational), and certifies sample points in every chamber. When two
 samples in one chamber disagree, it bisects on the certified outcome and
-reports a bracket whose two ends are both certified. That finds walls no
-coefficient predicts. For $D_0=x^4+y^4$ and
+reports a bracket whose two ends are both certified. The certificate decides
+the sign of a two-edge face form exactly, so the outcome can also change where
+no coefficient vanishes: where the form, as a polynomial in $z=c_i/c_j$, gains or
+loses a double root. The sweep therefore also takes the real roots of each such
+form's discriminant, found by exact interpolation, as **face-form walls**.
+Sampling alone can miss such a wall when all three samples of a chamber fall on
+one side of it. For $D_0=x^4+y^4$ and
 $`G_t=-x^2+t\,xy-y^2`$, every coefficient is constant for $t\gt0$, yet the
 outcome changes at $t=2$, where $`-x^2+t\,xy-y^2`$ first becomes positive inside
-the cone. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
+the cone, and the discriminant $t^2-4$ gives that wall exactly. For
+$`G_t=tx^2+xy/2-y^2`$ the wall is $t=-1/16$, which the
+[end-to-end check](#end-to-end-against-direct-maximization) caught when the sampled chambers missed it. The [V.18 qualification example](FORMAL_QUALIFIED_SELECTION_STRATIFICATION.md)
 appears as an exact wall at $t=1/3$.
 
 ```bash

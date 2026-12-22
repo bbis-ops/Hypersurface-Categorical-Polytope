@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 from itertools import combinations
+from math import gcd
 from typing import Any, Mapping
 
 from categorical_polytope.curved_reduction import ReductionNotApplicable, reduce_quadratic_channel
@@ -232,6 +233,76 @@ def _sign(value: Fraction) -> int:
     return (value > 0) - (value < 0)
 
 
+def _determinant(rows: list[list[Fraction]]) -> Fraction:
+    """Exact determinant by Gaussian elimination over the rationals."""
+    m = [row[:] for row in rows]
+    n, det = len(m), Fraction(1)
+    for col in range(n):
+        pivot = next((r for r in range(col, n) if m[r][col] != 0), None)
+        if pivot is None:
+            return Fraction(0)
+        if pivot != col:
+            m[col], m[pivot] = m[pivot], m[col]
+            det = -det
+        det *= m[col][col]
+        for r in range(col + 1, n):
+            if m[r][col] != 0:
+                f = m[r][col] / m[col][col]
+                m[r] = [a - f * b for a, b in zip(m[r], m[col])]
+    return det
+
+
+def _discriminant(coeffs: list[Fraction]) -> Fraction:
+    """Res(f, f') of f = sum coeffs[k] z^k at its formal degree, by the Sylvester determinant."""
+    m = len(coeffs) - 1
+    f = coeffs[::-1]                                  # leading coefficient first
+    g = [k * coeffs[k] for k in range(m, 0, -1)]      # f', formal degree m - 1
+    size = 2 * m - 1
+    rows = [[Fraction(0)] * i + f + [Fraction(0)] * (size - m - 1 - i) for i in range(m - 1)]
+    rows += [[Fraction(0)] * i + g + [Fraction(0)] * (size - m - i) for i in range(m)]
+    return _determinant(rows)
+
+
+def _face_form_walls(laws: Mapping[tuple[int, ...], Mapping[int, Fraction]], model, low: Fraction,
+                     high: Fraction) -> list[dict[str, Any]]:
+    """Walls where a two-edge face form of G changes its zeros on the open quadrant.
+
+    The certificate decides the sign of a two-edge face form exactly (Sturm's theorem on z = c_i/c_j), so the
+    outcome can change where no coefficient vanishes: where the form, as a polynomial in z, acquires a double
+    root. That happens at the zeros in t of its discriminant, a polynomial in t found here by exact
+    interpolation of the Sylvester determinant at formal degree.
+    """
+    walls = []
+    w = model.weights
+    for i, j in combinations(range(model.dimension), 2):
+        groups: dict[Fraction, list[tuple[int, ...]]] = {}
+        for mono in laws:
+            if all(e == 0 for k, e in enumerate(mono) if k not in (i, j)):
+                groups.setdefault(mono[i] * w[i] + mono[j] * w[j], []).append(mono)
+        for degree, monos in sorted(groups.items()):
+            if len(monos) < 2:
+                continue
+            monos.sort(key=lambda m: m[i])
+            base_i = monos[0][i]
+            step = 0
+            for mono in monos[1:]:
+                step = gcd(step, mono[i] - base_i)
+            top = (monos[-1][i] - base_i) // step
+            if top < 2:  # a linear form has no double root
+                continue
+            place = {(mono[i] - base_i) // step: laws[mono] for mono in monos}
+            dt = max(max(law) for law in place.values())
+            samples = [Fraction(k) for k in range((2 * top - 1) * dt + 1)]
+            values = []
+            for t in samples:
+                coeffs = [sum((c * t**p for p, c in place.get(k, {}).items()), Fraction(0)) for k in range(top + 1)]
+                values.append((t, _discriminant(coeffs)))
+            law = _interpolate(values)
+            face = "{" + f"{model.axes[i]},{model.axes[j]}" + "}"
+            walls += [dict(kind="face form", monomial=f"discriminant on {face}", **root) for root in _roots(law, low, high)]
+    return walls
+
+
 def sweep(system: str, base: str, perturbation: str, lo: str = "-1", hi: str = "1") -> dict[str, Any]:
     low, high = X.to_fraction(lo), X.to_fraction(hi)
     if not low < high:
@@ -249,6 +320,7 @@ def sweep(system: str, base: str, perturbation: str, lo: str = "-1", hi: str = "
     laws = {s: law for s, law in laws.items() if law}
     walls = [dict(kind="coefficient", monomial=X.monomial_text(s, model.axes), **root)
              for s, law in laws.items() for root in _roots(law, low, high)]
+    walls += _face_form_walls(laws, model, low, high)
 
     def position(wall):
         return wall["at"] if "at" in wall else (wall["lo"] + wall["hi"]) / 2

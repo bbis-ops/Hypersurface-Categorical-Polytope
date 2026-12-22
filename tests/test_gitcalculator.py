@@ -600,8 +600,8 @@ def test_sweep_finds_exact_and_positivity_walls():
     assert [(w["kind"], w["at"]) for w in exact["walls"]] == [("coefficient", "1/3")]
     assert [c["outcome"]["gamma"] for c in exact["chambers"]] == ["2", "4/3"]
     positivity = sweep(SQUARE, "-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", "0", "4")
-    wall = next(w for w in positivity["walls"] if w["kind"] == "outcome")
-    assert Fraction(wall["lo"]) <= 2 <= Fraction(wall["hi"]) and Fraction(wall["hi"]) - Fraction(wall["lo"]) < Fraction(1, 10**12)
+    # The form's discriminant t^2 - 4 gives the positivity wall exactly, where bisection used to bracket it.
+    assert [(w["kind"], w["at"]) for w in positivity["walls"]] == [("coefficient", "0"), ("face form", "2")]
     # Below t = 2 the form is negative definite; the exact sign test proves zero response there.
     assert [c["outcome"]["verdict"] for c in positivity["chambers"]] == ["proved", "proved"]
     assert [c["outcome"]["gamma"] for c in positivity["chambers"]] == [None, "2"]
@@ -937,6 +937,37 @@ def test_browser_engine_deepens_before_a_contradiction():
     python = calculate(PLATEAU, budget="quick")["measurement"]["deepened"]
     assert js["verdict"] == "proved" and js["verdicts"] == ["consistent"]
     assert (js["deepened"]["from"], js["deepened"]["to"]) == (python["from"], python["to"]) and len(js["deepened"]["cleared"]) == 1
+
+
+FACE_FORM_FANS = [  # (base, family, the face-form walls the fan must list on [-1, 1] or the given range)
+    ("-(x0**4+x1**4)", "t*x0**2 + 1/2*x0*x1 - x1**2", ("-1", "1"), ["-1/16"]),
+    ("-(x0**4+x1**4)", "-x0**2 + t*x0*x1 - x1**2", ("0", "4"), ["2"]),
+]
+
+
+@pytest.mark.parametrize("base, family, span, expected", FACE_FORM_FANS)
+def test_the_fan_lists_a_wall_where_a_face_form_gains_a_double_root(base, family, span, expected):
+    from gitcalculator.modes import sweep
+    fan = sweep(SQUARE, base, family, *span)
+    assert [w["at"] for w in fan["walls"] if w["kind"] == "face form"] == expected
+    # Every chamber's outcome holds at its points, so no sampled chamber straddles the wall.
+    from gitcalculator.modes import outcome
+    for c in fan["chambers"]:
+        lo, hi = Fraction(c["from"]), Fraction(c["to"])
+        for k in (1, 2, 3):
+            o = outcome({"system": SQUARE, "base": base, "perturbation": family.replace("t", f"({lo + (hi - lo) * k / 4})")})
+            assert (o["verdict"], o["gamma"]) == (c["outcome"]["verdict"], c["outcome"]["gamma"]), (family, c)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_fan_lists_the_same_face_form_walls():
+    from gitcalculator.modes import sweep
+    jobs = [{"mode": "sweep", "request": {"system": SQUARE, "base": b, "perturbation": g, "from": lo, "to": hi}}
+            for b, g, (lo, hi), _ in FACE_FORM_FANS]
+    for (base, family, span, _), js in zip(FACE_FORM_FANS, _browser(jobs)):
+        python = sweep(SQUARE, base, family, *span)
+        assert js["walls"] == [[w["kind"], w["at"], w["value"]] for w in python["walls"]], family
+        assert js["chambers"] == [[c["outcome"]["verdict"], c["outcome"]["gamma"]] for c in python["chambers"]], family
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

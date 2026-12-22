@@ -333,35 +333,122 @@
   }
 
   // ===== Sweep: an automatic phase fan ========================================
+  const { uval, uquo, uder, ugcd, usturm, uchanges } = G.poly;
+  function simplest(a, b) { // the fraction with the least denominator in [a, b], as modes._simplest
+    if (a.sign() <= 0 && b.sign() >= 0) return Q.ZERO;
+    if (b.sign() < 0) return simplest(b.neg(), a.neg()).neg();
+    const whole = new Q(a.floor()), next = whole.add(Q.ONE);
+    if (whole.eq(a)) return whole;
+    if (next.le(b)) return next;
+    return whole.add(Q.ONE.div(simplest(Q.ONE.div(b.sub(whole)), Q.ONE.div(a.sub(whole)))));
+  }
+  // Every real root in [lo, hi] of a polynomial in t, given as Map power -> Q: exact when rational, else a
+  // bracket. Sturm's theorem on the square-free part isolates them all, as modes._roots.
   function rootsIn(coeffs, lo, hi) {
-    // coeffs: Map power -> Q for a polynomial in t. Exact roots for degree <= 2 when rational; bracketed otherwise.
-    const deg = Math.max(0, ...coeffs.keys());
-    const c = (k) => coeffs.get(k) || Q.ZERO;
-    const inRange = (x) => x.ge(lo) && x.le(hi);
-    const evalT = (x) => { let v = Q.ZERO; for (const [k, a] of coeffs) v = v.add(a.mul(x.pow(k))); return v; };
-    const bracket = (a, b) => { let fa = evalT(a).sign(); for (let i = 0; i < 60; i++) { const m = a.add(b).div(new Q(2n)), fm = evalT(m).sign(); if (fm === 0) return { at: m }; if (fm === fa) { a = m; } else { b = m; } } return { lo: a, hi: b }; };
-    if (deg === 0) return [];
-    if (deg === 1) { const r = c(0).neg().div(c(1)); return inRange(r) ? [{ at: r }] : []; }
-    if (deg === 2) {
-      const a = c(2), b = c(1), cc = c(0), disc = b.mul(b).sub(new Q(4n).mul(a).mul(cc));
-      if (disc.sign() < 0) return [];
-      const sqrtBig = (v) => { if (v < 0n) return null; if (v < 2n) return v; let x = v, y = (x + 1n) / 2n; while (y < x) { x = y; y = (x + v / x) / 2n; } return x; };
-      const sn = sqrtBig(disc.n), sd = sqrtBig(disc.d);
-      if (sn !== null && sd !== null && sn * sn === disc.n && sd * sd === disc.d) {
-        const root = new Q(sn, sd);
-        return [b.neg().sub(root), b.neg().add(root)].map((x) => x.div(a.mul(new Q(2n)))).filter(inRange).map((at) => ({ at }));
+    const top = Math.max(0, ...[...coeffs].filter(([, c]) => !c.isZero()).map(([k]) => k));
+    if (top === 0) return [];
+    let p = Array.from({ length: top + 1 }, (_, k) => coeffs.get(k) || Q.ZERO);
+    p = uquo(p, ugcd(p, uder(p)));
+    const found = [];
+    for (const end of [lo, hi]) if (uval(p, end).isZero()) { found.push({ at: end }); p = uquo(p, [end.neg(), Q.ONE]); }
+    const chain = p.length > 1 ? usturm(p) : [], stack = p.length > 1 ? [[lo, hi]] : [];
+    while (stack.length) {
+      let [a, b] = stack.pop();
+      const inside = uchanges(chain, a) - uchanges(chain, b);
+      if (inside > 1) {
+        let middle = null;
+        for (let k = 2; middle === null || uval(p, middle).isZero(); k++) middle = a.add(b.sub(a).div(Q.of(k)));
+        stack.push([a, middle], [middle, b]);
+      } else if (inside === 1) {
+        const left = uval(p, a).sign();
+        for (let i = 0; i < 60; i++) { const middle = a.add(b).div(Q.of(2)); if (uval(p, middle).sign() === left) a = middle; else b = middle; }
+        const root = simplest(a, b);
+        found.push(uval(p, root).isZero() ? { at: root } : { lo: a, hi: b });
       }
     }
-    const out = [], steps = 256, width = hi.sub(lo).div(new Q(BigInt(steps)));
-    let prev = lo, fprev = evalT(lo).sign();
-    if (fprev === 0) out.push({ at: lo });
-    for (let i = 1; i <= steps; i++) {
-      const x = lo.add(width.mul(new Q(BigInt(i)))), fx = evalT(x).sign();
-      if (fx === 0) out.push({ at: x });
-      else if (fprev !== 0 && fx !== fprev) out.push(bracket(prev, x));
-      prev = x; fprev = fx;
+    return found.sort((x, y) => (x.at || x.lo).cmp(y.at || y.lo));
+  }
+  function determinant(rows) {
+    const m = rows.map((r) => r.slice()), n = m.length; let det = Q.ONE;
+    for (let col = 0; col < n; col++) {
+      const pivot = m.findIndex((r, k) => k >= col && !r[col].isZero());
+      if (pivot < 0) return Q.ZERO;
+      if (pivot !== col) { [m[col], m[pivot]] = [m[pivot], m[col]]; det = det.neg(); }
+      det = det.mul(m[col][col]);
+      for (let r = col + 1; r < n; r++) if (!m[r][col].isZero()) { const f = m[r][col].div(m[col][col]); m[r] = m[r].map((x, k) => x.sub(f.mul(m[col][k]))); }
     }
-    return out;
+    return det;
+  }
+  function discriminant(coeffs) { // Res(f, f') at the formal degree, by the Sylvester determinant
+    const m = coeffs.length - 1, f = coeffs.slice().reverse(), g = [], size = 2 * m - 1, rows = [];
+    for (let k = m; k >= 1; k--) g.push(coeffs[k].mul(Q.of(k)));
+    const zeros = (k) => new Array(k).fill(Q.ZERO);
+    for (let i = 0; i < m - 1; i++) rows.push([...zeros(i), ...f, ...zeros(size - m - 1 - i)]);
+    for (let i = 0; i < m; i++) rows.push([...zeros(i), ...g, ...zeros(size - m - i)]);
+    return determinant(rows);
+  }
+  function interpolate(points) { // exact Lagrange interpolation, Map power -> Q
+    const result = new Map(), add = (map, p, c) => map.set(p, (map.get(p) || Q.ZERO).add(c));
+    points.forEach(([ti, yi], i) => {
+      if (yi.isZero()) return;
+      let basis = new Map([[0, Q.ONE]]), den = Q.ONE;
+      points.forEach(([tj], j) => {
+        if (i === j) return;
+        const next = new Map();
+        for (const [p, c] of basis) { add(next, p + 1, c); add(next, p, c.mul(tj).neg()); }
+        basis = next; den = den.mul(ti.sub(tj));
+      });
+      for (const [p, c] of basis) add(result, p, yi.mul(c).div(den));
+    });
+    return result;
+  }
+  const gcdInt = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+  const byExponents = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] - b[k]; return 0; };
+  // The two-edge forms of G whose sign the certificate may use, as modes._forms: every line of terms with
+  // positive weights at a two-edge vertex, less any term shared with another such line; otherwise only the
+  // lines along the base's own weights.
+  function formsOf(points, model) {
+    const found = new Map(), two = model.n === 2;
+    for (const [i, j] of combinations(model.n, 2)) {
+      const plane = points.filter((e) => e.every((x, k) => k === i || k === j || x === 0)), lines = new Map();
+      for (const [a, b] of combinations(plane.length, 2)) {
+        const p = plane[a], q = plane[b]; let wi = Math.abs(q[j] - p[j]), wj = Math.abs(q[i] - p[i]);
+        if ((q[i] - p[i]) * (q[j] - p[j]) >= 0 || !(two || Q.of(wi).mul(model.weights[j]).eq(Q.of(wj).mul(model.weights[i])))) continue;
+        const d = gcdInt(wi, wj); wi /= d; wj /= d;
+        const name = [wi, wj, wi * p[i] + wj * p[j]], id = name.join();
+        if (!lines.has(id)) lines.set(id, { name, terms: new Set() });
+        lines.get(id).terms.add(key(p)).add(key(q));
+      }
+      const long = [...lines.values()].filter((l) => l.terms.size >= 3).sort((x, y) => byExponents(x.name, y.name));
+      for (const line of long) {
+        const terms = [...line.terms].map(exps).sort(byExponents);
+        const shared = two ? terms.filter((e) => long.some((other) => other !== line && other.terms.has(key(e)))) : [];
+        for (let size = 0; size <= shared.length; size++) for (const gone of size ? combinations(shared.length, size) : [[]]) {
+          const form = terms.filter((e) => !gone.some((k) => shared[k] === e)), id = [i, j, ...form.map(key)].join("|");
+          if (form.length >= 3 && !found.has(id)) found.set(id, [i, j, form]);
+        }
+      }
+    }
+    return [...found.values()];
+  }
+  // Walls where such a form changes its sign though no coefficient vanishes: zeros in t of its discriminant,
+  // kept when the sign differs across the zero, as modes._face_form_walls.
+  function faceFormWalls(laws, model, lo, hi) {
+    const walls = [], beside = hi.sub(lo).div(new Q(2n ** 50n));
+    const live = [...laws].filter(([, law]) => [...law.values()].some((c) => !c.isZero())).map(([ck]) => exps(ck)).sort(byExponents);
+    for (const [i, , form] of formsOf(live, model)) {
+      const first = form[0][i], step = form.slice(1).map((e) => e[i] - first).reduce(gcdInt);
+      const place = new Map(form.map((e) => [(e[i] - first) / step, laws.get(key(e))])), top = Math.max(...place.keys());
+      const coefficients = (t) => Array.from({ length: top + 1 }, (_, k) => [...(place.get(k) || [])].reduce((v, [p, c]) => v.add(c.mul(t.pow(p))), Q.ZERO));
+      const sign = (t) => { const { z, roots } = G.positivePoint(new Map(coefficients(t).entries())); return z ? "positive" : roots ? "zeros" : "negative"; };
+      const degree = (2 * top - 1) * Math.max(...[...place.values()].map((law) => Math.max(...[...law].filter(([, c]) => !c.isZero()).map(([p]) => p))));
+      const law = interpolate(Array.from({ length: degree + 1 }, (_, k) => [Q.of(k), discriminant(coefficients(Q.of(k)))]));
+      for (const root of rootsIn(law, lo, hi)) {
+        const around = root.at ? [root.at.sub(beside), root.at, root.at.add(beside)] : [root.lo, root.hi];
+        if (new Set(around.map(sign)).size > 1) walls.push(Object.assign({ kind: "face form", monomial: `double root of the form in ${form.map((e) => monomialText(e, model.axes)).join(", ")}` }, root));
+      }
+    }
+    return walls;
   }
   function sweep(request) {
     const inputs = { system: request.system, base: request.base };
@@ -380,17 +467,21 @@
       law: polyText(new Map([...law].map(([p, c]) => [String(p), c])), ["t"]) }));
     const walls = [];
     for (const [ck, law] of laws) for (const r of rootsIn(law, lo, hi)) walls.push(Object.assign({ kind: "coefficient", monomial: monomialText(exps(ck), model.axes) }, r));
+    walls.push(...faceFormWalls(laws, model, lo, hi));
     const pos = (w) => (w.at ? w.at : w.lo.add(w.hi).div(new Q(2n)));
     walls.sort((a, b) => pos(a).cmp(pos(b)));
     const unique = walls.filter((w, i) => i === 0 || !pos(w).eq(pos(walls[i - 1])));
     const sig = (o) => `${o.verdict}|${o.gamma}|${o.winners}`;
-    const at = (t) => outcome(local, { perturbation: request.perturbation }, t);
+    const seen = new Map(), at = (t) => { const k = String(t); if (!seen.has(k)) seen.set(k, outcome(local, { perturbation: request.perturbation }, t)); return seen.get(k); };
+    // With one or two edges the walls above are all of them; a form on three or more edges has no exact wall
+    // here, so those chambers are also sampled close to both ends.
+    const where = (model.n <= 2 ? [16n, 32n, 48n] : [1n, 16n, 32n, 48n, 63n]).map((k) => new Q(k, 64n));
     const cuts = [lo, ...unique.map(pos), hi];
     const chambers = [], extra = [];
     for (let i = 0; i < cuts.length - 1; i++) {
       const a = cuts[i], b = cuts[i + 1];
       if (!a.lt(b)) continue;
-      const samples = [1n, 2n, 3n].map((k) => a.add(b.sub(a).mul(new Q(k, 4n))));
+      const samples = where.map((k) => a.add(b.sub(a).mul(k)));
       const outs = samples.map(at);
       let start = a;
       for (let j = 1; j < samples.length; j++) {

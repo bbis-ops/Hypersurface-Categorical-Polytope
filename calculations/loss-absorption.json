@@ -6,7 +6,7 @@
     "base": "-(x0**4+x1**4+x0*x1)",
     "perturbation": "x0*x1"
   },
-  "receipt_id": "gc-19b449543ac68bd5",
+  "receipt_id": "gc-0fdb7dc044eeebb9",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = 0 for all sufficiently small s > 0",
@@ -55,18 +55,18 @@
       "backend": "insufficient"
     },
     "counter": {
-      "finite-scale": "caveat",
+      "ambient-axes": "averted",
       "empty-not-zero": "averted",
       "homogeneity-probe": "averted",
       "isolation-probe": "averted",
       "loss-absorption": "averted",
-      "ambient-axes": "clear",
       "signed-channel": "clear",
       "signed-sharp": "clear",
       "interior-zero": "clear",
       "active-set": "clear",
       "critical-layer": "clear",
       "tied-coefficient": "clear",
+      "finite-scale": "clear",
       "inverse-tolerance": "clear",
       "non-simple": "clear"
     }
@@ -81,9 +81,9 @@
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "a8acff2efa1a7381c293ce1121fe6f31f122a063",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
+    "calculator_id": "calc-b919ca822699",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

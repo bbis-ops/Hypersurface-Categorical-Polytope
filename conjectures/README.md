@@ -19,12 +19,13 @@ A passing run ends with `7/7 recorded conjectures unchanged`.
 | [Least positive monomial](positive-minimum.json) | Refuted | Refuted three times by V.22: signed terms and curved channels matter ([sharpening](../docs/GITCALCULATOR.md#how-a-law-gets-sharpened)) |
 | [The fastest channel wins](fastest-channel.json) | Refuted | Fails at two maximizers and where the loss absorbs the gain ([sharpening](../docs/GITCALCULATOR.md#how-a-law-gets-sharpened)) |
 | [The fastest channel wins at an isolated maximizer](isolated-fastest-channel.json) | Refuted | [Lemma A](../docs/FORMAL_LOSS_ABSORPTION.md): isolation alone does not stop absorption |
-| [The fastest channel wins where the loss cannot absorb it](unabsorbed-fastest-channel.json) | Survives | Survives on the presets, but the curved sextic below shows it false ([sharpening](../docs/GITCALCULATOR.md#how-a-law-gets-sharpened)) |
-| [The same, on a curved sextic](unabsorbed-curved-sextic.json) | Contradicted | Certified lower bounds grow faster than the claimed order, with a witness point |
-| [Positivity on the orthant decides the quadratic form](quadratic-form-law.json) | Survives | Theorem 3 of the [feasible-germ note](../docs/RESEARCH_FEASIBLE_GERM_LAW.md) proves it except on one curve |
+| [The fastest channel wins where the loss cannot absorb it](unabsorbed-fastest-channel.json) | Theorems only | Every claim on the presets falls on a decided input, but the curved sextic below shows it false ([sharpening](../docs/GITCALCULATOR.md#how-a-law-gets-sharpened)) |
+| [The same, on a curved sextic](unabsorbed-curved-sextic.json) | Refuted | [Criterion N](../docs/CRITERION_N.md) proves $\gamma=4$ where the rule claims 6 |
+| [Positivity on the orthant decides the quadratic form](quadratic-form-law.json) | Theorems only | The certificate decides every grid point, with the exact sign of the face form; the whole family is proved ([note](../docs/QUADRATIC_FORM_ELEMENTARY.md)) |
 
 "Survives" means no theorem or certified bound the calculator knows
-contradicts the law on its recorded inputs. It is not a proof.
+contradicts the law on its recorded inputs. It is not a proof. "Theorems only"
+means every claim falls on an input a theorem decides, and they all agree.
 
 [Test a law of your own →](../docs/GITCALCULATOR.md#recording-and-sharing) ·
 [Conjecture mode in the browser →](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/#conjecture)

@@ -2,7 +2,7 @@
   "schema": "gitcalculator.conjecture.v1",
   "name": "unabsorbed-curved-sextic",
   "title": "The fastest channel wins where the loss cannot absorb it, on a curved sextic",
-  "statement": "The law of `unabsorbed-fastest-channel`, tested where it fails. On the square with $F = -(x_0^6 + x_1^6)$ and $G = -x_0^3 + x_0 x_1^3 + t x_1^5$, $t \\gt 0$, the maximizer is isolated and the principal part is diagonal, so the rule claims $\\gamma = 6$, from the term $t x_1^5$ on the edge $x_0 = 0$. V.22 is not licensed here, and `min` skips it. The signed term $x_0 x_1^3$ lies below that face, as in the counter-argument `signed-sharp`, and opens a curved channel: at $x = (s/16, s^{2/3}/4)$, which lies in $P$ for $s \\le 1$, $F + sG = s^4/2048 - s^6/16^6 + t s^{13/3}/1024$. So $\\Delta(s) \\ge s^4/4096$ for $0 \\lt s \\le 1$, and the law is false here. Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md`, not yet independently reviewed, gives $\\gamma = 4$, at the weight $(3, 2)$.",
+  "statement": "The law of `unabsorbed-fastest-channel`, tested where it fails. On the square with $F = -(x_0^6 + x_1^6)$ and $G = -x_0^3 + x_0 x_1^3 + t x_1^5$, $t \\gt 0$, the maximizer is isolated and the principal part is diagonal, so the rule claims $\\gamma = 6$, from the term $t x_1^5$ on the edge $x_0 = 0$. V.22 is not licensed here, and `min` skips it. The signed term $x_0 x_1^3$ lies below that face, as in the counter-argument `signed-sharp`, and opens a curved channel: at $x = (s/16, s^{2/3}/4)$, which lies in $P$ for $s \\le 1$, $F + sG = s^4/2048 - s^6/16^6 + t s^{13/3}/1024$. So $\\Delta(s) \\ge s^4/4096$ for $0 \\lt s \\le 1$, and the law is false here. Criterion N (`docs/CRITERION_N.md`) proves $\\gamma = 4$: weighted AM-GM covers $s c_0 c_1^3$ with the loss term $c_1^6$ and the negative gain term $-s c_0^3$, and the curve of weight $(3, 2)$ reaches $s^4$. Theorem 3 of `docs/RESEARCH_FEASIBLE_GERM_LAW.md` agrees.",
   "rule": "if(isolated and (principal or loss_mixed_q >= 1), min(face_gamma, curved_gamma), unknown)",
   "corpus": {
     "kind": "family",
@@ -16,10 +16,10 @@
     "points": 4
   },
   "budget": "standard",
-  "status": "contradicted",
+  "status": "refuted",
   "counts": {
-    "refuted": 0,
-    "contradicted": 4,
+    "refuted": 4,
+    "contradicted": 0,
     "agrees": 0,
     "consistent": 0,
     "inconclusive": 0,
@@ -28,11 +28,9 @@
   },
   "claims": {
     "made": 4,
-    "decided": 0,
-    "beyond": 4,
-    "beyond_verdicts": {
-      "contradicted": 4
-    }
+    "decided": 4,
+    "beyond": 0,
+    "beyond_verdicts": {}
   },
   "instances": [
     {
@@ -47,31 +45,17 @@
         "principal": "true"
       },
       "prediction": "6",
-      "established": null,
-      "measured": "4.0506",
-      "verdict": "contradicted",
-      "detail": "certified lower bounds grow like s^4.05, faster than s^6: L(s)/s^γ rises by a factor of 10^2.9 as s decreases",
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
+      "verdict": "refuted",
       "input": {
         "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
         "base": "-(x0**6+x1**6)",
         "perturbation": "-x0**3 + x0*x1**3 + (1/8)*x1**5"
       },
-      "witness": {
-        "s": "1.00000e-3",
-        "lower_bound": "2.52164035177e-15",
-        "c": [
-          "1.70672969467e-4",
-          "4.43762136195e-3"
-        ],
-        "x": [
-          "170672969467/1000000000000000",
-          "88752427239/20000000000000"
-        ],
-        "axes": [
-          "c0",
-          "c1"
-        ]
-      }
+      "detail": "Criterion N proves γ = 4"
     },
     {
       "label": "t = 3/8",
@@ -85,31 +69,17 @@
         "principal": "true"
       },
       "prediction": "6",
-      "established": null,
-      "measured": "4.1482",
-      "verdict": "contradicted",
-      "detail": "certified lower bounds grow like s^4.15, faster than s^6: L(s)/s^γ rises by a factor of 10^2.8 as s decreases",
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
+      "verdict": "refuted",
       "input": {
         "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
         "base": "-(x0**6+x1**6)",
         "perturbation": "-x0**3 + x0*x1**3 + (3/8)*x1**5"
       },
-      "witness": {
-        "s": "1.00000e-3",
-        "lower_bound": "2.98744159385e-15",
-        "c": [
-          "1.78875096542e-4",
-          "4.57868040241e-3"
-        ],
-        "x": [
-          "89437548271/500000000000000",
-          "457868040241/100000000000000"
-        ],
-        "axes": [
-          "c0",
-          "c1"
-        ]
-      }
+      "detail": "Criterion N proves γ = 4"
     },
     {
       "label": "t = 5/8",
@@ -123,31 +93,17 @@
         "principal": "true"
       },
       "prediction": "6",
-      "established": null,
-      "measured": "4.2409",
-      "verdict": "contradicted",
-      "detail": "certified lower bounds grow like s^4.24, faster than s^6: L(s)/s^γ rises by a factor of 10^2.6 as s decreases",
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
+      "verdict": "refuted",
       "input": {
         "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
         "base": "-(x0**6+x1**6)",
         "perturbation": "-x0**3 + x0*x1**3 + (5/8)*x1**5"
       },
-      "witness": {
-        "s": "1.00000e-3",
-        "lower_bound": "3.53142958149e-15",
-        "c": [
-          "1.87329692656e-4",
-          "4.72184242510e-3"
-        ],
-        "x": [
-          "11708105791/62500000000000",
-          "47218424251/10000000000000"
-        ],
-        "axes": [
-          "c0",
-          "c1"
-        ]
-      }
+      "detail": "Criterion N proves γ = 4"
     },
     {
       "label": "t = 7/8",
@@ -161,37 +117,23 @@
         "principal": "true"
       },
       "prediction": "6",
-      "established": null,
-      "measured": "4.3288",
-      "verdict": "contradicted",
-      "detail": "certified lower bounds grow like s^4.33, faster than s^6: L(s)/s^γ rises by a factor of 10^2.5 as s decreases",
+      "established": {
+        "gamma": "4",
+        "by": "Criterion N"
+      },
+      "verdict": "refuted",
       "input": {
         "system": "([[-1,0],[0,-1],[1,0],[0,1]], [0,0,1,1])",
         "base": "-(x0**6+x1**6)",
         "perturbation": "-x0**3 + x0*x1**3 + (7/8)*x1**5"
       },
-      "witness": {
-        "s": "1.00000e-3",
-        "lower_bound": "4.16513292988e-15",
-        "c": [
-          "1.96036309638e-4",
-          "4.86703822650e-3"
-        ],
-        "x": [
-          "98018154819/500000000000000",
-          "9734076453/2000000000000"
-        ],
-        "axes": [
-          "c0",
-          "c1"
-        ]
-      }
+      "detail": "Criterion N proves γ = 4"
     }
   ],
   "recorded_with": {
-    "commit": "43da0c98cf82022c4b8926cd2e8bdc6175d525b3",
-    "short": "43da0c9",
+    "commit": "6534213f30552923ff978926f74aea066c079076",
+    "short": "6534213",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-d3770f8a5e11"
+    "calculator_id": "calc-0b34266d8c5a"
   }
 }

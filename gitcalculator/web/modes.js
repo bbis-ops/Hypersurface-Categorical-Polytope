@@ -38,6 +38,7 @@
       return ["clear", "Every positive monomial is dominated by the base at the selected order."];
     },
     "signed-sharp": (ctx) => {
+      if (ctx.certificate.basis === "Criterion N") return ["averted", "The face data alone would not be a theorem here, but Criterion N proves the answer without them."];
       if (ctx.certificate.q_star && linkOf(ctx, "H5").status === "unresolved") {
         const v = verdictOf(ctx, "exact-faces").verdict;
         return ["blocks", `A face qualifies with γ = ${ctx.certificate.gamma}, but a signed term below it is uncontrolled; the qualified minimum is not a theorem here.` + (v === "contradicted" ? " Certified lower bounds contradict it." : "")];
@@ -46,15 +47,24 @@
     },
     "interior-zero": (ctx) => {
       const stuck = faces(ctx).filter((f) => f.status === "unresolved");
-      return stuck.length ? ["blocks", `Mixed-sign initial forms without a positive witness: ${stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ")}.`] : ["clear", "Every initial form is decided by its signs or an exact witness."];
+      if (stuck.length) return ["blocks", `Mixed-sign initial forms without a positive witness: ${stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ")}.`];
+      const touching = faces(ctx).filter((f) => f.status === "non_positive" && (f.positive_roots || 0) > 0);
+      if (touching.length) {
+        const names = touching.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ");
+        return linkOf(ctx, "H5").status === "exact"
+          ? ["averted", `An initial form ≤ 0 vanishes inside its face (${names}), but the envelope is exact, so no higher term can open a channel there.`]
+          : ["blocks", `An initial form ≤ 0 vanishes inside its face (${names}); higher terms can open a curved channel along its zeros, and the envelope is not proved.`];
+      }
+      return ["clear", "Every initial form is decided by its signs or an exact witness."];
     },
     "empty-not-zero": (ctx) => {
-      if (ctx.certificate.status === "zero_response") return ["averted", `${linkOf(ctx, "absorption").status === "exact" ? "Lemma A (absorption by the loss)" : "Lemma 2"} certifies Δ(s) = 0 for small s, so here the refusal does mean no response.`];
-      if (ctx.certificate.q_star) return ["clear", "A response exponent was produced."];
+      if (ctx.certificate.status === "zero_response") return ["averted", `${linkOf(ctx, "absorption").status === "exact" ? "Lemma A (absorption by the loss)" : ctx.certificate.basis === "Criterion N" ? "Criterion N" : "Lemma 2"} certifies Δ(s) = 0 for small s, so here the refusal does mean no response.`];
+      if (ctx.certificate.status === "theorem" || ctx.certificate.q_star) return ["clear", "A response exponent was produced."];
       if (ctx.measurement.positive_gain_found) { const g = ctx.measurement.measured_exponent; return ["caveat", "No face qualifies, yet certified lower bounds are positive" + (g ? ` and scale like s^${g}.` : ".")]; }
       return ["caveat", "No qualified face. That alone proves neither zero response nor a competing law."];
     },
     "active-set": (ctx) => {
+      if (ctx.certificate.basis === "Criterion N") return ["clear", "The answer comes from Criterion N's curve, not from a leading face."];
       const winners = faces(ctx).filter((f) => f.winning).map((f) => new Set(f.face));
       const minimal = winners.filter((w) => !winners.some((o) => o.size < w.size && [...o].every((a) => w.has(a))));
       if (ctx.certificate.status !== "theorem" || !minimal.length) return ["clear", "No proved leading channel to compare with the optimizer."];
@@ -138,6 +148,7 @@
   // ===== receipts ==============================================================
   const STEP_CHALLENGES = { standing: [], vertex: ["non-simple"], transport: ["ambient-axes"], H0: ["isolation-probe"], H1: [], H2: ["homogeneity-probe", "loss-absorption"], H3: [], faces: ["interior-zero", "critical-layer", "tied-coefficient"], H5: ["signed-channel", "signed-sharp"], selection: ["empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"], absorption: ["loss-absorption"] };
   const ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A).";
+  const NEWTON = "Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve reaches the same exponent, all checked exactly.";
   const VERDICTS = {
     proved: "Every hypothesis of the theorem is discharged in exact arithmetic.",
     "proved-v22": "The curved-reduction theorem V.22 applies, with exact checks.",
@@ -182,7 +193,7 @@
       const naive = ambientAxes(model); if (naive) alternatives.ambient_axes = naive;
     }
     const predictions = [];
-    if (cert.gamma) predictions.push({ id: "exact-faces", label: cert.status === "theorem" ? "face selection (proved)" : `exact face data (${cert.status})`, gamma: Q.parse(cert.gamma) });
+    if (cert.gamma) predictions.push({ id: "exact-faces", label: cert.basis === "Criterion N" ? "Newton polygon, Criterion N" : cert.status === "theorem" ? "face selection (proved)" : `exact face data (${cert.status})`, gamma: Q.parse(cert.gamma) });
     const curved = alternatives.curved_reduction;
     if (curved && curved.status === "licensed") predictions.push({ id: "curved", label: "V.22 curved reduction", gamma: Q.parse(curved.gamma), coefficient: curved.coefficient_value });
     const naive = alternatives.ambient_axes;
@@ -214,7 +225,7 @@
       measurement: Object.fromEntries((measurement.verdicts || []).map((v) => [v.id, v.verdict])), counter: Object.fromEntries(counter.map((c) => [c.id, c.effect])) };
     const receipt = {
       schema: "gitcalculator.receipt.v1", engine: ENGINE_VERSION, input: inputs,
-      answer: { verdict, meaning: verdict === "proved" && (cert.links || []).some((l) => l.id === "absorption" && l.status === "exact") ? ABSORBED : VERDICTS[verdict], headline, gamma, q_star: qStar, coefficient, backend_status: "not run (browser engine)", certificate_status: cert.status },
+      answer: { verdict, meaning: verdict === "proved" && (cert.links || []).some((l) => l.id === "absorption" && l.status === "exact") ? ABSORBED : verdict === "proved" && cert.basis === "Criterion N" ? NEWTON : VERDICTS[verdict], headline, gamma, q_star: qStar, coefficient, backend_status: "not run (browser engine)", certificate_status: cert.status },
       steps, certificate, alternatives, measurement, counterarguments: counter,
       newton: newtonData(model || local.model, cert), geometry: geometryData(local, measurement),
       provenance: { git: options.git || {}, code_id: "browser engine", calculator_id: options.engineBlob || ENGINE_VERSION, sources: {}, documents: {}, runtime: { engine: "javascript", python: "—" } },

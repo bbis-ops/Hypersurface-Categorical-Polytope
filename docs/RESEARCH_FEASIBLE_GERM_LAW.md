@@ -373,7 +373,11 @@ proposition below finds such curves in general.
 > **Status.** Proposition A is derived here, and its proof is a sketch. It
 > has not been independently reviewed. Treat it as a proposition with a proof
 > sketch, not as a checked theorem. The numerical checks below support it, but
-> they do not prove it.
+> they do not prove it. A [companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md)
+> writes out the two steps reviewers asked about, the termination of the
+> two-variable procedure and the curve selection step. It has not been
+> independently reviewed either. A [reviewer checklist](REVIEW_PROPOSITION_A.md)
+> lists what to check.
 
 For a nonempty set $I$ of coordinates, let
 $S_I=\lbrace c:c_i\gt0\ (i\in I),\ c_i=0\ (i\notin I)\rbrace$ be an open face
@@ -399,8 +403,9 @@ $$
 q_\Gamma=\inf\frac{\mathrm{ord}_\tau R(c(\tau))}{\mathrm{ord}_\tau D(c(\tau))}
 $$
 
-over real-analytic arcs $c(\tau)$ in $\Gamma$ with $c(0)=0$ and
-$R(c(\tau))\gt0$ for small $\tau\gt0$. Put $q_\Gamma=\infty$ when there are no
+over real-analytic arcs $c(\tau)$ with $c(0)=0$ such that $c(\tau)\in\Gamma$
+and $R(c(\tau))\gt0$ for small $\tau\gt0$. The arc meets $\Gamma$ only for
+$\tau\gt0$, since $0\notin\Gamma$. Put $q_\Gamma=\infty$ when there are no
 such arcs.
 
 <a id="proposition-a"></a>
@@ -415,16 +420,20 @@ $v$ is the unique maximizer. Assume also the setting of this section. Then:
    $\gamma=1/(1-q_\Gamma)$. If $q_\Gamma\ge1$, then $\Delta(s)=0$ for all small
    $s\gt0$.
 3. Let $n=2$ and $J\not\equiv0$. Near $0$, $\Gamma\cap\lbrace R\gt0\rbrace$ is
-   a finite union of real half-branches $\beta$. Along each, read from its real
-   Puiseux expansion, $R\sim a_\beta\tau^{\alpha_\beta}$ and
-   $D\sim b_\beta\tau^{\delta_\beta}$ with $a_\beta,b_\beta\gt0$. Then
-   $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ is rational, and the
-   constant of Theorem 2 is
+   a finite union of real half-branches $\beta$, possibly empty. If it is
+   empty, $q_\Gamma=\infty$ and $\Delta(s)=0$ for all small $s\gt0$.
+   Otherwise, along each branch, read from its real Puiseux expansion,
+   $R\sim a_\beta\tau^{\alpha_\beta}$ and $D\sim b_\beta\tau^{\delta_\beta}$
+   with $a_\beta,b_\beta\gt0$, and $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$
+   is rational. When $q_\Gamma\lt1$, the constant of Theorem 2 is
 
 ```math
 B=\max\lbrace a_\beta\,b_\beta^{-q_\Gamma}:
 \alpha_\beta/\delta_\beta=q_\Gamma\rbrace.
 ```
+
+   When $q_\Gamma\ge1$, there is no power-law response, by part 2, and $B$ is
+   not defined.
 
 Boundedness and continuity are used, not decorative. They make $\Delta(s)$
 and $\rho(t)$ attained, and they force every maximizer to $v$ as $s,t\to0$.
@@ -487,15 +496,22 @@ $\rho(t)\ge kt^r$ for small $t$ and some $k\gt0$. This excludes case 1 of
 Theorem 2 and gives $q\le r$. Hence $q\le q_\Gamma$ when $q_\Gamma\lt1$.
 
 *Upper bound.* Suppose case 2 holds with $q=a/b$, where $a,b$ are positive
-integers. By part 1, the points attaining $\rho(t)$ lie in $\Gamma$ and satisfy
-$R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$. So $0$ is in the closure of the
-semianalytic set
+integers. Fix $r\gt0$ so that $D$ and $R$ are analytic near the closed ball
+$\bar B(0,r)$. By part 1, the points attaining $\rho(t)$ lie in $\Gamma$, tend
+to $0$, and satisfy $R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$. So $0$ is in
+the closure of
 
-$`\displaystyle A=\lbrace c\in\Gamma:R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
+$`\displaystyle A=\lbrace c\in\Gamma\cap B(0,r):R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
 
-The curve selection lemma gives an arc in $A$. Along it,
-$`b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D`$, so its ratio is at most
-$q$, and $q_\Gamma\le q$.
+$A$ is semianalytic and bounded, and its closure lies where $D$ and $R$ are
+analytic, so it is globally subanalytic. The curve selection lemma for such
+sets, [Valette's Lemma 2.2.3](https://arxiv.org/abs/2507.23622), gives a
+real-analytic arc $c(\tau)$ with $c(0)=0$ and $c(\tau)\in A$ for small
+$\tau\gt0$. Along it,
+$`b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D`$, so its ratio is at most $q$,
+and $q_\Gamma\le q$. The
+[companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#2-the-upper-bound-of-part-2-line-by-line)
+writes this step out line by line and restates the lemma.
 
 So case 2 forces $q=q_\Gamma$, and $q_\Gamma\lt1$ excludes case 1. If
 $q_\Gamma\ge1$, case 2 is impossible, because it has $q\lt1$, so case 1 holds.
@@ -515,32 +531,45 @@ and the largest $R$ on it is
 
 $`\displaystyle a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\, t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).`$
 
-By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and $B$
-when $q_\Gamma\lt1$. If no branch is left, $q_\Gamma=\infty$, and part 2 gives
-$\Delta=0$. $\square$
+By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and,
+when $q_\Gamma\lt1$, case 2 of Theorem 2 with this $B$. When $q_\Gamma\ge1$,
+part 2 gives $\Delta(s)=0$ for small $s$, so there is no constant to read. If
+no branch is left, $q_\Gamma=\infty$, and part 1 gives $\rho(t)\le0$, hence
+$\rho(t)=0$ and $\Delta(s)=0$ for small $s$, as part 2 also says. $\square$
 
 </details>
 
-**How to compute it for $n=2$.** Remove the factors $c_0$ and $c_1$ from $J$,
-and keep one copy of each irreducible factor. Skip any factor that divides $R$,
-since $R=0$ on its branches. For each remaining factor, run Newton–Puiseux.
+**How to compute it for $n=2$.** Factor $J$ over a field $K\subset\mathbb R$
+that contains the coefficients of $D$ and $R$, such as $\mathbb Q$ for rational
+data. Remove the factors $c_0$ and $c_1$, and keep one copy of each irreducible
+factor. Skip any factor that divides $R$, since $R=0$ on its branches. For each
+remaining factor, run Newton–Puiseux.
 
 - **First step.** Each edge of the factor's Newton polygon has an edge
   polynomial. Keep only its **positive** real roots $\xi$, since the branch
   $c_1\sim\xi c_0^{p/q}$ must enter the open quadrant.
 - **Later steps.** After the slide $c_0=T^q$, $c_1=T^p(\xi+u)$, keep real
   roots of either sign.
-- **Stopping.** Stop when the root is simple and the lowest $T$-terms of $R$
-  and $D$ are nonzero at $u=0$. Since $u\to0$ along the branch, their values
-  there give $a_\beta\tau^{\alpha_\beta}$ and $b_\beta\tau^{\delta_\beta}$. If
-  $u$ divides what remains, the branch is $u=0$ exactly, and $R$ and $D$ are
-  read there.
+- **Stopping.** Write $R$ and $D$ in $T$ and $u$. Stop when the root is simple
+  and each passes this test: among **all** its monomials, the lowest power of
+  $T$ has a coefficient, a polynomial in $u$, that is nonzero at $u=0$. Since
+  $u\to0$ along the branch, the values there give $a_\beta\tau^{\alpha_\beta}$
+  and $b_\beta\tau^{\delta_\beta}$. The lowest power in $R(T,0)$ alone is not
+  enough: if $R=Tu+T^5$ and $u\sim T$, the order along the branch is $2$, not
+  $5$.
+- **Exact branches.** If $u$ divides the polynomial at a step, the branch is
+  $u=0$ exactly, and $R$ and $D$ are read there. When the root had multiplicity
+  two or more, the quotient by $u$ carries the other branches through that step,
+  so continue with it.
 
 The two half-axes count only where $R\gt0$ on them. They contribute the lowest
 terms of $R(c_0,0)$ and $D(c_0,0)$, and of $R(0,c_1)$ and $D(0,c_1)$.
 
-This procedure is a separate claim from Proposition A, with its own input class
-and termination argument, also only sketched.
+This procedure is a separate claim from Proposition A, with its own input class.
+[Lemma T](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#lemma-t) in the companion
+proves that it terminates and returns each real half-branch of
+$\Gamma\cap\lbrace R\gt0\rbrace$ once, with its leading terms. That proof has
+not been independently reviewed. The bullets below summarize it.
 
 - **Input class.** $D$ and $R$ are polynomials whose real coefficients allow
   exact arithmetic and certified root isolation, such as rational or real
@@ -550,12 +579,15 @@ and termination argument, also only sketched.
   edge chart is linear. For analytic data, see the remark after this list.
 - **Finitely many factors, finite orders.** A factor $f$ that does not divide
   $R$ shares no real branch with $R$. A common branch would give a common
-  polynomial factor, and $f$ is irreducible. So $R$ has finite order on each
-  branch of $f$, and so does $D$, which is positive there.
+  factor over $\mathbb C$, hence over $K$, and $f$ is irreducible over $K$. So
+  $R$ has finite order on each branch of $f$, and so does $D$, which is
+  positive there.
 - **Branches separate.** Each $f$ is squarefree, so Newton–Puiseux separates
-  its branches after finitely many slides. This is the standard fact for
-  reduced plane curves, with a bound from the order of the discriminant.
-  Keeping only real roots prunes the tree but does not lengthen it.
+  its branches after finitely many slides. Two distinct roots $y\ne y'$ of $f$
+  in $c_1$, as Puiseux series in $c_0$, have
+  $`\mathrm{ord}_{c_0}(y-y')\le\frac12\,\mathrm{ord}_{c_0}\mathrm{Disc}_{c_1}(f)`$,
+  and this bounds the depth at which they separate. Keeping only real roots
+  prunes the tree but does not lengthen it.
 - **Leading terms settle.** After a root becomes simple, every later slide has
   ramification $1$. So the exponent at which the unknown tail enters rises by
   at least $1$ per slide, and terms of $R$ and $D$ that involve the tail have
@@ -631,11 +663,25 @@ $c_0$ exactly and searches over $c_1$. At $s=10^{-6},10^{-8},10^{-10}$, every
 row above matched both $\gamma$ and the constant to seven digits. The script
 also runs 30 seeded random pairs, 10 of them with a base for which (N1) fails.
 The procedure predicted 24 power laws and 6 zero responses, and the
-maximization found no disagreement. The worst exponent error was $0.0007$, and
+maximization found no disagreement. The worst exponent error was $0.0006$, and
 the worst error in the constant was $`0.08\%`$.
 
 ```
 python experiments/feasible_side_polar_numeric.py --quick
+```
+
+A [third script](../experiments/feasible_side_polar_branches.py) compares the
+procedure's branch counts with exact counts that use no Puiseux series: the
+real zeros of each factor, and of $J$ split by the sign of $R$, on the segment
+$c_0+c_1=\varepsilon$ for three small $\varepsilon$. It also needs sympy and
+mpmath. Its cases and results are in the
+[companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#checked-by-computation).
+Both scripts run with `--quick` in an
+[optional workflow](../.github/workflows/feasible-germ-numeric.yml) that is
+separate from the test suite.
+
+```
+python experiments/feasible_side_polar_branches.py --quick
 ```
 
 **What is open.** For $n\ge3$, parts 1 and 2 still hold, but $\Gamma$ can have
@@ -652,12 +698,17 @@ restricted to a closed semialgebraic set, used by
 (Math. Program. 199, 2023) and by
 [Lee, Lee and Phạm](https://arxiv.org/abs/2308.05349), but for global
 questions such as boundedness, coercivity and existence of minimizers, not for
-the order of a constrained maximum. $\Gamma$ is the union over $t\gt0$ of the
-generalized critical points, in the sense of
+the order of a constrained maximum. The generalized critical points of
 [Jongen, Jonker and Twilt](https://link.springer.com/article/10.1007/BF01582234)
-(Math. Programming 34, 1986), of maximizing $R$ on
-$\lbrace c\ge0,\ D\le t\rbrace$. Their abstract says these points include all
-Fritz John points; only their abstract was read here. A short search did not
+(Math. Programming 34, 1986) are usually restated as the feasible points where
+the gradients of the objective and of the active constraints are linearly
+dependent. With that restatement, near $0$, the union over $t\gt0$ of the
+generalized critical points of maximizing $R$ on
+$\lbrace c\ge0,\ D\le t\rbrace$ is $\Gamma\cup\lbrace0\rbrace$, as the
+[companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md#3-the-jongenjonkertwilt-sentence)
+explains. Their abstract says these points include all Fritz John points. Only
+the abstract was read here, so the restatement has not been checked against
+their definition. A short search did not
 find Proposition A. That search is not a priority assessment, and the note has
 not been compared with that literature in detail.
 
@@ -816,9 +867,12 @@ for an exponent.
   $q$. An interior zero needs a change of variables that moves the corner, or an
   elimination such as [V.22](FORMAL_CURVED_REDUCTION.md). For $n=2$ with
   $J\not\equiv0$, [Proposition A](#proposition-a) decides these cases from the
-  cornered polar set, but its proof is only a sketch. Its procedure is claimed
-  for exact polynomial input. Analytic data go through the remark after it,
-  which needs a known $N$ and a truncated $J\not\equiv0$.
+  cornered polar set, but its proof is only a sketch. A
+  [companion](RESEARCH_FEASIBLE_GERM_POLAR_PROOFS.md) writes out the
+  procedure's termination and the curve selection step, and it has not been
+  reviewed either. The procedure is claimed for exact polynomial input.
+  Analytic data go through the remark after it, which needs a known $N$ and a
+  truncated $J\not\equiv0$.
   At a vertex with two edges and exact polynomial data,
   [Criterion N](CRITERION_N.md) can also decide the exponent, with a
   certificate checked by hand (weighted AM-GM and one monomial curve), and it

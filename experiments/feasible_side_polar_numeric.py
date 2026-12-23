@@ -23,7 +23,11 @@ leading terms of R and D along it are known. It never needs (N1) or (N2).
 It then checks every prediction against a direct maximization of s R - D that
 uses no theory: for each c1 on a fine log grid the inner maximization over c0 is
 solved exactly through the real roots of d/dc0 (s R - D), then the best c1 is
-refined by golden search.
+refined by golden search. A row agrees when the measured exponent is within
+0.05 of gamma and Delta / (C s^gamma) at s = 1e-10 is within 1% of 1, or, for
+no response, when Delta(1e-10) <= 1e-150. The 1% leaves room for the second
+term of Delta: the row furthest off, "fastest t=1", is 0.3% off at s = 1e-10; its
+correction decays only like s^(1/3). The exit status is 1 if any row disagrees.
 
 Exact (sympy) arithmetic: J, its factorization, the divisibility test R mod f.
 Numerical (mpmath, 120 digits): edge roots after the first slide, and signs.
@@ -39,6 +43,7 @@ tests run. This script is numerical evidence: roots after the first slide are
 floating point, and agreement on seeded cases is not a proof. See section 4 of
 docs/RESEARCH_FEASIBLE_GERM_LAW.md.
 """
+import inspect
 import random
 import sys
 
@@ -46,6 +51,27 @@ import mpmath as mp
 import sympy as sp
 
 mp.mp.dps = 120
+
+# The coefficient lists here run from the highest power down. mpmath 1.4
+# deprecates that order unless asc= is given, and mpmath 1.3 has no asc=.
+# These two call whichever form the installed mpmath has; 1.4 itself only
+# reverses the list, so the arithmetic is the same either way.
+_HAS_ASC = "asc" in inspect.signature(mp.polyroots).parameters
+
+
+def polyroots_desc(coeffs, **kwargs):
+    """mp.polyroots of coefficients listed from the highest power down."""
+    if _HAS_ASC:
+        return mp.polyroots(list(coeffs)[::-1], asc=True, **kwargs)
+    return mp.polyroots(coeffs, **kwargs)
+
+
+def polyval_desc(coeffs, x):
+    """mp.polyval of coefficients listed from the highest power down."""
+    if _HAS_ASC:
+        return mp.polyval(list(coeffs)[::-1], x, asc=True)
+    return mp.polyval(coeffs, x)
+
 EPS = mp.mpf(10) ** -80
 c0, c1 = sp.symbols("c0 c1", real=True)
 Rat = sp.Rational
@@ -123,7 +149,15 @@ def real_roots(coeffs_by_deg):
     poly = [coeffs_by_deg.get(d, mp.mpf(0)) for d in range(hi, lo - 1, -1)]
     if hi == lo:
         return []
-    roots = mp.polyroots(poly, maxsteps=400, extraprec=600)
+    try:
+        roots = polyroots_desc(poly, maxsteps=400, extraprec=600)
+    except mp.mp.NoConvergence:
+        # A k-fold root is accurate to only about 1/k of the working precision,
+        # so the iteration stalls above its tolerance (seen with k = 4). Retry
+        # with enough extra precision for a root of full multiplicity.
+        deg = len(poly) - 1
+        roots = polyroots_desc(poly, maxsteps=100 * deg + 400,
+                               extraprec=600 + deg * mp.mp.prec)
     roots = list(roots)
     clusters = []
     for r in roots:
@@ -226,7 +260,7 @@ def _direct_delta(D, R, s):
 
     def inner(y):
         cs = [f(y, sv) for f in coeff_funcs]
-        val = lambda x: mp.polyval(cs, x)
+        val = lambda x: polyval_desc(cs, x)
         best = val(mp.mpf(0))
         dcs = [f(y, sv) for f in dcoeff_funcs]
         while dcs and dcs[0] == 0:
@@ -234,7 +268,7 @@ def _direct_delta(D, R, s):
         while dcs and dcs[-1] == 0:      # roots at c0 = 0 are covered by val(0)
             dcs = dcs[:-1]
         if len(dcs) > 1:
-            for r in mp.polyroots(dcs, maxsteps=2000, extraprec=400):
+            for r in polyroots_desc(dcs, maxsteps=2000, extraprec=400):
                 if abs(mp.im(r)) < mp.mpf(10) ** -40 * (1 + abs(r)) and mp.re(r) > 0:
                     best = max(best, val(mp.re(r)))
         return best
@@ -257,6 +291,9 @@ def _direct_delta(D, R, s):
     return best
 
 
+CONST_TOL = mp.mpf("0.01")   # Delta / predicted at the smallest s; see the docstring
+
+
 def compare(name, D, R, svals=(Rat(1, 10**6), Rat(1, 10**8), Rat(1, 10**10))):
     q, B, data = predict(D, R)
     deltas = [direct_delta(D, R, s) for s in svals]
@@ -272,7 +309,7 @@ def compare(name, D, R, svals=(Rat(1, 10**6), Rat(1, 10**8), Rat(1, 10**10))):
         return name, q, gam, "no gain found", None, False
     meas = (mp.log(deltas[-1]) - mp.log(deltas[-2])) / (mp.log(svals[-1]) - mp.log(svals[-2]))
     ratio = deltas[-1] / (C * (mp.mpf(svals[-1].p) / svals[-1].q) ** gam)
-    ok = abs(meas - gam) < 0.05
+    ok = abs(meas - gam) < 0.05 and abs(ratio - 1) < CONST_TOL
     return name, q, gam, meas, ratio, ok
 
 

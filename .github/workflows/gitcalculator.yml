@@ -106,9 +106,36 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
-  pages:
+  newest:
+    # Runs on main can finish in any order, and the site shows whatever was
+    # published last. So only the run of main's newest commit goes on to
+    # publish: an older one that comes late would put an older calculator back.
     needs: [verify, pages-enabled]
     if: github.ref == 'refs/heads/main' && needs.pages-enabled.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.lookup.outputs.commit }}
+    steps:
+      - id: lookup
+        name: Look up main's newest commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(gh api "repos/${GITHUB_REPOSITORY}/branches/main" --jq .commit.sha)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          if [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::notice::Not published: main has moved on to $commit, and that commit's own run publishes it."
+          fi
+
+  pages:
+    needs: newest
+    if: needs.newest.outputs.commit == github.sha
+    # One run publishes at a time and newer ones wait in line, so the newest
+    # comes last. By default a job that joins the line would cancel the one
+    # already waiting there.
+    concurrency:
+      group: pages
+      queue: max
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,6 +145,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: A repeated job must not publish an older commit
+        # When only this job is repeated, GitHub keeps the first answer of
+        # `newest`, which may be out of date by now.
+        if: github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(gh api "repos/${GITHUB_REPOSITORY}/branches/main" --jq .commit.sha)
+          if [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::error::Not published: main has moved on to $commit. To publish main again, start a new run of this workflow."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -137,9 +176,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          # A repeated job finds the copies of its earlier attempts too, and
+          # deploy-pages refuses two of the same name.
+          name: github-pages-${{ github.run_attempt }}
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   live:
     # Loads the published calculator from the public internet and checks every

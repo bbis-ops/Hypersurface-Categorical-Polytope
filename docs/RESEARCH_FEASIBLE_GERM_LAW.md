@@ -132,8 +132,12 @@ $(D_1,R_1)$. Comparing sublevel sets gives, for small $t$,
 $`\displaystyle \rho(t)\le\rho_1\bigl((1+\varepsilon)t\bigr)+K_1t,\qquad \rho_1(t)\le\rho\Bigl(\frac{t}{1-\varepsilon}\Bigr) +\frac{K_1t}{1-\varepsilon}.`$
 
 Take $U$ to be the intersection of $P$ with a small closed ball. Then $\rho_1$
-is a semialgebraic function of one variable with limit zero at zero. Either it
-vanishes near zero, or $\rho_1(t)\sim Bt^q$ with $B\gt0$ and $q\gt0$ rational.
+is a semialgebraic function of one variable, by Tarski–Seidenberg (Theorem 1.5
+of [Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0)), with limit zero at zero. Either
+it vanishes near zero, or $\rho_1(t)\sim Bt^q$ with $B\gt0$ and $q\gt0$
+rational: semialgebraic functions are globally subanalytic, and a globally
+subanalytic function of one variable is a convergent Puiseux series near zero
+(the Puiseux lemma, Proposition 1.8.4 of [Valette's survey](https://arxiv.org/abs/2507.23622)).
 
 If $\rho_1$ vanishes or $q\ge1$, then $\rho(t)\le Kt$ for small $t$, which says
 $R\le KD$ near $v$. For $sK\lt1$ this gives $sR-D\le0$ near $v$, and
@@ -357,6 +361,306 @@ Both conditions hold, so $q=2/3$ and $\gamma=3$, matching the exact constant
 $1/432$. The curved channel is visible to Newton data, at a weight that no
 coordinate face supplies.
 
+### When the sign conditions fail: the cornered polar set
+
+Theorem 3 abstains when a face part of $D$ or $R$ has a zero inside the open
+orthant. Two examples of section 5 do this. For the
+[base condition](#5-why-each-input-is-needed), the maximizers of $sR-D$ run
+along the diagonal $c_0=c_1$. For the coefficient example at $\kappa=1/4$, they
+run along a curve $c_0\approx c_1^2/2$. No weight sees either curve. The
+proposition below finds such curves in general.
+
+> **Status.** Proposition A is derived here, and its proof is a sketch. It
+> has not been independently reviewed. Treat it as a proposition with a proof
+> sketch, not as a checked theorem. The numerical checks below support it, but
+> they do not prove it.
+
+For a nonempty set $I$ of coordinates, let
+$S_I=\lbrace c:c_i\gt0\ (i\in I),\ c_i=0\ (i\notin I)\rbrace$ be an open face
+of the orthant. Its **polar set** and the **cornered polar set** are
+
+$$
+\Gamma_I=\lbrace c\in S_I:d(R|_{S_I})\text{ and }d(D|_{S_I})
+\text{ are linearly dependent at }c\rbrace,\qquad
+\Gamma=\bigcup_I\Gamma_I.
+$$
+
+So $c\in\Gamma$ when some nonzero combination $\mu_0R-\mu_1D$ is stationary
+at $c$ along its own face. On a one-dimensional face, $\Gamma_I=S_I$. For $n=2$
+the open quadrant contributes the zero set of
+
+```math
+J=\partial_0R\,\partial_1D-\partial_1R\,\partial_0D.
+```
+
+No sign condition enters. Define
+
+$$
+q_\Gamma=\inf\frac{\mathrm{ord}_\tau R(c(\tau))}{\mathrm{ord}_\tau D(c(\tau))}
+$$
+
+over real-analytic arcs $c(\tau)$ in $\Gamma$ with $c(0)=0$ and
+$R(c(\tau))\gt0$ for small $\tau\gt0$. Put $q_\Gamma=\infty$ when there are no
+such arcs.
+
+<a id="proposition-a"></a>
+
+**Proposition A · the cornered polar set (proof sketch).** Assume the
+setting of section 1, so $P$ is bounded, $F$ and $G$ are continuous on $P$, and
+$v$ is the unique maximizer. Assume also the setting of this section. Then:
+
+1. For small $t\gt0$,
+   $\rho(t)=\max\lbrace R(c):c\in\Gamma\cup\lbrace0\rbrace,\ D(c)\le t\rbrace$.
+2. If $q_\Gamma\lt1$, case 2 of Theorem 2 holds with $q=q_\Gamma$, so
+   $\gamma=1/(1-q_\Gamma)$. If $q_\Gamma\ge1$, then $\Delta(s)=0$ for all small
+   $s\gt0$.
+3. Let $n=2$ and $J\not\equiv0$. Near $0$, $\Gamma\cap\lbrace R\gt0\rbrace$ is
+   a finite union of real half-branches $\beta$. Along each, read from its real
+   Puiseux expansion, $R\sim a_\beta\tau^{\alpha_\beta}$ and
+   $D\sim b_\beta\tau^{\delta_\beta}$ with $a_\beta,b_\beta\gt0$. Then
+   $q_\Gamma=\min_\beta\alpha_\beta/\delta_\beta$ is rational, and the
+   constant of Theorem 2 is
+
+```math
+B=\max\lbrace a_\beta\,b_\beta^{-q_\Gamma}:
+\alpha_\beta/\delta_\beta=q_\Gamma\rbrace.
+```
+
+Boundedness and continuity are used, not decorative. They make $\Delta(s)$
+and $\rho(t)$ attained, and they force every maximizer to $v$ as $s,t\to0$.
+Without them neither need hold. The proposition also holds locally: if $v$
+is only a strict local maximizer of $F$ on $P$, take $\Delta$ and $\rho$ over
+the compact set $P\cap\bar B(v,r)$ for small $r$. That set is not a polyhedron,
+but the proof uses only its compactness and its germ at $v$, which is the
+germ of $P$.
+
+**Relation to Theorem 3.** Let $m=\min(q_{\mathrm{all}},1)$. Under (N1) and
+(N2), $\min(q_\Gamma,1)=m$. The two inequalities have different sources.
+
+- *$`\min(q_\Gamma,1)\le m`$, with no sign conditions.* If $m=1$ there is nothing
+  to prove. If $q_{\mathrm{all}}\lt1$, the lower bound in the proof of
+  Theorem 3 uses neither (N1) nor (N2). It gives case 2 of Theorem 2 with
+  $q\le q_{\mathrm{all}}$. By part 2, case 2 holds only when $q_\Gamma\lt1$,
+  and then $q=q_\Gamma$. So $q_\Gamma\le q_{\mathrm{all}}$.
+- *$`q_\Gamma\ge m`$, under (N1) and (N2).* It is enough that no arc with
+  $R\gt0$ has ratio below $m$. The orders along an arc need not be the Newton
+  orders, and (N2) does not give that for every weight. Take an arc with
+  $R\gt0$, leading weight $w$ and leading coefficients
+  $\xi\in(0,\infty)^n$, as in the proof of Theorem 3. By (N1), the order of
+  $D$ along it is $`\mathrm{ord}_w(D)`$. The order of $`R`$ is at least
+  $`\mathrm{ord}_w(R)`$, so the ratio is at least $`r(w)`$. If the ratio were below
+  $`m`$, then $`r(w)\lt m`$, so $`w`$ does not qualify and $`R_w\le0`$ on the open
+  orthant. Then (N2) gives $`R_w(\xi)\lt0`$, so $`R\lt0`$ along the arc, which is a
+  contradiction. Only these potentially minimizing arcs need (N2). The arcs
+  that define $`q_\Gamma`$ are among them, so $`q_\Gamma\ge m`$.
+
+Together the two give $\min(q_\Gamma,1)=m$. The equality is between minima
+with $1$. When $q_{\mathrm{all}}\ge1$, $q_\Gamma$ and $q_{\mathrm{all}}$ can
+differ, but both then say that $\Delta=0$.
+
+<details>
+<summary><strong>Read the proof sketch</strong> · a first-order condition on each face, then curve selection inside $\Gamma$</summary>
+
+**Part 1.** $P$ is compact, $D$ is continuous, and $v$ is its only zero on
+$P$. So the set $\lbrace D\le t\rbrace$ lies in any fixed neighborhood of $0$
+once $t$ is small.
+So $\rho(t)$ is attained at some point $c_t$ near $0$. If $c_t\ne0$, let $S_I$
+be the open face that contains it. If $D(c_t)\lt t$, then $c_t$ is a local
+maximum of $R$ on $S_I$, so $d(R\vert_{S_I})=0$. If $D(c_t)=t$, then $c_t$
+maximizes $R\vert_{S_I}$ subject to $D\vert_{S_I}\le t$. If
+$d(D\vert_{S_I})=0$ at
+$c_t$, the two differentials are dependent. Otherwise
+$\lbrace D=t\rbrace\cap S_I$ is a smooth hypersurface near $c_t$, $R$ has a
+local maximum on it at $c_t$, and the Lagrange multiplier rule gives
+$d(R\vert_{S_I})=\mu\ d(D\vert_{S_I})$ at $c_t$. In every case $c_t\in\Gamma_I$, and
+$c_t\in U$ once $t$ is small. This is the one-constraint case of the Fritz John
+conditions, proved directly, so no constraint qualification is needed.
+
+**Part 2.** Compactness makes the global $\Delta$ and $\rho$ attained.
+Analyticity gives the finite-order hypothesis, by the Łojasiewicz remark of
+section 3, so Theorem 2 applies to them. Each $\Gamma_I$ is semianalytic: it is cut out of an open face by
+the $2\times2$ minors of the two differentials. $D$ is positive on every arc
+with $\tau\gt0$, because $0$ is its only zero in the orthant near $0$.
+
+*Lower bound.* An arc in $\Gamma$ with $R\gt0$ and ratio $r\lt1$ gives
+$\rho(t)\ge kt^r$ for small $t$ and some $k\gt0$. This excludes case 1 of
+Theorem 2 and gives $q\le r$. Hence $q\le q_\Gamma$ when $q_\Gamma\lt1$.
+
+*Upper bound.* Suppose case 2 holds with $q=a/b$, where $a,b$ are positive
+integers. By part 1, the points attaining $\rho(t)$ lie in $\Gamma$ and satisfy
+$R\ge\frac B2t^q\ge\frac B2D^q$ for small $t$. So $0$ is in the closure of the
+semianalytic set
+
+$`\displaystyle A=\lbrace c\in\Gamma:R(c)\gt0,\ R(c)^b\ge(B/2)^bD(c)^a\rbrace.`$
+
+The curve selection lemma gives an arc in $A$. Along it,
+$`b\,\mathrm{ord}_\tau R\le a\,\mathrm{ord}_\tau D`$, so its ratio is at most
+$q$, and $q_\Gamma\le q$.
+
+So case 2 forces $q=q_\Gamma$, and $q_\Gamma\lt1$ excludes case 1. If
+$q_\Gamma\ge1$, case 2 is impossible, because it has $q\lt1$, so case 1 holds.
+
+**Part 3.** For $n=2$ with $J\not\equiv0$, $\Gamma$ near $0$ is the union of
+the two half-axes and the real zero set of $J$ in the open quadrant. So
+$\Gamma\cup\lbrace0\rbrace$ is a semianalytic germ of dimension one. Near $0$
+it is $\lbrace0\rbrace$ together with finitely many sets
+$\gamma((0,\varepsilon))$, each with $\gamma$ real-analytic and $\gamma(0)=0$,
+by Lemma 6.3(1) of [Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0),
+as they use it in the proof of their Theorem 6.1(1). These are the real
+half-branches. On one in the open quadrant, a change of parameter that makes
+$c_0=\tau^k$, as in the proof of their Theorem 6.4, gives its real Puiseux
+expansion. Discard those with $R\le0$. Along each remaining branch, $D$
+and $R$ increase near $0$, so the part with $D\le t$ is an initial segment,
+and the largest $R$ on it is
+
+$`\displaystyle a_\beta\,b_\beta^{-\alpha_\beta/\delta_\beta}\, t^{\alpha_\beta/\delta_\beta}\bigl(1+o(1)\bigr).`$
+
+By part 1, $\rho(t)$ is the largest of these, which gives $q_\Gamma$, and $B$
+when $q_\Gamma\lt1$. If no branch is left, $q_\Gamma=\infty$, and part 2 gives
+$\Delta=0$. $\square$
+
+</details>
+
+**How to compute it for $n=2$.** Remove the factors $c_0$ and $c_1$ from $J$,
+and keep one copy of each irreducible factor. Skip any factor that divides $R$,
+since $R=0$ on its branches. For each remaining factor, run Newton–Puiseux.
+
+- **First step.** Each edge of the factor's Newton polygon has an edge
+  polynomial. Keep only its **positive** real roots $\xi$, since the branch
+  $c_1\sim\xi c_0^{p/q}$ must enter the open quadrant.
+- **Later steps.** After the slide $c_0=T^q$, $c_1=T^p(\xi+u)$, keep real
+  roots of either sign.
+- **Stopping.** Stop when the root is simple and the lowest $T$-terms of $R$
+  and $D$ are nonzero at $u=0$. Since $u\to0$ along the branch, their values
+  there give $a_\beta\tau^{\alpha_\beta}$ and $b_\beta\tau^{\delta_\beta}$. If
+  $u$ divides what remains, the branch is $u=0$ exactly, and $R$ and $D$ are
+  read there.
+
+The two half-axes count only where $R\gt0$ on them. They contribute the lowest
+terms of $R(c_0,0)$ and $D(c_0,0)$, and of $R(0,c_1)$ and $D(0,c_1)$.
+
+This procedure is a separate claim from Proposition A, with its own input class
+and termination argument, also only sketched.
+
+- **Input class.** $D$ and $R$ are polynomials whose real coefficients allow
+  exact arithmetic and certified root isolation, such as rational or real
+  algebraic ones. $R(0)=0$, $R\not\equiv0$, $J\not\equiv0$, and $0$ is the only
+  zero of $D\ge0$ on the closed quadrant near $0$. The claim is for this exact
+  polynomial input. Polynomial $F$ and $G$ give such $D$ and $R$, because the
+  edge chart is linear. For analytic data, see the remark after this list.
+- **Finitely many factors, finite orders.** A factor $f$ that does not divide
+  $R$ shares no real branch with $R$. A common branch would give a common
+  polynomial factor, and $f$ is irreducible. So $R$ has finite order on each
+  branch of $f$, and so does $D$, which is positive there.
+- **Branches separate.** Each $f$ is squarefree, so Newton–Puiseux separates
+  its branches after finitely many slides. This is the standard fact for
+  reduced plane curves, with a bound from the order of the discriminant.
+  Keeping only real roots prunes the tree but does not lengthen it.
+- **Leading terms settle.** After a root becomes simple, every later slide has
+  ramification $1$. So the exponent at which the unknown tail enters rises by
+  at least $1$ per slide, and terms of $R$ and $D$ that involve the tail have
+  at least that order. They stop affecting the leading terms once the exponent
+  passes the two finite orders.
+
+**Remark · analytic data.** This remark is not part of the claim above. For
+analytic $F$ and $G$ that are not polynomials, the procedure is not claimed to
+apply as stated. Truncating $F$ and $G$ can move or remove polar branches, and
+their jets can have transcendental coefficients. One route goes through
+Theorem 2 instead of the branches.
+
+1. Find an $N$ with $D\ge a\lvert x-v\rvert^N$ on $P$ near $v$. Łojasiewicz's
+   inequality shows that such an $N$ exists but does not give its value, so $N$
+   is an input. Under Hypothesis 2, any $N\ge\max_i\beta_i$ works.
+2. Let $F_1$ be the $N$-jet of $F$ and $G_1$ the $(N-1)$-jet of $G$, with
+   $D_1$ and $R_1$ the matching polynomials. The proof of Theorem 2 gives
+   $(1-\varepsilon)D\le D_1$ near $v$, so $v$ is a strict local maximizer of
+   $F_1$ on $P$, and $F_1$ satisfies the finite-order hypothesis with the same
+   $N$.
+3. The two pairs have the same tangent cone and the same jets, so Theorem 2,
+   whose proof is local, gives them the same case, $q$ and $B$.
+4. Proposition A, in its local form, applies to $(F_1,G_1)$. If the truncated
+   $J$ is not identically zero and the jet coefficients allow exact or
+   certified arithmetic, the procedure computes $q_\Gamma$ and $B$ for
+   $(D_1,R_1)$. By step 3 these are the case, $q$ and $B$ of the
+   original pair.
+
+This transfers the exponent and the constant only. It says nothing about the
+polar branches of $(D,R)$ themselves, which can differ from those of
+$(D_1,R_1)$.
+
+**The examples.** Each row uses the edge chart at its example's vertex. The
+audit row is the audit's example from section 4, and the other rows come from
+section 5. The last column says whether Theorem 3 decides the case.
+
+| Example | Branches of $\Gamma$ with $R\gt0$ | $q_\Gamma$ | $B$ | Response | Theorem 3 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Simplex: $c_0^4+c_1^2$, $R=c_0$ | Axis $c_1=0$, ratio $1/4$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ | Decides |
+| Box: $(c_0+c_1)^2+c_0^4$, $R=c_0$ | Axis $c_1=0$, ratio $1/2$ | $1/2$ | $1$ | $s^2/4$ | Decides |
+| Base condition: $(c_0-c_1)^2+c_0^4$, $R=c_0$ | Diagonal, ratio $1/4$; axis, ratio $1/2$ | $1/4$ | $1$ | $3(s/4)^{4/3}$ | Abstains: (N1) fails |
+| Coefficients, $\kappa=1/4$ | $c_0\approx c_1^2/2$, ratio $5/6$ | $5/6$ | $1$ | $\frac{3125}{46656}s^6$ | Abstains: (N2) fails |
+| Audit: $c_0^6+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $c_0\approx c_1^2/2$, ratio $2/3$ | $2/3$ | $1/4$ | $s^3/432$ | Decides |
+| $c_0^2+c_1^6$, $R=-c_0^2+c_0c_1^2$ | $`c_0\approx\sqrt{3/2}\,c_1^3`$, ratio $5/6$ | $5/6$ | $(108/3125)^{1/6}\approx0.5707$ | $s^6/432$ | Decides |
+
+The same loss $(c_0-c_1)^2+c_0^4$ is what the cone example's $F$ gives on the
+unit square $[0,1]^2$ at $v=(0,1)$. There the diagonal is the valley
+$x_0+x_1=1$ of $F$, and it enters the feasible set. For the box it stays
+outside, and the box row applies. The ambient germ of $F$ is the same in both.
+So are the Newton polyhedra and $q_{\mathrm{all}}=1/2$, and only the sign of the
+cross term differs. Newton data flag the diagonal, because (N1) fails there,
+but they cannot give the order of $D$ along it. The value at $\kappa=1/4$ agrees with
+[V.22](FORMAL_CURVED_REDUCTION.md), which reaches it by elimination.
+
+The table is checked exactly by
+[a script](../experiments/feasible_side_polar_check.py) that uses only the
+standard library and runs in the test suite. For each row it recomputes $J$,
+follows the Newton–Puiseux steps above over $\mathbb Q$ or $\mathbb Q(\sqrt d)$,
+and compares the branches, $q_\Gamma$, $B$ and the response constant with the
+table. It handles only the shapes these rows need. It checks the table and the
+procedure on these inputs, not the proposition.
+
+```
+python experiments/feasible_side_polar_check.py
+```
+
+A [second script](../experiments/feasible_side_polar_numeric.py) compares the
+procedure with a direct maximization of $sR-D$ that uses no theory. It needs
+sympy and mpmath, which this project does not depend on, so it is not part of
+the test suite. It is numerical evidence only, because it uses floating-point
+roots after the first slide. The maximization solves the inner problem over
+$c_0$ exactly and searches over $c_1$. At $s=10^{-6},10^{-8},10^{-10}$, every
+row above matched both $\gamma$ and the constant to seven digits. The script
+also runs 30 seeded random pairs, 10 of them with a base for which (N1) fails.
+The procedure predicted 24 power laws and 6 zero responses, and the
+maximization found no disagreement. The worst exponent error was $0.0007$, and
+the worst error in the constant was $`0.08\%`$.
+
+```
+python experiments/feasible_side_polar_numeric.py --quick
+```
+
+**What is open.** For $n\ge3$, parts 1 and 2 still hold, but $\Gamma$ can have
+dimension greater than one. A finite procedure for $q_\Gamma$ there is not
+given here.
+
+**Related work.** The unconstrained analogue, the order of a strict local
+minimum read from its tangency variety, is due to Phạm
+([arXiv:1901.01698](https://arxiv.org/abs/1901.01698), whose arXiv record lists
+SIAM J. Optim. 2020). He defers the constrained case to future research. The
+nearest machinery for constraints is the tangency variety of a function
+restricted to a closed semialgebraic set, used by
+[Phạm](https://link.springer.com/article/10.1007/s10107-022-01869-6)
+(Math. Program. 199, 2023) and by
+[Lee, Lee and Phạm](https://arxiv.org/abs/2308.05349), but for global
+questions such as boundedness, coercivity and existence of minimizers, not for
+the order of a constrained maximum. $\Gamma$ is the union over $t\gt0$ of the
+generalized critical points, in the sense of
+[Jongen, Jonker and Twilt](https://link.springer.com/article/10.1007/BF01582234)
+(Math. Programming 34, 1986), of maximizing $R$ on
+$\lbrace c\ge0,\ D\le t\rbrace$. Their abstract says these points include all
+Fritz John points; only their abstract was read here. A short search did not
+find Proposition A. That search is not a priority assessment, and the note has
+not been compared with that literature in detail.
+
 ## 5. Why each input is needed
 
 **The cone.** Take $F=-((x_0+x_1-1)^2+x_0^4)$, $G=x_0$, and $v=(0,1)$. Both
@@ -510,9 +814,20 @@ for an exponent.
 
 - **The rule can abstain.** If (N1) or (N2) fails, Theorem 3 does not determine
   $q$. An interior zero needs a change of variables that moves the corner, or an
-  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md).
+  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md). For $n=2$ with
+  $J\not\equiv0$, [Proposition A](#proposition-a) decides these cases from the
+  cornered polar set, but its proof is only a sketch. Its procedure is claimed
+  for exact polynomial input. Analytic data go through the remark after it,
+  which needs a known $N$ and a truncated $J\not\equiv0$.
+  At a vertex with two edges and exact polynomial data,
+  [Criterion N](CRITERION_N.md) can also decide the exponent, with a
+  certificate checked by hand (weighted AM-GM and one monomial curve), and it
+  proves $\gamma$ in all six examples under Proposition A, including the two
+  where Theorem 3 abstains. It gives no constant, so $B$ still needs
+  Proposition A.
 - **It gives the exponent, not the constant.** The constant requires $B$, which
-  V.16 and V.22 supply in their settings.
+  V.16 and V.22 supply in their settings. Proposition A also gives $B$ for
+  $n=2$ when $J\not\equiv0$.
 - **The conditions are not free to check.** For $n=2$ each face part reduces to a
   polynomial in one variable. For larger $n$ they ask for signs of polynomials on
   an open orthant. This note supplies no general procedure.
@@ -618,9 +933,13 @@ another platform. Agreement on seeded cases is evidence about the statements
 and the script, not a proof.
 
 **Standard tools.** Łojasiewicz's inequality is Theorem 6.4 of
-[Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0), and the
-curve selection lemma is Lemma 2.2.3 of
-[Valette's survey](https://arxiv.org/abs/2507.23622). The boundary Milnor number
+[Bierstone and Milman](https://www.numdam.org/item/PMIHES_1988__67__5_0), and
+Tarski–Seidenberg is their Theorem 1.5. The curve selection lemma is
+Lemma 2.2.3 of [Valette's survey](https://arxiv.org/abs/2507.23622), which for a
+globally subanalytic set and a point of its closure gives a real-analytic arc,
+and the one-variable Puiseux lemma is his Proposition 1.8.4. These four were
+checked in the sources on 13 December 2026, Valette's in arXiv version 1. The
+boundary Milnor number
 and its decomposition are stated in section 2.1 of
 [Kourliouros](https://arxiv.org/abs/1503.08021), following Arnold. The Milnor
 number formula is from Kouchnirenko, *Polyèdres de Newton et nombres de Milnor*,

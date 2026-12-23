@@ -171,3 +171,44 @@ def test_the_direct_comparison_catches_a_wrong_exponent(monkeypatch):
 def test_the_quick_seeded_run_passes(capsys):
     assert check.main(["--quick"]) == 0
     assert check.MARKER in capsys.readouterr().out
+
+
+# ------------------------------------------------ Proposition A, exact table
+POLAR_SCRIPT = SCRIPT.parent / "feasible_side_polar_check.py"
+_polar_spec = importlib.util.spec_from_file_location("feasible_side_polar_check_under_test",
+                                                     POLAR_SCRIPT)
+polar = importlib.util.module_from_spec(_polar_spec)
+_polar_spec.loader.exec_module(polar)
+
+
+@pytest.mark.parametrize("name", list(polar.TABLE))
+def test_each_row_of_the_proposition_a_table_is_exact(name):
+    polar.check_row(name, polar.TABLE[name])
+
+
+def test_the_theorem_3_column_of_the_proposition_a_table():
+    decides = {"Simplex", "Box", "Audit", "x^2 + y^6"}
+    for name, row in polar.TABLE.items():
+        status, q = check.decide(row["D"], row["R"])
+        if name in decides:
+            assert (status, q) == ("law", row["q"])
+        else:
+            assert status != "law"
+
+
+def test_the_exact_table_check_rejects_the_old_x2_y6_branch():
+    row = dict(polar.TABLE["x^2 + y^6"])
+    row["branches"] = [("J", polar.Num(Q(1, 2)), Q(5, 6))]  # c0 ~ c1^2 / 2, as first printed
+    with pytest.raises(polar.CheckFailed, match="no branch"):
+        polar.check_row("x^2 + y^6", row)
+
+
+def test_the_kappa_branch_needs_a_second_slide():
+    found = polar.evaluate(polar.TABLE["Coefficients, kappa=1/4"]["D"],
+                           polar.TABLE["Coefficients, kappa=1/4"]["R"])["branches"]
+    assert [label for label, _, _ in found] == ["J -> 1/2*T^2 -> -5/64*T^7"]
+
+
+def test_the_polar_check_prints_its_marker(capsys):
+    assert polar.main() == 0
+    assert polar.MARKER in capsys.readouterr().out

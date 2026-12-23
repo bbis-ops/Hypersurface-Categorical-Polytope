@@ -1,0 +1,95 @@
+axis 00      axis  q=1/2   theta=1     K=1.0           s=1e-(6/8/10) measured: 1.0000007  1.0  1.0   series max rel.err 2.18e-91   tied=1 branches=1
+             winner axis c1=0;  witness c = (5.005e-04, 0.000e+00) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0**2 + c0 - c1
+axis 01      axis  q=1/2   theta=3     K=0.25          s=1e-(6/8/10) measured: 0.25  0.25  0.25   series max rel.err 1.11e-40   tied=1 branches=1
+             winner axis c0=0;  witness c = (0.000e+00, 5.000e-04) at s = 1.00000e-3
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = -c0**2 + c1**4 + c1
+axis 02      axis  q=1/2   theta=2     K=-0.25         s=1e-(6/8/10) measured: -0.25  -0.25  -0.25   series max rel.err 1.34e-91   tied=1 branches=1
+             winner axis c1=0;  witness c = (5.000e-04, 0.000e+00) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = c0**2*c1 + c0
+axis 03      axis  q=1/2   theta=2     K=-1.0          s=1e-(6/8/10) measured: -1.0  -1.0  -1.0   series max rel.err 1.83e-40   tied=1 branches=1
+             winner axis c0=0;  witness c = (0.000e+00, 1.000e-03) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = -c0**2 + 2*c1
+axis 04      axis  q=1/2   theta=2     K=-0.015625     s=1e-(6/8/10) measured: -0.015625  -0.015625  -0.015625   series max rel.err 1.68e-40   tied=1 branches=1
+             winner axis c0=0;  witness c = (0.000e+00, 2.500e-04) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 4*c0*c1 + c1**4 + 4*c1**2   R = -c0**2 + c0*c1**2 + 2*c1
+axis 05      axis  q=1/2   theta=2     K=-1.0          s=1e-(6/8/10) measured: -1.0  -1.0  -1.0   series max rel.err 2.14e-91   tied=1 branches=1
+             winner axis c1=0;  witness c = (1.000e-03, 0.000e+00) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = 2*c0 - c1**2
+axis 06      axis  q=1/2   theta=2     K=-0.25         s=1e-(6/8/10) measured: -0.25  -0.25  -0.25   series max rel.err 1.34e-91   tied=1 branches=2
+             winner axis c1=0;  witness c = (5.000e-04, 0.000e+00) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 4*c0*c1 + c1**4 + 4*c1**2   R = -2*c0**2*c1 + c0 + c1**2
+axis 07      axis  q=1/2   theta=2     K=-0.015625     s=1e-(6/8/10) measured: -0.015625  -0.015625  -0.015625   series max rel.err 1.68e-40   tied=1 branches=1
+             winner axis c0=0;  witness c = (0.000e+00, 2.500e-04) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 4*c0*c1 + c1**4 + 4*c1**2   R = -2*c0*c1**3 + 2*c1
+axis 08      axis  q=1/2   theta=2     K=-0.5          s=1e-(6/8/10) measured: -0.5  -0.5  -0.5   series max rel.err 2.14e-91   tied=1 branches=1
+             winner axis c1=0;  witness c = (5.000e-04, 0.000e+00) at s = 1.00000e-3
+             D = c0**2*c1**2 + c0**2 + c1**2   R = -c0**3 + c0 - c1
+axis 09      axis  q=1/2   theta=2     K=-1.0          s=1e-(6/8/10) measured: -1.0  -1.0  -1.0   series max rel.err 2.14e-91   tied=1 branches=1
+             winner axis c1=0;  witness c = (1.000e-03, 0.000e+00) at s = 1.00000e-3
+             D = c0**4 + c0**2 + 2*c0*c1 + c1**4 + c1**2   R = 2*c0 - c1**3
+J 00         J     q=2/3   theta=1     K=-43.166667    s=1e-(6/8/10) measured: -43.164327  -43.166643  -43.166666   series max rel.err 4.01e-40   tied=1 branches=1
+             winner J: 8*c0**4 - 32*c0**3*c1**3 - 4*c0**3*c1 - 24*c0**2*c1**3 - 3*c0**2*c1;  witness c = (1.297e-03, 2.596e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0009
+             D = c0**3 + c0**2 - c0*c1 + c1**4 + c1**2/4   R = -c0**4 - c0**3 + c0*c1
+J 01         J     q=2/3   theta=1     K=0.24107143    s=1e-(6/8/10) measured: 0.24107139  0.24107143  0.24107143   series max rel.err 3.18e-40   tied=1 branches=2
+             winner J: 6*c0**2*c1 - 6*c0**2 + 3*c0*c1**2 + 22*c0*c1 - 12*c1**2 (1/1,0.3333;  witness c = (5.000e-04, 1.666e-04) at s = 1.00000e-3, c1 / (xi c0^e) = 0.9998
+             D = c0**3 + c0**2 - 6*c0*c1 + c1**3 + 9*c1**2   R = c0**2 - 2*c1**2
+J 02         J     q=1/4   theta=2/3   K=-0.2136666    s=1e-(6/8/10) measured: -0.21364609  -0.21366565  -0.21366656   series max rel.err 1.11e-41   tied=1 branches=2
+             winner J: 18*c0**5*c1**2 + 12*c0**3*c1**2 - c0**2 - 6*c0*c1**3 + 2*c1 (2/1,0.;  witness c = (6.912e-02, 2.389e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = c0 - c1**3
+J 03         J     q=2/3   theta=1     K=-126.0        s=1e-(6/8/10) measured: -125.97901  -125.99979  -126.0   series max rel.err 3.17e-40   tied=1 branches=3
+             winner J: 8*c0**3*c1 + 4*c0**2 - 3*c0*c1**2 - 4*c0*c1 - 8*c1**2 (1/1,0.5);  witness c = (7.423e-03, 3.708e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 0.9991
+             D = c0**4 + c0**2 - 4*c0*c1 + c1**3 + 4*c1**2   R = c0**2 + 2*c1**2
+J 04         J     q=3/4   theta=1     K=-3.4574271    s=1e-(6/8/10) measured: -3.45742  -3.457427  -3.4574271   series max rel.err 1.53e-40   tied=1 branches=1
+             winner J: 18*c0**6*c1**2 + 6*c0**6 - 12*c0**5*c1 + 12*c0**4*c1**2 + 4*c0**4 -;  witness c = (7.280e-04, 6.283e-07) at s = 1.00000e-3, c1 / (xi c0^e) = 0.9996
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = c0*c1**3 + c0*c1 - c1**2
+J 05         J     q=3/4   theta=1     K=2.9148542     s=1e-(6/8/10) measured: 2.9148561  2.9148542  2.9148542   series max rel.err 1.39e-40   tied=1 branches=1
+             winner J: 6*c0**7 - 12*c0**6*c1 + 6*c0**6 + 4*c0**5 - 8*c0**4*c1 + 4*c0**4 + ;  witness c = (7.295e-04, 6.311e-07) at s = 1.00000e-3, c1 / (xi c0^e) = 0.9998
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = c0**2*c1 - c0*c1**2 + c0*c1
+J 06         J     q=1/2   theta=1     K=-0.56800266   s=1e-(6/8/10) measured: -0.56800234  -0.56800266  -0.56800266   series max rel.err 2.93e-40   tied=1 branches=1
+             winner J: c0**6 - 2*c0**4 + 2*c0**3*c1 - 3*c0**2*c1**4 + 2*c1**4 (1/1,0.72449;  witness c = (1.903e-02, 1.378e-02) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**4 + c1**4   R = -c0**3*c1 + 2*c0*c1 - c1**2
+J 07         J     q=1/2   theta=1     K=-1.015873     s=1e-(6/8/10) measured: -1.015869  -1.015873  -1.015873   series max rel.err 6.26e-41   tied=1 branches=3
+             winner J: 6*c0**4 + 5*c0**2 - 4*c1 (2/1,1.25);  witness c = (3.647e-02, 1.665e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0016
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = c0**2 + 2*c1
+J 08         J     q=3/4   theta=2     K=-6.3438994    s=1e-(6/8/10) measured: -6.3438994  -6.3438994  -6.3438994   series max rel.err 2.57e-40   tied=1 branches=1
+             winner J: 24*c0**6*c1 - 6*c0**6 + 16*c0**4*c1 - 4*c0**4 - 6*c0**2*c1**2 + c0*;  witness c = (7.287e-04, 6.299e-07) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**6 + c0**4 - c0**2*c1 + c1**2   R = -2*c0*c1**2 + c0*c1
+J 09         J     q=3/4   theta=1     K=-3.5815209    s=1e-(6/8/10) measured: -3.5815179  -3.5815209  -3.5815209   series max rel.err 4.58e-42   tied=1 branches=1
+             winner J: 10*c0**7 + 8*c0**6 + 10*c0**5*c1 - 10*c0**5 + 10*c0**4*c1 - 8*c0**4;  witness c = (1.455e-03, 2.513e-06) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0011
+             D = c0**5 + c0**4 - c0**2*c1 + c1**2   R = -2*c0**3*c1 - c0*c1**2 + 2*c0*c1
+tie 00       tie   q=1/4   theta=1/3   K=3.7797631     s=1e-(10/12/14) measured: 3.8169445  3.7880219  3.7815551   series max rel.err 6.04e-25   tied=2 branches=5
+             winner J: 104*c0**3*c1 + 15*c0**3 - 180*c0**2*c1**2 - 37*c0**2*c1 + 148*c0*c1;  witness c = (7.678e-02, 1.516e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.3163
+             D = 13*c0**4/4 - 15*c0**3*c1/2 + 37*c0**2*c1**2/4 - 5*c0*c1**3 + c1**4   R = c0 + 2*c1**2
+tie 01       tie   q=1/4   theta=2/3   K=-0.59527539   s=1e-(10/12/14) measured: -0.59527526  -0.59527539  -0.59527539   series max rel.err 6.88e-42   tied=2 branches=4
+             winner J: 340*c0**4*c1 - 405*c0**3*c1**2 - 162*c0**3 + 117*c0**2*c1**3 + 234*;  witness c = (6.272e-02, 9.375e-02) at s = 1.00000e-3, c1 / (xi c0^e) = 0.9965
+             D = 85*c0**4/4 - 81*c0**3*c1/2 + 117*c0**2*c1**2/4 - 9*c0*c1**3 + c1**4   R = -c0*c1**2/2 + c0
+tie 02       tie   q=1/4   theta=2/3   K=4.7622032     s=1e-(10/12/14) measured: 4.7622089  4.7622034  4.7622032   series max rel.err 1.4e-41   tied=2 branches=4
+             winner J: 52*c0**4*c1 - 105*c0**3*c1**2 + 21*c0**3 + 61*c0**2*c1**3 - 61*c0**;  witness c = (6.533e-02, 1.965e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0024
+             D = 13*c0**4/4 - 21*c0**3*c1/2 + 61*c0**2*c1**2/4 - 7*c0*c1**3 + c1**4   R = c0*c1**2 + c0
+tie 03       tie   q=1/4   theta=2/3   K=0.52913368    s=1e-(10/12/14) measured: 0.5291338  0.52913369  0.52913368   series max rel.err 3.11e-42   tied=2 branches=4
+             winner J: 80*c0**5 - 42*c0**4*c1 - 73*c0**3*c1**2 + 84*c0**3 + 70*c0**2*c1**3;  witness c = (6.325e-02, 1.274e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0073
+             D = 10*c0**4 - 21*c0**3*c1 + 73*c0**2*c1**2/4 - 7*c0*c1**3 + c1**4   R = c0**2*c1/2 + c0
+tie 04       tie   q=1/4   theta=1/3   K=-0.41997368   s=1e-(10/12/14) measured: -0.41895937  -0.41975364  -0.4199262   series max rel.err 1.95e-43   tied=2 branches=4
+             winner J: 10*c0**4 - 6*c0**3*c1 - 3*c0**3 + 13*c0**2*c1 + 12*c0*c1**3 - 18*c0;  witness c = (6.180e-02, 1.826e-02) at s = 1.00000e-3, c1 / (xi c0^e) = 0.5910
+             D = 5*c0**4/4 - 3*c0**3*c1/2 + 13*c0**2*c1**2/4 - 3*c0*c1**3 + c1**4   R = -c0*c1 + c0
+tie 05       tie   q=1/4   theta=1/3   K=7.5595263     s=1e-(10/12/14) measured: 7.5742109  7.5626887  7.5602076   series max rel.err 1.32e-41   tied=2 branches=5
+             winner J: 52*c0**3*c1 + 21*c0**3 - 126*c0**2*c1**2 - 61*c0**2*c1 + 122*c0*c1*;  witness c = (8.607e-02, 2.635e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0205
+             D = 13*c0**4/4 - 21*c0**3*c1/2 + 61*c0**2*c1**2/4 - 7*c0*c1**3 + c1**4   R = c0 + c1**2
+tie 06       tie   q=1/4   theta=1/3   K=1.6798947     s=1e-(10/12/14) measured: 1.6806589  1.6800594  1.6799302   series max rel.err 1.42e-41   tied=2 branches=4
+             winner J: 16*c0**4 - 20*c0**3*c1 + 10*c0**3 - 33*c0**2*c1 + 20*c0*c1**3 + 30*;  witness c = (6.828e-02, 1.395e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0219
+             D = 2*c0**4 - 5*c0**3*c1 + 33*c0**2*c1**2/4 - 5*c0*c1**3 + c1**4   R = c0*c1 + c0
+tie 07       tie   q=1/4   theta=1/3   K=1.259921      s=1e-(10/12/14) measured: 1.2612629  1.2602117  1.2599837   series max rel.err 3.51e-43   tied=2 branches=4
+             winner J: 26*c0**4 - 30*c0**3*c1 + 15*c0**3 - 37*c0**2*c1 + 20*c0*c1**3 + 30*;  witness c = (6.706e-02, 1.131e-01) at s = 1.00000e-3, c1 / (xi c0^e) = 1.1239
+             D = 13*c0**4/4 - 15*c0**3*c1/2 + 37*c0**2*c1**2/4 - 5*c0*c1**3 + c1**4   R = c0*c1 + c0
+high 00      high  q=5/6   theta=6     K=-6858.7106    s=1e-(5/7/9) measured: -6858.7106  -7050.5505  -1.9183993e+14   series max rel.err 1.92e-40   tied=1 branches=1
+             winner J: 4*c0**6 + 5*c0**5*c1**3 - 8*c0**5*c1**2 + c0*c1**4 - 2*c1**6 (1/2,0;  witness c = (1.000e-16, 7.071e-09) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**6 + c1**6   R = -c0**2 + 4*c0*c1**2 + 2*c1**5 - 4*c1**4
+high 01      high  q=5/6   theta=6     K=-1.6744899    s=1e-(4/6/8) measured: -1.6744899  -1.6746817  -1.9183993e+8   series max rel.err 1.92e-40   tied=1 branches=1
+             winner J: 2*c0**6 + 10*c0**5*c1**3 - c0**5*c1**2 + 2*c0*c1**4 - c1**6 (1/2,1.;  witness c = (1.389e-06, 1.667e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**6 + c1**6   R = -c0**2 + c0*c1**2 + 2*c1**5 - c1**4/4
+high 02      high  q=5/6   theta=6     K=-107.16735    s=1e-(5/7/9) measured: -107.16735  -299.00728  -1.9183993e+14   series max rel.err 1.92e-40   tied=1 branches=1
+             winner J: 2*c0**6 + 5*c0**5*c1**3 - 2*c0**5*c1**2 + c0*c1**4 - c1**6 (1/2,1.0;  witness c = (2.778e-06, 1.667e-03) at s = 1.00000e-3, c1 / (xi c0^e) = 1.0000
+             D = c0**6 + c1**6   R = -c0**2 + 2*c0*c1**2 + 2*c1**5 - c1**4
+
+31 examples, 0 disagreements

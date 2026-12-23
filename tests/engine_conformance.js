@@ -28,9 +28,10 @@ function run(job) {
       laws: Object.fromEntries(m.laws.map((l) => [l.monomial, l.terms])) };
   }
   if (job.mode === "certificate") {
-    const r = G.solve(job.request, { measure: false });
-    return { status: r.certificate.status, meaning: r.answer.meaning, links: Object.fromEntries(r.certificate.links.map((l) => [l.id, l.status])),
-      absorption: (r.certificate.links.find((l) => l.id === "absorption") || null), counters: r.counterarguments.map((c) => [c.id, c.effect]) };
+    const r = G.solve(job.request, { measure: false }), link = (id) => r.certificate.links.find((l) => l.id === id) || null;
+    return { status: r.certificate.status, gamma: r.certificate.gamma ?? null, verdict: r.answer.verdict, meaning: r.answer.meaning,
+      links: Object.fromEntries(r.certificate.links.map((l) => [l.id, l.status])), absorption: link("absorption"), reduction: link("reduction"),
+      newton: link("newton"), counters: r.counterarguments.map((c) => [c.id, c.effect]) };
   }
   if (job.mode === "germ") return G.germ(job.request);
   if (job.mode === "answer") { const a = G.solve(job.request, { measure: false }).answer; return { verdict: a.verdict, gamma: a.gamma, q_star: a.q_star, theorem3: a.theorem3, headline: a.headline }; }

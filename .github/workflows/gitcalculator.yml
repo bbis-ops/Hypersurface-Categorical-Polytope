@@ -23,6 +23,11 @@ jobs:
         run: python -m pytest -q -p no:cacheprovider tests/test_gitcalculator.py
       - name: Criterion N, with the false proofs it must not repeat
         run: python -m pytest -q -p no:cacheprovider tests/test_criterion_n.py
+      - name: Theorem code under the calculator, including V.20 transport
+        run: >-
+          python -m pytest -q -p no:cacheprovider
+          tests/test_newton_tropical.py tests/test_face_selection.py
+          tests/test_ambient_face_compiler.py tests/test_curved_reduction.py
       - name: GitHub math rendering, the check's own tests
         run: python -m pytest -q -p no:cacheprovider tests/test_ghmath.py
       - name: GitHub math rendering (publication control, standard library)
@@ -35,6 +40,21 @@ jobs:
         run: python -m gitcalculator tape verify
       - name: Recorded conjectures still stand where they stood
         run: python -m gitcalculator conjecture verify
+
+  suite:
+    # The rest of the regression suite. It names the folder, not the files, so a
+    # new test file runs here without being listed; the one file left out is the
+    # calculator's, which verify and verify-windows run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - name: Every test file except the calculator's
+        run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_gitcalculator.py --durations=10
 
   verify-windows:
     # The regression tests again on Windows, where the checkout has CRLF line

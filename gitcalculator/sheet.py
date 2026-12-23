@@ -64,7 +64,7 @@ def shell(value: Any) -> str:
 
 def number(value: Any) -> str:
     """A float the way JavaScript's String() writes it, for the common cases."""
-    if isinstance(value, float) and value.is_integer():
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
         return str(int(value))
     return str(value)
 

@@ -21,6 +21,10 @@ function run(job) {
       ambient: r.alternatives.ambient_axes ? r.alternatives.ambient_axes.gamma : null,
     };
   }
+  if (job.mode === "counters") {
+    const r = G.solve(job.request, { budget: "quick" });
+    return { verdict: r.answer.verdict, gamma: r.answer.gamma, counters: Object.fromEntries(r.counterarguments.map((c) => [c.id, [c.effect, c.detail]])) };
+  }
   if (job.mode === "map") {
     const m = G.phaseMap(job.request);
     if (m.status !== "complete") return { status: m.status };

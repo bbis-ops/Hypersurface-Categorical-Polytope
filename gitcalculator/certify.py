@@ -496,7 +496,7 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
         ledger.add("standing", "exact" if bounded else "unresolved", "exact recession test and vertex enumeration",
                    f"P is bounded with {len(corners)} vertices.")
         ledger.add("vertex", "failed", "exact active-set count",
-                   f"The best vertex {[X.label(v) for v in vertex]} has {len(active)} active constraints in dimension {n}: "
+                   f"The best vertex ({', '.join(map(X.label, vertex))}) has {len(active)} active constraints in dimension {n}: "
                    "its tangent cone is not simplicial, which the theorem excludes.", active=list(active))
         result["status"] = "incomplete"
         return result, None

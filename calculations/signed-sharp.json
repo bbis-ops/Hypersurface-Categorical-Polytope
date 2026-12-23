@@ -6,7 +6,7 @@
     "base": "-(x0**6+x1**6)",
     "perturbation": "-x0**2+x0*x1**2+x1**5"
   },
-  "receipt_id": "gc-0fb97127fecf3dee",
+  "receipt_id": "gc-93ba3a9fc552b6c3",
   "answer": {
     "verdict": "proved-v22",
     "headline": "Δ(s) ~ 1/432·s^3",
@@ -61,12 +61,12 @@
       "curved": "consistent"
     },
     "counter": {
-      "signed-channel": "blocks",
-      "signed-sharp": "blocks",
       "finite-scale": "caveat",
+      "ambient-axes": "averted",
+      "signed-channel": "averted",
+      "signed-sharp": "averted",
       "homogeneity-probe": "averted",
       "isolation-probe": "averted",
-      "ambient-axes": "clear",
       "interior-zero": "clear",
       "empty-not-zero": "clear",
       "active-set": "clear",
@@ -87,9 +87,9 @@
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },
   "recorded_with": {
-    "commit": "4b96915ff820777a76d8576bf29c4dfbb8fd6e94",
+    "commit": "a8acff2efa1a7381c293ce1121fe6f31f122a063",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-3f7afa77338f",
+    "calculator_id": "calc-b919ca822699",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

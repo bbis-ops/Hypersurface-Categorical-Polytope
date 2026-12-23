@@ -6,7 +6,7 @@
     "base": "-(x0**4+x1**4+x0*x1)",
     "perturbation": "x0*x1 + x1**3"
   },
-  "receipt_id": "gc-b79be464bb373554",
+  "receipt_id": "gc-8f201e34a3c79105",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^4)",
@@ -58,11 +58,11 @@
     },
     "counter": {
       "finite-scale": "caveat",
-      "loss-absorption": "caveat",
       "ambient-axes": "averted",
       "signed-sharp": "averted",
       "homogeneity-probe": "averted",
       "isolation-probe": "averted",
+      "loss-absorption": "averted",
       "signed-channel": "clear",
       "interior-zero": "clear",
       "empty-not-zero": "clear",
@@ -83,9 +83,9 @@
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },
   "recorded_with": {
-    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "commit": "a8acff2efa1a7381c293ce1121fe6f31f122a063",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-8fffd1ef8191",
+    "calculator_id": "calc-b919ca822699",
     "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
   }
 }

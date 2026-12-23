@@ -18,55 +18,89 @@
   const linkOf = (ctx, id) => (ctx.certificate.links || []).find((l) => l.id === id) || {};
   const faces = (ctx) => ((linkOf(ctx, "faces").values || {}).faces) || [];
   const verdictOf = (ctx, id) => (ctx.measurement.verdicts || []).find((v) => v.id === id) || {};
+  // As counter.Context.source: the theorem that the answer comes from, what it proves, and whether the exponent
+  // is read off a winning face. `beyond` ends a sentence that says why the face law of the whole vertex does not
+  // prove the answer.
+  function sourceOf(ctx) {
+    const cert = ctx.certificate;
+    let theorem, gamma = cert.gamma || null, byFace = false;
+    if (ctx.answer === "proved-v22") { theorem = "V.22"; gamma = ctx.alternatives.curved_reduction.gamma; }
+    else if (cert.status === "theorem") { theorem = cert.basis || "the face law"; byFace = !cert.basis; }
+    else if (cert.status === "zero_response") theorem = cert.basis || (linkOf(ctx, "absorption").status === "exact" ? "Lemma A (absorption by the loss)" : "Lemma 2");
+    else return null;
+    if (linkOf(ctx, "reduction").status === "exact") theorem += " after the edge reduction";
+    const result = `${theorem} proves ${gamma ? `γ = ${gamma}` : "Δ(s) = 0 for small s"}`;
+    return { theorem, gamma, byFace, result, beyond: `so the face law alone would not prove the answer; ${result}.` };
+  }
+  // The same where the answer is proved: certified bounds may contradict a source, and then it proves nothing.
+  const proofOf = (ctx) => (ctx.answer === "proved" || ctx.answer === "proved-v22" ? sourceOf(ctx) : null);
+  // The winning faces. Beside a proof without a face table, those of the edges left by the edge reduction.
+  function winners(ctx) {
+    const table = faces(ctx), kept = !table.length && (proofOf(ctx) || {}).byFace && ctx.model.kept;
+    return (kept ? G.faceTable(kept, kept.gain).table : table).filter((f) => f.winning);
+  }
   const ASSESS = {
     "ambient-axes": (ctx) => {
-      const naive = ctx.alternatives.ambient_axes, feasible = ctx.certificate.gamma;
-      if (!naive || !naive.gamma || !feasible) return ["clear", "No ambient-axis counterfactual applies to this input."];
+      const naive = ctx.alternatives.ambient_axes, proof = proofOf(ctx), feasible = proof ? proof.gamma : ctx.certificate.gamma;
+      if (!naive || !naive.gamma || !(feasible || proof)) return ["clear", "No ambient-axis counterfactual applies to this input."];
       if (naive.gamma === feasible) return ["clear", `The ambient axes give the same exponent γ = ${feasible} here.`];
       const v = verdictOf(ctx, "ambient-axes").verdict;
       const moves = naive.infeasible_directions || [];
-      return ["averted", `Ambient axes would give γ = ${naive.gamma}` + (moves.length ? ` (direction ${moves.join(", ")} leaves P)` : "") + `; the feasible chart gives γ = ${feasible}.`
-        + (v === "contradicted" ? " Certified lower bounds contradict the ambient answer." : v === "consistent" ? " The measurement does not separate the two exponents." : "")];
+      const answer = proof && !proof.byFace ? proof.result : `the feasible chart gives γ = ${feasible}`;
+      return ["averted", `Ambient axes would give γ = ${naive.gamma}` + (moves.length ? ` (direction ${moves.join(", ")} leaves P)` : "") + `; ${answer}.`
+        + (v === "contradicted" ? " Certified lower bounds contradict the ambient answer." : v === "consistent" && !proof ? " The measurement does not separate the two exponents." : "")];
     },
     "signed-channel": (ctx) => {
-      const h5 = linkOf(ctx, "H5"), vals = h5.values || {};
+      const h5 = linkOf(ctx, "H5"), vals = h5.values || {}, proof = proofOf(ctx);
       if (h5.status === "unresolved") {
+        const terms = `Uncontrolled positive terms ${(vals.uncontrolled || []).join(", ")} sit below the selection cutoff, `;
+        if (proof) return ["averted", terms + proof.beyond];
         const gain = ctx.measurement.measured_exponent;
-        return ["blocks", `Uncontrolled positive terms ${(vals.uncontrolled || []).join(", ")} sit below the selection cutoff, so the license is withheld` + (gain ? `; certified lower bounds grow like s^${gain}.` : ".")];
+        return ["blocks", terms + "so the license is withheld" + (gain ? `; certified lower bounds grow like s^${gain}.` : ".")];
       }
       if ((vals.absorbed || []).length) return ["averted", `Higher positive terms are absorbed by negative monomials (${vals.absorbed.join("; ")}).`];
       return ["clear", "Every positive monomial is dominated by the base at the selected order."];
     },
     "signed-sharp": (ctx) => {
       if (ctx.certificate.basis === "Criterion N") return ["averted", "The face data alone would not be a theorem here, but Criterion N proves the answer without them."];
-      if (ctx.certificate.q_star && linkOf(ctx, "H5").status === "unresolved") {
+      const candidate = ctx.certificate.face_gamma, proof = proofOf(ctx);
+      if (candidate && linkOf(ctx, "H5").status === "unresolved") {
+        if (proof) return ["averted", `A face qualifies with γ = ${candidate}, but a signed term below it is uncontrolled, ${proof.beyond}`];
         const v = verdictOf(ctx, "exact-faces").verdict;
-        return ["blocks", `A face qualifies with γ = ${ctx.certificate.gamma}, but a signed term below it is uncontrolled; the qualified minimum is not a theorem here.` + (v === "contradicted" ? " Certified lower bounds contradict it." : "")];
+        return ["blocks", `A face qualifies with γ = ${candidate}, but a signed term below it is uncontrolled; the qualified minimum is not a theorem here.` + (v === "contradicted" ? " Certified lower bounds contradict it." : "")];
       }
       return ["clear", "No qualified minimum rests on an uncontrolled signed layer."];
     },
     "interior-zero": (ctx) => {
-      const stuck = faces(ctx).filter((f) => f.status === "unresolved");
-      if (stuck.length) return ["blocks", `Mixed-sign initial forms without a positive witness: ${stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ")}.`];
+      const stuck = faces(ctx).filter((f) => f.status === "unresolved"), proof = proofOf(ctx);
+      if (stuck.length) {
+        const names = stuck.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ");
+        return proof ? ["averted", `Mixed-sign initial forms have no positive witness (${names}), ${proof.beyond}`] : ["blocks", `Mixed-sign initial forms without a positive witness: ${names}.`];
+      }
       const touching = faces(ctx).filter((f) => f.status === "non_positive" && (f.positive_roots || 0) > 0);
       if (touching.length) {
         const names = touching.map((f) => `{${f.face.join(", ")}}: ${f.initial_form}`).join("; ");
         return linkOf(ctx, "H5").status === "exact"
           ? ["averted", `An initial form ≤ 0 vanishes inside its face (${names}), but the envelope is exact, so no higher term can open a channel there.`]
+          : proof ? ["averted", `An initial form ≤ 0 vanishes inside its face (${names}) and higher terms can open a curved channel along its zeros, ${proof.beyond}`]
           : ["blocks", `An initial form ≤ 0 vanishes inside its face (${names}); higher terms can open a curved channel along its zeros, and the envelope is not proved.`];
       }
       return ["clear", "Every initial form is decided by its signs or an exact witness."];
     },
     "empty-not-zero": (ctx) => {
-      if (ctx.certificate.status === "zero_response") return ["averted", `${linkOf(ctx, "absorption").status === "exact" ? "Lemma A (absorption by the loss)" : ctx.certificate.basis === "Criterion N" ? "Criterion N" : "Lemma 2"} certifies Δ(s) = 0 for small s, so here the refusal does mean no response.`];
-      if (ctx.certificate.status === "theorem" || ctx.certificate.q_star) return ["clear", "A response exponent was produced."];
+      if (ctx.certificate.status === "zero_response") return ["averted", `${sourceOf(ctx).theorem} certifies Δ(s) = 0 for small s, so here the refusal does mean no response.`];
+      const proof = proofOf(ctx);
+      if (proof && faces(ctx).length && !winners(ctx).length) return ["averted", `No face qualifies, ${proof.beyond}`];
+      if (proof || ctx.certificate.status === "theorem" || ctx.certificate.q_star) return ["clear", "A response exponent was produced."];
       if (ctx.measurement.positive_gain_found) { const g = ctx.measurement.measured_exponent; return ["caveat", "No face qualifies, yet certified lower bounds are positive" + (g ? ` and scale like s^${g}.` : ".")]; }
       return ["caveat", "No qualified face. That alone proves neither zero response nor a competing law."];
     },
     "active-set": (ctx) => {
       if (ctx.certificate.basis === "Criterion N") return ["clear", "The answer comes from Criterion N's curve, not from a leading face."];
-      const winners = faces(ctx).filter((f) => f.winning).map((f) => new Set(f.face));
-      const minimal = winners.filter((w) => !winners.some((o) => o.size < w.size && [...o].every((a) => w.has(a))));
+      const proof = proofOf(ctx);
+      if (proof && !proof.byFace) return ["clear", `The answer comes from ${proof.theorem}, not from a leading face.`];
+      const winning = winners(ctx).map((f) => new Set(f.face));
+      const minimal = winning.filter((w) => !winning.some((o) => o.size < w.size && [...o].every((a) => w.has(a))));
       if (ctx.certificate.status !== "theorem" || !minimal.length) return ["clear", "No proved leading channel to compare with the optimizer."];
       const leading = new Set(minimal.flatMap((w) => [...w])), support = ctx.measurement.support_at_smallest_s || [];
       const extra = support.filter((a) => !leading.has(a)).sort();
@@ -74,8 +108,9 @@
       return extra.length ? ["caveat", `The leading channel is ${channel}, but the measured optimizer also moves along ${extra.join(", ")}: released constraints describe the leading channel only.`] : ["clear", `The measured optimizer stays on the leading channel ${channel}.`];
     },
     "homogeneity-probe": (ctx) => {
-      const h2 = linkOf(ctx, "H2").status;
+      const h2 = linkOf(ctx, "H2").status, proof = proofOf(ctx);
       if (h2 === "exact") return ["averted", "H2 is verified exactly; no numerical homogeneity probe is relied on."];
+      if (h2 === "failed" && proof) return ["averted", `H2 fails exactly, whatever a numerical homogeneity probe measures, ${proof.beyond}`];
       if (h2 === "failed") return ["blocks", "H2 fails exactly, so the theorem as stated does not deliver an exponent here; a numerical homogeneity probe could still admit it. " + (linkOf(ctx, "H2").detail || "")];
       return ["clear", "The principal part was not reached."];
     },
@@ -88,18 +123,20 @@
     },
     "critical-layer": (ctx) => {
       const crit = faces(ctx).filter((f) => f.status === "critical");
-      return crit.length ? ["caveat", `A degree-one layer competes with the base at equal order on ${crit.map((f) => `{${f.face.join(", ")}}`).join(", ")}; it adds nothing for small s when dominated (Lemma 2).`] : ["clear", "No face sits at the critical degree q = 1."];
+      return crit.length ? ["caveat", `A degree-one layer competes with the base at equal order on ${crit.map((f) => `{${f.face.join(", ")}}`).join(", ")}; ${proofOf(ctx) ? "the base dominates it, so it adds nothing for small s (Lemma 2)" : "it adds nothing for small s when dominated (Lemma 2)"}.`] : ["clear", "No face sits at the critical degree q = 1."];
     },
     "tied-coefficient": (ctx) => {
-      const winners = faces(ctx).filter((f) => f.winning);
-      const minimal = winners.filter((f) => !winners.some((g) => g.face.length < f.face.length && g.face.every((a) => f.face.includes(a))));
+      const proof = proofOf(ctx);
+      if (proof && !proof.byFace) return ["clear", `The answer comes from ${proof.theorem}, not from terms that tie at q*.`];
+      const winning = winners(ctx);
+      const minimal = winning.filter((f) => !winning.some((g) => g.face.length < f.face.length && g.face.every((a) => f.face.includes(a))));
       const terms = Math.max(0, ...minimal.map((f) => (f.initial_form.match(/ [+-] /g) || []).length + 1));
       return minimal.length > 1 || terms > 1 ? ["caveat", `${minimal.length} minimal winning face(s) tie at q*; every tied term enters the coefficient, while the exponent depends only on q*.`] : ["clear", "One minimal winning face with a one-term initial form."];
     },
     "finite-scale": (ctx) => {
-      const rows = (ctx.measurement.verdicts || []).filter((v) => v.coefficient_ratio);
+      const proof = proofOf(ctx), rows = (ctx.measurement.verdicts || []).filter((v) => v.coefficient_ratio && (!proof || v.gamma === proof.gamma));
       if (rows.length) return ["caveat", `At the smallest certified scale the lower bound is ${rows[0].coefficient_ratio}× the leading term of '${rows[0].id}'. Asymptotic validity is not an accuracy statement at fixed s.`];
-      return ctx.certificate.gamma ? ["caveat", "The law is a limit s → 0; accuracy at a given s needs its own bound."] : ["clear", "No exponent to scale."];
+      return (proof || ctx.certificate).gamma ? ["caveat", "The law is a limit s → 0; accuracy at a given s needs its own bound."] : ["clear", "No exponent to scale."];
     },
     "inverse-tolerance": (ctx) => {
       const obs = ctx.request.observed_exponent;
@@ -107,16 +144,20 @@
       const tol = ctx.request.observation_tolerance ?? 0.05, qObs = 1 - 1 / Number(obs);
       const match = faces(ctx).filter((f) => f.status === "qualified" && Math.abs(Number(Q.parse(f.degree).toNumber()) - qObs) <= tol);
       const status = match.length ? (new Set(match.map((f) => f.degree)).size === 1 ? "matched" : "ambiguous") : "no_face_match";
-      return ["caveat", `Inverse status ${status}: q_obs = 1 − 1/γ_obs = ${qObs.toFixed(4)} is compared with the qualified face degrees within tolerance ${tol}; it does not reconstruct the objective.`];
+      const proof = proofOf(ctx);
+      return ["caveat", `Inverse status ${status}: q_obs = 1 − 1/γ_obs = ${qObs.toFixed(4)} is compared with the qualified face degrees within tolerance ${tol}; it does not reconstruct the objective.`
+        + (proof && !proof.byFace ? ` The answer comes from ${proof.theorem}, not from a face degree.` : "")];
     },
     "non-simple": (ctx) => (linkOf(ctx, "vertex").status === "failed" ? ["blocks", linkOf(ctx, "vertex").detail] : ["clear", "The selected vertex is simple."]),
     "loss-absorption": (ctx) => {
-      const candidate = faces(ctx).some((f) => f.winning), a = linkOf(ctx, "absorption");
+      const candidate = faces(ctx).some((f) => f.winning), a = linkOf(ctx, "absorption"), proof = proofOf(ctx);
       if (a.status === "exact") {
         const pairs = (a.values || {}).pairs || [];
         return ["averted", (candidate ? "A face qualifies under the diagonal weights, but the loss" : "The loss") + " absorbs every positive term of the gain" + (pairs.length ? ` (${pairs.join("; ")})` : "") + ", so Lemma A proves Δ(s) = 0 for small s."];
       }
-      if (linkOf(ctx, "H2").status === "failed" && candidate) return ["caveat", "Hypothesis 2 fails, so the face data's exponent is only a candidate: a mixed term of the loss below the diagonal weights can absorb the gain it divides."];
+      if (linkOf(ctx, "H2").status === "failed" && candidate) return proof
+        ? ["averted", `Hypothesis 2 fails: a mixed term of the loss sits at or below the diagonal weights and could absorb a gain that it divides, ${proof.beyond}`]
+        : ["caveat", "Hypothesis 2 fails, so the face data's exponent is only a candidate: a mixed term of the loss below the diagonal weights can absorb the gain it divides."];
       return ["clear", "The principal part is diagonal, or no face candidate rests on a non-diagonal one."];
     },
   };
@@ -208,9 +249,6 @@
     if (naive && naive.gamma && naive.gamma !== cert.gamma) predictions.push({ id: "ambient-axes", label: "ambient-axis counterfactual", gamma: Q.parse(naive.gamma) });
     const measurement = options.measure === false ? { status: "not_requested", verdicts: [] } : measure(model, predictions, options.budget || "standard");
     measurement.predictions = predictions.map((p) => ({ id: p.id, label: p.label, gamma: String(p.gamma) }));
-    const ctx = { request: inputs, certificate: cert, model, measurement, alternatives };
-    const counter = assess(ctx);
-    const effects = Object.fromEntries(counter.map((c) => [c.id, c]));
     const contradicted = new Set((measurement.verdicts || []).filter((v) => v.verdict === "contradicted").map((v) => v.id));
     let verdict, headline;
     if (cert.status === "theorem" && contradicted.has("exact-faces")) [verdict, headline] = ["contradicted", "Certified lower bounds outgrow the proved exponent; please report this input."];
@@ -219,6 +257,8 @@
     else if (cert.gamma) [verdict, headline] = ["unlicensed", `candidate Δ(s) = Θ(s^${cert.gamma}), not proved`];
     else if (measurement.positive_gain_found && measurement.measured_exponent) [verdict, headline] = ["refused", `no proved exponent; certified bounds grow like s^${measurement.measured_exponent}`];
     else [verdict, headline] = ["refused", cert.reason || "no exponent"];
+    const counter = assess({ request: inputs, certificate: cert, model, measurement, alternatives, answer: verdict });
+    const effects = Object.fromEntries(counter.map((c) => [c.id, c]));
     const zero = cert.status === "zero_response";  // Δ(s) = 0: no exponent
     const gamma = zero ? null : verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
     const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;

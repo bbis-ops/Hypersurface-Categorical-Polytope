@@ -68,14 +68,14 @@ def test_signed_sharp_contradicts_the_face_minimum_and_proves_v22(receipts):
     assert (answer["verdict"], answer["gamma"], answer["coefficient"]["exact"]) == ("proved-v22", "3", "1/432")
     assert links(receipt)["H5"] == "unresolved"
     assert verdicts(receipt) == {"exact-faces": "contradicted", "curved": "consistent"}
-    assert effects(receipt)["signed-sharp"] == "blocks"
+    assert effects(receipt)["signed-sharp"] == "averted"
 
 
 def test_cross_term_fails_h2_exactly_and_criterion_n_proves_its_exponent(receipts):
     receipt = receipts["cross-term"]
     assert receipt["backend"]["signature"]["status"] == "licensed"  # from a homogeneity probe
     assert links(receipt)["H2"] == "failed"
-    assert effects(receipt)["homogeneity-probe"] == "blocks"
+    assert effects(receipt)["homogeneity-probe"] == "averted"
     assert receipt["answer"]["verdict"] == "proved" and receipt["answer"]["gamma"] == "2"
     assert links(receipt)["newton"] == "exact" and receipt["certificate"]["basis"] == "Criterion N"
 
@@ -989,7 +989,7 @@ def test_lemma_a_proves_zero_response_where_the_face_law_cannot():
     receipt = calculate({"system": SQUARE, "base": ABSORBING, "perturbation": "x0*x1"}, budget="quick")
     assert receipt["answer"]["verdict"] == "proved" and "Lemma A" in receipt["answer"]["meaning"]
     assert effects(receipt)["loss-absorption"] == "averted" and effects(receipt)["empty-not-zero"] == "averted"
-    assert effects(calculate(preset_request("cross-term"), budget="quick"))["loss-absorption"] == "caveat"
+    assert effects(calculate(preset_request("cross-term"), budget="quick"))["loss-absorption"] == "averted"
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -1068,8 +1068,177 @@ def test_browser_engine_decides_two_variable_face_signs_identically():
         assert js["links"] == {l["id"]: l["status"] for l in python["links"]}, request
     effects = {r["perturbation"]: dict(js["counters"])["interior-zero"]
                for r, js in zip(requests, _browser([{"mode": "certificate", "request": r} for r in requests]))}
-    assert effects["-(x0-x1)**2+x0**3"] == "blocks"          # a zero inside the face, and the envelope open
+    assert effects["-(x0-x1)**2+x0**3"] == "averted"  # a zero inside the face, and the envelope open: Criterion N
     assert effects["(-1/4)*x0**2 + x0*x1 - x1**2"] == "averted"  # the curve: a zero, but R <= 0 everywhere
+
+
+# --- counter-arguments beside a proved answer ----------------------------------------
+
+LEMMA_A = "Lemma A (absorption by the loss)"
+# The recorded answers that the face law of the whole vertex does not prove: the theorem that does, and the
+# counter-arguments that must say so.
+OTHER_PROOFS = {
+    "absorption-broken": ("Criterion N", {"homogeneity-probe", "loss-absorption"}),
+    "absorption-far": ("Criterion N", {"homogeneity-probe", "loss-absorption"}),
+    "absorption-shared": ("Criterion N", {"homogeneity-probe", "loss-absorption"}),
+    "absorption-slow": ("Criterion N", {"homogeneity-probe", "loss-absorption"}),
+    "cross-term": ("Criterion N", {"homogeneity-probe", "loss-absorption"}),
+    "interior-zero": ("Criterion N", {"signed-channel", "interior-zero", "empty-not-zero"}),
+    "loss-absorption": (LEMMA_A, {"homogeneity-probe"}),
+    "signed-channel": ("V.22", {"signed-channel", "empty-not-zero"}),
+    "curved-cancellation": ("V.22", {"signed-channel", "empty-not-zero"}),
+    "signed-sharp": ("V.22", {"signed-channel", "signed-sharp"}),
+    "unit cube": ("the face law after the edge reduction", {"homogeneity-probe", "loss-absorption"}),
+}
+# Proofs that no recording shows: system, base, perturbation, exponent, theorem, counter-arguments.
+UNRECORDED_PROOFS = {
+    "Lemma A, signed terms": (SQUARE, ABSORBING, "x0*x1 - 3*x0**2 - 3*x1**2 + x0**2*x1", None, LEMMA_A,
+                              {"signed-channel", "homogeneity-probe"}),
+    "Lemma A, tied terms": (SQUARE, ABSORBING, "x0**2*x1 + x0*x1**2", None, LEMMA_A, {"homogeneity-probe"}),
+    "V.22 on the cube": (CUBE, "-(x0**6+x1**6+x2**2+x0*x2)", "-x0**2+x0*x1**2-x2", "3", "V.22 after the edge reduction",
+                         {"signed-channel", "empty-not-zero", "homogeneity-probe"}),
+    "V.22 on the cube, a face qualifies": (
+        CUBE, "-(x0**6+x1**6+x2**2+x0*x2)", "-x0**2+x0*x1**2+x1**5-x2", "3", "V.22 after the edge reduction",
+        {"signed-channel", "signed-sharp", "homogeneity-probe", "loss-absorption"}),
+    "V.22 on the cube, no face table": (CUBE, "-(x0**6+x1**6+x2)", "-x0**2+x0*x1**2-x2", "3",
+                                        "V.22 after the edge reduction", {"homogeneity-probe"}),
+    "Criterion N on the cube": (CUBE, "-(x0**4+x1**4+x0*x1+x2**4)", "x0*x1+x1**3", "4", "Criterion N after the edge reduction",
+                                {"homogeneity-probe", "loss-absorption"}),
+    "Lemma 2 on the cube": (CUBE, "-(x0**4+x1**4+x2**2)", "-(x0-x1)**2-x2", None, "Lemma 2 after the edge reduction",
+                            {"signed-channel", "interior-zero"}),
+    "tied faces on the cube, no face table": (CUBE, "-(x0**4+x1**4+x2)", "x0+x1-x2", "4/3",
+                                              "the face law after the edge reduction", {"homogeneity-probe"}),
+}
+# Nothing proves these: a loss with a negative term leaves Hypothesis 0 open. They keep every warning.
+OPEN_ANSWERS = {
+    "touching zero": (SQUARE, "-(x0**4+x1**4-x0**3*x1**2/3)", "-(x0-x1)**2+x0**3"),
+    "signed terms": (SQUARE, "-(x0**6+x1**6-x0**3*x1**4/2)", "-x0**2+x0*x1**2+x1**5"),
+    "mixed loss": (SQUARE, "-(x0**4+x1**6-x0**2*x1/2)", "x0*x1"),
+}
+
+
+class _Predictor:
+    """The backend with a fixed answer in place of its slow numerical search, on which no proof rests; V.22 still runs."""
+
+    def __init__(self, answer):
+        self.real, self.answer = backend(), answer
+
+    def handle(self, request):
+        return self.real.handle(request) if request.get("operation") else self.answer
+
+
+def _request(system, base, perturbation, *_):
+    return {"system": system, "base": base, "perturbation": perturbation}
+
+
+@pytest.fixture(scope="module")
+def beside(every_receipt):
+    """Every recorded calculation, the unit cube and the proofs that no recording shows, and answers left open."""
+    from gitcalculator import receipt as R
+    recorded = {path.stem: json.loads(path.read_text(encoding="utf-8"))["input"] for path in sorted(TAPE.glob("*.json"))}
+    recorded["unit cube"] = _request(CUBE, "-(x0**4 + x1**4 + x2**2 + x0*x2)", "x0*x1 - x2")
+    receipts = {name: every_receipt.get(name) or calculate(request, budget="quick") for name, request in recorded.items()}
+    receipts.update((name, calculate(_request(*case), budget="quick")) for name, case in OPEN_ANSWERS.items())
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(R, "_BACKEND", _Predictor({"status": "refused"}))
+        receipts.update((name, calculate(_request(*case), budget="quick")) for name, case in UNRECORDED_PROOFS.items())
+    return receipts
+
+
+def _proved(receipt):
+    return receipt["answer"]["verdict"] in {"proved", "proved-v22"}
+
+
+def _doubts(receipt):
+    """What stands against a proved answer: a block, a warning about the proof itself, or another answer."""
+    gamma = receipt["answer"]["gamma"]
+    answer = f"γ = {gamma}" if gamma else "Δ(s) = 0 for small s"
+    about_the_reading = {"active-set", "critical-layer", "tied-coefficient", "finite-scale", "inverse-tolerance"}
+    doubt = re.compile(r"not a theorem|not proved|No proved|only a candidate|withh[eo]ld|does not deliver|proves neither|"
+                       r"does not separate|when dominated|yet certified|finite probe|assessment failed")
+    stated = re.compile(r"(?:proves|the feasible chart gives|the same exponent) (γ = [\d/]+|Δ\(s\) = 0 for small s)")
+    return [(c["id"], c["effect"], c["detail"]) for c in receipt["counterarguments"]
+            if c["effect"] == "blocks" or (c["effect"] == "caveat" and c["id"] not in about_the_reading)
+            or doubt.search(c["detail"]) or any(found != answer for found in stated.findall(c["detail"]))]
+
+
+def test_no_counter_argument_doubts_a_proved_answer(beside):
+    proofs = {**OTHER_PROOFS, **{name: case[4:] for name, case in UNRECORDED_PROOFS.items()}}
+    assert {n: _doubts(r) for n, r in beside.items() if _proved(r) and _doubts(r)} == {}
+    assert {n for n, r in beside.items() if not _proved(r)} == {"pyramid-apex", "tied-maximizers", *OPEN_ANSWERS}
+    for name, receipt in beside.items():
+        gamma = receipt["answer"]["gamma"]
+        theorem, expected = proofs.get(name, (None, set()))
+        ending = f"so the face law alone would not prove the answer; {theorem} proves "
+        ending += f"γ = {gamma}." if gamma else "Δ(s) = 0 for small s."
+        said = {c["id"]: c for c in receipt["counterarguments"] if "the face law alone" in c["detail"]}
+        assert set(said) == expected, name
+        assert all(c["effect"] == "averted" and c["detail"].endswith(ending) for c in said.values()), (name, said)
+    assert {name: beside[name]["answer"]["gamma"] for name in UNRECORDED_PROOFS} == {n: c[3] for n, c in UNRECORDED_PROOFS.items()}
+    guide = " ".join((ROOT / "docs" / "GITCALCULATOR.md").read_text(encoding="utf-8").replace("\n> ", " ").split())
+    assert next(c for c in beside["interior-zero"]["counterarguments"] if c["id"] == "interior-zero")["detail"] in guide
+
+
+def test_a_proof_that_is_not_the_face_law_is_not_read_off_the_winning_faces(beside):
+    def text(name, counter):
+        return next(c for c in beside[name]["counterarguments"] if c["id"] == counter)["detail"]
+    # The face data, the ambient axes and the backend may all offer an exponent that the proof overrules.
+    assert text("signed-sharp", "ambient-axes") == "Ambient axes would give γ = 6; V.22 proves γ = 3."
+    assert text("loss-absorption", "ambient-axes") == f"Ambient axes would give γ = 2; {LEMMA_A} proves Δ(s) = 0 for small s."
+    assert text("loss-absorption", "finite-scale") == "No exponent to scale."
+    assert text("critical-layer", "tied-coefficient") == "The answer comes from Lemma 2, not from terms that tie at q*."
+    assert text("signed-channel", "active-set") == "The answer comes from V.22, not from a leading face."
+    assert text("Lemma A, tied terms", "tied-coefficient").startswith(f"The answer comes from {LEMMA_A}")
+    # The face law after the edge reduction does read the faces, of the edges that are left if need be.
+    assert text("unit cube", "active-set") == "The measured optimizer stays on the leading channel {c0, c1}."
+    assert text("tied faces on the cube, no face table", "tied-coefficient").startswith("2 minimal winning face(s) tie at q*")
+    observed = calculate(dict(preset_request("interior-zero"), observed_exponent=4), budget="quick")["counterarguments"]
+    assert next(c for c in observed if c["id"] == "inverse-tolerance")["detail"].endswith(
+        "The answer comes from Criterion N, not from a face degree.")
+
+
+def test_an_answer_that_nothing_proves_keeps_its_warnings(beside, monkeypatch):
+    from gitcalculator import receipt as R
+    said = {(name, c["id"]): (c["effect"], c["detail"]) for name in OPEN_ANSWERS for c in beside[name]["counterarguments"]}
+    for name, counter, effect, words in (
+            ("touching zero", "signed-channel", "blocks", "so the license is withheld"),
+            ("touching zero", "interior-zero", "blocks", "and the envelope is not proved."),
+            ("touching zero", "isolation-probe", "caveat", "rests on a finite probe."),
+            ("signed terms", "signed-sharp", "blocks", "A face qualifies with γ = 6, but a signed term below it is uncontrolled; "
+                                                       "the qualified minimum is not a theorem here."),
+            ("mixed loss", "loss-absorption", "caveat", "the face data's exponent is only a candidate"),
+            ("mixed loss", "homogeneity-probe", "averted", "the backend also withholds the license.")):
+        assert said[name, counter][0] == effect and words in said[name, counter][1], (name, counter, said[name, counter])
+    # A wrong license that certified bounds contradict is no proved answer either, although the certificate has a proof.
+    monkeypatch.setattr(R, "_BACKEND", _Predictor({"status": "licensed", "licensed": True, "answered": True,
+                                                   "universality_class": {"response_exponent_label": "4"}}))
+    tied = _request(*UNRECORDED_PROOFS["tied faces on the cube, no face table"])
+    criterion, reduced = (calculate(request, budget="quick") for request in (
+        {"system": SQUARE, "base": "-(x0**2+x0*x1+x1**2)", "perturbation": "x0+x1"}, tied))
+    for receipt in criterion, reduced:
+        assert (receipt["answer"]["verdict"], receipt["certificate"]["status"]) == ("contradicted", "theorem")
+    assert criterion["certificate"]["basis"] == "Criterion N"
+    assert {i: e for i, e in effects(criterion).items() if e in {"blocks", "caveat"}} == {
+        "homogeneity-probe": "blocks", "loss-absorption": "caveat", "tied-coefficient": "caveat", "finite-scale": "caveat"}
+    assert next(c for c in reduced["counterarguments"] if c["id"] == "active-set")["detail"].startswith("No proved leading channel")
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_the_browser_prints_the_same_counter_arguments(beside):
+    results = _browser([{"mode": "counters", "request": r["input"]} for r in beside.values()])
+    for (name, receipt), js in zip(beside.items(), results):
+        assert (receipt["answer"]["verdict"], receipt["answer"]["gamma"]) == (js["verdict"], js["gamma"]) or name in OPEN_ANSWERS
+        differ = {c["id"]: c["detail"] for c in receipt["counterarguments"] if [c["effect"], c["detail"]] != js["counters"][c["id"]]}
+        # The browser does not run the numerical backend. Beside a proof only its measured constant is missing there.
+        if name in OPEN_ANSWERS:
+            assert set(differ) <= {"ambient-axes", "empty-not-zero", "finite-scale", "homogeneity-probe", "isolation-probe"}, name
+        else:
+            assert set(differ) <= {"finite-scale"} and all("'backend'" in detail for detail in differ.values()), (name, differ)
+
+
+def test_numbers_are_printed_as_javascript_prints_them():
+    from gitcalculator.sheet import number
+    assert [number(v) for v in (3.0, 0.955713, 1e20, 1.5e47, "4/3")] == ["3", "0.955713", "1" + "0" * 20, "1.5e+47", "4/3"]
 
 
 def test_conjectures_count_claims_beyond_the_theorems_and_lemma_a_refutes_issue_33():

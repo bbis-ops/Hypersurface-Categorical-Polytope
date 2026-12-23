@@ -333,7 +333,9 @@ walls**. At a vertex with two edges, or on the two edges that the
 [edge reduction](CRITERION_N.md#edges-that-can-only-lower-the-response) leaves, it
 does this for every line of terms with positive weights, not only the base's own
 weights, because [Criterion N](CRITERION_N.md) uses them all. With $D_0=x^4+y^6$ or
-$x^4+y^4$ alike, $`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$.
+$x^4+y^4$ alike, $`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$, which the
+[end-to-end check](#end-to-end-against-direct-maximization) found when the sampled
+chambers had missed it.
 
 The sweep then certifies sample points in every chamber. With one or two edges the
 two kinds of wall are all there are, so a chamber's outcome holds throughout it.
@@ -510,9 +512,9 @@ Lemma 2, V.22, or [Lemma A](FORMAL_LOSS_ABSORPTION.md).
 
 ### How a law gets sharpened
 
-The first seven recorded conjectures in [`conjectures/`](../conjectures/) trace one
-line of thought, on the presets and on two families. The last two record the
-feasible-germ law ([the germ layer](#the-germ-layer)).
+The first seven of the recorded conjectures in [`conjectures/`](../conjectures/) trace one
+line of thought, on the presets and on two families. The last three record the
+feasible-germ law and Proposition A ([the germ layer](#the-germ-layer)).
 
 | Conjecture | Rule | Outcome |
 | :--- | :--- | :--- |
@@ -525,6 +527,7 @@ feasible-germ law ([the germ layer](#the-germ-layer)).
 | The fastest channel wins where the loss cannot absorb it, on a curved sextic | The rule of row five, on $F=-(x_0^6+x_1^6)$ and $G=-x_0^3+x_0x_1^3+tx_1^5$ with $0 \lt t \lt 1$ | Refuted at all 4 inputs: the rule claims $\gamma=6$, and Criterion N proves $\gamma=4$. The point $x=(s/16, s^{2/3}/4)$ gives $\Delta(s) \ge s^4/4096$, and certified lower bounds grow like $s^{4.05}$ to $s^{4.33}$ |
 | The feasible-germ law (Theorem 3) | `germ_gamma` | Agrees with the theorems on the presets: all 10 claims fall on decided inputs, `cross-term` included now that Criterion N proves it. No claim on 4 (two where (N2) fails, `tied-maximizers` and `pyramid-apex`) |
 | The feasible-germ law on the quadratic-form family | `germ_gamma` | Agrees with the theorems at all 225 points of a $15 \times 15$ grid, 47 of which the certificate could not decide before it took the sign of the face form exactly |
+| Proposition A: the cornered polar set (conditional) | `polar_gamma` | Agrees with the theorems on the presets: all 10 claims fall on decided inputs, `interior-zero` and `cross-term` included now that Criterion N proves them. No claim on 4 (`active-set`, which the exact checker does not solve, `cube-3d`, `tied-maximizers` and `pyramid-apex`) |
 
 The quadratic-form law used to reach past the certificate. Its sufficient tests
 worked monomial by monomial, and in the cells where the form
@@ -694,11 +697,73 @@ proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.
 
-The conjecture feature `germ_gamma` carries the same answer. The recorded
+In two variables the layer also records **Proposition A** of the note, with
+its exact checker [`feasible_side_polar_check.py`](../experiments/feasible_side_polar_check.py):
+the exponent from the cornered polar set, which needs no sign conditions, and
+the constant $C$ in $\Delta(s) \sim C s^\gamma$. With $`q_\Gamma = p/r`$ the
+constant is recorded exactly as $`C^{r-p}`$, an element of $`\mathbb{Q}(\sqrt d)`$,
+and as a decimal. It decides `interior-zero` ($\gamma = 4$, $C = 27/2048$) and
+`curved-cancellation` ($\gamma = 6$, $C = 3125/46656$, the V.22 constant reached
+by a different route). Its status is `law`, `zero`, `unsupported` (an edge
+polynomial the checker does not solve, as at `active-set`) or `outside`. This
+row is **conditional**: Proposition A's proof is a sketch that has not been
+independently reviewed, and every entry says so.
+
+The conjecture feature `germ_gamma` carries Theorem 3's answer, and
+`polar_gamma` carries Proposition A's. The recorded
 conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and
 [`feasible-germ-law-quadratic-form`](../conjectures/feasible-germ-law-quadratic-form.json)
 test it against every theorem the calculator knows and against certified lower
 bounds, on the presets and on a 15 by 15 grid of the quadratic-form family.
+
+### End to end against direct maximization
+
+[`face_selection_end_to_end.py`](../experiments/face_selection_end_to_end.py)
+checks the central result's predictions at finite scale, where the theorem's
+own scope says accuracy needs separate bounds. For each two-variable preset it
+compares every prediction made before measurement (the face law, Theorem 3,
+and Proposition A's exponent and constant) with a theory-free maximization of
+$sR-D$ at $s = 10^{-4}, 10^{-6}, 10^{-8}$. It checks the direct argmax against
+the calculator's certified witness point and the certified lower bound against
+the direct value. It runs the backend's term classes against direct
+maximization: an inactive, critical or subleading term alone gives no response,
+and all of $G$ has the exponent of its dominant terms. It also runs every cell
+of two phase maps: quadratic-form at $16 \times 16$ and signed-channel at
+$8 \times 8$ in CI.
+
+It then follows the README's hierarchy layer by layer.
+
+| Layer | What is checked |
+| :--- | :--- |
+| Localization | At the smallest $s$ the maximizer is not pinned by a constraint inactive at $v$, no point of $P$ away from $v$ gains more, and the maximizer moves toward $v$. `tied-maximizers` is the control: its second maximizer must show. |
+| Selection | Where the ambient-axis exponent differs from the feasible one, the direct maximum contradicts it. |
+| Leading channel | $\Delta$ restricted to the union of the minimal winning faces equals $\Delta$ at leading order. |
+| Phase fans | Every wall of five exact one-parameter fans, each chamber's midpoint, and points $1/64$ from each wall (judged at $s = 10^{-8}$ to $10^{-12}$). One is the face form wall at $t=-1/16$, where no coefficient vanishes. |
+| Families | Sixteen seeded random triangles with $F$ and $G$ written in ambient coordinates, put through every check above. |
+
+It needs sympy and mpmath, so it runs in its own workflow,
+`face-selection end to end`, as five parallel jobs.
+
+Two findings about finite scale came out of it. Near a wall the asymptotic
+regime starts later: $1/64$ from the signed channel's wall the slope is
+$3.06$ between $s = 10^{-6}$ and $10^{-8}$, and $3.0006$ between $10^{-10}$
+and $10^{-12}$. On two of the sixteen triangles, the calculator answered
+"contradicted, please report this input" when this check was written. There the base is very flat along
+one edge (in edge coordinates $D = c_0^2/9 + c_1^6/23328$), so at
+$s = 10^{-3}$, the smallest scale of the standard budget, the maximizer has
+run to the far end of that edge and $\Delta(s)$ grows like $s$. Below about
+$s = 10^{-5}$ the maximizer moves back toward $v$ like $s^{1/5}$, and
+$\Delta(s)$ follows the predicted $C s^{6/5}$ to within 1% at $10^{-8}$.
+The answer $\gamma = 6/5$ stands: the verdict mistook a finite-scale effect
+for a contradiction. The measurement now searches deeper before it reports
+one, and both triangles come out proved.
+
+The term classes are assigned term by term, and the backend says that the full
+sum stays authoritative. The check shows why. On the tilted simplex with
+$G = x_0 + (x_0 + x_1 - 1)$, the terms $x_1$ and $-1$ are inactive and give no
+response alone. Dropping them still multiplies $\Delta(s)$ by
+$2^{4/3}$ at leading order: the pullback of $x_1$ is $-c_0 - c_1$, which
+overlaps the winning edge $c_0$. The exponent is unchanged.
 
 ## Take it to GitHub
 

@@ -67,6 +67,7 @@ Each script reruns the computations behind one note.
 | [`activation_contact_check.py`](activation_contact_check.py) | [Activation contact law](../docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The path coefficients through $s^{19}$ |
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
+| [`face_selection_end_to_end.py`](face_selection_end_to_end.py) | The [face-selection law](../docs/FORMAL_FACE_SELECTION.md) against direct maximization, layer by layer ([described here](../docs/GITCALCULATOR.md#end-to-end-against-direct-maximization)); needs sympy and mpmath | `All end-to-end comparisons agree.` |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

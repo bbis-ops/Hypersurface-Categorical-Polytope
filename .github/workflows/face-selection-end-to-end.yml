@@ -1,0 +1,81 @@
+name: face-selection end to end (optional)
+
+# The central result's predictions against direct maximization, layer by layer:
+# experiments/face_selection_end_to_end.py. It compares the face law, Theorem 3
+# of the feasible-germ note and Proposition A's exponent and constant with a
+# theory-free maximization; checks where the maximum sits against the
+# gitcalculator's certified witness; tests localization, the ambient-axis
+# answer, the leading channel and the term classes; and runs the walls of five
+# exact phase fans, sixteen seeded polygons and every cell of two phase maps,
+# as five parallel jobs. It needs sympy and mpmath, which the project does not
+# depend on, so it runs here, apart from the gitcalculator workflow. A failure
+# means a disagreement worth reading; agreement is evidence, not proof.
+#
+# One run per push: pushes run it only on main, a PR branch is covered by its
+# pull_request run, and a newer push cancels the run it replaces. The script
+# spreads its cases over the runner's cores; gmpy2 only speeds up sympy and
+# mpmath, and the printed numbers are the same without it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gitcalculator/**"
+      - "categorical_polytope/**"
+      - "calculations/**"
+      - "experiments/face_selection_end_to_end.py"
+      - "experiments/feasible_germ_check.py"
+      - "experiments/feasible_side_polar_*.py"
+      - ".github/workflows/face-selection-end-to-end.yml"
+  pull_request:
+    paths:
+      - "gitcalculator/**"
+      - "categorical_polytope/**"
+      - "calculations/**"
+      - "experiments/face_selection_end_to_end.py"
+      - "experiments/feasible_germ_check.py"
+      - "experiments/feasible_side_polar_*.py"
+      - ".github/workflows/face-selection-end-to-end.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEPS: "sympy==1.14.0 mpmath==1.3.0 gmpy2==2.3.2"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Presets, localization, ambient axes, channels and term classes
+            args: --sections presets,controls,classes
+          - name: Phase walls of five exact fans
+            args: --sections walls
+          - name: Sixteen seeded polygons
+            args: --sections generated
+          - name: Phase map quadratic-form, 16 x 16, every cell
+            args: --sections maps --maps quadratic-form --resolution 16
+          # Degree-6 data cost about three times a quadratic-form cell, so 8 x 8 keeps this job beside the
+          # others; run 16 x 16 by hand with --resolution 16.
+          - name: Phase map signed-channel, 8 x 8, every cell
+            args: --sections maps --maps signed-channel --resolution 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional dependencies, pinned
+        run: python -m pip install $DEPS
+      - name: Compare
+        run: python experiments/face_selection_end_to_end.py ${{ matrix.args }}

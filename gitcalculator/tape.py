@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .provenance import ROOT
-from .germ import germ, script_blob
+from .germ import germ, polar_script_blob, script_blob
 from .receipt import calculate
 
 SCHEMA = "gitcalculator.tape.v1"
@@ -52,7 +52,8 @@ def entry(name: str, receipt: Mapping[str, Any]) -> dict[str, Any]:
         "signature": receipt["signature"],
         "germ": germ(receipt["input"]),
         "recorded_with": {"commit": provenance["git"].get("commit"), "code_id": provenance["code_id"],
-                          "calculator_id": provenance["calculator_id"], "germ_script": script_blob()},
+                          "calculator_id": provenance["calculator_id"], "germ_script": script_blob(),
+                          "polar_script": polar_script_blob()},
     }
 
 

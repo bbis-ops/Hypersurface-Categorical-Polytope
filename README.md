@@ -665,7 +665,7 @@ The repository at a glance.
 ├── gitcalculator/         the calculator: certificate, counter-arguments, history replay
 │   └── web/               the browser calculator and its exact JavaScript engine
 ├── calculations/          18 recorded calculations, rechecked by CI
-├── conjectures/           9 recorded conjectures, rechecked by CI
+├── conjectures/           10 recorded conjectures, rechecked by CI
 ├── experiments/           saved requests, reproduction and research scripts, reports
 ├── tests/                 the regression suite
 ├── notebooks/             one historical notebook
@@ -683,7 +683,7 @@ the folder. It lists every file with what it is for and where it is explained.
 | [`categorical_polytope/adjudication/`](categorical_polytope/adjudication/README.md) | The public backend and the domain adjudicators behind it | [Backend index](categorical_polytope/adjudication/README.md): the backend files and the campaign harness |
 | [`gitcalculator/`](gitcalculator/README.md) | Exact certificate, certified measurement, counter-arguments, history replay, and the web calculator | [Calculator index](gitcalculator/README.md): each command, its code, and its guide section |
 | [`calculations/`](calculations/README.md) | The calculator's recorded tape, with the feasible-germ layer beside each answer | [Calculation index](calculations/README.md): all eighteen, with their answers and what each shows |
-| [`conjectures/`](conjectures/README.md) | Recorded conjectures and their verdicts | [Conjecture index](conjectures/README.md): all nine, with what refuted or supports each |
+| [`conjectures/`](conjectures/README.md) | Recorded conjectures and their verdicts | [Conjecture index](conjectures/README.md): all ten, with what refuted or supports each |
 | [`experiments/`](experiments/README.md) | Saved requests, reproduction scripts, research checks, campaign runners, reports and data | [Experiment index](experiments/README.md): what to run, and which script wrote each data file |
 | [`tests/`](tests/README.md) | Regression tests and executable examples | [Test index](tests/README.md): every test file grouped by what it protects |
 | [`.github/workflows/`](.github/workflows/) | The CI workflow | [Continuous checks](#continuous-checks) |
@@ -755,6 +755,12 @@ every push and pull request.
 | `suite` | The rest of the regression suite: every file in [`tests/`](tests/README.md) except the calculator's own |
 | `verify-windows` | The calculator regression tests again on Windows, and a UTF-8 receipt |
 | `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
+
+An optional workflow,
+[`face-selection-end-to-end.yml`](.github/workflows/face-selection-end-to-end.yml),
+checks the law's predictions against direct maximization, layer by layer, in
+five parallel jobs. It needs sympy and mpmath, so it is kept apart from the
+required checks; [what it covers](docs/GITCALCULATOR.md#end-to-end-against-direct-maximization).
 
 The full regression suite is `python -m pytest -q` ([Run the tests](#run-the-tests)).
 

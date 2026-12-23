@@ -9,9 +9,9 @@ CI rechecks every verdict on each push.
 python -m gitcalculator conjecture verify
 ```
 
-A passing run ends with `9/9 recorded conjectures unchanged`.
+A passing run ends with `10/10 recorded conjectures unchanged`.
 
-## The nine conjectures
+## The ten conjectures
 
 | Conjecture | Verdict | What happened |
 | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ A passing run ends with `9/9 recorded conjectures unchanged`.
 | [Positivity on the orthant decides the quadratic form](quadratic-form-law.json) | Theorems only | The certificate decides every grid point, with the exact sign of the face form; the whole family is proved ([note](../docs/QUADRATIC_FORM_ELEMENTARY.md)) |
 | [The feasible-germ law (Theorem 3)](feasible-germ-law.json) | Theorems only | Agrees with a theorem at every preset where it makes a claim, `cross-term` included ([germ layer](../docs/GITCALCULATOR.md#the-germ-layer)) |
 | [The feasible-germ law on the quadratic-form family](feasible-germ-law-quadratic-form.json) | Theorems only | Agrees with the theorems at all 225 grid points |
+| [Proposition A: the cornered polar set](proposition-a.json) | Theorems only (conditional) | Agrees with a theorem at every preset where it makes a claim, `interior-zero` and `cross-term` included. Proposition A's proof is an unreviewed sketch |
 
 "Survives" means no theorem or certified bound the calculator knows
 contradicts the law on its recorded inputs. It is not a proof. "Theorems only"

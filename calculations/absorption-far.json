@@ -6,7 +6,7 @@
     "base": "-(x0**4 + x1**6 + x0*x1**2/2)",
     "perturbation": "2*x0**2*x1"
   },
-  "receipt_id": "gc-17e23668d176c970",
+  "receipt_id": "gc-75ffa40b569162de",
   "answer": {
     "verdict": "proved",
     "headline": "Δ(s) = Θ(s^8)",
@@ -80,12 +80,20 @@
       "q_all": "7/8",
       "gamma": "8"
     },
-    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
+    "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)",
+    "proposition_a": {
+      "status": "unsupported",
+      "reason": "the exact checker does not implement this input: edge polynomial of degree > 2 with possible real roots",
+      "q_gamma": null,
+      "gamma": null,
+      "source": "Proposition A of docs/RESEARCH_FEASIBLE_GERM_LAW.md: conditional, its proof is a sketch that has not been independently reviewed"
+    }
   },
   "recorded_with": {
-    "commit": "49eea8ffb4074a9fb8edd035d99de382344fd912",
+    "commit": "685535f9030954d04037b4a7a83cf1bb8cc013fc",
     "code_id": "code-51ea683f6e91",
-    "calculator_id": "calc-8fffd1ef8191",
-    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514"
+    "calculator_id": "calc-21de0017e556",
+    "germ_script": "94a3df9e2f50716bfbaf3af83f34c6fdaa520514",
+    "polar_script": "a4ccae8a7198a76cbac6e296a1dc0d1d82b08692"
   }
 }

@@ -33,7 +33,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from . import exact as X
 from .certify import certify
 from .counter import ambient_axes_prediction
-from .germ import germ_gamma
+from .germ import germ_gamma, polar_gamma
 from .measure import measure
 from .presets import PRESETS, preset_request
 from .provenance import ROOT, code_id, fingerprint, git_state, python_files
@@ -67,6 +67,8 @@ FEATURES = {
     "curved_gamma": "γ of the V.22 curved reduction, where it is licensed",
     "germ_gamma": "γ from Theorem 3 of the feasible-germ note (selection over all weights), or none for its zero "
                   "response, where (N1) and (N2) hold; proved in the note, not independently reviewed",
+    "polar_gamma": "γ from Proposition A of the feasible-germ note (the cornered polar set, two variables), or none for "
+                   "its zero response, where its exact checker decides; conditional, its proof is an unreviewed sketch",
     "ambient_gamma": "γ read along the ambient axes instead of the edge chart",
     "min_positive_q": "the least weighted degree among monomials of R with a positive coefficient",
     "loss_mixed_q": "the least weighted degree among the mixed monomials of D (none when D has none)",
@@ -286,6 +288,7 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
     certificate, model = certify(inputs, {})
     links = {l["id"]: l["status"] for l in certificate.get("links", [])}
     germ = germ_gamma(inputs, (certificate, model))
+    polar = polar_gamma(inputs, (certificate, model))
     curved = _curved(inputs, model) or {}
     ambient = ambient_axes_prediction(model) or {}
     status = certificate.get("status")
@@ -298,6 +301,7 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
         "face_gamma": 1 / (1 - face_q) if face_q is not None and face_q < 1 else None, "face_q": face_q,
         "curved_gamma": fraction(curved.get("gamma")) if curved.get("status") == "licensed" else None,
         "germ_gamma": NONE if germ == "none" else germ,
+        "polar_gamma": NONE if polar == "none" else polar,
         "ambient_gamma": fraction(ambient.get("gamma")),
         "isolated": links.get("H0") == "exact", "principal": links.get("H2") == "exact",
         # The face-selection theorem's license on the input itself, as the guide defines it; neither Criterion N

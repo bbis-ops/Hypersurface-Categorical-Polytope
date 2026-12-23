@@ -1,0 +1,674 @@
+# Output of run_examples.py (polar3.py with ELIM_SECONDS=150, elimination in a killed child process),
+# one run of all 22 examples on 18 December 2026 with the rewritten fallback (section 4.3 of the note).
+# Exit status 0: 0 disagreements. A run on 17 December gave the same q_Gamma and B for every example.
+
+
+#### E1 nondegenerate -- axis wins; Theorem 3 decides
+   D = c0**4 + c1**2 + c2**2    R = c0
+== E1 nondegenerate
+   cand face (0,) axis q = 1/4 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 1/4  B = 1.00000000000   
+   result: exact
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 19.7s
+
+#### E2 diagonal valley -- interior line, (N1) fails
+   D = c0**4 + (c0 - c1)**2 + (c1 - c2)**2    R = c0
+== E2 diagonal valley
+   cand face (0, 1, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1/2 a = 1.414213562 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.0009999995, 1e-8: 9.99999995e-5, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 5.0e-13)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.001414210734, 1e-8: 0.0001414213534, 1e-10: 1.414213562e-5, 1e-12: 1.414213562e-6
+      realized: exact candidate q = 1/2, a = 1.41421356237 (log-err 2.0e-12)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   status: exact  q_Gamma = 1/4  B = 1.00000000000   
+   result: exact
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.9s
+
+#### E3 surface of polar points -- polar set 2-dimensional
+   D = c0**4 + (c0 - c1 - c2)**2    R = c0
+== E3 surface of polar points
+   cand face (0, 1) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1, 2) polar(D,N_w) on surface q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.0009999995, 1e-8: 9.99999995e-5, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 5.0e-13)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   piece (0, 1, 2) residual curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) polar(D,N_w) on surface (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   piece (0, 1, 2) singular points of surface (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 1/4  B = 1.00000000000   
+   result: exact
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.5s
+
+#### E4 audit x line -- branch on a coordinate quadrant
+   D = c0**6 + c1**6 + c2**2    R = -c0**2 + c0*c1**2
+== E4 audit x line
+   cand face (0, 1) polar curve q = 2/3 a = 0.2500000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: -0.01, 1e-8: -0.00215443469, 1e-10: -0.0004641588834, 1e-12: -0.0001
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: 2.499999974e-5, 1e-8: 1.160397208e-6, 1e-10: 5.386086725e-8, 1e-12: 2.5e-9
+      realized: exact candidate q = 2/3, a = 0.250000000000 (log-err 1.13e-14)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 2/3  B = 0.250000000000   
+   result: exact
+   expected q = 2/3 B = 1/4 -> AGREE
+   direct: s=1e-05 Delta=2.314815e-18 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.314815e-21 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.314815e-24 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.314815e-27 slope=3.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.314815e-30 slope=3.00000 Delta/pred=1.000000
+   time 9.8s
+
+#### E5 twisted valley -- genuinely 3D branch
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0
+== E5 twisted valley
+   cand face (0, 1, 2) polar curve q = 1/3 a = 0.7937005260 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.00803040447, 1e-8: 0.00171435079, 1e-10: 0.0003686066188, 1e-12: 7.937950088e-5
+      realized: exact candidate q = 1/3, a = 0.793700525984 (log-err 0.000119)
+   status: exact  q_Gamma = 1/3  B = 0.793700525984   
+   result: exact
+   expected q = 1/3 B = 2**(2/3)/2 -> AGREE
+   direct: s=1e-05 Delta=8.631630e-09 slope=- Delta/pred=1.002905
+   direct: s=1e-06 Delta=2.724155e-10 slope=1.50086 Delta/pred=1.000919
+   direct: s=1e-07 Delta=8.609130e-12 slope=1.50027 Delta/pred=1.000290
+   direct: s=1e-08 Delta=2.721905e-13 slope=1.50009 Delta/pred=1.000092
+   direct: s=1e-09 Delta=8.606880e-15 slope=1.50003 Delta/pred=1.000029
+   time 4.3s
+
+#### E6 twisted valley, signed R -- algebraic B, R changes sign
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0 - c2**2
+== E6 twisted valley, signed R
+   cand face (0, 1, 2) polar curve q = 1/3 a = 0.2487661213 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 2/3 a = 1.889881575 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.01, 1e-8: -0.00215443469, 1e-10: -0.0004641588834, 1e-12: -0.0001
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.002760193747, 1e-8: 0.000549599404, 1e-10: 0.0001161129346, 1e-12: 2.490672449e-5
+      realized: exact candidate q = 1/3, a = 0.248766121255 (log-err 0.00121)
+   status: exact  q_Gamma = 1/3  B = 0.248766121255   
+   result: exact
+   expected q = 1/3 B = 0.248766121254585 -> AGREE
+   direct: s=1e-05 Delta=1.535202e-09 slope=- Delta/pred=1.016554
+   direct: s=1e-06 Delta=4.800677e-11 slope=1.50486 Delta/pred=1.005235
+   direct: s=1e-07 Delta=1.512702e-12 slope=1.50155 Delta/pred=1.001655
+   direct: s=1e-08 Delta=4.778177e-14 slope=1.50049 Delta/pred=1.000523
+   direct: s=1e-09 Delta=1.510452e-15 slope=1.50016 Delta/pred=1.000166
+   time 132.1s
+
+#### E7 no response -- q_Gamma = 1
+   D = c0**2 + c1**2 + c2**2    R = c1*c2
+== E7 no response
+   cand face (1, 2) polar curve q = 1 a = 0.5000000000 (mult 1)
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 5.0e-7, 1e-8: 5.0e-9, 1e-10: 5.0e-11, 1e-12: 5.0e-13
+      realized: exact candidate q = 1, a = 0.500000000000 (log-err 0.0)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 1  B = None   
+   result: exact
+   expected q = None B = None -> AGREE
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 2.0s
+
+#### E8 polar set = whole face -- J = 0 on the face c2 = 0
+   D = c2**4 + (c0 + c1)**2    R = c0 + c1 - c2
+== E8 polar set = whole face
+   cand face (0, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0, 1, 2) polar(D,N_w) on surface q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar(D,N_w) on face q = 1/2 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.0316227766, 1e-8: -0.01, 1e-10: -0.00316227766, 1e-12: -0.001
+      no point with R > 0
+   piece (0, 1) polar(D,N_w) on face (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) residual curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) polar(D,N_w) on surface (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) singular points of surface (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 1/2  B = 1.00000000000   
+   result: exact
+   expected q = 1/2 B = 1 -> AGREE
+   direct: s=1e-05 Delta=2.500000e-11 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.500000e-13 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.500000e-15 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.500000e-17 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.500000e-19 slope=2.00000 Delta/pred=1.000000
+   time 2.8s
+
+#### E9 base condition + c2^2 -- 2D table row, (N1) fails
+   D = c0**4 + c2**2 + (c0 - c1)**2    R = c0
+== E9 base condition + c2^2
+   cand face (0, 1) polar curve q = 1/4 a = 1.000000000 (mult 1)
+   cand face (0,) axis q = 1/2 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 0.0009999995, 1e-8: 9.99999995e-5, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 5.0e-13)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.0316227766, 1e-8: 0.01, 1e-10: 0.00316227766, 1e-12: 0.001
+      realized: exact candidate q = 1/4, a = 1.00000000000 (log-err 0.0)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 1/4  B = 1.00000000000   
+   result: exact
+   expected q = 1/4 B = 1 -> AGREE
+   direct: s=1e-05 Delta=1.017907e-07 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=4.724704e-09 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.193013e-10 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.017907e-11 slope=1.33333 Delta/pred=1.000000
+   direct: s=1e-09 Delta=4.724704e-13 slope=1.33333 Delta/pred=1.000000
+   time 2.3s
+
+#### E10 kappa = 1/4 + c2^2 -- 2D table row, (N2) fails
+   D = c0**6 + c1**6 + c2**2    R = -c0**2 + c0*c1**2 + c1**5 - c1**4/4
+   face (0, 1) polar curve : elimination did not finish in 150 s
+== E10 kappa = 1/4 + c2^2
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: -0.01, 1e-8: -0.00215443469, 1e-10: -0.0004641588834, 1e-12: -0.0001
+      no point with R > 0
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -1.5e-5, 1e-8: -9.449537394e-7, 1e-10: -4.921927842e-8, 1e-12: -2.4e-9
+      no point with R > 0
+   piece (0, 1) polar curve (no eliminant)
+      fiber max of R: 1e-6: 9.99999987e-6, 1e-8: 2.15443469e-7, 1e-10: 4.641588834e-9, 1e-12: 1.0e-10, 1e-14: 2.15443469e-12, 1e-16: 4.641588834e-14, 1e-18: 1.0e-15, 1e-20: 2.15443469e-17, 1e-22: 4.641588834e-19, 1e-24: 1.0e-20
+      numerical: q = 5/6 (extrapolated 0.8333333333 +- 1.0e-9, denominators <= 48), a = 1.0 +- 1.0e-12
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: numerical  q_Gamma = 5/6  B = 1.00000000000 +- 1.0e-12  
+   result: numerical
+   expected q = 5/6 B = 1 -> AGREE (NUMERICAL B: |B - expected| = 2.4e-15, error bar 1.0e-12) (eliminant timed out on [((0, 1), 'polar curve')])
+   direct: s=1e-05 Delta=6.697960e-32 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=6.697960e-38 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=6.697960e-44 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=6.697960e-50 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=6.697965e-56 slope=6.00000 Delta/pred=1.000001
+   time 170.9s
+
+#### E11 c0^2+c1^6 + c2^2 -- 2D table row
+   D = c0**2 + c1**6 + c2**2    R = -c0**2 + c0*c1**2
+== E11 c0^2+c1^6 + c2^2
+   cand face (0, 1) polar curve q = 5/6 a = 0.5707277056 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: -1.0e-6, 1e-8: -1.0e-8, 1e-10: -1.0e-10, 1e-12: -1.0e-12
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: 5.133153203e-6, 1e-8: 1.170781336e-7, 1e-10: 2.589630156e-9, 1e-12: 5.647530068e-11
+      realized: exact candidate q = 5/6, a = 0.570727705645 (log-err 0.0105)
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = 5/6  B = 0.570727705645   
+   result: exact
+   expected q = 5/6 B = 2**(1/3)*sqrt(3)*5**(1/6)/5 -> AGREE
+   direct: s=1e-05 Delta=2.314745e-33 slope=- Delta/pred=0.999970
+   direct: s=1e-06 Delta=2.314808e-39 slope=5.99999 Delta/pred=0.999997
+   direct: s=1e-07 Delta=2.314814e-45 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.314815e-51 slope=6.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.314815e-57 slope=6.00000 Delta/pred=1.000000
+   time 3.0s
+
+#### E12 L of E5's D -- L = 6 via R = |c|^2
+   D = c1**6 + c2**6 + (c0 - c1*c2)**2    R = c0**2 + c1**2 + c2**2
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== E12 L of E5's D
+   cand face (1,) axis q = 1/3 a = 1.000000000 (mult 1)
+   cand face (2,) axis q = 1/3 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   cand face (0,) axis q = 1 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 1.0e-6, 1e-8: 1.0e-8, 1e-10: 1.0e-10, 1e-12: 1.0e-12
+      realized: exact candidate q = 1, a = 1.00000000000 (log-err 1.11e-16)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 0.01, 1e-8: 0.00215443469, 1e-10: 0.0004641588834, 1e-12: 0.0001
+      realized: exact candidate q = 1/3, a = 1.00000000000 (log-err 4.44e-16)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: 0.01, 1e-8: 0.00215443469, 1e-10: 0.0004641588834, 1e-12: 0.0001
+      realized: exact candidate q = 1/3, a = 1.00000000000 (log-err 4.44e-16)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: 0.001998004984, 1e-8: 0.000199980005, 1e-10: 1.99998e-5, 1e-12: 1.999998e-6
+      realized: exact candidate q = 1/2, a = 2.00000000000 (log-err 1.0e-6)
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 0.01593701839, 1e-8: 0.003422875937, 1e-10: 0.0007369420207, 1e-12: 0.0001587464048, 1e-14: 3.419981134e-5, 1e-16: 7.368076569e-6, 1e-18: 1.587401682e-6, 1e-20: 3.419952186e-7, 1e-22: 7.368063133e-8, 1e-24: 1.587401058e-8
+      numerical: q = 1/3 (extrapolated 0.3333333333 +- 1.0e-9, denominators <= 60), a = 1.58740105197 +- 1.6e-12
+   status: numerical  q_Gamma = 1/3  B = 1.58740105197 +- 1.6e-12  
+   result: numerical
+   expected q = 1/3 B = 2**(2/3) -> AGREE (NUMERICAL B: |B - expected| = 1.6e-15, error bar 1.6e-12) (eliminant timed out on [((0, 1, 2), 'polar curve')])
+   direct: s=1e-05 Delta=2.437659e-08 slope=- Delta/pred=1.001371
+   direct: s=1e-06 Delta=7.701338e-10 slope=1.50041 Delta/pred=1.000433
+   direct: s=1e-07 Delta=2.434656e-11 slope=1.50013 Delta/pred=1.000137
+   direct: s=1e-08 Delta=7.698337e-13 slope=1.50004 Delta/pred=1.000043
+   direct: s=1e-09 Delta=2.434356e-14 slope=1.50001 Delta/pred=1.000014
+   time 160.3s
+
+#### random 0 -- seeded random
+   D = c0**2 - 2*c0*c1*c2 + c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**8 + 4*c2**4    R = -c1*c2**2 + c1 - 2*c2**2
+== random 0
+   cand face (0, 1, 2) polar curve q = 1/2 a = 2.236067978 (mult 2)
+   cand face (1,) axis q = 1/2 a = 1.000000000 (mult 1)
+   cand face (1, 2) polar curve q = 1/2 a = 1.000000000 (mult 2)
+   cand face (0, 1, 2) polar curve q = 1/2 a = 1.000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001, 1e-8: 0.0001, 1e-10: 1.0e-5, 1e-12: 1.0e-6
+      realized: exact candidate q = 1/2, a = 1.00000000000 (log-err 0.0)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.0009999999688, 1e-8: -9.999999997e-5, 1e-10: -1.0e-5, 1e-12: -1.0e-6
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -0.001000526875, 1e-8: -0.0001000052802, 1e-10: -1.000005281e-5, 1e-12: -1.000000528e-6
+      no point with R > 0
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -0.002222817567, 1e-8: -0.0002231850802, 1e-10: -2.234731724e-5, 1e-12: -2.235645152e-6
+      no point with R > 0
+   status: exact  q_Gamma = 1/2  B = 1.00000000000   
+   result: exact
+   direct: s=1e-05 Delta=2.500000e-11 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=2.500000e-13 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=2.500000e-15 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=2.500000e-17 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=2.500000e-19 slope=2.00000 Delta/pred=1.000000
+   time 16.4s
+
+#### random 1 -- seeded random
+   D = c0**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = 2*c0*c1 - 2*c1 - 2*c2**2
+== random 1
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -0.002, 1e-8: -0.0002, 1e-10: -2.0e-5, 1e-12: -2.0e-6
+      no point with R > 0
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.0009999375098, 1e-8: -9.999937501e-5, 1e-10: -9.99999375e-6, 1e-12: -9.999999375e-7
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -0.06004995841, 1e-8: -0.01292892852, 1e-10: -0.002785061018, 1e-12: -0.000600005
+      no point with R > 0
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: exact  q_Gamma = oo  B = None   
+   result: exact
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 12.6s
+
+#### random 2 -- seeded random
+   D = c0**2 + 2*c0*c1**2 + c1**4 + c1**2 - c1*c2**2 + c2**8 + c2**4/4    R = -2*c0**2 - 2*c1**3 - c1*c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 2
+   cand face (0, 1) polar curve q = 3/2 a = 2.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: -2.0e-6, 1e-8: -2.0e-8, 1e-10: -2.0e-10, 1e-12: -2.0e-12
+      no point with R > 0
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -1.999997e-9, 1e-8: -1.99999997e-12, 1e-10: -2.0e-15, 1e-12: -2.0e-18
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -1.999996996e-9, 1e-8: -1.99999997e-12, 1e-10: -2.0e-15, 1e-12: -2.0e-18
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.0004934606194, 1e-8: -4.875398299e-5, 1e-10: -4.858345231e-6, 1e-12: -4.853109179e-7
+      no point with R > 0
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: numerical  q_Gamma = oo  B = None   
+   result: numerical
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=4.940656e-324 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=4.940656e-324 slope=- Delta/pred=-
+   time 310.5s
+
+#### random 3 -- seeded random
+   D = c0**2 - 4*c0*c1*c2 + 4*c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = -2*c1**3 - c1 + c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+== random 3
+   cand face (2,) axis q = 1/2 a = 0.5000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -0.001000002, 1e-8: -0.000100000002, 1e-10: -1.0e-5, 1e-12: -1.0e-6
+      no point with R > 0
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: 0.0004999687549, 1e-8: 4.99996875e-5, 1e-10: 4.999996875e-6, 1e-12: 4.999999688e-7
+      realized: exact candidate q = 1/2, a = 0.500000000000 (log-err 6.25e-8)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.003979179902, 1e-8: -0.0008420912846, 1e-10: -0.000180712146, 1e-12: -3.890019358e-5
+      no point with R > 0
+   piece (0, 1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -0.01009045014, 1e-8: -0.002158070279, 1e-10: -0.0004643220098, 1e-12: -0.0001000075154
+      no point with R > 0
+   status: numerical  q_Gamma = 1/2  B = 0.500000000000   
+   result: numerical
+   direct: s=1e-05 Delta=6.249998e-12 slope=- Delta/pred=1.000000
+   direct: s=1e-06 Delta=6.250000e-14 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-07 Delta=6.250000e-16 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=6.250000e-18 slope=2.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=6.250000e-20 slope=2.00000 Delta/pred=1.000000
+   time 162.1s
+
+#### random 4 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - c1*c2**2 + 5*c2**4/4    R = 2*c1*c2**2 - 2*c1 - c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 4
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -0.001999999, 1e-8: -0.000199999999, 1e-10: -2.0e-5, 1e-12: -2.0e-6
+      no point with R > 0
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.000894427191, 1e-8: -8.94427191e-5, 1e-10: -8.94427191e-6, 1e-12: -8.94427191e-7
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.00282262687, 1e-8: -0.0002827833015, 1e-10: -2.828367306e-5, 1e-12: -2.82842113e-6
+      no point with R > 0
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.002826927302, 1e-8: -0.0002828277127, 1e-10: -2.828412125e-5, 1e-12: -2.828425625e-6
+      no point with R > 0
+   status: numerical  q_Gamma = oo  B = None   
+   result: numerical
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 338.5s
+
+#### random 5 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**6 + 4*c2**4    R = c1**3 - c1**2 - c1*c2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 5
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -9.989990015e-7, 1e-8: -9.9989999e-9, 1e-10: -9.999899999e-11, 1e-12: -9.99999e-13
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.0005812226267, 1e-8: -5.278818237e-5, 1e-10: -5.045630233e-6, 1e-12: -4.940378549e-7
+      no point with R > 0
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -0.002395609072, 1e-8: -0.0002185533873, 1e-10: -2.086226799e-5, 1e-12: -2.040018337e-6
+      no point with R > 0
+   status: numerical  q_Gamma = oo  B = None   
+   result: numerical
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 358.2s
+
+#### random 6 -- seeded random
+   D = c0**4 + c0**2 - 4*c0*c1*c2 + 4*c1**2*c2**2 + c1**2 - 2*c1*c2**2 + c2**8 + c2**4    R = c1**2 - 2*c1*c2 + 2*c2**2
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 6
+   cand face (2,) axis q = 1/2 a = 2.000000000 (mult 1)
+   cand face (1,) axis q = 1 a = 1.000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 1.0e-6, 1e-8: 1.0e-8, 1e-10: 1.0e-10, 1e-12: 1.0e-12
+      realized: exact candidate q = 1, a = 1.00000000000 (log-err 1.11e-16)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: 0.001999999, 1e-8: 0.000199999999, 1e-10: 2.0e-5, 1e-12: 2.0e-6
+      realized: exact candidate q = 1/2, a = 2.00000000000 (log-err 5.0e-13)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 0.01175107985, 1e-8: 0.002621150173, 1e-10: 0.0005751089831, 1e-12: 0.0001250061284, 1e-14: 2.704482375e-5, 1e-16: 5.838065463e-6, 1e-18: 1.25892244e-6, 1e-20: 2.713418262e-7, 1e-22: 5.847035776e-8, 1e-24: 1.259821064e-8
+      numerical: q = 1/3 (extrapolated 0.3333333625 +- 1.1e-7, denominators <= 26), a = 1.25992111452 +- 2.4e-7
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 0.05281075217, 1e-8: 0.01809315179, 1e-10: 0.005978667232, 1e-12: 0.00193774682, 1e-14: 0.0006213084592, 1e-16: 0.0001980099921, 1e-18: 6.289089707e-5, 1e-20: 1.993685444e-5, 1e-22: 6.313318494e-6, 1e-24: 1.998001e-6
+      numerical: q = 1/4 (extrapolated 0.2500000032 +- 1.1e-8, denominators <= 78), a = 2.00000317364 +- 6.9e-6
+   status: numerical  q_Gamma = 1/4  B = 2.00000317364 +- 6.9e-6  
+   result: numerical
+   expected q = 1/4 B = 2 -> AGREE (NUMERICAL B: |B - expected| = 3.2e-06, error bar 6.9e-06) (eliminant timed out on [((1, 2), 'polar curve'), ((0, 1, 2), 'polar curve')])
+   direct: s=1e-05 Delta=2.162800e-07 slope=- Delta/pred=0.843207
+   direct: s=1e-06 Delta=1.059338e-08 slope=1.30998 Delta/pred=0.889786
+   direct: s=1e-07 Delta=5.101495e-10 slope=1.31734 Delta/pred=0.923171
+   direct: s=1e-08 Delta=2.428513e-11 slope=1.32236 Delta/pred=0.946800
+   direct: s=1e-09 Delta=1.146912e-12 slope=1.32581 Delta/pred=0.963343
+   time 413.4s
+
+#### random 7 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 + c1**4 + c1**2 - 4*c1*c2**2 + 5*c2**4    R = c0**2 - 2*c1**2 - 2*c2
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 7
+   cand face (1, 2) polar curve q = 1/4 a = 2.000000000 (mult 1)
+   cand face (0,) axis q = 1 a = 1.000000000 (mult 1)
+   piece (0,) axis (eliminant)
+      fiber max of R: 1e-6: 9.99999e-7, 1e-8: 9.9999999e-9, 1e-10: 9.999999999e-11, 1e-12: 1.0e-12
+      realized: exact candidate q = 1, a = 1.00000000000 (log-err 1.0e-12)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: -1.999998e-6, 1e-8: -1.99999998e-8, 1e-10: -2.0e-10, 1e-12: -2.0e-12
+      no point with R > 0
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: -0.04229485054, 1e-8: -0.0133748061, 1e-10: -0.004229485054, 1e-12: -0.00133748061
+      no point with R > 0
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -0.06325330099, 1e-8: -0.0200000792, 1e-10: -0.006324556118, 1e-12: -0.002000000008
+      no point with R > 0
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: numerical  q_Gamma = 1  B = None   
+   result: numerical
+   direct: s=1e-05 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-06 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-07 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-08 Delta=0.000000e+00 slope=- Delta/pred=-
+   direct: s=1e-09 Delta=0.000000e+00 slope=- Delta/pred=-
+   time 161.0s
+
+#### random 8 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 2*c0*c1*c2 + c1**4 - 2*c1**3*c2 + c1**2*c2**2 + c1**2 - 4*c1*c2**2 + c2**8 + 4*c2**4    R = -2*c1**3 + c1**2 + 2*c1
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) residual curve : elimination did not finish in 150 s
+== random 8
+   cand face (1,) axis q = 1/2 a = 2.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1/2 a = 2.000000000 (mult 1)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 0.002000996999, 1e-8: 0.000200009997, 1e-10: 2.00001e-5, 1e-12: 2.000001e-6
+      realized: exact candidate q = 1/2, a = 2.00000000000 (log-err 5.0e-7)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 0.02869398608, 1e-8: 0.005729105461, 1e-10: 0.001197747217, 1e-12: 0.0002547175547, 1e-14: 5.45580783e-5, 1e-16: 1.172287887e-5, 1e-18: 2.522515306e-6, 1e-20: 5.431504932e-7, 1e-22: 1.169873903e-7, 1e-24: 2.520108832e-8
+      numerical: q = 1/3 (extrapolated 0.3333334077 +- 2.7e-7, denominators <= 44), a = 2.5198424026 +- 1.1e-6
+   piece (0, 1, 2) residual curve (no eliminant)
+      fiber max of R: 1e-6: 0.1299268835, 1e-8: 0.04037834582, 1e-10: 0.01268832063, 1e-12: 0.004003972657, 1e-14: 0.001265310152, 1e-16: 0.0004000399702, 1e-18: 0.0001264951054, 1e-20: 4.000039997e-5, 1e-22: 1.264915012e-5, 1e-24: 4.000004e-6
+      numerical: q = 1/4 (extrapolated 0.2499999681 +- 5.0e-8, denominators <= 84), a = 4.00000021803 +- 5.8e-7
+   piece (0, 1, 2) polar(D,N_w) on surface (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 1, 2) singular points of surface (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   status: numerical  q_Gamma = 1/4  B = 4.00000021803 +- 5.8e-7  
+   result: numerical
+   expected q = 1/4 B = 4 -> AGREE (NUMERICAL B: |B - expected| = 2.2e-07, error bar 5.8e-07) (eliminant timed out on [((1, 2), 'polar curve'), ((0, 1, 2), 'residual curve')])
+   direct: s=1e-05 Delta=6.631830e-07 slope=- Delta/pred=1.026074
+   direct: s=1e-06 Delta=3.038062e-08 slope=1.33904 Delta/pred=1.012687
+   direct: s=1e-07 Delta=1.400879e-09 slope=1.33620 Delta/pred=1.006034
+   direct: s=1e-08 Delta=6.481637e-11 slope=1.33472 Delta/pred=1.002836
+   direct: s=1e-09 Delta=3.003975e-12 slope=1.33399 Delta/pred=1.001325
+   time 424.5s
+
+#### random 9 -- seeded random
+   D = c0**4 + c0**2 + 2*c0*c1**2 - 4*c0*c1*c2 + c1**4 - 4*c1**3*c2 + 4*c1**2*c2**2 + c1**2 - 2*c1*c2**2 + 2*c2**4    R = 2*c1**3 + c1**2 + c2**3
+   face (1, 2) polar curve : elimination did not finish in 150 s
+   face (0, 1, 2) polar curve : elimination did not finish in 150 s
+== random 9
+   cand face (2,) axis q = 3/4 a = 0.5946035575 (mult 1)
+   cand face (1,) axis q = 1 a = 1.000000000 (mult 1)
+   cand face (0, 1) polar curve q = 1 a = 1.000000000 (mult 2)
+   piece (1,) axis (eliminant)
+      fiber max of R: 1e-6: 1.001998997e-6, 1e-8: 1.00019999e-8, 1e-10: 1.00002e-10, 1e-12: 1.000002e-12
+      realized: exact candidate q = 1, a = 1.00000000000 (log-err 2.0e-6)
+   piece (2,) axis (eliminant)
+      fiber max of R: 1e-6: 1.880301547e-5, 1e-8: 5.946035575e-7, 1e-10: 1.880301547e-8, 1e-12: 5.946035575e-10
+      realized: exact candidate q = 3/4, a = 0.594603557501 (log-err 2.22e-16)
+   piece (0, 1) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (0, 2) polar curve (eliminant)
+      fiber max of R: 1e-6: -, 1e-8: -, 1e-10: -, 1e-12: -
+      no point with R > 0
+   piece (1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 3.256422299e-5, 1e-8: 1.009826685e-6, 1e-10: 3.172224267e-8, 1e-12: 1.000998326e-9, 1e-14: 3.163277132e-11, 1e-16: 1.000099983e-12, 1e-18: 3.162377655e-14, 1e-20: 1.00001e-15, 1e-22: 3.16228766e-17, 1e-24: 1.000001e-18
+      numerical: q = 3/4 (extrapolated 0.75 +- 1.0e-9, denominators <= 20), a = 0.999999999983 +- 1.5e-10
+   piece (0, 1, 2) polar curve (no eliminant)
+      fiber max of R: 1e-6: 3.266711394e-5, 1e-8: 1.010135387e-6, 1e-10: 3.172320767e-8, 1e-12: 1.001001335e-9, 1e-14: 3.163278082e-11, 1e-16: 1.000100013e-12, 1e-18: 3.162377664e-14, 1e-20: 1.00001e-15, 1e-22: 3.16228766e-17, 1e-24: 1.000001e-18
+      numerical: q = 3/4 (extrapolated 0.75 +- 1.0e-9, denominators <= 60), a = 1.00000000001 +- 1.2e-10
+   status: numerical  q_Gamma = 3/4  B = 1.00000000001 +- 1.2e-10 tie within error with (1, 2) polar curve 
+   result: numerical
+   expected q = 3/4 B = 1 -> AGREE (NUMERICAL B: |B - expected| = 1.4e-11, error bar 1.2e-10) (eliminant timed out on [((1, 2), 'polar curve'), ((0, 1, 2), 'polar curve')])
+   direct: s=1e-05 Delta=1.054719e-21 slope=- Delta/pred=1.000030
+   direct: s=1e-06 Delta=1.054691e-25 slope=4.00001 Delta/pred=1.000003
+   direct: s=1e-07 Delta=1.054688e-29 slope=4.00000 Delta/pred=1.000000
+   direct: s=1e-08 Delta=1.054688e-33 slope=4.00000 Delta/pred=1.000000
+   direct: s=1e-09 Delta=1.054688e-37 slope=4.00000 Delta/pred=1.000000
+   time 396.1s
+
+0 disagreements
+
+
+# Appendix: values for the random pairs that the first version of the fallback got wrong
+# (183/748, 544/641 and 397/529), worked out by hand (see note, section 5).
+# random 6: D = (c0-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^8, R = (c1-c2)^2 + c2^2
+#           -> q = 1/4, B = 2; R = 2t^(1/4) - 2t^(3/8) + ..., relative correction t^(1/8).
+#           direct Delta/pred with (1/4, 2): 0.923, 0.947, 0.963 at s = 1e-7, 1e-8, 1e-9,
+#           so run_examples.py allows 5% on this ratio for random 6 (RATIO_TOL_FOR).
+#           Exact octant eliminant: still unfinished after 3000 s (separate attempt).
+# random 8: D = (c0+c1^2-c1c2)^2 + (c1-2c2^2)^2 + c0^4 + c2^8, R = 2c1 + c1^2 - 2c1^3
+#           -> q = 1/4, B = 4; direct Delta/pred with (1/4, 4): 1.0060, 1.0028, 1.0013.
+# random 9: D = (c0+c1^2-2c1c2)^2 + (c1-c2^2)^2 + c0^4 + c2^4, R = c1^2 + 2c1^3 + c2^3
+#           -> q = 3/4, B = 1; direct Delta/pred with (3/4, 1): 1.0000005 at s = 1e-9.

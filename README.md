@@ -383,7 +383,7 @@ runs every mode in the browser, and can also run the repository's own Python
 there after checking each file against its git blob id.
 
 **Use it in a browser** at **[https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/)**.
-Each push to `main` publishes it again. Nothing needs installing, and any calculation can be shared as a link. Any
+Each push to `main` publishes it again, always from the newest commit. Nothing needs installing, and any calculation can be shared as a link. Any
 answer can also be copied as a proof sheet in GitHub Markdown, opened as an
 issue, or proposed for the recorded calculations that CI recomputes. After
 each deployment the workflow loads the published page from the public internet,
@@ -754,7 +754,7 @@ every push and pull request.
 | `verify` | Calculator regression tests, Python against the browser engine; the [Criterion N](docs/CRITERION_N.md) tests; the tests of the theorem code under the calculator (orthant law, polyhedral theorem, [V.20 transport](docs/FORMAL_AMBIENT_FACE_TRANSPORT.md), V.22 curved reduction); `ghmath` and its tests; the feasible-germ sign checks; counter-argument witnesses; the [recorded calculations](calculations/) and [conjectures](conjectures/) |
 | `suite` | The rest of the regression suite: every file in [`tests/`](tests/README.md) except the calculator's own |
 | `verify-windows` | The calculator regression tests again on Windows, and a UTF-8 receipt |
-| `pages` and `live` | On `main`: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
+| `newest`, `pages` and `live` | On `main`, if the commit is still the newest one: publishes the [web calculator](https://bbis-ops.github.io/Hypersurface-Categorical-Polytope/) and loads it back from the public internet |
 
 The full regression suite is `python -m pytest -q` ([Run the tests](#run-the-tests)).
 

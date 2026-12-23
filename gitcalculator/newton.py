@@ -284,9 +284,9 @@ def lower(terms, target: Fraction | None, binding=None) -> dict[str, Any] | None
     return best
 
 
-def monomial(q) -> str:
-    h, i, j = q
-    parts = (["s"] if h else []) + ([f"c0^{i}" if i > 1 else "c0"] if i else []) + ([f"c1^{j}" if j > 1 else "c1"] if j else [])
+def monomial(q, axes=("c0", "c1")) -> str:
+    h, *powers = q
+    parts = (["s"] if h else []) + [f"{a}^{e}" if e > 1 else a for a, e in zip(axes, powers) if e]
     return "·".join(parts) or "1"
 
 
@@ -310,22 +310,23 @@ def certificate(loss: Mapping[X.Signature, Fraction], gain: Mapping[X.Signature,
     return result
 
 
-def describe(cert: Mapping[str, Any]) -> str:
-    """One readable line per step of the certificate."""
+def describe(cert: Mapping[str, Any], axes=("c0", "c1")) -> str:
+    """One readable line per step of the certificate, with the two edges named by ``axes``."""
     up = cert["upper"]
     pieces = []
     for face in up["faces"]:
-        pieces.append(f"the face {{{', '.join(monomial(q) for q in face['face'])}}} is {face['sign']} (Sturm)")
+        pieces.append(f"the face {{{', '.join(monomial(q, axes) for q in face['face'])}}} is {face['sign']} (Sturm)")
     for row in up["rows"]:
-        weights = " + ".join(f"{X.label(a)}·[{monomial(n)}]" for a, n in row.get("support") or [])
+        weights = " + ".join(f"{X.label(a)}·[{monomial(n, axes)}]" for a, n in row.get("support") or [])
         if row["kind"] == "absorbed":
-            pieces.append(f"{monomial(row['term'])} ≥ {weights} with room to spare")
+            pieces.append(f"{monomial(row['term'], axes)} ≥ {weights} with room to spare")
         elif row["kind"] == "gamma":
-            pieces.append(f"{monomial(row['term'])} = {weights} + {X.label(1 - sum(a for a, _ in row['support']))}·[s^γ], "
-                          f"γ = {X.label(row['gamma'])}")
+            pieces.append(f"{monomial(row['term'], axes)} = {weights} + "
+                          f"{X.label(1 - sum(a for a, _ in row['support']))}·[s^γ], γ = {X.label(row['gamma'])}")
     low = cert.get("lower")
     if cert.get("status") == "gamma" and low:
         (x, y), (w0, w1, sigma) = low["point"], low["weights"]
-        pieces.append(f"lower bound along c = ({X.label(x)}·λ^{w0}, {X.label(y)}·λ^{w1}), s = λ^{sigma}: "
+        curve = "c" if tuple(axes) == ("c0", "c1") else f"({', '.join(axes)})"
+        pieces.append(f"lower bound along {curve} = ({X.label(x)}·λ^{w0}, {X.label(y)}·λ^{w1}), s = λ^{sigma}: "
                       f"leading coefficient {X.label(low['coefficient'])} > 0")
     return "; ".join(pieces)

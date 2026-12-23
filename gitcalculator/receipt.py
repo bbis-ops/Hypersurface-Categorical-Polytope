@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import textwrap
 import time
 from fractions import Fraction
 from typing import Any, Mapping
 
 from categorical_polytope.adjudication.polyhedra.backend import FaceSelectionBackend
+from categorical_polytope.curved_reduction import ReductionNotApplicable, reduce_quadratic_channel
 
 from . import exact as X
 from .certify import certify
@@ -36,6 +38,7 @@ STEP_CHALLENGES = {
     "H5": ("signed-channel", "signed-sharp"),
     "selection": ("empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"),
     "absorption": ("loss-absorption",),
+    "reduction": (),
     "newton": (),
 }
 VERDICTS = {
@@ -49,10 +52,21 @@ VERDICTS = {
 ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A)."
 NEWTON = ("Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve "
           "reaches the same exponent, all checked exactly.")
+REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). "
 
 
 def absorbed(certificate: Mapping[str, Any]) -> bool:
     return any(l["id"] == "absorption" and l["status"] == "exact" for l in certificate.get("links", []))
+
+
+def _meaning(verdict: str, certificate: Mapping[str, Any]) -> str:
+    if verdict == "proved" and absorbed(certificate):
+        return ABSORBED
+    text = NEWTON if verdict == "proved" and certificate.get("basis") == "Criterion N" else VERDICTS[verdict]
+    reduced = verdict in {"proved", "proved-v22"} and any(l["id"] == "reduction" for l in certificate.get("links", []))
+    return REDUCED + text if reduced else text
+
+
 _BACKEND: FaceSelectionBackend | None = None
 
 
@@ -74,9 +88,30 @@ def _blocker_kind(text: str) -> str:
     return text.split(" on face")[0].split(":")[0].strip()
 
 
-def _curved(request: Mapping[str, Any], model) -> dict[str, Any] | None:
-    if model is None or model.dimension != 2 or not model.polynomial:
+def _curved_on_kept_edges(kept) -> dict[str, Any] | None:
+    """V.22 on the face that the edge reduction left, when it has two edges and V.22 applies there."""
+    if kept is None or kept.dimension != 2:
         return None
+    try:
+        reduction = reduce_quadratic_channel(kept.loss, kept.gain, axes=kept.axes)
+    except ReductionNotApplicable:
+        return None
+    return {
+        "status": "licensed",
+        "gamma": str(reduction.exponent),
+        "coefficient": reduction.leading_coefficient()["exact"],
+        "effective_weight": str(reduction.effective_weight),
+        "eliminated_axis": reduction.eliminated_axis,
+        "identity": reduction.to_dict()["identity"],
+        "proof_basis": "edge reduction to two edges, then quadratic elimination on them",
+    }
+
+
+def _curved(request: Mapping[str, Any], model) -> dict[str, Any] | None:
+    if model is None or not model.polynomial:
+        return None
+    if model.dimension != 2:
+        return _curved_on_kept_edges(model.kept)
     response = backend().handle({"operation": "curved_reduction",
                                  **{k: request[k] for k in ("system", "base", "perturbation")}})
     if response.get("status") != "licensed":
@@ -91,6 +126,17 @@ def _curved(request: Mapping[str, Any], model) -> dict[str, Any] | None:
         "identity": reduction.get("identity"),
         "proof_basis": (response.get("scope") or {}).get("proof_basis"),
     }
+
+
+def _constant(exact: str) -> Fraction | float | None:
+    """V.22's constant as a number: "1/432", or "(3/28) * (1/7)**(4/3)" when it is irrational."""
+    if "**" not in exact:
+        return Fraction(exact)
+    try:
+        prefactor, base, power = (float(Fraction(part)) for part in re.findall(r"\(([^()]+)\)", exact))
+        return prefactor * base ** power
+    except OverflowError:  # beyond a float: the measurement does without the constant
+        return None
 
 
 def _predictions(response, certificate, alternatives) -> list[dict[str, Any]]:
@@ -110,7 +156,7 @@ def _predictions(response, certificate, alternatives) -> list[dict[str, Any]]:
     curved = alternatives.get("curved_reduction") or {}
     if curved.get("status") == "licensed":
         predictions.append({"id": "curved", "label": "V.22 curved reduction", "gamma": Fraction(curved["gamma"]),
-                            "coefficient": Fraction(curved["coefficient"])})
+                            "coefficient": _constant(curved["coefficient"])})
     naive = alternatives.get("ambient_axes") or {}
     feasible = certificate.get("gamma") or backend_gamma
     if naive.get("gamma") and naive["gamma"] != feasible:
@@ -274,9 +320,7 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         "schema": SCHEMA,
         "input": inputs,
         "answer": {
-            "verdict": verdict, "meaning": ABSORBED if verdict == "proved" and absorbed(certificate) else
-                       NEWTON if verdict == "proved" and certificate.get("basis") == "Criterion N" else VERDICTS[verdict],
-            "headline": headline,
+            "verdict": verdict, "meaning": _meaning(verdict, certificate), "headline": headline,
             "gamma": gamma, "q_star": q_star, "coefficient": coefficient, "theorem3": beside,
             "backend_status": response.get("status"), "certificate_status": certificate.get("status"),
         },

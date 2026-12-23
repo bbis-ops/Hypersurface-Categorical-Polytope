@@ -304,8 +304,10 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
         "polar_gamma": NONE if polar == "none" else polar,
         "ambient_gamma": fraction(ambient.get("gamma")),
         "isolated": links.get("H0") == "exact", "principal": links.get("H2") == "exact",
-        # The face-selection theorem's license, as the guide defines it; Criterion N is not that license.
-        "licensed": status in {"theorem", "zero_response"} and certificate.get("basis") != "Criterion N",
+        # The face-selection theorem's license on the input itself, as the guide defines it; neither Criterion N
+        # nor an answer on the face that the edge reduction leaves is that license.
+        "licensed": status in {"theorem", "zero_response"} and certificate.get("basis") != "Criterion N"
+                    and "reduction" not in links,
         "t": fraction(params.get("t")), "u": fraction(params.get("u")),
     }
     if model is not None:
@@ -318,15 +320,16 @@ def features(inputs: Mapping[str, Any], params: Mapping[str, str]):
             mixed = [X.weighted_degree(s, model.weights) for s, c in model.loss.items() if c and sum(1 for e in s if e) >= 2]
             found["loss_mixed_q"] = min(mixed) if mixed else NONE  # no mixed term: infinitely far above any degree
     established = None
+    reduced = " after the edge reduction" if "reduction" in links else ""
     if status == "theorem" and certificate.get("gamma"):
         established = {"gamma": X.to_fraction(certificate["gamma"]),
-                       "by": certificate.get("basis") or "the face-selection theorem"}
+                       "by": (certificate.get("basis") or "the face-selection theorem") + reduced}
     elif status == "zero_response":
         lemma = any(l["id"] == "absorption" and l["status"] == "exact" for l in certificate.get("links", []))
-        established = {"gamma": NONE, "by": certificate.get("basis") or
-                       ("Lemma A (absorption by the loss)" if lemma else "Lemma 2")}
+        established = {"gamma": NONE, "by": (certificate.get("basis") or
+                       ("Lemma A (absorption by the loss)" if lemma else "Lemma 2")) + reduced}
     elif curved.get("status") == "licensed":
-        established = {"gamma": X.to_fraction(curved["gamma"]), "by": "V.22"}
+        established = {"gamma": X.to_fraction(curved["gamma"]), "by": "V.22" + reduced}
     found["theorem_gamma"] = established["gamma"] if established else None
     return found, established, model
 

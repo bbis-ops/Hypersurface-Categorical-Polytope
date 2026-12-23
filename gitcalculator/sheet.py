@@ -18,6 +18,7 @@ from typing import Any, Iterable, Mapping
 
 VERDICTS = {"proved": "proved", "proved-v22": "proved by V.22", "licensed": "licensed",
             "unlicensed": "not licensed", "refused": "refused", "contradicted": "contradicted"}
+_POWER = re.compile(r"\((.+?)\) \* \((.+?)\)\*\*\((.+?)\)")
 # Brackets stay bare: a backslash before a bracket reads as a LaTeX display
 # delimiter, and no sheet defines link references for "[...]" to resolve to.
 _SPECIAL = re.compile(r"([\\`*_<>|$~])")
@@ -39,8 +40,10 @@ def code(value: Any) -> str:
 
 
 def tex(value: Any) -> str:
-    """A rational such as ``4/3`` or ``-1/2`` as TeX."""
+    """A rational such as ``4/3`` or ``-1/2``, or V.22's constant ``(3/28) * (1/7)**(4/3)``, as TeX."""
     body = str(value).strip()
+    if power := _POWER.fullmatch(body):
+        return f"{tex(power[1])} \\cdot \\big({tex(power[2])}\\big)^{{{power[3]}}}"
     sign, body = ("-", body[1:]) if body.startswith("-") else ("", body)
     if "/" in body:
         p, q = body.split("/", 1)

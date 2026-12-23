@@ -163,6 +163,7 @@ It shares no numerics with the backend's predictor.
 | [Hypothesis 5](FORMAL_FACE_SELECTION.md#6-upper-control-on-unqualified-faces) | Monomial domination and absorption, a sufficient test |
 | [Lemma A](FORMAL_LOSS_ABSORPTION.md#statement) | Zero response where the face law cannot decide: a nonnegative loss, and every positive monomial of $R$ divisible by a positive monomial of $D$ |
 | [Criterion N](CRITERION_N.md#the-criterion) | Two edges, where the face law, Lemma A and V.22 leave the answer open: weighted AM-GM covers every positive term of $-D+sR$ (the negative gain terms and mixed loss terms included, faces decided by Sturm's theorem), and one monomial curve reaches the same exponent. New, reviewed within the project and not refereed outside it; every instance prints its own checkable certificate |
+| [Edge reduction](CRITERION_N.md#edges-that-can-only-lower-the-response) | Any number of edges, where all of the above leave the answer open: an edge coordinate that occurs in no positive term of $-D+sR$ can only lower the response, so it is set to 0. The link names the dropped edges, and the face law, V.22 or Criterion N may then decide the edges left. New, reviewed within the project and not refereed outside it |
 
 The envelope test needs one line of algebra. A positive monomial whose weighted
 degree is at least the cutoff is bounded by the base on the compact normalized
@@ -328,10 +329,11 @@ the cone. The certificate decides the sign of such a two-edge form exactly, and
 that sign can change only where the form, as a polynomial in $z=x/y$, has a
 double root. So the sweep also takes the real roots of each form's discriminant
 in $z$, here $t^2-4$, and lists those where the sign changes as **face form
-walls**. At a vertex with two edges it does this for every line of terms with
-positive weights, not only the base's own weights, because
-[Criterion N](CRITERION_N.md) uses them all. With $D_0=x^4+y^6$ or $x^4+y^4$ alike,
-$`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$, which the
+walls**. At a vertex with two edges, or on the two edges that the
+[edge reduction](CRITERION_N.md#edges-that-can-only-lower-the-response) leaves, it
+does this for every line of terms with positive weights, not only the base's own
+weights, because [Criterion N](CRITERION_N.md) uses them all. With $D_0=x^4+y^6$ or
+$x^4+y^4$ alike, $`G_t=t\,x^2+xy/2-y^2`$ has its wall at $t=-1/16$, which the
 [end-to-end check](#end-to-end-against-direct-maximization) found when the sampled
 chambers had missed it.
 
@@ -459,7 +461,7 @@ python -m gitcalculator conjecture test --rule "min(face_gamma, curved_gamma)"
 
 | Feature | Meaning |
 | :--- | :--- |
-| `theorem_gamma` | $\gamma$ where an established theorem decides it: the face law, V.22, Criterion N, or `none` for proved zero response |
+| `theorem_gamma` | $\gamma$ where an established theorem decides it: the face law, V.22 or Criterion N, on the input itself or after the edge reduction, or `none` for proved zero response |
 | `face_gamma`, `face_q` | $\gamma$ and $q^\ast$ from the exact face data, licensed or not |
 | `curved_gamma` | $\gamma$ of the V.22 curved reduction, where it is licensed |
 | `ambient_gamma` | $\gamma$ read along the ambient axes instead of the edge chart |
@@ -669,10 +671,14 @@ with Theorem 3 on all 190, and with Theorem 3, the calculator and the face law
 on 300 inputs where they agree. Four hand-added entries on the tape come from
 that search. Criterion N now proves all four, with the exponents Theorem 3
 gives, so their receipts no longer need the extra line; each entry still records
-the face candidate among the backend's fields. Criterion N covers only vertices
-with two edges. The same four inputs on the unit cube, with $x_2^4$ added to the
-loss, are still unlicensed with the same wrong candidates, and there the receipt
-prints Theorem 3's answer.
+the face candidate among the backend's fields.
+
+Criterion N needs two edges. On the unit cube, with $x_2^4$ added to the loss, the
+same four inputs are still proved, because $x_2$ can only lower the response and the
+[edge reduction](CRITERION_N.md#edges-that-can-only-lower-the-response) drops it. With
+$x_0x_2^3$ added to the gain as well, every variable occurs in a positive term and
+nothing can be dropped. Those four stay unlicensed with the same wrong candidates, and
+there the receipt prints Theorem 3's answer.
 
 | Entry | Face candidate | Theorem 3 and Criterion N | What happens |
 | :--- | :--- | :--- | :--- |

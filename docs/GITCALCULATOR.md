@@ -156,7 +156,7 @@ It shares no numerics with the backend's predictor.
 | :--- | :--- |
 | [Standing assumptions](FORMAL_FACE_SELECTION.md#0-standing-assumptions) | Boundedness by an exact Fourier–Motzkin recession test; full dimension by an explicit interior point; polynomial degree from the syntax tree |
 | [Simple vertex](FORMAL_FACE_SELECTION.md#1-setup) | Exact vertex enumeration; exactly $n$ active constraints; $A_Sv=b_S$ and $A_Su_i=-e_i$ verified |
-| [Transport, V.20](FORMAL_AMBIENT_FACE_TRANSPORT.md#statement) | The repository's compiler, then a proof of the pullback identity by exact agreement on a $(d+1)^n$ product grid |
+| [Transport, V.20](FORMAL_AMBIENT_FACE_TRANSPORT.md#statement) | The repository's compiler, then a proof of the pullback identity: $F(\Phi(c))$ and $G(\Phi(c))$ are multiplied out a second time, without the compiler's code, and every coefficient must agree |
 | [Hypothesis 0](FORMAL_FACE_SELECTION.md#2-global-isolation) | A nonnegative base loss with positive pure edge terms, or a concavity certificate together with strict local maximality |
 | [Hypotheses 1 and 2](FORMAL_FACE_SELECTION.md#4-hypotheses-with-uniform-remainders) | The weighted Newton data of $D$: every monomial other than the diagonal principal part must have weighted degree above one |
 | [Faces](FORMAL_FACE_SELECTION.md#5-faces-and-admissibility-defined-from-the-data-alone) | Exact restriction, first nonzero layer, and a rational relative-interior witness |

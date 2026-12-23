@@ -22,7 +22,6 @@ statuses below. Only a chain of ``exact`` links is reported as a theorem.
 from __future__ import annotations
 
 import ast
-import random
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import combinations, product
@@ -70,7 +69,6 @@ LINKS: dict[str, tuple[str, str, str]] = {
                "Two edges: every positive term of −D + sR is covered by weighted AM-GM with the negative terms "
                "(faces decided exactly), and one monomial curve reaches the same exponent."),
 }
-GRID_LIMIT = 4096
 
 
 @dataclass
@@ -123,6 +121,13 @@ class LocalModel:
             v + sum((ci * self.generators[axis][k] for ci, axis in zip(c, self.axes)), Fraction(0))
             for k, v in enumerate(self.vertex)
         )
+
+    def chart(self) -> list[X.Polynomial]:
+        """The coordinates of Φ(c) as polynomials in c: ``point`` for a symbolic c."""
+        n = self.dimension
+        columns = {(0,) * n: self.vertex}
+        columns |= {tuple(int(i == j) for j in range(n)): self.generators[a] for i, a in enumerate(self.axes)}
+        return [{s: column[k] for s, column in columns.items() if column[k]} for k in range(n)]
 
     def contains(self, x: Sequence[Fraction]) -> bool:
         return all(X.dot(row, x) <= b for row, b in zip(self.rows, self.rhs))
@@ -195,31 +200,21 @@ def _box_radius(rows, rhs, vertex, active, generators, axes) -> Fraction:
     return rho
 
 
-def _grid_points(dimension: int, degree: int, seed: str) -> tuple[list[tuple[Fraction, ...]], str]:
-    if (degree + 1) ** dimension <= GRID_LIMIT:
-        values = [Fraction(k) for k in range(degree + 1)]
-        return [tuple(p) for p in product(values, repeat=dimension)], "proof"
-    rng = random.Random(seed)
-    points = [tuple(Fraction(rng.randint(-10**6, 10**6), rng.randint(1, 10**6)) for _ in range(dimension))
-              for _ in range(256)]
-    return points, "random"
-
-
-def _transport(model: LocalModel, expression: str, tree: ast.Expression, degree: int):
+def _transport(model: LocalModel, expression: str, tree: ast.Expression) -> tuple[Fraction, X.Polynomial, bool]:
     """Pull back through the repository's compiler, then prove the identity here.
 
     The compiler returns the centered pullback H(Φ(c)) − H(v) (V.20), so the
-    value at the vertex is evaluated here, exactly and independently.
+    value at the vertex is evaluated here, exactly and independently. H(Φ(c)) is
+    then multiplied out here as well, without the compiler's code: polynomials
+    are equal exactly when all their coefficients are. This needs no limit on the
+    degree, because the compiler has already refused what is too large to expand.
     """
     transported = transport_ambient_polynomial(expression, model.vertex, model.generators)
     zero = (0,) * model.dimension
     polynomial = {s: c for s, c in transported.polynomial.items() if c != 0 and s != zero}
     constant = X.evaluate_exact(tree, model.vertex)
-    points, kind = _grid_points(model.dimension, degree, expression)
-    for c in points:
-        if X.evaluate_exact(tree, model.point(c)) != constant + X.poly_evaluate(polynomial, c):
-            return constant, polynomial, False, kind, len(points)
-    return constant, polynomial, True, kind, len(points)
+    expansion = X.expand(tree, model.chart(), model.dimension)
+    return constant, polynomial, expansion.pop(zero, Fraction(0)) == constant and expansion == polynomial
 
 
 def _initial_layer(polynomial: Mapping[X.Signature, Fraction], weights: Sequence[Fraction]):
@@ -539,17 +534,18 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
         result["status"] = "incomplete"
         return result, model
 
-    # Exact transport, proved by agreement on a (degree + 1)^n grid.
-    fv, loss_raw, base_ok, kind_b, count_b = _transport(model, model.base, base_tree, base_degree)
-    gv, gain, pert_ok, kind_p, count_p = _transport(model, model.perturbation, pert_tree, pert_degree)
+    # Exact transport, proved by a second expansion that must give the compiler's coefficients.
+    fv, loss_raw, base_ok = _transport(model, model.base, base_tree)
+    gv, gain, pert_ok = _transport(model, model.perturbation, pert_tree)
     model.base_at_vertex, model.perturbation_at_vertex = fv, gv
     model.loss = {s: -c for s, c in loss_raw.items()}
     model.gain = gain
-    proof = kind_b == kind_p == "proof"
-    ledger.add("transport", "exact" if base_ok and pert_ok and proof else ("failed" if not (base_ok and pert_ok) else "unresolved"),
-               "repository compiler, re-verified by exact evaluation on a product grid",
-               f"D(c) = {X.poly_text(model.loss, axes)}, R(c) = {X.poly_text(gain, axes)}; identity checked at "
-               f"{count_b} and {count_p} grid points" + (" (a polynomial proof)." if proof else " (random points only)."),
+    wrong = " and ".join(name for name, ok in (("F(Φ(c))", base_ok), ("G(Φ(c))", pert_ok)) if not ok)
+    ledger.add("transport", "failed" if wrong else "exact",
+               "repository compiler, re-verified by an independent exact expansion",
+               f"D(c) = {X.poly_text(model.loss, axes)}, R(c) = {X.poly_text(gain, axes)}; " +
+               (f"expanding {wrong} without the compiler gives other coefficients." if wrong else
+                "expanding F(Φ(c)) and G(Φ(c)) without the compiler gives the same coefficients."),
                loss=X.poly_text(model.loss, axes), gain=X.poly_text(gain, axes))
 
     # H2 first: its exact form also discharges H1.

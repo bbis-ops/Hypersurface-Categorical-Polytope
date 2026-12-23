@@ -14,6 +14,7 @@ import time
 from contextlib import redirect_stdout
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -493,6 +494,33 @@ def test_exact_toolkit():
     assert Fraction(floor_decimal(value)) <= value < Fraction(floor_decimal(value)) + Fraction(1, 10**12)
 
 
+def test_expansion_agrees_with_evaluation():
+    """A polynomial of total degree at most d that vanishes at every (i, j) with i + j <= d is zero. So evaluation at
+    these points decides whether an expansion is right, without multiplying anything out."""
+    rng = random.Random(64)
+
+    def expression(depth):
+        if not depth:
+            return rng.choice(["x0", "x1", "x0", "x1", "3", "1/2", "0.25"])
+        a, b = expression(depth - 1), expression(rng.randrange(depth))
+        return rng.choice([f"({a} + {b})", f"({a} - {b})", f"({a})*({b})", f"-({a})", f"({a})/4", f"({a})**{rng.randrange(4)}"])
+
+    def number():
+        return Fraction(rng.choice([-3, -2, -1, 1, 2, 3]), rng.randint(1, 3))
+
+    texts = [text for text in (expression(3) for _ in range(150)) if X.total_degree(X.parse(text, 2)) <= 8]
+    assert len(texts) > 100
+    for text in texts:
+        tree, chart = X.parse(text, 2), [{(0, 0): number(), (1, 0): number(), (0, 1): number()} for _ in range(2)]
+        expansion, degree = X.expand(tree, chart, 2), X.total_degree(tree)
+        assert max(map(sum, expansion), default=0) <= degree and all(expansion.values()), text
+        for c in ((i, j) for i in range(degree + 1) for j in range(degree + 1 - i)):
+            assert X.poly_evaluate(expansion, c) == X.evaluate_exact(tree, [X.poly_evaluate(p, c) for p in chart]), text
+    for text in ("exp(x0)", "pi*x0", "x0/x1", "x0**-1", "x0**0.5"):
+        with pytest.raises(X.NotExact):
+            X.expand(X.parse(text, 2), chart, 2)
+
+
 def test_command_line_prints_a_json_receipt_and_checks_witnesses():
     out = io.StringIO()
     with redirect_stdout(out):
@@ -571,6 +599,72 @@ def test_browser_engine_matches_python_on_design_sweep_and_attack():
         js, py = next(results), attack(system, base, perturbation)
         assert js["base"] == [py["base"]["verdict"], py["base"]["gamma"]]
         assert js["mutations"] == [[m["kind"], m["outcome"]["verdict"], m["outcome"]["gamma"], m["changed"]] for m in py["mutations"]]
+
+
+def _powers(n, d):
+    """F = -(x0^2 + x1^d + ... ) and G = x0 on the unit cube in n dimensions, where the exponent is 2."""
+    unit = [[int(i == j) for j in range(n)] for i in range(n)]
+    return {"system": f"({[[-a for a in row] for row in unit] + unit}, {[0] * n + [1] * n})",
+            "base": "-(x0**2" + "".join(f" + x{i}**{d}" for i in range(1, n)) + ")", "perturbation": "x0"}
+
+
+# The chart identity used to be checked on a grid of (d+1)^n points, at most 4096. For each number of edges, the first
+# degree lies just inside that limit and the second just outside. On the tilted simplex, d = 16 is just outside too.
+HIGH_DEGREES = [(_powers(n, d), "2") for n, d in ((2, 63), (2, 64), (3, 15), (3, 16), (4, 7), (4, 8), (4, 64))] + [
+    ({"system": "([[-1,0,0],[0,-1,0],[0,0,-1],[1,1,1]], [0,0,0,1])",
+      "base": "-(x0**2 + x1**2 + (x0+x1+x2-1)**2)**8", "perturbation": "x0"}, "16/15")]
+
+
+def test_the_chart_identity_is_proved_at_any_degree():
+    from gitcalculator.certify import certify
+    for asked, gamma in HIGH_DEGREES:
+        certificate, _ = certify(asked, {})
+        assert (certificate["status"], certificate["gamma"]) == ("theorem", gamma), asked
+        assert {link["id"]: link["status"] for link in certificate["links"]}["transport"] == "exact", asked
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_engine_matches_python_at_high_degrees():
+    from gitcalculator.certify import certify
+    results = _browser([{"mode": "certificate", "request": asked} for asked, _ in HIGH_DEGREES])
+    for (asked, gamma), js in zip(HIGH_DEGREES, results):
+        python, _ = certify(asked, {})
+        assert (js["status"], js["gamma"]) == (python["status"], python["gamma"]) == ("theorem", gamma), asked
+        assert js["links"] == {link["id"]: link["status"] for link in python["links"]}, asked
+
+
+PULLED_BACK = {"system": SQUARE, "base": "-(x0**2 + x1**4)", "perturbation": "x0 + x1"}
+
+
+def _failed_transport():
+    """The end of the transport link's detail, when that link fails and stops the certificate."""
+    from gitcalculator.certify import certify
+    certificate, _ = certify(PULLED_BACK, {})
+    (link,) = [link for link in certificate["links"] if link["id"] == "transport"]
+    assert (link["status"], certificate["status"], certificate["conclusion"]) == ("failed", "incomplete", None)
+    return link["detail"].partition("; ")[2]
+
+
+@pytest.mark.parametrize("name, wrong", [("base", {(2, 0): -1, (0, 4): -2}), ("perturbation", {(1, 0): 2, (0, 1): 1}),
+                                         ("perturbation", {(1, 0): 1}), ("perturbation", {(2, 0): 1, (0, 1): 1})],
+                         ids=["F, coefficient", "G, coefficient", "G, missing term", "G, equal on the old grid"])
+def test_a_wrong_pullback_from_the_compiler_is_caught(name, wrong, monkeypatch):
+    """The compiler is checked, not trusted. F pulls back to -c0^2 - c1^4 and G to c0 + c1. The last mistake, c0^2 for
+    c0, does not show at any point of {0, 1}^2, the grid that used to check a perturbation of degree 1."""
+    from gitcalculator import certify
+    compiler = certify.transport_ambient_polynomial
+    monkeypatch.setattr(certify, "transport_ambient_polynomial", lambda text, vertex, generators: (
+        SimpleNamespace(polynomial={s: Fraction(c) for s, c in wrong.items()}) if text == PULLED_BACK[name]
+        else compiler(text, vertex, generators)))
+    letter = {"base": "F", "perturbation": "G"}[name]
+    assert _failed_transport() == f"expanding {letter}(Φ(c)) without the compiler gives other coefficients."
+
+
+def test_a_wrong_value_at_the_vertex_is_caught(monkeypatch):
+    """The compiler leaves out H(v). The evaluator supplies it, and the expansion's constant term must agree."""
+    evaluate = X.evaluate_exact
+    monkeypatch.setattr(X, "evaluate_exact", lambda tree, point: evaluate(tree, point) + 1)
+    assert _failed_transport() == "expanding F(Φ(c)) and G(Φ(c)) without the compiler gives other coefficients."
 
 
 def test_design_finds_the_quantized_spectrum_and_impossible_targets():

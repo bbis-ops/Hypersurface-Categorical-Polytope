@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import math
+import operator
 from fractions import Fraction
 from itertools import combinations, product
 from typing import Iterable, Mapping, Sequence
@@ -273,6 +274,68 @@ def curvature(tree: ast.AST) -> str:
 
 
 # --- polynomials -------------------------------------------------------------
+
+def poly_add(left: Mapping[Signature, Fraction], right: Mapping[Signature, Fraction],
+             factor: int | Fraction = 1) -> Polynomial:
+    """``left + factor * right``, without the coefficients that cancel."""
+    total = dict(left)
+    for signature, coefficient in right.items():
+        value = total.get(signature, 0) + factor * coefficient
+        if value:
+            total[signature] = value
+        else:
+            total.pop(signature, None)
+    return total
+
+
+def poly_multiply(left: Mapping[Signature, Fraction], right: Mapping[Signature, Fraction]) -> Polynomial:
+    total: Polynomial = {}
+    for s, a in left.items():
+        for t, b in right.items():
+            signature = tuple(map(operator.add, s, t))
+            total[signature] = total.get(signature, 0) + a * b
+    return {signature: value for signature, value in total.items() if value}
+
+
+def expand(tree: ast.AST, coordinates: Sequence[Polynomial], dimension: int) -> Polynomial:
+    """Multiply out a polynomial expression exactly, with ``coordinates[i]`` in place of ``x{i}``.
+
+    The coordinates are polynomials in ``dimension`` variables. Raises :class:`NotExact`
+    for an expression that is not a polynomial.
+    """
+    constant = (0,) * dimension
+    if isinstance(tree, ast.Expression):
+        return expand(tree.body, coordinates, dimension)
+    if isinstance(tree, ast.Constant):
+        value = to_fraction(tree.value)
+        return {constant: value} if value else {}
+    if isinstance(tree, ast.Name) and tree.id not in CONSTANTS:
+        return dict(coordinates[int(tree.id[1:])])
+    if isinstance(tree, ast.UnaryOp):
+        operand = expand(tree.operand, coordinates, dimension)
+        return {s: -c for s, c in operand.items()} if isinstance(tree.op, ast.USub) else operand
+    if isinstance(tree, ast.BinOp):
+        left = expand(tree.left, coordinates, dimension)
+        if isinstance(tree.op, ast.Pow):
+            power = _int_exponent(tree.right)
+            if power is None or power < 0:
+                raise NotExact("the exponent is not a nonnegative integer")
+            result = {constant: Fraction(1)}
+            for _ in range(power):
+                result = poly_multiply(result, left)
+            return result
+        right = expand(tree.right, coordinates, dimension)
+        if isinstance(tree.op, ast.Add):
+            return poly_add(left, right)
+        if isinstance(tree.op, ast.Sub):
+            return poly_add(left, right, -1)
+        if isinstance(tree.op, ast.Mult):
+            return poly_multiply(left, right)
+        if any(signature != constant for signature in right):
+            raise NotExact("division by a non-constant")
+        return poly_add({}, left, 1 / right.get(constant, Fraction(0)))
+    raise NotExact(f"{ast.unparse(tree)} is not a polynomial")
+
 
 def poly_evaluate(polynomial: Mapping[Signature, Fraction], point: Sequence[Fraction]) -> Fraction:
     total = Fraction(0)

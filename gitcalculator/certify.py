@@ -63,11 +63,31 @@ LINKS: dict[str, tuple[str, str, str]] = {
     "absorption": ("Lemma A · absorption by the loss", "docs/FORMAL_LOSS_ABSORPTION.md#statement",
                    "If every coefficient of D is nonnegative and each positive monomial of R is divisible by a positive "
                    "monomial of D, then s·R ≤ D near zero for small s; with Hypothesis 0, Δ(s) = 0."),
+    "reduction": ("Edge reduction · response on a face", "docs/CRITERION_N.md#edges-that-can-only-lower-the-response",
+                  "Setting an edge coordinate that occurs in no positive term of −D + sR to 0 never lowers −D + sR, so "
+                  "with Hypothesis 0, Δ(s) is the response on the face of P where that coordinate is 0."),
     "newton": ("Criterion N · Newton polygon of −D + sR", "docs/CRITERION_N.md#the-criterion",
                "Two edges: every positive term of −D + sR is covered by weighted AM-GM with the negative terms "
                "(faces decided exactly), and one monomial curve reaches the same exponent."),
 }
 GRID_LIMIT = 4096
+
+
+@dataclass
+class KeptEdges:
+    """The vertex problem on the face of P where every dropped edge coordinate is 0 (the edge reduction).
+
+    Its fields are named as in ``LocalModel``, so the face, envelope and V.22 tests below read either one.
+    """
+
+    axes: tuple[str, ...]
+    loss: X.Polynomial
+    gain: X.Polynomial
+    weights: tuple[Fraction, ...] | None = None
+
+    @property
+    def dimension(self) -> int:
+        return len(self.axes)
 
 
 @dataclass
@@ -92,6 +112,7 @@ class LocalModel:
     perturbation_at_vertex: Fraction | None = None
     weights: tuple[Fraction, ...] | None = None
     principal: dict[str, tuple[int, Fraction]] = field(default_factory=dict)
+    kept: KeptEdges | None = None  # set where the ledger has the edge reduction
 
     @property
     def dimension(self) -> int:
@@ -386,6 +407,48 @@ def _absorption(model: LocalModel) -> tuple[bool, list[str], Fraction | None]:
     return True, pairs, min(weight[beta] / total for beta, total in demand.items())
 
 
+def positive_edges(loss: X.Polynomial, gain: X.Polynomial, n: int) -> tuple[int, ...]:
+    """The edges that occur in some positive term of −D + sR; the others can only lower it."""
+    positive = [s for s, c in loss.items() if c < 0] + [s for s, c in gain.items() if c > 0]
+    return tuple(i for i in range(n) if any(s[i] for s in positive))
+
+
+def _kept_edges(model: LocalModel) -> KeptEdges | None:
+    """D and R on the face spanned by the positive edges, or None when that is all of them.
+
+    Leaving an edge out removes negative terms only, so the rest qualify exactly as before: all the
+    others go at once, in any order.
+    """
+    kept = positive_edges(model.loss, model.gain, model.dimension)
+    if len(kept) == model.dimension:
+        return None
+
+    def restrict(polynomial: X.Polynomial) -> X.Polynomial:
+        return {tuple(s[i] for i in kept): c for s, c in polynomial.items() if sum(s) == sum(s[i] for i in kept)}
+
+    return KeptEdges(tuple(model.axes[i] for i in kept), restrict(model.loss), restrict(model.gain))
+
+
+def _face_law(kept: KeptEdges) -> tuple[bool, Fraction | None]:
+    """Hypotheses 1–5 on the kept edges: (True, q*) when all of them hold exactly, q* = None for zero response."""
+    orders = []
+    for i in range(kept.dimension):
+        pure = [(s[i], c) for s, c in kept.loss.items() if s[i] and sum(s) == s[i]]
+        if not pure or min(pure)[0] < 2 or min(pure)[1] <= 0:
+            return False, None
+        orders.append(min(pure)[0])
+    kept.weights = tuple(Fraction(1, beta) for beta in orders)
+    principal = {tuple(beta if j == i else 0 for j in range(kept.dimension)) for i, beta in enumerate(orders)}
+    if any(s not in principal and X.weighted_degree(s, kept.weights) <= 1 for s in kept.loss):
+        return False, None
+    table, q_star = _faces(kept, {})
+    if any(e["status"] == "unresolved" for e in table):
+        return False, None
+    if not _envelope(kept, q_star if q_star is not None else Fraction(1))[0] and _sign_envelope(kept) is None:
+        return False, None
+    return True, q_star
+
+
 def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[dict[str, Any], LocalModel | None]:
     """Return the certificate and, when a simple vertex was found, its local model."""
     ledger = _Ledger()
@@ -571,20 +634,21 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
 
     def conclude_by_newton() -> bool:
         """Criterion N decides two-edge vertices where the face law and Lemma A cannot."""
-        if model.dimension != 2 or not gain:
+        problem = model.kept or model
+        if problem.dimension != 2 or not problem.gain:
             return False
         if any(ledger.status(key) != "exact" for key in ("standing", "vertex", "transport", "H0", "H3")):
             return False
         try:  # V.22 already decides its own family; keep its answer and its receipt
-            reduce_quadratic_channel(model.loss, gain, axes=model.axes)
+            reduce_quadratic_channel(problem.loss, problem.gain, axes=problem.axes)
             return False
         except ReductionNotApplicable:
             pass
         face_q = result.get("q_star")
-        cert = N.certificate(model.loss, gain)
+        cert = N.certificate(problem.loss, problem.gain)
         if cert["status"] == "abstain":
             return False
-        detail = N.describe(cert)
+        detail = N.describe(cert, problem.axes)
         if cert["status"] == "zero":
             ledger.add("newton", "exact", "weighted AM-GM with exact face signs",
                        f"Every positive term is covered: {detail}. With Hypothesis 0, Δ(s) = 0 for small s > 0.",
@@ -601,11 +665,40 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
                       basis="Criterion N", face_q_star=face_q)
         return True
 
+    def conclude_by_reduction() -> bool:
+        """Drop the edges that can only lower the response; the face law, V.22 or Criterion N may decide the rest."""
+        if any(ledger.status(key) != "exact" for key in ("standing", "vertex", "transport", "H0", "H3")):
+            return False
+        kept = model.kept = _kept_edges(model)
+        if kept is None:
+            return False
+        dropped = [a for a in axes if a not in kept.axes]
+        loss_text, gain_text = X.poly_text(kept.loss, kept.axes), X.poly_text(kept.gain, kept.axes)
+        link = ledger.add("reduction", "exact", "signs of the terms of −D + sR",
+                          f"{' and '.join(dropped)} occur{'s' if len(dropped) == 1 else ''} in no positive term of −D + sR, "
+                          f"so for all sufficiently small s > 0, Δ(s) is the response on the face {' = '.join(dropped)} = 0, "
+                          f"where D = {loss_text} and R = {gain_text}.",
+                          dropped=dropped, kept=list(kept.axes), loss=loss_text, gain=gain_text)
+        decided, q_star = _face_law(kept)
+        if not decided:
+            return conclude_by_newton()
+        result.pop("open_links", None)
+        if q_star is None:
+            link["detail"] += (" Hypotheses 1–5 hold there exactly and no face qualifies, so Δ(s) = 0 for all "
+                               "sufficiently small s > 0 (Lemma 2).")
+            result.update(status="zero_response", conclusion="Δ(s) = 0 for all sufficiently small s > 0",
+                          q_star=None, gamma=None)
+            return True
+        gamma = X.label(1 / (1 - q_star))
+        link["detail"] += f" Hypotheses 1–5 hold there exactly with q* = {X.label(q_star)}, so Δ(s) = Θ(s^{gamma})."
+        result.update(status="theorem", conclusion=f"Δ(s) = Θ(s^{gamma})", q_star=X.label(q_star), gamma=gamma)
+        return True
+
     if model.weights is None:
         for key in ("faces", "H5", "selection"):
             ledger.add(key, "not_reached", "—", "Face weights need the exact principal part (H1/H2).")
         result["status"] = "incomplete"
-        conclude_by_absorption() or conclude_by_newton()
+        conclude_by_absorption() or conclude_by_newton() or conclude_by_reduction()
         return result, model
 
     if not gain:
@@ -677,5 +770,5 @@ def certify(request: Mapping[str, Any], response: Mapping[str, Any]) -> tuple[di
                       q_star=X.label(q_star), gamma=X.label(1 / (1 - q_star)) if q_star is not None else None)
         if q_star is not None:
             result["face_gamma"] = X.label(1 / (1 - q_star))
-        conclude_by_absorption() or conclude_by_newton()
+        conclude_by_absorption() or conclude_by_newton() or conclude_by_reduction()
     return result, model

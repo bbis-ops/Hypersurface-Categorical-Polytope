@@ -150,6 +150,7 @@
   const GERM_SOURCE = "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)";
   const ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A).";
   const NEWTON = "Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve reaches the same exponent, all checked exactly.";
+  const REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). ";
   const VERDICTS = {
     proved: "Every hypothesis of the theorem is discharged in exact arithmetic.",
     "proved-v22": "The curved-reduction theorem V.22 applies, with exact checks.",
@@ -157,6 +158,12 @@
     refused: "The input lies outside the law as stated.",
     contradicted: "Certified lower bounds contradict the proved exponent: an internal inconsistency to report.",
   };
+  function meaningOf(verdict, cert) {
+    const has = (id) => (cert.links || []).some((l) => l.id === id && l.status === "exact");
+    if (verdict === "proved" && has("absorption")) return ABSORBED;
+    const text = verdict === "proved" && cert.basis === "Criterion N" ? NEWTON : VERDICTS[verdict];
+    return (verdict === "proved" || verdict === "proved-v22") && has("reduction") ? REDUCED + text : text;
+  }
   function fnv(text) { let h = 0xcbf29ce484222325n; for (const ch of new TextEncoder().encode(text)) { h ^= BigInt(ch); h = (h * 0x100000001b3n) & 0xffffffffffffffffn; } return h.toString(16).padStart(16, "0"); }
   function minimalFaces(table) {
     const winners = table.filter((e) => e.winning).map((e) => e.edges);
@@ -233,7 +240,7 @@
       measurement: Object.fromEntries((measurement.verdicts || []).map((v) => [v.id, v.verdict])), counter: Object.fromEntries(counter.map((c) => [c.id, c.effect])) };
     const receipt = {
       schema: "gitcalculator.receipt.v1", engine: ENGINE_VERSION, input: inputs,
-      answer: { verdict, meaning: verdict === "proved" && (cert.links || []).some((l) => l.id === "absorption" && l.status === "exact") ? ABSORBED : verdict === "proved" && cert.basis === "Criterion N" ? NEWTON : VERDICTS[verdict], headline, gamma, q_star: qStar, coefficient, theorem3: beside, backend_status: "not run (browser engine)", certificate_status: cert.status },
+      answer: { verdict, meaning: meaningOf(verdict, cert), headline, gamma, q_star: qStar, coefficient, theorem3: beside, backend_status: "not run (browser engine)", certificate_status: cert.status },
       steps, certificate, alternatives, measurement, counterarguments: counter,
       newton: newtonData(model || local.model, cert), geometry: geometryData(local, measurement),
       provenance: { git: options.git || {}, code_id: "browser engine", calculator_id: options.engineBlob || ENGINE_VERSION, sources: {}, documents: {}, runtime: { engine: "javascript", python: "—" } },
@@ -404,13 +411,13 @@
   }
   const gcdInt = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
   const byExponents = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] - b[k]; return 0; };
-  // The two-edge forms of G whose sign the certificate may use, as modes._forms: every line of terms with
-  // positive weights at a two-edge vertex, less any term shared with another such line; otherwise only the
-  // lines along the base's own weights.
-  function formsOf(points, model) {
-    const found = new Map(), two = model.n === 2;
+  // The two-edge forms of G whose sign the certificate may use, as modes._forms: on the pairs of edges in
+  // newton, where Criterion N may run, every line of terms with positive weights, less any term shared with
+  // another such line; otherwise only the lines along the base's own weights.
+  function formsOf(points, model, newton) {
+    const found = new Map();
     for (const [i, j] of combinations(model.n, 2)) {
-      const plane = points.filter((e) => e.every((x, k) => k === i || k === j || x === 0)), lines = new Map();
+      const two = newton.has(key([i, j])), plane = points.filter((e) => e.every((x, k) => k === i || k === j || x === 0)), lines = new Map();
       for (const [a, b] of combinations(plane.length, 2)) {
         const p = plane[a], q = plane[b]; let wi = Math.abs(q[j] - p[j]), wj = Math.abs(q[i] - p[i]);
         if ((q[i] - p[i]) * (q[j] - p[j]) >= 0 || !(two || Q.of(wi).mul(model.weights[j]).eq(Q.of(wj).mul(model.weights[i])))) continue;
@@ -433,10 +440,10 @@
   }
   // Walls where such a form changes its sign though no coefficient vanishes: zeros in t of its discriminant,
   // kept when the sign differs across the zero, as modes._face_form_walls.
-  function faceFormWalls(laws, model, lo, hi) {
+  function faceFormWalls(laws, model, lo, hi, newton) {
     const walls = [], beside = hi.sub(lo).div(new Q(2n ** 50n));
     const live = [...laws].filter(([, law]) => [...law.values()].some((c) => !c.isZero())).map(([ck]) => exps(ck)).sort(byExponents);
-    for (const [i, , form] of formsOf(live, model)) {
+    for (const [i, , form] of formsOf(live, model, newton)) {
       const first = form[0][i], step = form.slice(1).map((e) => e[i] - first).reduce(gcdInt);
       const place = new Map(form.map((e) => [(e[i] - first) / step, laws.get(key(e))])), top = Math.max(...place.keys());
       const coefficients = (t) => Array.from({ length: top + 1 }, (_, k) => [...(place.get(k) || [])].reduce((v, [p, c]) => v.add(c.mul(t.pow(p))), Q.ZERO));
@@ -467,8 +474,18 @@
       law: polyText(new Map([...law].map(([p, c]) => [String(p), c])), ["t"]) }));
     const walls = [];
     for (const [ck, law] of laws) for (const r of rootsIn(law, lo, hi)) walls.push(Object.assign({ kind: "coefficient", monomial: monomialText(exps(ck), model.axes) }, r));
-    walls.push(...faceFormWalls(laws, model, lo, hi));
     const pos = (w) => (w.at ? w.at : w.lo.add(w.hi).div(new Q(2n)));
+    // The edges where Criterion N may run: both edges of a two-edge vertex, and with more edges those that the
+    // edge reduction keeps. No coefficient changes its sign between the walls so far, so one point tells.
+    let newton = new Set(["0,1"]);
+    if (model.n > 2) {
+      const stops = [lo, ...walls.map(pos), hi].sort((a, b) => a.cmp(b)).filter((x, i, all) => !i || !x.eq(all[i - 1]));
+      newton = new Set(stops.slice(1).map((b, i) => {
+        const t = stops[i].add(b).div(new Q(2n)), value = (law) => [...law].reduce((v, [p, c]) => v.add(c.mul(t.pow(p))), Q.ZERO);
+        return key(G.positiveEdges(model.loss, new Map([...laws].map(([ck, law]) => [ck, value(law)])), model.n));
+      }));
+    }
+    walls.push(...faceFormWalls(laws, model, lo, hi, newton));
     walls.sort((a, b) => pos(a).cmp(pos(b)));
     const unique = walls.filter((w, i) => i === 0 || !pos(w).eq(pos(walls[i - 1])));
     const sig = (o) => `${o.verdict}|${o.gamma}|${o.winners}`;
@@ -699,7 +716,9 @@
     const fence = "`".repeat(Math.max(0, ...runs.map((r) => r.length)) + 1), pad = body.startsWith("`") || body.endsWith("`") ? " " : "";
     return fence + pad + body + pad + fence;
   }
-  function tex(v) {
+  function tex(v) { // a rational, or V.22's constant (3/28) * (1/7)**(4/3)
+    const power = /^\((.+?)\) \* \((.+?)\)\*\*\((.+?)\)$/.exec(String(v).trim());
+    if (power) return `${tex(power[1])} \\cdot \\big(${tex(power[2])}\\big)^{${power[3]}}`;
     let body = String(v).trim(), sign = "";
     if (body.startsWith("-")) { sign = "-"; body = body.slice(1); }
     const i = body.indexOf("/");

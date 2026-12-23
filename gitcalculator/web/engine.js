@@ -698,40 +698,54 @@
       void terms;
       return cands.filter(([w0, w1]) => w0.sign() > 0 && w1.sign() > 0).map(([w0, w1]) => integer([w0, w1, Q.ONE]));
     }
-    function curve(terms, [w0, w1, sigma]) {
-      const ex = terms.map((t) => t.p[0] * sigma + t.p[1] * w0 + t.p[2] * w1);
-      const low = Math.min(...ex);
-      const layer = terms.filter((_, k) => ex[k] === low);
-      const points = [];
-      for (const y of GRID) {
-        const onY = new Map(), onX = new Map();
-        for (const t of layer) {
-          onY.set(t.p[1], (onY.get(t.p[1]) || Q.ZERO).add(t.c.mul(y.pow(t.p[2]))));
-          onX.set(t.p[2], (onX.get(t.p[2]) || Q.ZERO).add(t.c.mul(y.pow(t.p[1]))));
-        }
-        let r = positivePoint(onY); if (r.z) points.push([r.z, y]);
-        r = positivePoint(onX); if (r.z) points.push([y, r.z]);
+    // An exact point where a layer is positive, on the first line c1 = y or c0 = y of GRID that has one.
+    function linePoint(layer) {
+      const positive = (part, free, fixed, y) => {
+        const line = new Map();
+        for (const t of part) line.set(t.p[free], (line.get(t.p[free]) || Q.ZERO).add(t.c.mul(y.pow(t.p[fixed]))));
+        return positivePoint(line).z;
+      };
+      // The layer's terms of one height are weighted-homogeneous, so the line c1 = 1 decides their
+      // sign on the whole quadrant. If neither height is positive there, the layer is positive nowhere.
+      if (![0, 1].some((h) => positive(layer.filter((t) => t.p[0] === h), 1, 2, Q.ONE))) return null;
+      for (const y of GRID) for (const [free, fixed] of [[1, 2], [2, 1]]) {
+        const z = positive(layer, free, fixed, y);
+        if (z) return free === 1 ? [z, y] : [y, z];
       }
-      for (const a of GRID.slice(0, 12)) for (const b of GRID.slice(0, 12)) points.push([a, b]);
-      let best = null;
-      for (const [x, y] of points) {
-        const series = new Map();
-        terms.forEach((t, k) => series.set(ex[k], (series.get(ex[k]) || Q.ZERO).add(t.c.mul(x.pow(t.p[1])).mul(y.pow(t.p[2])))));
-        const nz = [...series].filter(([, v]) => !v.isZero()).map(([e]) => e);
-        if (!nz.length) continue;
-        const lead = Math.min(...nz);
-        if (series.get(lead).sign() > 0) {
-          const g = new Q(BigInt(lead), BigInt(sigma));
-          if (!best || g.lt(best[0])) best = [g, [x, y], series.get(lead)];
-        }
+      return null;
+    }
+    // The first point where a layer is positive, with its value there, and the points where it vanishes.
+    // points are those where every lower layer vanishes, or null for the lowest layer.
+    function signs(layer, points) {
+      if (!points) {
+        const first = linePoint(layer); // without one the layer is <= 0 on every line, so on the whole grid
+        points = first ? [first] : GRID.slice(0, 12).flatMap((a) => GRID.slice(0, 12).map((b) => [a, b]));
       }
-      return best;
+      const values = points.map(([x, y]) => [[x, y], sumQ(layer.map((t) => t.c.mul(x.pow(t.p[1])).mul(y.pow(t.p[2]))))]);
+      return { found: values.find(([, v]) => v.sign() > 0), zeros: values.filter(([, v]) => v.isZero()).map(([p]) => p) };
+    }
+    // The weights only sort the terms into layers of one exponent, and at a point the lowest layer that does
+    // not vanish there decides. seen keeps the signs for all other weights that put the layers in the same order.
+    function curve(terms, [w0, w1, sigma], seen) {
+      const layers = new Map();
+      terms.forEach((t, k) => { const e = t.p[0] * sigma + t.p[1] * w0 + t.p[2] * w1; if (layers.has(e)) layers.get(e).push(k); else layers.set(e, [k]); });
+      let order = "", points = null;
+      for (const e of [...layers.keys()].sort((a, b) => a - b)) {
+        order += `${layers.get(e)};`;
+        if (!seen.has(order)) seen.set(order, signs(layers.get(e).map((k) => terms[k]), points));
+        const { found, zeros } = seen.get(order);
+        if (found) return [new Q(BigInt(e), BigInt(sigma)), ...found];
+        if (!zeros.length) break;
+        points = zeros;
+      }
+      return null;
     }
     function lower(terms, target, binding) {
       const tried = binding && target ? dualWeights(binding, target, terms) : [];
+      const seen = new Map();
       let best = null;
       const consider = (weights) => {
-        const f = curve(terms, weights);
+        const f = curve(terms, weights, seen);
         if (f && (!best || f[0].lt(best.gamma))) best = { gamma: f[0], weights, point: f[1], coefficient: f[2] };
         return best && target && best.gamma.le(target);
       };

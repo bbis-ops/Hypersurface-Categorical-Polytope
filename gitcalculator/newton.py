@@ -227,45 +227,70 @@ def _dual_weights(binding, gamma: Fraction, terms) -> list[tuple[int, int, int]]
     return out
 
 
-def _curve(terms, weights) -> tuple[Fraction, tuple] | None:
-    """Exact lower bound along one monomial curve, or None."""
+def _line_point(terms, layer) -> tuple[Fraction, Fraction] | None:
+    """An exact point where a layer is positive, on the first line c1 = y or c0 = y of GRID that has one."""
+    def positive(part, free, fixed, y):
+        line: dict[int, Fraction] = {}
+        for q in part:
+            line[q[free]] = line.get(q[free], Fraction(0)) + terms[q] * y ** q[fixed]
+        return X.positive_point(line)[0]
+
+    # The layer's terms of one height are weighted-homogeneous, so the line c1 = 1 decides their
+    # sign on the whole quadrant. If neither height is positive there, the layer is positive nowhere.
+    if all(positive([q for q in layer if q[0] == h], 1, 2, Fraction(1)) is None for h in (0, 1)):
+        return None
+    for y in GRID:
+        for free, fixed in ((1, 2), (2, 1)):
+            z = positive(layer, free, fixed, y)
+            if z is not None:
+                return (z, y) if free == 1 else (y, z)
+    return None
+
+
+def _signs(terms, layer, points) -> tuple[tuple | None, list]:
+    """The first point where a layer is positive, with its value there, and the points where it vanishes.
+
+    ``points`` are those where every lower layer vanishes, or None for the lowest layer.
+    """
+    if points is None:
+        first = _line_point(terms, layer)  # without one the layer is ≤ 0 on every line, so on the whole grid
+        points = [first] if first else [(a, b) for a in GRID[:12] for b in GRID[:12]]
+    values = [((x, y), sum(terms[q] * x ** q[1] * y ** q[2] for q in layer)) for x, y in points]
+    return next((found for found in values if found[1] > 0), None), [p for p, v in values if v == 0]
+
+
+def _curve(terms, weights, seen) -> tuple[Fraction, tuple, Fraction] | None:
+    """Exact lower bound along one monomial curve, or None.
+
+    The weights only sort the terms into layers of one exponent. At a point, the lowest
+    layer that does not vanish there decides, so the bound is the exponent of the first
+    layer that is positive at a point where every lower one vanishes. ``seen`` keeps
+    these signs for all other weights that put the layers in the same order.
+    """
     w0, w1, sigma = weights
-    exponent = {q: q[0] * sigma + q[1] * w0 + q[2] * w1 for q in terms}
-    low = min(exponent.values())
-    layer = {q: c for q, c in terms.items() if exponent[q] == low}
-    points = []
-    for y in GRID:  # exact positive points of the lowest layer on lines c1 = y and c0 = y
-        on_y, on_x = {}, {}
-        for (_, i, j), c in layer.items():
-            on_y[i] = on_y.get(i, Fraction(0)) + c * y ** j
-            on_x[j] = on_x.get(j, Fraction(0)) + c * y ** i
-        z, _ = X.positive_point(on_y)
-        if z is not None:
-            points.append((z, y))
-        z, _ = X.positive_point(on_x)
-        if z is not None:
-            points.append((y, z))
-    points += [(a, b) for a in GRID[:12] for b in GRID[:12]]
-    best = None
-    for x, y in points:
-        series: dict[int, Fraction] = {}
-        for q, c in terms.items():
-            series[exponent[q]] = series.get(exponent[q], Fraction(0)) + c * x ** q[1] * y ** q[2]
-        lead = min((e for e, v in series.items() if v != 0), default=None)
-        if lead is not None and series[lead] > 0:
-            g = Fraction(lead, sigma)
-            if best is None or g < best[0]:
-                best = (g, (x, y), series[lead])
-    return best
+    layers: dict[int, list[Point]] = {}
+    for q in terms:
+        layers.setdefault(q[0] * sigma + q[1] * w0 + q[2] * w1, []).append(q)
+    order, points = (), None
+    for exponent in sorted(layers):
+        order += (tuple(layers[exponent]),)
+        if order not in seen:
+            seen[order] = _signs(terms, order[-1], points)
+        found, points = seen[order]
+        if found:
+            return Fraction(exponent, sigma), *found
+        if not points:
+            break
+    return None
 
 
 def lower(terms, target: Fraction | None, binding=None) -> dict[str, Any] | None:
     tried = []
     if binding is not None and target is not None:
         tried = _dual_weights(binding, target, terms)
-    best = None
+    best, seen = None, {}
     for weights in tried:
-        found = _curve(terms, weights)
+        found = _curve(terms, weights, seen)
         if found and (best is None or found[0] < best["gamma"]):
             best = {"gamma": found[0], "weights": weights, "point": found[1], "coefficient": found[2]}
         if best and target is not None and best["gamma"] <= target:
@@ -276,7 +301,7 @@ def lower(terms, target: Fraction | None, binding=None) -> dict[str, Any] | None
                 exponents = [q[0] * sigma + q[1] * w0 + q[2] * w1 for q in terms]
                 if best is not None and Fraction(min(exponents), sigma) >= best["gamma"]:
                     continue
-                found = _curve(terms, (w0, w1, sigma))
+                found = _curve(terms, (w0, w1, sigma), seen)
                 if found and (best is None or found[0] < best["gamma"]):
                     best = {"gamma": found[0], "weights": (w0, w1, sigma), "point": found[1], "coefficient": found[2]}
                 if best and target is not None and best["gamma"] <= target:

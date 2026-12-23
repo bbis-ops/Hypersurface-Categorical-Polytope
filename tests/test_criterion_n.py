@@ -1,12 +1,15 @@
 """Criterion N: faces must not share negative terms, and a zero response has no exponent. And the edge reduction
 that lets it reach vertices with three or more edges: what it drops, what it must keep, and a direct maximum over
-all the coordinates that uses none of it."""
+all the coordinates that uses none of it. And the search for a curve: what it finds, and how soon it gives up."""
 import json
+import random
 import shutil
 import subprocess
 from fractions import Fraction as F
+from itertools import product
 from math import log2
 from pathlib import Path
+from time import process_time
 
 import pytest
 
@@ -30,13 +33,35 @@ KEPT = dict(SETTLED, perturbation="x1**3*x2/100 + x0*x1")  # one positive term w
 SOLVE = """
 const fs = require("fs"), vm = require("vm");
 for (const f of ["engine.js", "modes.js"]) vm.runInThisContext(fs.readFileSync("gitcalculator/web/" + f, "utf8"));
-const a = globalThis.GitCalc.solve(JSON.parse(fs.readFileSync(0, "utf8")), { measure: false }).answer;
-process.stdout.write(JSON.stringify([a.verdict, a.certificate_status, a.gamma ?? null, a.q_star ?? null]));
+const asked = JSON.parse(fs.readFileSync(0, "utf8")), start = process.cpuUsage();
+const a = globalThis.GitCalc.solve(asked, { measure: false }).answer, used = process.cpuUsage(start);
+const answer = [a.verdict, a.certificate_status, a.gamma ?? null, a.q_star ?? null];
+process.stdout.write(JSON.stringify([answer, (used.user + used.system) / 1e6]));
 """
+# To lowest order the gain is -(x0 - 3 x1)^2, which vanishes on a line without a test point. So the search finds no
+# curve and the calculator refuses. Trying all 2,000 weights from scratch took 13 s in Python and 5 s in the browser.
+VANISHING = "-(x0-3*x1)**2 + x0**5 + 2*x0**4*x1"
+UNDECIDED = {
+    "two edges": dict(ABSORBED, base="-(x0**6/3 + x1**6)", perturbation=VANISHING),
+    "three edges": dict(SETTLED, base="-(x0**6/3 + x1**6 + 2*x2**2/3 + 3*x1*x2/2 + x0*x1*x2)", perturbation=VANISHING),
+}
+DOCUMENTED = [  # base, perturbation and exponent, from the table in docs/CRITERION_N.md
+    ("-(x0**4 + x1**4 + x0*x1)", "x0*x1 + x1**3", "4"),
+    ("-(x0**4 + x1**6 + x0*x1**2/2)", "2*x0**2*x1", "8"),
+    ("-(x0**3 + x1**6 + 3*x0**2*x1)", "x0**2/100 + x1**4 + x0*x1/100", "12/5"),
+    ("-(x0**6 + x1**6)", "-x0**3 + x0*x1**3 + x1**5/2", "4"),
+]
 
 
 def cert(loss, gain):
     return newton.certificate({k: F(v) for k, v in loss.items()}, {k: F(v) for k, v in gain.items()})
+
+
+def browser(asked):
+    """The browser engine's [verdict, certificate status, gamma, q*], and the processor time it took in seconds."""
+    done = subprocess.run(["node", "-e", SOLVE], input=json.dumps(asked), capture_output=True, text=True,
+                          encoding="utf-8", cwd=ROOT, check=True)
+    return json.loads(done.stdout)
 
 
 def test_face_set_aside_does_not_lend_its_terms_to_another_face():
@@ -66,15 +91,91 @@ def test_a_zero_response_proved_by_criterion_n_reports_no_exponent():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_browser_engine_reports_the_same_zero_response():
-    done = subprocess.run(["node", "-e", SOLVE], input=json.dumps(ABSORBED), capture_output=True, text=True,
-                          encoding="utf-8", cwd=ROOT, check=True)
-    assert json.loads(done.stdout) == ["proved", "zero_response", None, None]
+    assert browser(ABSORBED)[0] == ["proved", "zero_response", None, None]
 
 
 def test_tape_verdicts_unchanged():
     assert cert({(4, 0): 1, (0, 4): 1, (1, 1): 1}, {(1, 1): 1, (0, 3): 1})["gamma"] == 4
     assert cert({(4, 0): 1, (0, 4): 1}, {(0, 2): -1, (1, 1): 2, (2, 0): -1, (3, 0): 1})["gamma"] == 4
     assert cert({(4, 0): 1, (0, 4): 1}, {(2, 0): F(-1, 2), (1, 1): F(1, 2), (0, 2): -1})["status"] == "zero"
+
+
+# --- the search for a curve -----------------------------------------------------------
+
+@pytest.mark.parametrize("edges", UNDECIDED)
+def test_the_search_gives_up_quickly(edges):
+    start = process_time()  # processor time, so a busy machine does not fail the test
+    certificate, model = certify(UNDECIDED[edges], {})
+    assert process_time() - start < 2
+    problem = model.kept or model
+    assert certificate["status"] == "incomplete"
+    assert newton.certificate(problem.loss, problem.gain)["reason"] == "no monomial curve reaches the upper exponent 6"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize("edges", UNDECIDED)
+def test_the_browser_engine_gives_up_quickly(edges):
+    answer, seconds = browser(UNDECIDED[edges])
+    assert answer == ["refused", "incomplete", None, None] and seconds < 2
+
+
+def cancelling(rng):
+    """An input on the square. Its gain starts with minus a product of squares; where that is 0, later terms decide."""
+    lines = rng.choice([["x0-x1"], ["x0-3*x1"], ["x0-2*x1", "2*x0-x1"]])
+    low, late = 2 * len(lines), ""
+    for _ in range(3):
+        i, j = rng.randint(0, low), rng.randint(1, 2)
+        late += f" {rng.choice('++-')} x0**{i}*x1**{low + j - i}"
+    return dict(ABSORBED, base=f"-(x0**{low + rng.randint(2, 5)} + x1**{low + rng.randint(2, 5)})",
+                perturbation="-" + "*".join(f"({line})**2" for line in lines) + late)
+
+
+def plain_search(terms, size):
+    """What newton.lower looks for, without its shortcuts: all of P, at every test point of every curve."""
+    best = None
+    for w0, w1, sigma in product(range(1, size + 1), range(1, size + 1), range(1, 2 * size + 1)):
+        exponent = {q: q[0] * sigma + q[1] * w0 + q[2] * w1 for q in terms}
+        lowest, points = [q for q in terms if exponent[q] == min(exponent.values())], []
+        for y, (free, fixed) in product(newton.GRID, ((1, 2), (2, 1))):
+            line = {}
+            for q in lowest:
+                line[q[free]] = line.get(q[free], 0) + terms[q] * y ** q[fixed]
+            z, _ = X.positive_point(line)
+            points += [] if z is None else [(z, y) if free == 1 else (y, z)]
+        for x, y in points + list(product(newton.GRID[:12], repeat=2)):
+            series = {}
+            for q, c in terms.items():
+                series[exponent[q]] = series.get(exponent[q], 0) + c * x ** q[1] * y ** q[2]
+            lead = min((e for e, v in series.items() if v), default=None)
+            if lead and series[lead] > 0 and (best is None or F(lead, sigma) < best["gamma"]):
+                best = {"gamma": F(lead, sigma), "weights": (w0, w1, sigma), "point": (x, y), "coefficient": series[lead]}
+    return best
+
+
+def test_the_search_finds_what_a_plain_search_finds(monkeypatch):
+    monkeypatch.setattr(newton, "SEARCH", 2)
+    monkeypatch.setattr(newton, "GRID", newton.GRID[:4])  # fewer weights and test points, the same rules
+    rng = random.Random(62)
+    for _ in range(40):
+        _, model = certify(cancelling(rng), {})
+        for loss in (model.loss, {**model.loss, (4, 0): F(1), (2, 2): F(-3), (0, 4): F(1)}):  # one takes both signs
+            terms = newton.terms_of(loss, model.gain)
+            assert newton.lower(terms, None) == plain_search(terms, 2), terms
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_browser_engine_finds_the_same_curves():
+    rng = random.Random(62)
+    asked = [dict(ABSORBED, base=base, perturbation=perturbation) for base, perturbation, _ in DOCUMENTED]
+    asked += [*UNDECIDED.values(), *(cancelling(rng) for _ in range(40))]
+    done = subprocess.run(["node", "tests/engine_conformance.js"], capture_output=True, encoding="utf-8", cwd=ROOT,
+                          check=True, input=json.dumps([{"mode": "certificate", "request": r} for r in asked]))
+    found = json.loads(done.stdout)
+    assert [js["gamma"] for js in found[:len(DOCUMENTED)]] == [gamma for _, _, gamma in DOCUMENTED]
+    for r, js in zip(asked, found):
+        python, _ = certify(r, {})
+        mine = {link["id"]: link for link in python["links"]}
+        assert (js["status"], js["newton"]) == (python["status"], mine.get("newton")), r  # word for word
 
 
 # --- the edge reduction ---------------------------------------------------------------

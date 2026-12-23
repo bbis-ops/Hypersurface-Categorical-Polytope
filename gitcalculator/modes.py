@@ -30,7 +30,7 @@ from typing import Any, Mapping
 from categorical_polytope.curved_reduction import ReductionNotApplicable, reduce_quadratic_channel
 
 from . import exact as X
-from .certify import LocalModel, certify
+from .certify import LocalModel, certify, positive_edges
 
 EPS = "1/100"
 
@@ -52,9 +52,10 @@ def outcome(request: Mapping[str, Any]) -> dict[str, Any]:
     proved = certificate["status"] in {"theorem", "zero_response"}
     verdict = "proved" if proved else "unlicensed" if certificate.get("gamma") else "refused"
     gamma = certificate.get("gamma")
-    if not proved and model is not None and model.dimension == 2 and model.gain:
+    problem = model if model is None or model.dimension == 2 else model.kept
+    if not proved and problem is not None and problem.dimension == 2 and problem.gain:
         try:
-            reduction = reduce_quadratic_channel(model.loss, model.gain, axes=model.axes)
+            reduction = reduce_quadratic_channel(problem.loss, problem.gain, axes=problem.axes)
             verdict, gamma = "proved-v22", X.label(reduction.exponent)
         except ReductionNotApplicable:
             pass
@@ -255,17 +256,17 @@ def _discriminant(coeffs: list[Fraction]) -> Fraction:
     return _determinant(rows)
 
 
-def _forms(points: list[tuple[int, ...]], model) -> list[tuple[int, int, list[tuple[int, ...]]]]:
+def _forms(points: list[tuple[int, ...]], model, newton: set[tuple[int, ...]]) -> list[tuple[int, int, list[tuple[int, ...]]]]:
     """The two-edge forms of G whose sign the certificate may use, as (i, j, monomials).
 
-    Each is the part of G on one line with positive weights. At a vertex with two
-    edges Criterion N uses every such line, and a line loses the term it shares with
-    a face that was set aside, so those shorter forms count too. With more edges
-    only the lines along the base's own weights matter.
+    Each is the part of G on one line with positive weights. On the pairs of edges in
+    ``newton``, where Criterion N may run, it uses every such line, and a line loses
+    the term it shares with a face that was set aside, so those shorter forms count
+    too. On the other pairs only the lines along the base's own weights matter.
     """
     found: dict[tuple, None] = {}
-    two = model.dimension == 2
     for i, j in combinations(range(model.dimension), 2):
+        two = (i, j) in newton
         plane = sorted(m for m in points if all(e == 0 for k, e in enumerate(m) if k not in (i, j)))
         lines: dict[tuple[int, int, int], set] = {}
         for p, q in combinations(plane, 2):
@@ -286,7 +287,7 @@ def _forms(points: list[tuple[int, ...]], model) -> list[tuple[int, int, list[tu
 
 
 def _face_form_walls(laws: Mapping[tuple[int, ...], Mapping[int, Fraction]], model, low: Fraction,
-                     high: Fraction) -> list[dict[str, Any]]:
+                     high: Fraction, newton: set[tuple[int, ...]]) -> list[dict[str, Any]]:
     """Walls where a two-edge form of G changes its sign on the open quadrant though no coefficient vanishes.
 
     The certificate decides the sign of a two-edge form exactly (Sturm's theorem on z = c_i/c_j). Between the
@@ -296,7 +297,7 @@ def _face_form_walls(laws: Mapping[tuple[int, ...], Mapping[int, Fraction]], mod
     """
     walls = []
     beside = (high - low) / 2**50
-    for i, j, form in _forms(sorted(laws), model):
+    for i, j, form in _forms(sorted(laws), model, newton):
         first = form[0][i]
         step = gcd(*(m[i] - first for m in form[1:]))
         place = {(m[i] - first) // step: laws[m] for m in form}
@@ -336,10 +337,19 @@ def sweep(system: str, base: str, perturbation: str, lo: str = "-1", hi: str = "
     laws = {s: law for s, law in laws.items() if law}
     walls = [dict(kind="coefficient", monomial=X.monomial_text(s, model.axes), **root)
              for s, law in laws.items() for root in _roots(law, low, high)]
-    walls += _face_form_walls(laws, model, low, high)
 
     def position(wall):
         return wall["at"] if "at" in wall else (wall["lo"] + wall["hi"]) / 2
+
+    # The edges where Criterion N may run: both edges of a two-edge vertex, and with more edges those that
+    # the edge reduction keeps. No coefficient changes its sign between the walls so far, so one point tells.
+    newton = {tuple(range(model.dimension))}
+    if model.dimension > 2:
+        cuts = sorted({low, high, *map(position, walls)})
+        middles = [(a + b) / 2 for a, b in zip(cuts, cuts[1:])]
+        newton = {positive_edges(model.loss, {s: sum(c * t**p for p, c in law.items()) for s, law in laws.items()},
+                                 model.dimension) for t in middles}
+    walls += _face_form_walls(laws, model, low, high, newton)
 
     def signature_of(o):
         return f"{o['verdict']}|{o['gamma']}|{o['winners']}"

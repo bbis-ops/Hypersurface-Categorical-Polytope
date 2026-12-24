@@ -728,7 +728,8 @@ digits that is not certified. The receipt prints it as `prop_k`, beside the
 answer and never in it, wherever the answer has no exact constant of its own,
 for any verdict: Criterion N and the three-variable face law prove the exponent
 and leave the constant to a measurement or to nothing. The line says how many
-weights tie for the best value; ties between weights do not add. Proposition K rests on Theorem 3, so it
+weights tie for the best value; ties between weights do not add, which is why
+`tied-coefficient` reads as it does. Proposition K rests on Theorem 3, so it
 carries the same label. The browser engine has its own copy, which gives the
 same strings, three-variable digits included, on the 140 germs of its checks and on every
 case the tests run.

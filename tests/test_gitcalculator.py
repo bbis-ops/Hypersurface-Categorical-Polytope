@@ -529,6 +529,13 @@ def test_ties_between_weights_do_not_add():
         assert Fraction(half["C_power"]["value"]) * 32 == Fraction(whole["C_power"]["value"])  # (1/2)^5
 
 
+def test_the_tied_coefficient_caveat_says_ties_between_weights_do_not_add():
+    receipt = calculate(preset_request("tied-faces"), budget="quick")
+    detail = next(c for c in receipt["counterarguments"] if c["id"] == "tied-coefficient")["detail"]
+    assert "every tied term enters the coefficient" not in detail
+    assert "tied terms add inside one weight, and terms that tie at different weights do not add" in detail
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_browser_engine_gives_the_same_prop_k_constants():
     requests = [preset_request(n) for n in PROP_K_ON_PRESETS] + [SIGNED_3D, SEPARATED_TIE_3D, _separated_tie("1/100")]

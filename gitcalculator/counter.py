@@ -332,8 +332,9 @@ def _ties(ctx: Context):
     initial_terms = max((f.get("initial_form", "").count(" + ") + f.get("initial_form", "").count(" - ") + 1
                          for f in minimal), default=0)
     if len(minimal) > 1 or initial_terms > 1:
-        return "caveat", (f"{len(minimal)} minimal winning face(s) tie at q*; every tied term enters the coefficient, "
-                          "while the exponent depends only on q*.")
+        return "caveat", (f"{len(minimal)} minimal winning face(s) tie at q*; the exponent depends only on q*, and the "
+                          "coefficient comes from the best weight: tied terms add inside one weight, and terms that tie "
+                          "at different weights do not add (Proposition K).")
     return "clear", "One minimal winning face with a one-term initial form."
 
 
@@ -490,8 +491,9 @@ REGISTRY: tuple[CounterArgument, ...] = (
     CounterArgument(
         "tied-coefficient", "One tied monomial determines the coefficient",
         "The winning monomial alone fixes the leading coefficient.",
-        "D = x0⁴ + x1⁴, R = x0 + x1: both axes tie at q = 1/4, and Δ(s) = 2·3·4^(−4/3)·s^(4/3). The exponent "
-        "depends on q* only; every tied lowest-layer term enters the coefficient.",
+        "D = x0⁴ + x1⁴, R = x0 + x1: both axes tie at q = 1/4 at one weight, and Δ(s) = 2·3·4^(−4/3)·s^(4/3). The "
+        "exponent depends on q* only; tied terms add inside one weight. Ties between weights do not add: "
+        "D = x0⁶ + k·x0²x1² + x1⁶, R = x0 + x1 has half the constant of k = 0 for every k > 0.",
         ("docs/PRINCIPLE_DOCUMENTATION_REVIEW.md#substantive-corrections-and-clarifications",),
         {"system": SQUARE, "base": "-(x0**4+x1**4)", "perturbation": "x0+x1"},
         "licensed with two minimal winning faces",

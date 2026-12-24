@@ -61,9 +61,11 @@ def chart(expr, rays):
     return from_sympy(sp.expand(expr.subs({x1: X[0], x2: X[1], x3: X[2]}, simultaneous=True)), c)
 
 
-def predict(Dx, Rx, poly):
+def predict(Dx, Rx, poly, only=None):
     res = {}
     for name, pieces in covers(poly).items():
+        if only is not None and name not in only:
+            continue
         rows = []
         for rays in pieces:
             D, R = chart(Dx, rays), chart(Rx, rays)

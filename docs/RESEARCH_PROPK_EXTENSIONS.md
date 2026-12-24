@@ -13,7 +13,8 @@ independently reviewed. Each result carries its own label:
 - **exact**: an identity in rational arithmetic, with its certificate, also run in CI;
 - **checked numerically**: by direct maximization of sR − D (or a direct ρ) in
   [`experiments/propk_extensions_numeric/`](../experiments/propk_extensions_numeric/), which uses
-  no Newton data and is not run in CI (it needs numpy, scipy, sympy and mpmath);
+  no Newton data; it needs numpy, scipy, sympy and mpmath, and the parts listed in §6 run in CI
+  in the separate `numeric` job;
 - **conjecture**.
 
 Notation is that of the feasible-germ note: D ≥ 0 and R in the edge chart, Δ(s) = sup(sR − D),
@@ -358,25 +359,40 @@ Summary over the 20 cases:
 
 - A finite procedure that picks a deciding cover in 3D (or proves none exists).
 - The zero-set step for the renormalised pair (one exact case, plus X1).
-- Exact 3D constants (sups here are numeric, about 12 digits).
+- Exact 3D constants in general: `exact3d.py` gives them for the five face pairs of §6; a general
+  procedure for larger face parts is not written.
 - Whether the sign of ρ(t) − Bt near 0 (sub- or super-critical) can be read from Newton data
   without solving the renormalised pair. PR 49's second-order term is the natural tool.
 - Independent review of every proof here.
 
 ## 6. What the calculator confirms, and what only the added tests check
 
-[`test_propk_extensions.py`](../tests/test_propk_extensions.py) (61 tests, about three minutes,
-standard library only) fails the run on any disagreement.
+Two CI jobs check this note, and each fails the run on any disagreement.
 
-| Result | The calculator's own code confirms | Only the added code checks | Not checked in CI |
+- [`tests/test_propk_extensions.py`](../tests/test_propk_extensions.py): 61 tests, standard library
+  only, about three minutes, in the existing `suite` job.
+- [`tests_numeric/test_propk_extensions_numeric.py`](../tests_numeric/test_propk_extensions_numeric.py):
+  49 tests in the new `numeric` job ([`numeric.yml`](../.github/workflows/numeric.yml)), which
+  installs pinned numpy, scipy, sympy and mpmath. About 15 minutes on four cores; the 3D cover
+  cases take most of it.
+
+| Result | The calculator's own code confirms | Only the added code checks (standard library) | Numeric job |
 | :--- | :--- | :--- | :--- |
-| Prop K-D (§1) | Theorem 3 and Proposition K on every piece of every cover, after the exact chart expansion in [`propk_extensions.py`](../experiments/propk_extensions.py); E1–E4, N1–N3 and K1 come out at the exact constants to 1e-9 | The rule q = min, B = max over pieces (the calculator refuses a non-simple vertex); that a sum would be wrong | K2 (the calculator's exact 3D sign test abstains on every cover; the numeric run decides it under `axis8`); the 12 random cases; the choice of cover |
+| Prop K-D (§1) | Theorem 3 and Proposition K on every piece of every cover, after the exact chart expansion in [`propk_extensions.py`](../experiments/propk_extensions.py); E1–E4, N1–N3 and K1 come out at the exact constants to 1e-9 | The rule q = min, B = max over pieces (the calculator refuses a non-simple vertex); that a sum would be wrong | **The cover rule**: under the rule's cover (`star8` on the square, `axis8` on the kite), the note's numeric Newton code decides every piece of K2 and of the 12 seeded random cones, and Prop K-D's constant matches direct maximization over the pyramid at s = 1e-8 to 1e-4 (zero responses: Δ = 0 at 1e-6 and 1e-8) |
 | Prop K0 (arc formula) | — | — | proof only |
-| Prop K1 (§2.1) | q_all from Theorem 3 ("zero" with its exact q_all ≥ 1); B from propk's own sup routines at r(w) = q_all, exact where it is rational | ρ against a small theory-free search, 7 cases, to 1e-3 at t = 1e-6 and 1e-8; PR 48 (S5) exactly | the 15 random cases and 3D ρ |
-| Theorem T (§2.2) | s* = 1/B exactly; Proposition K on (D − s*R, R): 1/8, 4/27, C′³ = 27/65536 exact, A7 and A8 to 1e-9, 3D absorbed 1/256 to 1e-9; the calculator abstains ("base") on interior-sup and ("undecided") on boundary-sup-3d | Δ(s*(1 − 10⁻³)) = 0 and Δ(s* + 10⁻³) against the predicted law to 2%, by direct search; the exact identities for sub-critical and interior-sup | the flat and super-critical rows, 3D direct searches |
-| Absorption (§3) | q_all ≥ 1 by Theorem 3 in all 8 named cases, q_all > 1 for strict absorption, s* exact | Lemma A's best s0 and s0 ≤ s* | the 12 random cases, box thresholds |
+| Prop K1 (§2.1) | q_all from Theorem 3 ("zero" with its exact q_all ≥ 1); B from propk's own sup routines at r(w) = q_all, exact where it is rational | ρ against a small theory-free search, 7 cases, to 1e-3 at t = 1e-6 and 1e-8; PR 48 (S5) exactly | **The 15 seeded random cases** (2D and 3D): direct ρ at t = 1e-10 to 2e-3, and the calculator's q_all and B wherever its exact Theorem 3 decides the pair |
+| Theorem T (§2.2) | s* = 1/B exactly; Proposition K on (D − s*R, R): 1/8, 4/27, C′³ = 27/65536 exact, A7 and A8 to 1e-9, 3D absorbed 1/256 to 1e-9; the calculator abstains ("base") on interior-sup and ("undecided") on boundary-sup-3d | Δ(s*(1 − 10⁻³)) = 0 and Δ(s* + 10⁻³) against the predicted law to 2%, by direct search; the exact identities for sub-critical and interior-sup | **Flat onsets** (critical-layer, tilted-q1): Δ = 0 below s*, and Δ(s* + 10⁻⁶)/10⁻⁶ = L² to 1e-3. **Super-critical**: the box threshold is 1/(1 + L) to 1e-9 for L = 0.5, 0.1, 0.01, and Δ(s*(1 − 10⁻³)) > 0 |
+| Absorption (§3) | q_all ≥ 1 by Theorem 3 in all 8 named cases, q_all > 1 for strict absorption, s* exact | Lemma A's best s0 and s0 ≤ s* | **The 12 seeded random cases and A2**: each is classified from D*'s Newton data alone (a face part of D* negative somewhere means super-critical), then checked: sub-critical cases have box threshold s* and the onset law to 1e-2 at ε = 1e-6; super-critical ones have s0 ≤ threshold(0.1) ≤ threshold(0.01) < s*; strict ones follow the ρ law and their threshold at least doubles from L = 0.1 to 0.01 |
+| Exact 3D constants | The calculator's numeric 3D sup equals the exact value to 1e-9 on all five | — | **Exact by sympy** (Gröbner eliminants, exact root isolation, monomial directions to the boundary; [`exact3d.py`](../experiments/propk_extensions_numeric/exact3d.py)): the 3D signed channel B³ = 1/256, C = 1/1728; absorbed-3d's D*, B⁴ = 1/27, C′ = 1/256; boundary-sup-3d's D*, B = 1, C′ = 4/27; at q = 3/2, B² = 1/27; and the new constant **B⁴ = 16/9375** at q = 5/4 (D = c0⁴ + c1⁴ + c2⁴, R = c0²c1²c2 − c2⁵), each to 50 digits |
 | Pyramid-apex preset | The calculator refuses it (asserted) | Δ(s) = max(0, (s − 1)/2) exactly, from the five vertices of P | — |
 | Loss-absorption preset | The calculator proves Δ = 0 for small s and gives no exponent (asserted) | Δ(s) = max(0, s − 1)²/8 exactly, by the certificate (s−1)²/8 − (sR − D) = (x0² − x1²)² + 2(x0x1 − (s−1)/4)² | — |
+
+**Still outside CI.** The diagonal and PR 47 star covers on the random cones (each cover adds
+about a minute a case; the job checks only the cover the rule picks), the cases already exact in
+the standard-library tests, and the slow approaches at s below 10⁻¹⁰. The direct searches are
+floating point: they are deterministic for the pinned versions and fixed seeds, but their
+comparisons carry the tolerances above, so a change of numpy or scipy version could move a last
+digit. None of the checks rests on a random draw at run time.
 
 ## Files
 
@@ -387,5 +403,6 @@ standard library only) fails the run on any disagreement.
 - [`tests/test_propk_extensions.py`](../tests/test_propk_extensions.py): the CI checks of §6.
 - [`experiments/propk_extensions_numeric/`](../experiments/propk_extensions_numeric/): the
   numerical runs behind §1.2, §2.3 and §3.1 (`newtonk.py`, `direct.py`, `part1_nonsimple.py`,
-  `part2_qge1.py`, `part3_absorption.py`) and their outputs. Needs numpy, scipy, sympy, mpmath;
-  not in CI.
+  `part2_qge1.py`, `part3_absorption.py`, and `exact3d.py` for the exact 3D sups) and their
+  outputs. Needs numpy, scipy, sympy, mpmath; run in CI by
+  [`tests_numeric/test_propk_extensions_numeric.py`](../tests_numeric/test_propk_extensions_numeric.py).

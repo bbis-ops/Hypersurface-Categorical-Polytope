@@ -123,6 +123,7 @@ and are not backend operations; each note states its own status.
 | :--- | :--- | :--- |
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
+| [Recursive law](RESEARCH_RECURSIVE_LAW.md) | What decides the answer where (N2) fails: re-charting along the zero set, and when restricting to it is enough | [`recursive_law.py`](../experiments/recursive_law.py) |
 
 ### The feasible-germ line, in review
 

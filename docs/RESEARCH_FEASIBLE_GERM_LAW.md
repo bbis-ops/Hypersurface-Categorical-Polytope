@@ -510,7 +510,12 @@ for an exponent.
 
 - **The rule can abstain.** If (N1) or (N2) fails, Theorem 3 does not determine
   $q$. An interior zero needs a change of variables that moves the corner, or an
-  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md).
+  elimination such as [V.22](FORMAL_CURVED_REDUCTION.md). For zero sets that
+  are hyperplanes, lines, graphs or pure-power binomials,
+  [the recursive-law note](RESEARCH_RECURSIVE_LAW.md) cuts the orthant into
+  charts along the zero set and applies Theorem 3 and Proposition K in each
+  (not independently reviewed). It also shows that restricting to the zero set
+  alone can give the wrong answer.
 - **It gives the exponent, not the constant.** The constant requires $B$, which
   V.16 and V.22 supply in their settings.
 - **The conditions are not free to check.** For $n=2$ each face part reduces to a

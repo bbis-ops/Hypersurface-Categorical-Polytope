@@ -67,6 +67,8 @@ Each script reruns the computations behind one note.
 | [`activation_contact_check.py`](activation_contact_check.py) | [Activation contact law](../docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The path coefficients through $s^{19}$ |
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
+| [`recursive_law.py`](recursive_law.py) | [Recursive law](../docs/RESEARCH_RECURSIVE_LAW.md) | `All recursive-law checks passed.` (tests: [`test_recursive_law.py`](../tests/test_recursive_law.py)) |
+| [`recursive_law_direct.py`](recursive_law_direct.py) | Same note, direct maximization (needs numpy, scipy, sympy, mpmath; not in CI) | Ratios in [`recursive_law_direct_output.txt`](recursive_law_direct_output.txt) |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

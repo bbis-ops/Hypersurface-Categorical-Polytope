@@ -56,6 +56,9 @@ NEWTON = ("Proved by Criterion N: weighted AM-GM covers every positive term of â
 REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). "
 
 
+OPEN_VERDICTS = {"licensed", "unlicensed", "refused"}
+
+
 def prop_k_beside(germ_law: Mapping[str, Any], coefficient: Mapping[str, Any] | None) -> dict[str, Any] | None:
     """Proposition K's constant, beside the answer and never in it, wherever the answer has no exact one.
 
@@ -306,10 +309,10 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         gamma = universality.get("response_exponent_label") or certificate.get("gamma")
         q_star = universality.get("weighted_degree_label") or certificate.get("q_star")
     # Theorem 3 of the feasible-germ note, beside the answer and never in it: the note has not been
-    # independently reviewed, so no verdict, exponent or headline rests on it. It is shown where the
-    # calculator's own theorems leave the input open.
+    # independently reviewed, so no verdict, exponent or headline rests on it. It is shown where no exact
+    # theorem of the calculator decides the input, a licensed verdict included, since that rests on probes.
     beside = None
-    if verdict in {"unlicensed", "refused"} and germ_law["status"] in {"law", "zero"}:
+    if verdict in OPEN_VERDICTS and germ_law["status"] in {"law", "zero"}:
         beside = {"status": germ_law["status"], "gamma": germ_law["gamma"], "q_all": germ_law["q_all"],
                   "source": GERM_SOURCE}
     coefficient = None

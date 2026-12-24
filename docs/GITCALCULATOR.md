@@ -675,9 +675,13 @@ On the presets it agrees with the face theorem, V.22 and
 [Criterion N](CRITERION_N.md) wherever both decide. It does not decide
 `interior-zero` or `curved-cancellation`, where (N2) fails.
 
-Where the verdict is `unlicensed` or `refused` and Theorem 3 decides the input,
-the receipt also prints Theorem 3's answer, beside its own and labelled as
-coming from an unreviewed note. The verdict, $\gamma$, $q^\ast$ and the
+Where the verdict is `licensed`, `unlicensed` or `refused` and Theorem 3 decides
+the input, the receipt also prints Theorem 3's answer, beside its own and
+labelled as coming from an unreviewed note. A `licensed` verdict rests on the
+backend's numerical probes, so no exact theorem of the calculator decides it
+either: on the cube, $D=c_0^4+c_1^4+c_2^4+c_0^2c_1^2$, $R=c_0+c_1+c_2$ is
+licensed with $\gamma=4/3$ by the backend's probe while the `homogeneity-probe`
+counter-argument blocks, and Theorem 3 is what gives $4/3$ there. The verdict, $\gamma$, $q^\ast$ and the
 headline stay the calculator's own, and Design, Sweep, Attack, Map and the
 conjecture verdicts do not use Theorem 3, as
 [the quadratic-form law](#how-a-law-gets-sharpened) explains. The line is there

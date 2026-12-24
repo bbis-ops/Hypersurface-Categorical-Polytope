@@ -189,6 +189,7 @@
   // ===== receipts ==============================================================
   const STEP_CHALLENGES = { standing: [], vertex: ["non-simple"], transport: ["ambient-axes"], H0: ["isolation-probe"], H1: [], H2: ["homogeneity-probe", "loss-absorption"], H3: [], faces: ["interior-zero", "critical-layer", "tied-coefficient"], H5: ["signed-channel", "signed-sharp"], selection: ["empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"], absorption: ["loss-absorption"] };
   const GERM_SOURCE = "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)";
+  const OPEN_VERDICTS = new Set(["licensed", "unlicensed", "refused"]);
   const ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A).";
   const NEWTON = "Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve reaches the same exponent, all checked exactly.";
   const REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). ";
@@ -264,10 +265,11 @@
     const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;
     const coefficient = verdict === "proved-v22" ? { exact: curved.coefficient, source: "V.22 exact" } : null;
     // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed),
-    // where the verdict is open; and Proposition K's constant beside any answer that has no exact constant of its own.
+    // wherever no exact theorem of the calculator decides the input; and Proposition K's constant beside any
+    // answer that has no exact constant of its own.
     const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
     let beside = null;
-    if ((verdict === "unlicensed" || verdict === "refused") && (law.status === "law" || law.status === "zero")) beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
+    if (OPEN_VERDICTS.has(verdict) && (law.status === "law" || law.status === "zero")) beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
     const pk = law.status === "law" ? law.constant : null;
     const propK = pk && pk.status !== "failed" && !(coefficient && coefficient.exact)
       ? { gamma: law.gamma, C: pk.C, C_power: pk.C_power, value: pk.value, precision: pk.precision, weights: pk.weights, pairs: pk.pairs, source: pk.source } : null;

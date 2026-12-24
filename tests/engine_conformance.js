@@ -38,7 +38,7 @@ function run(job) {
       newton: link("newton"), counters: r.counterarguments.map((c) => [c.id, c.effect]) };
   }
   if (job.mode === "germ") return G.germ(job.request);
-  if (job.mode === "answer") { const a = G.solve(job.request, { measure: false }).answer; return { verdict: a.verdict, gamma: a.gamma, q_star: a.q_star, theorem3: a.theorem3, headline: a.headline }; }
+  if (job.mode === "answer") { const a = G.solve(job.request, { measure: false }).answer; return { verdict: a.verdict, gamma: a.gamma, q_star: a.q_star, theorem3: a.theorem3, prop_k: a.prop_k, headline: a.headline }; }
   if (job.mode === "sheet") return { markdown: G.sheet(job.receipt, job.options || {}) };
   if (job.mode === "solve-sheet") return { markdown: G.sheet(G.solve(job.request, { budget: "quick" }), job.options || {}) };
   if (job.mode === "geometry") {

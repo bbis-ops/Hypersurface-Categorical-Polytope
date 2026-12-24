@@ -131,7 +131,7 @@
       const winning = winners(ctx);
       const minimal = winning.filter((f) => !winning.some((g) => g.face.length < f.face.length && g.face.every((a) => f.face.includes(a))));
       const terms = Math.max(0, ...minimal.map((f) => (f.initial_form.match(/ [+-] /g) || []).length + 1));
-      return minimal.length > 1 || terms > 1 ? ["caveat", `${minimal.length} minimal winning face(s) tie at q*; every tied term enters the coefficient, while the exponent depends only on q*.`] : ["clear", "One minimal winning face with a one-term initial form."];
+      return minimal.length > 1 || terms > 1 ? ["caveat", `${minimal.length} minimal winning face(s) tie at q*; the exponent depends only on q*, and the coefficient comes from the best weight: tied terms add inside one weight, and terms that tie at different weights do not add (Proposition K).`] : ["clear", "One minimal winning face with a one-term initial form."];
     },
     "finite-scale": (ctx) => {
       const proof = proofOf(ctx), rows = (ctx.measurement.verdicts || []).filter((v) => v.coefficient_ratio && (!proof || v.gamma === proof.gamma));
@@ -171,7 +171,7 @@
     ["homogeneity-probe", "A measured homogeneity near one proves the principal part", "base_homogeneity ≈ 1 establishes Hypothesis 2.", "F = −(x0² + x0·x1 + x1²) on the square: the probe measures homogeneity 1.0, but the cross term x0·x1 has the principal weight, so in_w(D) is not the diagonal D₀ that Hypothesis 2 requires.", ["docs/FORMAL_FACE_SELECTION.md#4-hypotheses-with-uniform-remainders", "docs/PRINCIPLE_DOCUMENTATION_REVIEW.md#substantive-corrections-and-clarifications"], { system: SQUARE, base: "-(x0**2+x0*x1+x1**2)", perturbation: "x0" }],
     ["isolation-probe", "Finding no rival maximizer proves uniqueness", "A finite rival search establishes Hypothesis 0.", "F = −((x0(1 − x0))² + x1²) has two global maximizers, (0,0) and (1,0). The tie breaks the local law: moving to the other maximizer already gains s·(G(w) − G(v)).", ["docs/FORMAL_FACE_SELECTION.md#2-global-isolation"], { system: SQUARE, base: "-((x0*(1-x0))**2 + x1**2)", perturbation: "x0" }],
     ["critical-layer", "Degree-one terms obey the same law", "Every face degree q gives γ = 1/(1 − q).", "D = x0² + x1², R = x0²: q = 1, so γ is undefined; −x0² + s·x0² ≤ 0 for s < 1 and Δ(s) = 0 for small s.", ["docs/FACE_SELECTION_BACKEND.md#term-level-perturbation-classification", "docs/FORMAL_FACE_SELECTION.md#6-upper-control-on-unqualified-faces"], { system: SQUARE, base: "-(x0**2 + x1**2)", perturbation: "x0**2" }],
-    ["tied-coefficient", "One tied monomial determines the coefficient", "The winning monomial alone fixes the leading coefficient.", "D = x0⁴ + x1⁴, R = x0 + x1: both axes tie at q = 1/4, and Δ(s) = 2·3·4^(−4/3)·s^(4/3). The exponent depends on q* only; every tied lowest-layer term enters the coefficient.", ["docs/PRINCIPLE_DOCUMENTATION_REVIEW.md#substantive-corrections-and-clarifications"], { system: SQUARE, base: "-(x0**4+x1**4)", perturbation: "x0+x1" }],
+    ["tied-coefficient", "One tied monomial determines the coefficient", "The winning monomial alone fixes the leading coefficient.", "D = x0⁴ + x1⁴, R = x0 + x1: both axes tie at q = 1/4 at one weight, and Δ(s) = 2·3·4^(−4/3)·s^(4/3). The exponent depends on q* only; tied terms add inside one weight. Ties between weights do not add: D = x0⁶ + k·x0²x1² + x1⁶, R = x0 + x1 has half the constant of k = 0 for every k > 0.", ["docs/PRINCIPLE_DOCUMENTATION_REVIEW.md#substantive-corrections-and-clarifications"], { system: SQUARE, base: "-(x0**4+x1**4)", perturbation: "x0+x1" }],
     ["finite-scale", "The asymptotic law gives the response at a given s", "Δ(s) ≈ C·s^γ is accurate whenever the exponent is licensed.", "The runbook's finite-scale pair shares the licensed exponent 3, yet one request lies outside a 10% tolerance at its scale: asymptotic validity and finite-scale accuracy are separate decisions.", ["docs/CURVED_FINITE_SCALE.md", "docs/RUNBOOK.md#finite-scale-accuracy-is-a-separate-question"], null],
     ["inverse-tolerance", "Inverse matching identifies the mechanism exactly", "An observed exponent recovers the winning mechanism.", "The inverse block compares q_obs = 1 − 1/γ_obs with the admitted face degrees within an absolute tolerance; it can be ambiguous or unmatched and never reconstructs the objective.", ["docs/FACE_SELECTION_BACKEND.md#forward-and-inverse-power"], null],
     ["non-simple", "The law applies at any vertex", "Face selection works at every maximizing vertex.", "At the apex of a square pyramid four constraints are active in dimension three. The tangent cone is not simplicial, there is no edge chart, and the theorem does not apply.", ["docs/FORMAL_FACE_SELECTION.md#10-scope"], { system: PYRAMID, base: "x2", perturbation: "x0" }],
@@ -189,6 +189,7 @@
   // ===== receipts ==============================================================
   const STEP_CHALLENGES = { standing: [], vertex: ["non-simple"], transport: ["ambient-axes"], H0: ["isolation-probe"], H1: [], H2: ["homogeneity-probe", "loss-absorption"], H3: [], faces: ["interior-zero", "critical-layer", "tied-coefficient"], H5: ["signed-channel", "signed-sharp"], selection: ["empty-not-zero", "active-set", "finite-scale", "inverse-tolerance"], absorption: ["loss-absorption"] };
   const GERM_SOURCE = "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)";
+  const OPEN_VERDICTS = new Set(["licensed", "unlicensed", "refused"]);
   const ABSORBED = "Zero response is proved exactly: the loss absorbs every positive term of the gain (Lemma A).";
   const NEWTON = "Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve reaches the same exponent, all checked exactly.";
   const REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). ";
@@ -263,12 +264,15 @@
     const gamma = zero ? null : verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
     const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;
     const coefficient = verdict === "proved-v22" ? { exact: curved.coefficient, source: "V.22 exact" } : null;
-    // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed).
+    // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed),
+    // wherever no exact theorem of the calculator decides the input; and Proposition K's constant beside any
+    // answer that has no exact constant of its own.
+    const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
     let beside = null;
-    if (verdict === "unlicensed" || verdict === "refused") {
-      const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
-      if (law.status === "law" || law.status === "zero") beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
-    }
+    if (OPEN_VERDICTS.has(verdict) && (law.status === "law" || law.status === "zero")) beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
+    const pk = law.status === "law" ? law.constant : null;
+    const propK = pk && pk.status !== "failed" && !(coefficient && coefficient.exact)
+      ? { gamma: law.gamma, C: pk.C, C_power: pk.C_power, value: pk.value, precision: pk.precision, weights: pk.weights, pairs: pk.pairs, source: pk.source } : null;
     const steps = (cert.links || []).slice().sort((a, b) => G.ORDER.indexOf(a.id) - G.ORDER.indexOf(b.id)).map((l) => ({
       id: l.id, clause: l.clause, statement: l.statement, doc: l.doc, backend: null,
       certificate: { status: l.status, method: l.method, detail: l.detail },
@@ -280,7 +284,7 @@
       measurement: Object.fromEntries((measurement.verdicts || []).map((v) => [v.id, v.verdict])), counter: Object.fromEntries(counter.map((c) => [c.id, c.effect])) };
     const receipt = {
       schema: "gitcalculator.receipt.v1", engine: ENGINE_VERSION, input: inputs,
-      answer: { verdict, meaning: meaningOf(verdict, cert), headline, gamma, q_star: qStar, coefficient, theorem3: beside, backend_status: "not run (browser engine)", certificate_status: cert.status },
+      answer: { verdict, meaning: meaningOf(verdict, cert), headline, gamma, q_star: qStar, coefficient, theorem3: beside, prop_k: propK, backend_status: "not run (browser engine)", certificate_status: cert.status },
       steps, certificate, alternatives, measurement, counterarguments: counter,
       newton: newtonData(model || local.model, cert), geometry: geometryData(local, measurement),
       provenance: { git: options.git || {}, code_id: "browser engine", calculator_id: options.engineBlob || ENGINE_VERSION, sources: {}, documents: {}, runtime: { engine: "javascript", python: "—" } },

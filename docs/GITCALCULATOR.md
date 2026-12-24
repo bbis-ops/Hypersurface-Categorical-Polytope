@@ -665,7 +665,7 @@ rest of the entry.
 
 | Germ status | Meaning |
 | :--- | :--- |
-| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, with no constant |
+| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, and [Proposition K](PROPOSITION_K.md)'s constant beside it |
 | `zero` | (N1) and (N2) hold and no weight selects a degree below 1: zero response |
 | `unresolved` | (N2) fails, so Theorem 3 makes no claim |
 | `base` | (N1) fails; the selected degree only bounds the true one above |
@@ -675,9 +675,13 @@ On the presets it agrees with the face theorem, V.22 and
 [Criterion N](CRITERION_N.md) wherever both decide. It does not decide
 `interior-zero` or `curved-cancellation`, where (N2) fails.
 
-Where the verdict is `unlicensed` or `refused` and Theorem 3 decides the input,
-the receipt also prints Theorem 3's answer, beside its own and labelled as
-coming from an unreviewed note. The verdict, $\gamma$, $q^\ast$ and the
+Where the verdict is `licensed`, `unlicensed` or `refused` and Theorem 3 decides
+the input, the receipt also prints Theorem 3's answer, beside its own and
+labelled as coming from an unreviewed note. A `licensed` verdict rests on the
+backend's numerical probes, so no exact theorem of the calculator decides it
+either: on the cube, $D=c_0^4+c_1^4+c_2^4+c_0^2c_1^2$, $R=c_0+c_1+c_2$ is
+licensed with $\gamma=4/3$ by the backend's probe while the `homogeneity-probe`
+counter-argument blocks, and Theorem 3 is what gives $4/3$ there. The verdict, $\gamma$, $q^\ast$ and the
 headline stay the calculator's own, and Design, Sweep, Attack, Map and the
 conjecture verdicts do not use Theorem 3, as
 [the quadratic-form law](#how-a-law-gets-sharpened) explains. The line is there
@@ -715,6 +719,24 @@ Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.
+
+### Proposition K beside the answer
+
+Where Theorem 3 gives a law, the layer also records
+[Proposition K](PROPOSITION_K.md)'s constant under `germ.theorem3.constant`:
+$\Delta(s)\sim Cs^\gamma$ with $C$ read from the face parts of $D$ and $R$ at
+the deciding weights ([`propk.py`](../gitcalculator/propk.py)). It is exact in
+two variables (the receipt prints $C$, or $C^N$ as a rational number, with its
+value), and numeric in three, a deterministic search good to about twelve
+digits that is not certified. The receipt prints it as `prop_k`, beside the
+answer and never in it, wherever the answer has no exact constant of its own,
+for any verdict: Criterion N and the three-variable face law prove the exponent
+and leave the constant to a measurement or to nothing. The line says how many
+weights tie for the best value; ties between weights do not add, which is why
+`tied-coefficient` reads as it does. Proposition K rests on Theorem 3, so it
+carries the same label. The browser engine has its own copy, which gives the
+same strings, three-variable digits included, on the 140 germs of its checks and on every
+case the tests run.
 
 The conjecture feature `germ_gamma` carries the same answer. The recorded
 conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and

@@ -68,7 +68,28 @@
       "status": "law",
       "reason": "(N1) and (N2) hold and q_all < 1: Δ(s) ~ C s^γ with γ = 1/(1 − q_all); Theorem 3 gives no C",
       "q_all": "1/6",
-      "gamma": "6/5"
+      "gamma": "6/5",
+      "constant": {
+        "status": "numeric",
+        "C": null,
+        "C_power": null,
+        "value": "0.58235593231",
+        "precision": "numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified",
+        "weights": [
+          [
+            3,
+            3,
+            1
+          ],
+          [
+            6,
+            3,
+            2
+          ]
+        ],
+        "pairs": 2,
+        "source": "Proposition K of docs/PROPOSITION_K.md (proved there and read by one reviewing session, not independently reviewed; it rests on Theorem 3, whose note is not independently reviewed either)"
+      }
     },
     "source": "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not independently reviewed)"
   },

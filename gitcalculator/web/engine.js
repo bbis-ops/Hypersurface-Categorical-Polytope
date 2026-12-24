@@ -978,9 +978,230 @@
       try { found = decide(D, R); } catch (error) { return outside(error.message); }
       const [st, q] = found;
       const gamma = st === "law" ? Q.ONE.div(Q.ONE.sub(q)) : null;
-      return { status: st, reason: REASONS[st], q_all: q ? String(q) : null, gamma: gamma ? String(gamma) : null };
+      const law = { status: st, reason: REASONS[st], q_all: q ? String(q) : null, gamma: gamma ? String(gamma) : null };
+      if (st === "law") law.constant = constant(D, R, q); // Proposition K: the constant Theorem 3 leaves out
+      return law;
     }
-    return { decide, theorem3 };
+    // Proposition K (docs/PROPOSITION_K.md), as gitcalculator.propk.constant, step for step: the constant of the
+    // law, exact in two variables wherever the maximizer reduces to a rational power, numeric in three.
+    const PK = {
+      SOURCE: "Proposition K of docs/PROPOSITION_K.md (proved there and read by one reviewing session, not independently reviewed; it rests on Theorem 3, whose note is not independently reviewed either)",
+      NUMERIC_3D: "numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified",
+      NUMERIC_2D: "numeric: the maximizer is an irrational root, so C is algebraic; 12 significant digits",
+      SPAN: 40.0, GRID: 25, POLISH: 6, ITERATIONS: 400, TIE: 1e-9,
+    };
+    const text12 = (x) => { // Python's format(x, ".12g")
+      if (x === 0) return "0";
+      const [mant, e] = x.toExponential(11).split("e"), E = parseInt(e, 10);
+      if (E < -4 || E >= 12) {
+        const m = mant.includes(".") ? mant.replace(/\.?0+$/, "") : mant;
+        return `${m}e${E < 0 ? "-" : "+"}${String(Math.abs(E)).padStart(2, "0")}`;
+      }
+      const f = x.toFixed(11 - E);
+      return f.includes(".") ? f.replace(/\.?0+$/, "") : f;
+    };
+    const logBig = (b) => { const t = b.toString(); return t.length <= 300 ? Math.log(Number(b)) : Math.log(Number(t.slice(0, 17))) + (t.length - 17) * Math.LN10; };
+    const logQ = (x) => logBig(x.n) - logBig(x.d);
+    const blcm = (a, b) => (a / bgcdT(a, b)) * b;
+    const bgcdT = (a, b) => { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) [a, b] = [b, a % b]; return a; };
+    const valueAt = (p, x) => { let acc = Q.ZERO; for (let i = p.length - 1; i >= 0; i--) acc = acc.mul(x).add(p[i]); return acc; };
+    const mulP = (p, q) => {
+      if (!p.length || !q.length) return [];
+      const out = Array.from({ length: p.length + q.length - 1 }, () => Q.ZERO);
+      p.forEach((a, i) => { if (!a.isZero()) q.forEach((b, j) => { out[i + j] = out[i + j].add(a.mul(b)); }); });
+      return out;
+    };
+    const maxQ = (a, b) => (a.gt(b) ? a : b);
+    const simplest = (lo, hi) => { // least denominator in [lo, hi], 0 < lo < hi
+      const whole = lo.floor(), w = new Q(whole);
+      if (w.eq(lo)) return w;
+      const up = new Q(whole + 1n);
+      if (up.le(hi)) return up;
+      return up.sub(Q.ONE).add(Q.ONE.div(simplest(Q.ONE.div(hi.sub(w)), Q.ONE.div(lo.sub(w)))));
+    };
+    const sturmChain = (p) => { const chain = [trim(p), derivative(p)]; while (chain[chain.length - 1].length) chain.push(divide(chain[chain.length - 2], chain[chain.length - 1])[1].map((c) => c.neg())); return chain.filter((q) => q.length); };
+    const signChanges = (chain, x) => { const signs = chain.map((q) => valueAt(q, x)).filter((v) => !v.isZero()).map((v) => v.sign() > 0); let k = 0; for (let i = 1; i < signs.length; i++) if (signs[i] !== signs[i - 1]) k++; return k; };
+    const rootsOf = (p) => { // [lo, hi, exact]: lo == hi for a rational root, else a 2^-100-wide bracket
+      p = trim(p);
+      while (p.length && p[0].isZero()) p = p.slice(1);
+      if (p.length < 2) return [];
+      const sf = trim(divide(p, monicGcd(p, derivative(p)))[0]);
+      const scale = sf.reduce((acc, c) => blcm(acc, c.d), 1n);
+      const lead = sf[sf.length - 1].mul(new Q(scale)).abs();
+      let bound = Q.ZERO;
+      for (const c of sf.slice(0, -1)) bound = maxQ(bound, c.div(sf[sf.length - 1]).abs());
+      bound = bound.add(Q.ONE);
+      const chain = sturmChain(sf), count = (lo, hi) => signChanges(chain, lo) - signChanges(chain, hi);
+      const narrow = new Q(1n).div(lead.mul(lead).mul(Q.of(2))), tiny = new Q(1n, 2n ** 100n);
+      const pending = [[Q.ZERO, bound]], found = [];
+      while (pending.length) {
+        let [lo, hi] = pending.pop();
+        const roots = count(lo, hi);
+        if (roots === 0) continue;
+        if (roots > 1) {
+          const mid = lo.add(hi).div(Q.of(2));
+          if (valueAt(sf, mid).isZero()) {
+            found.push([mid, mid, true]);
+            let gap = hi.sub(lo).div(Q.of(4));
+            while (valueAt(sf, mid.sub(gap)).isZero() || valueAt(sf, mid.add(gap)).isZero() || count(mid.sub(gap), mid.add(gap)) > 1) gap = gap.div(Q.of(2));
+            pending.push([mid.add(gap), hi], [lo, mid.sub(gap)]);
+          } else pending.push([mid, hi], [lo, mid]);
+          continue;
+        }
+        const lowPositive = valueAt(sf, lo).sign() > 0;
+        while (hi.sub(lo).gt(narrow) || hi.sub(lo).gt(tiny.mul(maxQ(hi, Q.ONE)))) {
+          const mid = lo.add(hi).div(Q.of(2)), v = valueAt(sf, mid);
+          if (v.isZero()) { lo = hi = mid; break; }
+          if ((v.sign() > 0) === lowPositive) lo = mid; else hi = mid;
+        }
+        if (lo.eq(hi)) { found.push([lo, lo, true]); continue; }
+        const guess = simplest(lo, hi);
+        found.push(valueAt(sf, guess).isZero() ? [guess, guess, true] : [lo, hi, false]);
+      }
+      return found.sort((x, y) => x[0].cmp(y[0]) || x[1].cmp(y[1]));
+    };
+    class Infinite extends Error {}
+    const reduceFace = (rPart, dPart, a, b) => { // R_w^b / D_w^a on (z, 1) as y^m F(y)^b / G(y)^a, y = z^g
+      const collect = (part) => { const out = new Map(); for (const [k, c] of part) { const e = exps(k)[0]; out.set(e, (out.get(e) || Q.ZERO).add(c)); } return new Map([...out].filter(([, c]) => !c.isZero())); };
+      const f = collect(rPart), g = collect(dPart);
+      const lowF = Math.min(...f.keys()), lowG = Math.min(...g.keys());
+      let step = 0;
+      for (const e of f.keys()) step = igcd(step, e - lowF);
+      for (const e of g.keys()) step = igcd(step, e - lowG);
+      step = igcd(step, b * lowF - a * lowG);
+      if (step === 0) return [0, [f.get(lowF)], [g.get(lowG)]];
+      const spread = (h, low) => { const out = Array.from({ length: (Math.max(...h.keys()) - low) / step + 1 }, () => Q.ZERO); for (const [e, c] of h) out[(e - low) / step] = c; return out; };
+      return [(b * lowF - a * lowG) / step, spread(f, lowF), spread(g, lowG)];
+    };
+    const radical = (h, lo, hi, F, G, m, a, b) => { // B^b = kappa * rho^(E/p) at an irrational root, or null
+      for (let p = 2; p < h.length; p++) {
+        const rho = simplest(lo.pow(p), hi.pow(p));
+        const binomial = [rho.neg(), ...Array.from({ length: p - 1 }, () => Q.ZERO), Q.ONE];
+        if (trim(divide(h, binomial)[1]).length) continue;
+        const reduced = [];
+        for (const P of [F, G]) {
+          const classes = new Map();
+          P.forEach((c, i) => { if (!c.isZero()) classes.set(i % p, (classes.get(i % p) || Q.ZERO).add(c.mul(rho.pow(Math.floor(i / p))))); });
+          const live = [...classes].filter(([, c]) => !c.isZero());
+          if (live.length !== 1) return null;
+          reduced.push(live[0]);
+        }
+        const [[rf, cf], [rg, cg]] = reduced;
+        return [cf.pow(b).div(cg.pow(a)), rho, m + b * rf - a * rg, p];
+      }
+      return null;
+    };
+    const sup2 = (dPart, rPart, a, b) => {
+      const [m, F, G] = reduceFace(rPart, dPart, a, b);
+      const at = (y) => y.pow(m).mul(valueAt(F, y).pow(b)).div(valueAt(G, y).pow(a));
+      const candidates = [];
+      for (const top of [false, true]) {
+        const [leadF, leadG] = top ? [F[F.length - 1], G[G.length - 1]] : [F[0], G[0]];
+        if (leadF.sign() <= 0) continue;
+        const power = top ? m + b * (F.length - 1) - a * (G.length - 1) : m;
+        if (top ? power > 0 : power < 0) throw new Infinite("the ratio grows without bound at an end of the orthant");
+        if (power === 0) { const v = leadF.pow(b).div(leadG.pow(a)); candidates.push([v.toNumber(), [v, Q.ONE, 0, 1]]); }
+      }
+      const dF = derivative(F), dG = derivative(G);
+      const h = subtract(subtract(mulP(F, G).map((c) => c.mul(Q.of(m))), [Q.ZERO, ...mulP(dF.length ? dF : [Q.ZERO], G).map((c) => c.mul(Q.of(-b)))]),
+        [Q.ZERO, ...mulP(F, dG.length ? dG : [Q.ZERO]).map((c) => c.mul(Q.of(a)))]);
+      const roots = h.length ? rootsOf(h) : [[Q.ONE, Q.ONE, true]];
+      for (const [lo, hi, exact] of roots) {
+        const y = exact ? lo : lo.add(hi).div(Q.of(2));
+        if (valueAt(F, y).sign() > 0) {
+          const v = at(y);
+          candidates.push([v.toNumber(), exact ? [v, Q.ONE, 0, 1] : radical(h, lo, hi, F, G, m, a, b)]);
+        }
+      }
+      if (!candidates.length) return null;
+      let best = candidates[0];
+      for (const c of candidates) if (c[0] > best[0]) best = c;
+      return best;
+    };
+    const nelderMead = (f, start, step) => {
+      let simplex = [[start[0], start[1]], [start[0] + step, start[1]], [start[0], start[1] + step]];
+      let values = simplex.map((p) => f(p[0], p[1]));
+      for (let it = 0; it < PK.ITERATIONS; it++) {
+        const order = [0, 1, 2].sort((i, j) => values[j] - values[i]);
+        simplex = order.map((i) => simplex[i]); values = order.map((i) => values[i]);
+        if (Math.abs(simplex[0][0] - simplex[2][0]) + Math.abs(simplex[0][1] - simplex[2][1]) < 1e-13) break;
+        const cx = (simplex[0][0] + simplex[1][0]) / 2, cy = (simplex[0][1] + simplex[1][1]) / 2;
+        const rx = 2 * cx - simplex[2][0], ry = 2 * cy - simplex[2][1], fr = f(rx, ry);
+        if (fr > values[0]) {
+          const ex = 3 * cx - 2 * simplex[2][0], ey = 3 * cy - 2 * simplex[2][1], fe = f(ex, ey);
+          if (fe > fr) { simplex[2] = [ex, ey]; values[2] = fe; } else { simplex[2] = [rx, ry]; values[2] = fr; }
+        } else if (fr > values[1]) { simplex[2] = [rx, ry]; values[2] = fr; }
+        else {
+          const kx = (cx + simplex[2][0]) / 2, ky = (cy + simplex[2][1]) / 2, fk = f(kx, ky);
+          if (fk > values[2]) { simplex[2] = [kx, ky]; values[2] = fk; }
+          else for (const i of [1, 2]) { simplex[i] = [(simplex[0][0] + simplex[i][0]) / 2, (simplex[0][1] + simplex[i][1]) / 2]; values[i] = f(simplex[i][0], simplex[i][1]); }
+        }
+      }
+      let best = 0;
+      for (const i of [1, 2]) if (values[i] > values[best]) best = i;
+      return [values[best], simplex[best][0], simplex[best][1]];
+    };
+    const clamp = (x) => (x < -PK.SPAN ? -PK.SPAN : x > PK.SPAN ? PK.SPAN : x);
+    const sup3 = (dPart, rPart, q) => {
+      const qf = Number(q.n) / Number(q.d);
+      const terms = (part) => [...part].map(([k, c]) => [exps(k), c]).sort((x, y) => cmpExps(x[0], y[0])).map(([e, c]) => [e[0], e[1], c.toNumber()]);
+      const dm = terms(dPart), rm = terms(rPart);
+      const ratio = (u, v) => {
+        u = clamp(u); v = clamp(v);
+        let r = 0;
+        for (const [i, j, c] of rm) r += c * Math.exp(i * u + j * v);
+        if (r <= 0) return 0;
+        let d = 0;
+        for (const [i, j, c] of dm) d += c * Math.exp(i * u + j * v);
+        return r / Math.pow(d, qf);
+      };
+      const points = Array.from({ length: PK.GRID }, (_, k) => -PK.SPAN * 0.9 + 1.8 * PK.SPAN * k / (PK.GRID - 1));
+      const grid = [];
+      for (const u of points) for (const v of points) grid.push([ratio(u, v), u, v]);
+      grid.sort((x, y) => y[0] - x[0]);
+      if (grid[0][0] <= 0) return null;
+      let best = grid[0][0];
+      for (const [, u, v] of grid.slice(0, PK.POLISH)) best = Math.max(best, nelderMead(ratio, [u, v], 1.8 * PK.SPAN / (PK.GRID - 1))[0]);
+      return best;
+    };
+    const iroot = (n, k) => { // integer k-th root of n >= 0 when n is a perfect power, else null
+      let lo = 0n, hi = 1n << BigInt(Math.floor(n.toString(2).length / k) + 1);
+      while (lo < hi) { const mid = (lo + hi + 1n) / 2n; if (mid ** BigInt(k) <= n) lo = mid; else hi = mid - 1n; }
+      return lo ** BigInt(k) === n ? lo : null;
+    };
+    const rationalRoot = (x, k) => { if (k === 1) return x; const t = iroot(x.n, k), b = iroot(x.d, k); return t != null && b != null ? new Q(t, b) : null; };
+    function constant(D, R, q) {
+      const n = exps([...D.keys()][0]).length, a = Number(q.n), b = Number(q.d), k = b - a;
+      const failed = (reason) => ({ status: "failed", reason, C: null, C_power: null, value: null, precision: null, weights: [], pairs: 0, source: PK.SOURCE });
+      const rows = [];
+      for (const w of candidateRays(D, R, n).filter((w) => Math.min(...w) > 0).sort(cmpExps)) {
+        const [orderD, dPart] = part(D, w), [orderR, rPart] = part(R, w);
+        if (!new Q(BigInt(orderR), BigInt(orderD)).eq(q)) continue;
+        let found;
+        try {
+          if (n === 2) found = sup2(dPart, rPart, a, b);
+          else { const v = sup3(dPart, rPart, q); found = v == null ? null : [Math.pow(v, b), null]; }
+        } catch (error) { if (error instanceof Infinite) return failed(error.message); throw error; }
+        if (found) rows.push([w, dPart, rPart, found]);
+      }
+      if (!rows.length) return failed("no ray with r(w) = q has R_w > 0 somewhere");
+      let [best, form] = rows[0][3];
+      for (const row of rows) if (row[3][0] > best) [best, form] = row[3];
+      const deciding = rows.filter((row) => row[3][0] >= best * (1 - PK.TIE));
+      const weights = deciding.map((row) => row[0].slice());
+      const sig = (f) => [...f].map(([kk, c]) => `${kk}:${c}`).sort().join(";");
+      const pairs = new Set(deciding.map((row) => sig(row[1]) + "|" + sig(row[2]))).size;
+      const factor = new Q(BigInt(k), BigInt(b)).pow(k).mul(q.pow(a)); // C^k = factor * B^b
+      if (form && deciding.every((row) => row[3][1] != null)) {
+        const [kappa, rho, E0, p0] = form, d = igcd(E0, p0), p = p0 / d, E = E0 / d;
+        const power = factor.mul(kappa).pow(p).mul(rho.pow(E)), N = k * p, root = rationalRoot(power, N);
+        return { status: "exact", C: root != null ? String(root) : `(${power})**(1/${N})`, C_power: { k: N, value: String(power) },
+          value: text12(Math.exp(logQ(power) / N)), precision: "exact", weights, pairs, source: PK.SOURCE };
+      }
+      return { status: "numeric", C: null, C_power: null, value: text12(Math.exp((Math.log(factor.toNumber()) + Math.log(best)) / k)),
+        precision: n === 3 ? PK.NUMERIC_3D : PK.NUMERIC_2D, weights, pairs, source: PK.SOURCE };
+    }
+    return { decide, theorem3, constant, text12 };
   })();
 
   function envelope(model, gain, cutoff) {
@@ -1350,7 +1571,7 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide,
+    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide, propKConstant: T3.constant,
   });
   global.GitCalc.poly = { uval, uquo, uder, ugcd, usturm, uchanges }; // dense polynomials, for the phase fan
 })(typeof globalThis !== "undefined" ? globalThis : this);

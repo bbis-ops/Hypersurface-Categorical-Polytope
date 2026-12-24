@@ -17,7 +17,9 @@ feature.
 
 Status of the result, stated with every answer: Theorem 3 is proved in the
 note, which has not been independently reviewed. Theorem 3 gives the exponent
-only; it gives no constant.
+only. Where it gives a law, the layer adds Proposition K's constant
+(``gitcalculator.propk``, docs/PROPOSITION_K.md), labelled with its own status:
+exact in two variables wherever the maximizer is rational, numeric otherwise.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from typing import Any, Mapping
 
 from . import exact as X
 from .certify import certify
+from .propk import constant
 from .provenance import ROOT, blob_id
 
 SCRIPT = ROOT / "experiments" / "feasible_germ_check.py"
@@ -35,8 +38,8 @@ SOURCE = "Theorem 3 of docs/RESEARCH_FEASIBLE_GERM_LAW.md (proved there, not ind
 _module = None
 
 
-def _decide():
-    """The note's exact Theorem 3, loaded from its script; None where the script is absent (the web build)."""
+def _script():
+    """The note's script as a module; None where it is absent (the web build)."""
     global _module
     if _module is None:
         if not SCRIPT.exists():
@@ -45,7 +48,13 @@ def _decide():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         _module = module
-    return _module.decide
+    return _module
+
+
+def _decide():
+    """The note's exact Theorem 3, loaded from its script; None where the script is absent (the web build)."""
+    module = _script()
+    return module.decide if module is not None else None
 
 
 def script_blob() -> str | None:
@@ -84,9 +93,12 @@ def theorem3(model, links: Mapping[str, str]) -> dict[str, Any]:
         "base": "(N1) fails: a face part of D vanishes in the open orthant; q_all only bounds q above",
         "undecided": "a three-variable sign question that the exact test cannot settle",
     }
-    return {"status": status, "reason": reasons[status],
-            "q_all": X.label(q_all) if q_all is not None else None,
-            "gamma": X.label(gamma) if gamma is not None else None}
+    found = {"status": status, "reason": reasons[status],
+             "q_all": X.label(q_all) if q_all is not None else None,
+             "gamma": X.label(gamma) if gamma is not None else None}
+    if status == "law":  # Proposition K: the constant Theorem 3 leaves out, from the same face parts
+        found["constant"] = constant(D, R, q_all, _script())
+    return found
 
 
 def germ(inputs: Mapping[str, Any], certified: tuple | None = None) -> dict[str, Any]:

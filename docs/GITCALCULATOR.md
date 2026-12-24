@@ -665,7 +665,7 @@ rest of the entry.
 
 | Germ status | Meaning |
 | :--- | :--- |
-| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, with no constant |
+| `law` | (N1) and (N2) hold and the selected degree is below 1: the exponent, and [Proposition K](PROPOSITION_K.md)'s constant beside it |
 | `zero` | (N1) and (N2) hold and no weight selects a degree below 1: zero response |
 | `unresolved` | (N2) fails, so Theorem 3 makes no claim |
 | `base` | (N1) fails; the selected degree only bounds the true one above |
@@ -715,6 +715,23 @@ Theorem 3 is
 proved in the note, which has not been independently reviewed, and the layer
 says so in every entry. The entry's `coefficient` is recorded only where a
 theorem gives it exactly (today V.22); a measured coefficient is not recorded.
+
+### Proposition K beside the answer
+
+Where Theorem 3 gives a law, the layer also records
+[Proposition K](PROPOSITION_K.md)'s constant under `germ.theorem3.constant`:
+$\Delta(s)\sim Cs^\gamma$ with $C$ read from the face parts of $D$ and $R$ at
+the deciding weights ([`propk.py`](../gitcalculator/propk.py)). It is exact in
+two variables (the receipt prints $C$, or $C^N$ as a rational number, with its
+value), and numeric in three, a deterministic search good to about twelve
+digits that is not certified. The receipt prints it as `prop_k`, beside the
+answer and never in it, wherever the answer has no exact constant of its own,
+for any verdict: Criterion N and the three-variable face law prove the exponent
+and leave the constant to a measurement or to nothing. The line says how many
+weights tie for the best value; ties between weights do not add. Proposition K rests on Theorem 3, so it
+carries the same label. The browser engine has its own copy, which gives the
+same strings, three-variable digits included, on the 140 germs of its checks and on every
+case the tests run.
 
 The conjecture feature `germ_gamma` carries the same answer. The recorded
 conjectures [`feasible-germ-law`](../conjectures/feasible-germ-law.json) and

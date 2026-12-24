@@ -25,6 +25,7 @@ from categorical_polytope.curved_reduction import ReductionNotApplicable, reduce
 from . import exact as X
 from .certify import certify
 from .germ import SOURCE as GERM_SOURCE, theorem3
+from .propk import SOURCE as PROPK_SOURCE
 from .counter import REGISTRY, Context, ambient_axes_prediction, assess
 from .measure import measure
 from .provenance import provenance
@@ -53,6 +54,18 @@ ABSORBED = "Zero response is proved exactly: the loss absorbs every positive ter
 NEWTON = ("Proved by Criterion N: weighted AM-GM covers every positive term of −D + sR, and one monomial curve "
           "reaches the same exponent, all checked exactly.")
 REDUCED = "Edges that can only lower the response were dropped first (the edge reduction). "
+
+
+def prop_k_beside(germ_law: Mapping[str, Any], coefficient: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """Proposition K's constant, beside the answer and never in it, wherever the answer has no exact one.
+
+    It is printed for any verdict, a proved one included, since the calculator's own theorems give the
+    exponent and leave the constant to a measurement or to nothing (Criterion N, the 3D face law)."""
+    found = germ_law.get("constant") if germ_law.get("status") == "law" else None
+    if not found or found["status"] == "failed" or (coefficient and "exact" in coefficient):
+        return None
+    return {"gamma": germ_law["gamma"], "C": found["C"], "C_power": found["C_power"], "value": found["value"],
+            "precision": found["precision"], "weights": found["weights"], "pairs": found["pairs"], "source": PROPK_SOURCE}
 
 
 def absorbed(certificate: Mapping[str, Any]) -> bool:
@@ -304,6 +317,7 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         coefficient = {"exact": alternatives["curved_reduction"]["coefficient"], "source": "V.22 exact"}
     elif ((response.get("scaling") or {}).get("leading_coefficient") or {}).get("settled"):
         coefficient = {"value": response["scaling"]["leading_coefficient"]["value"], "source": "backend, measured"}
+    propk = prop_k_beside(germ_law, coefficient)
 
     steps = []
     order = list(STEP_CHALLENGES)
@@ -320,7 +334,7 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         "input": inputs,
         "answer": {
             "verdict": verdict, "meaning": _meaning(verdict, certificate), "headline": headline,
-            "gamma": gamma, "q_star": q_star, "coefficient": coefficient, "theorem3": beside,
+            "gamma": gamma, "q_star": q_star, "coefficient": coefficient, "theorem3": beside, "prop_k": propk,
             "backend_status": response.get("status"), "certificate_status": certificate.get("status"),
         },
         "steps": steps,
@@ -379,6 +393,25 @@ def _beside(answer: Mapping[str, Any]) -> list[str]:
             "reviewed, so no verdict uses it"]
 
 
+def constant_text(propk: Mapping[str, Any]) -> str:
+    """C as the receipt prints it: exact where it is exact, with the power that makes it rational."""
+    if propk["C"] is None:
+        return f"C ≈ {propk['value']} (numeric)"
+    if propk["C_power"]["k"] == 1 or "**" not in propk["C"]:
+        return f"C = {propk['C']}"
+    return f"C^{propk['C_power']['k']} = {propk['C_power']['value']}, C ≈ {propk['value']}"
+
+
+def _prop_k(answer: Mapping[str, Any]) -> list[str]:
+    """Proposition K's constant, printed under the answer and labelled with its status."""
+    pk = answer.get("prop_k")
+    if not pk:
+        return []
+    ties = f" ({pk['pairs']} weights tie for it and their terms do not add)" if pk["pairs"] > 1 else ""
+    return [f"          beside it, Proposition K gives Δ(s) ~ C·s^{pk['gamma']} with {constant_text(pk)}{ties}; "
+            "it is proved in docs/PROPOSITION_K.md and not independently reviewed, so no verdict uses it"]
+
+
 def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
     """The printed tape."""
     rule = "─" * width
@@ -392,7 +425,7 @@ def render_text(receipt: Mapping[str, Any], *, width: int = 92) -> str:
             f"          {_exponent_line(receipt)}" +
             (f"   C = {a['coefficient'].get('exact') or format(a['coefficient'].get('value'), '.6g')} ({a['coefficient']['source']})"
              if a.get("coefficient") else ""),
-            f"          {a['meaning']}", *_beside(a), rule, "THEOREM LEDGER   clause · backend · exact certificate · challenged by"]
+            f"          {a['meaning']}", *_beside(a), *_prop_k(a), rule, "THEOREM LEDGER   clause · backend · exact certificate · challenged by"]
     for step in receipt["steps"]:
         cert = step["certificate"]
         out.append(f" {MARK.get(cert['status'], '?')} {step['clause']:<40} {cert['status']}")

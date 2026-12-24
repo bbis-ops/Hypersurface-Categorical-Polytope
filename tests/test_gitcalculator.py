@@ -466,6 +466,88 @@ def test_theorem_3_beside_a_refusal_on_the_sextic():
     assert outcome(receipt["input"])["gamma"] == "6"
 
 
+# --- Proposition K: the constant beside the answer ---------------------------------------
+
+# Prop K on the presets where Theorem 3 gives a law: (C or C^k = rational, as the receipt prints it, value)
+PROP_K_ON_PRESETS = {
+    "tilted-simplex": ("(27/256)**(1/3)", "0.472470393711"), "sheared-simplex": ("(27/256)**(1/3)", "0.472470393711"),
+    "active-set": ("(27/256)**(1/3)", "0.472470393711"), "tied-faces": ("(27/32)**(1/3)", "0.944940787421"),
+    "signed-channel": ("1/432", "0.00231481481481"), "signed-sharp": ("1/432", "0.00231481481481"),
+    "cross-term": ("1/4", "0.25"), "cube-3d": (None, "0.58235593231"),
+}
+SIGNED_3D = {"system": CUBE, "base": "-(x0**6+x1**6+x2**6)", "perturbation": "-x0**2+x0*x1*x2"}
+SEPARATED_TIE_3D = {"system": CUBE, "base": "-(x0**4+x1**4+x2**4+x0**2*x1**2)", "perturbation": "x0+x1+x2"}
+
+
+def _separated_tie(k):
+    return {"system": SQUARE, "base": f"-(x0**6 + {k}*x0**2*x1**2 + x1**6)", "perturbation": "x0+x1"}
+
+
+def test_prop_k_gives_the_known_constants_on_the_presets():
+    from gitcalculator.germ import germ
+    from gitcalculator.presets import PRESETS
+    found = {}
+    for name in PRESETS:
+        constant = germ(preset_request(name))["theorem3"].get("constant")
+        if constant:
+            found[name] = (constant["C"], constant["value"])
+    assert found == PROP_K_ON_PRESETS
+    # Where V.22 gives the constant exactly, Proposition K gives the same one.
+    for name in ("signed-channel", "signed-sharp"):
+        stored = json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))
+        assert stored["answer"]["coefficient"]["exact"] == stored["germ"]["theorem3"]["constant"]["C"] == "1/432"
+
+
+def test_prop_k_fills_the_constant_criterion_n_leaves_out():
+    for name, C in (("absorption-broken", "27/256"), ("absorption-far", "27/16")):
+        receipt = calculate(json.loads((TAPE / f"{name}.json").read_text(encoding="utf-8"))["input"], budget="quick")
+        answer = receipt["answer"]
+        assert answer["verdict"] == "proved" and answer["coefficient"] is None and answer["theorem3"] is None
+        assert answer["prop_k"]["C"] == C and answer["prop_k"]["gamma"] == answer["gamma"]
+        assert "not independently reviewed" in answer["prop_k"]["source"]
+        assert f"Proposition K gives Δ(s) ~ C·s^{answer['gamma']} with C = {C}; it is proved in docs/PROPOSITION_K.md" in render_text(receipt)
+    # Beside the answer, never in it: no headline, verdict or coefficient changes.
+    proved = calculate(preset_request("tilted-simplex"), budget="quick")["answer"]
+    assert proved["coefficient"]["source"] == "backend, measured" and proved["prop_k"]["C_power"] == {"k": 3, "value": "27/256"}
+    assert calculate(preset_request("signed-channel"), budget="quick")["answer"]["prop_k"] is None  # V.22 gives it exactly
+
+
+def test_prop_k_gives_the_three_variable_signed_channel_numerically():
+    answer = calculate(SIGNED_3D, budget="quick")["answer"]
+    assert answer["verdict"] == "refused" and answer["theorem3"]["gamma"] == "3"
+    assert answer["prop_k"]["C"] is None and answer["prop_k"]["precision"].startswith("numeric")
+    assert abs(float(answer["prop_k"]["value"]) * 1728 - 1) < 1e-11  # 1/1728, by hand at w = (2, 1, 1)
+
+
+def test_ties_between_weights_do_not_add():
+    # C halves for every k > 0, however small: the two channels sit at different weights (1, 2) and (2, 1).
+    whole = calculate(_separated_tie(0), budget="quick")["answer"]["prop_k"]
+    assert (whole["C_power"], whole["pairs"]) == ({"k": 5, "value": "3125/1458"}, 1)
+    for k in ("1", "1/100", "1/10000"):
+        half = calculate(_separated_tie(k), budget="quick")["answer"]["prop_k"]
+        assert (half["C_power"], half["pairs"], half["weights"]) == ({"k": 5, "value": "3125/46656"}, 2, [[1, 2], [2, 1]])
+        assert Fraction(half["C_power"]["value"]) * 32 == Fraction(whole["C_power"]["value"])  # (1/2)^5
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_browser_engine_gives_the_same_prop_k_constants():
+    requests = [preset_request(n) for n in PROP_K_ON_PRESETS] + [SIGNED_3D, SEPARATED_TIE_3D, _separated_tie("1/100")]
+    requests += [json.loads((TAPE / f"{n}.json").read_text(encoding="utf-8"))["input"] for n in ("absorption-broken", "absorption-far")]
+    for request, law in zip(requests, _browser([{"mode": "germ", "request": r} for r in requests])):
+        python = germ_law(request)
+        assert law.get("constant") == python.get("constant"), request
+    answers = _browser([{"mode": "answer", "request": r} for r in requests])
+    for request, answer in zip(requests, answers):
+        python = calculate(request, budget="quick")["answer"]
+        if python["verdict"] != "licensed":  # the browser has no backend, so a licensed verdict reads otherwise there
+            assert answer["prop_k"] == python["prop_k"], request
+
+
+def germ_law(request):
+    from gitcalculator.germ import germ
+    return germ(request)["theorem3"]
+
+
 def test_the_tape_reports_germ_drift(tmp_path):
     source = TAPE / "interior-zero.json"
     stored = json.loads(source.read_text(encoding="utf-8"))

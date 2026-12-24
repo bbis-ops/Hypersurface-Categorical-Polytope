@@ -528,6 +528,12 @@ svg .strong { font: 600 12.5px var(--sans); fill: var(--ink); }
   }
 
   // ===== Solve ===================================================================
+  // As gitcalculator.receipt.constant_text.
+  function constantText(pk) {
+    if (pk.C == null) return `C ≈ ${pk.value} (numeric)`;
+    if (pk.C_power.k === 1 || !pk.C.includes("**")) return `C = ${pk.C}`;
+    return `C^${pk.C_power.k} = ${pk.C_power.value}, C ≈ ${pk.value}`;
+  }
   function renderReceipt(receipt) {
     const a = receipt.answer;
     const v = $("verdict"); v.className = "verdict v-" + a.verdict; v.textContent = a.verdict === "proved-v22" ? "Proved · V.22" : a.verdict;
@@ -537,7 +543,8 @@ svg .strong { font: 600 12.5px var(--sans); fill: var(--ink); }
     $("numbers").innerHTML = [["γ", a.gamma ?? "—"], ["q*", a.q_star ?? "—"], ["C", coefficient], ["Certificate", a.certificate_status], ["Engine", receipt.engine ? "exact JS" : "Python"]]
       .map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("");
     $("meaning").textContent = a.meaning + (a.coefficient ? ` The coefficient is ${a.coefficient.source}.` : "") + (lowest ? ` At the smallest scale the certified bound is ${lowest.coefficient_ratio}× the predicted leading term.` : "")
-      + (a.theorem3 ? ` Beside it, Theorem 3 of the feasible-germ note gives ${a.theorem3.status === "law" ? `γ = ${a.theorem3.gamma}` : "Δ(s) = 0 for small s"}; the note is not independently reviewed, so no verdict uses it.` : "");
+      + (a.theorem3 ? ` Beside it, Theorem 3 of the feasible-germ note gives ${a.theorem3.status === "law" ? `γ = ${a.theorem3.gamma}` : "Δ(s) = 0 for small s"}; the note is not independently reviewed, so no verdict uses it.` : "")
+      + (a.prop_k ? ` Beside it, Proposition K gives Δ(s) ~ C·s^${a.prop_k.gamma} with ${constantText(a.prop_k)}${a.prop_k.pairs > 1 ? ` (${a.prop_k.pairs} weights tie for it and their terms do not add)` : ""}; it is proved in docs/PROPOSITION_K.md and not independently reviewed, so no verdict uses it.` : "");
     const p = receipt.provenance, g = p.git || {};
     $("stamp").innerHTML = `receipt <b>${esc(receipt.id)}</b> · ${receipt.engine ? `exact JS engine ${esc(BUILD.engine_blob ? BUILD.engine_blob.slice(0, 12) : receipt.engine)}` : `Python ${esc(p.code_id)} · ${esc(p.calculator_id)}`} · commit ${esc(g.short || store.ledger?.head?.short || "—")} · ${esc(((receipt.timings || {}).total ?? Object.values(receipt.timings || {}).reduce((x, y) => x + y, 0)).toFixed(3))}s`;
     const effect = Object.fromEntries(receipt.counterarguments.map((c) => [c.id, c]));

@@ -263,12 +263,14 @@
     const gamma = zero ? null : verdict === "proved-v22" ? curved.gamma : cert.gamma || null;
     const qStar = zero || verdict === "proved-v22" ? null : cert.q_star || null;
     const coefficient = verdict === "proved-v22" ? { exact: curved.coefficient, source: "V.22 exact" } : null;
-    // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed).
+    // As receipt.calculate: Theorem 3 beside the answer, never in it (the note is not independently reviewed),
+    // where the verdict is open; and Proposition K's constant beside any answer that has no exact constant of its own.
+    const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
     let beside = null;
-    if (verdict === "unlicensed" || verdict === "refused") {
-      const law = G.theorem3(local.model, local.model ? local.model.gain : null, (id) => ((cert.links || []).find((l) => l.id === id) || {}).status);
-      if (law.status === "law" || law.status === "zero") beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
-    }
+    if ((verdict === "unlicensed" || verdict === "refused") && (law.status === "law" || law.status === "zero")) beside = { status: law.status, gamma: law.gamma, q_all: law.q_all, source: GERM_SOURCE };
+    const pk = law.status === "law" ? law.constant : null;
+    const propK = pk && pk.status !== "failed" && !(coefficient && coefficient.exact)
+      ? { gamma: law.gamma, C: pk.C, C_power: pk.C_power, value: pk.value, precision: pk.precision, weights: pk.weights, pairs: pk.pairs, source: pk.source } : null;
     const steps = (cert.links || []).slice().sort((a, b) => G.ORDER.indexOf(a.id) - G.ORDER.indexOf(b.id)).map((l) => ({
       id: l.id, clause: l.clause, statement: l.statement, doc: l.doc, backend: null,
       certificate: { status: l.status, method: l.method, detail: l.detail },
@@ -280,7 +282,7 @@
       measurement: Object.fromEntries((measurement.verdicts || []).map((v) => [v.id, v.verdict])), counter: Object.fromEntries(counter.map((c) => [c.id, c.effect])) };
     const receipt = {
       schema: "gitcalculator.receipt.v1", engine: ENGINE_VERSION, input: inputs,
-      answer: { verdict, meaning: meaningOf(verdict, cert), headline, gamma, q_star: qStar, coefficient, theorem3: beside, backend_status: "not run (browser engine)", certificate_status: cert.status },
+      answer: { verdict, meaning: meaningOf(verdict, cert), headline, gamma, q_star: qStar, coefficient, theorem3: beside, prop_k: propK, backend_status: "not run (browser engine)", certificate_status: cert.status },
       steps, certificate, alternatives, measurement, counterarguments: counter,
       newton: newtonData(model || local.model, cert), geometry: geometryData(local, measurement),
       provenance: { git: options.git || {}, code_id: "browser engine", calculator_id: options.engineBlob || ENGINE_VERSION, sources: {}, documents: {}, runtime: { engine: "javascript", python: "—" } },

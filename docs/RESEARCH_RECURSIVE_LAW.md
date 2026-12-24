@@ -12,8 +12,12 @@ independently reviewed. Each result carries its own label:
   Proposition K ([`gitcalculator/propk.py`](../gitcalculator/propk.py)) decide
   it, as [`test_recursive_law.py`](../tests/test_recursive_law.py) runs in CI;
 - **checked numerically**: by direct maximization of sR − D in
-  [`recursive_law_direct.py`](../experiments/recursive_law_direct.py), which uses
-  no Newton data and is not run in CI;
+  [`direct_inner.py`](../experiments/recursive_law_numeric/direct_inner.py), which
+  uses no Newton data, and in four variables by a numeric Theorem 3 and
+  Proposition K ([`newton4d.py`](../experiments/recursive_law_numeric/newton4d.py)).
+  Both run in the `numeric` CI job
+  ([`test_recursive_law_numeric.py`](../tests_numeric/test_recursive_law_numeric.py)),
+  with pinned numpy, scipy, sympy and mpmath, and fail it on any disagreement;
 - **conjecture**.
 
 Notation is that of the feasible-germ note: D ≥ 0 and R in the edge chart, with
@@ -202,12 +206,14 @@ attained. Three more observations:
 - **Two variables.** E2 shows that restricting to Z fails in two variables too.
   Proposition A does not fail there, because the ridge is part of its polar set.
 
-**Direct maximization (checked numerically, not in CI).**
-[`recursive_law_direct.py`](../experiments/recursive_law_direct.py) eliminates
+**Direct maximization (checked numerically, in the `numeric` CI job).**
+[`direct_inner.py`](../experiments/recursive_law_numeric/direct_inner.py) eliminates
 one coordinate exactly and searches the others on a log grid. It shares no code
 with the calculator or with `recursive_law.py`. Below are the ratios of Δ(s) to
-the chart law's C·s^γ at s = 10⁻⁴, 10⁻⁶, 10⁻⁸ and 10⁻¹⁰. Every row is in
-[`recursive_law_direct_output.txt`](../experiments/recursive_law_direct_output.txt).
+the chart law's C·s^γ at s = 10⁻⁴, 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, from the first,
+finer search; every row is in
+[`direct_output.txt`](../experiments/recursive_law_numeric/direct_output.txt). CI
+reruns two scales per case with a coarser search and per-case tolerances.
 
 | Case | Ratios | Restriction's ratio at the last scale |
 | :--- | :--- | :--- |
@@ -303,9 +309,9 @@ outline, not a result.
 
 - **Review:** independent review of Lemmas 1 and 2, Theorem RZ and the
   two-variable termination sketch.
-- **(N2) in four variables:** checked only numerically, and outside CI, by the
-  session that derived this. In three variables the calculator's exact sign
-  test decides every chart here.
+- **(N2) in four variables:** checked only numerically (seeded sampling and a
+  touch-zero search in `newton4d.py`, weights up to 8), in the `numeric` CI job.
+  In three variables the calculator's exact sign test decides every chart here.
 - **Negative coefficients in D:** this is Theorem RZ's (a). Moving off Z can
   then lower D at a linear rate. The chart law still applies, but Theorem RZ
   does not. Untested.
@@ -320,8 +326,10 @@ outline, not a result.
   (standard library; Theorem 3 and Proposition K are the calculator's).
 - [`tests/test_recursive_law.py`](../tests/test_recursive_law.py): 116 tests,
   run by the `suite` job.
-- [`experiments/recursive_law_direct.py`](../experiments/recursive_law_direct.py)
-  and [`recursive_law_direct_output.txt`](../experiments/recursive_law_direct_output.txt):
-  the direct maximization (numpy, scipy, sympy, mpmath; not in CI).
+- [`experiments/recursive_law_numeric/`](../experiments/recursive_law_numeric/):
+  the direct maximization, the numeric four-variable Theorem 3 and Proposition K,
+  and the recorded output of the first direct runs (numpy, scipy, sympy, mpmath).
+- [`tests_numeric/test_recursive_law_numeric.py`](../tests_numeric/test_recursive_law_numeric.py):
+  28 tests, run by the `numeric` job.
 - [`experiments/recursive_law_output.txt`](../experiments/recursive_law_output.txt):
   a run of the script.

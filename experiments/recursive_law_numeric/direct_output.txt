@@ -1,4 +1,4 @@
-Output of experiments/recursive_law_direct.py (run 24 Dec 2026 with numpy, scipy, sympy, mpmath; not in CI).
+Output of experiments/recursive_law_numeric/direct_inner.py (first run, 24 Dec 2026, with a finer search than CI uses; tests_numeric/test_recursive_law_numeric.py reruns it in the numeric CI job).
 C1 to C3 are the curved cases of the note; their 'ratio_chart or ridge' column is the ridge rule.
 
 ## Direct maximization (direct_inner.py) against the predictions

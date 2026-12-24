@@ -68,7 +68,7 @@ Each script reruns the computations behind one note.
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
 | [`recursive_law.py`](recursive_law.py) | [Recursive law](../docs/RESEARCH_RECURSIVE_LAW.md) | `All recursive-law checks passed.` (tests: [`test_recursive_law.py`](../tests/test_recursive_law.py)) |
-| [`recursive_law_direct.py`](recursive_law_direct.py) | Same note, direct maximization (needs numpy, scipy, sympy, mpmath; not in CI) | Ratios in [`recursive_law_direct_output.txt`](recursive_law_direct_output.txt) |
+| [`recursive_law_numeric/`](recursive_law_numeric/) | Same note: direct maximization and a numeric 4-variable Theorem 3 (numpy, scipy, sympy, mpmath; tests: [`test_recursive_law_numeric.py`](../tests_numeric/test_recursive_law_numeric.py), `numeric` job) | Ratios in [`direct_output.txt`](recursive_law_numeric/direct_output.txt) |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

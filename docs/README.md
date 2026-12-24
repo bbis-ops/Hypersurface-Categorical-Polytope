@@ -123,6 +123,7 @@ and are not backend operations; each note states its own status.
 | :--- | :--- | :--- |
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
+| [Constant families](RESEARCH_CONSTANT_FAMILIES.md) | Closed forms for Proposition K's constant, the crossover law, and where the constant jumps | [`constant_families.py`](../experiments/constant_families.py) |
 
 ### The feasible-germ line, in review
 

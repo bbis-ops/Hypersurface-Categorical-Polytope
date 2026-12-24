@@ -3,10 +3,13 @@
 **Research note** · derived on 24 December 2026 · not independently reviewed ·
 checks: [`tests/test_constant_families.py`](../tests/test_constant_families.py)
 (in CI) with [`experiments/constant_families.py`](../experiments/constant_families.py),
-and [`experiments/constant_families_check.py`](../experiments/constant_families_check.py)
-(sympy and scipy, not in CI) for the exact eliminations; recorded outputs
+and [`experiments/constant_families_numeric/check.py`](../experiments/constant_families_numeric/check.py)
+for the exact eliminations and scipy searches, checked in CI's `numeric` job by
+[`tests_numeric/test_constant_families_numeric.py`](../tests_numeric/test_constant_families_numeric.py)
+(numpy, scipy, sympy and mpmath pinned in
+[`tests_numeric/requirements.txt`](../tests_numeric/requirements.txt)); recorded outputs
 [`constant_families_output.txt`](../experiments/constant_families_output.txt) and
-[`constant_families_check_output.txt`](../experiments/constant_families_check_output.txt).
+[`check_output.txt`](../experiments/constant_families_numeric/check_output.txt).
 
 **Status.** Every result here rests on [Proposition K](PROPOSITION_K.md), which
 rests on [Theorem 3](RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3). Proposition K was
@@ -254,7 +257,7 @@ a corner, $d(B^4)/dk=-3/25$ on the left and $-33/400$ on the right.
 In both families the Newton data is the same for every $k$: weight $(1,1,1)$,
 the same face pair. So no rule that reads only faces or weights can see these
 transitions. Lex Gröbner elimination on every coordinate stratum
-([`constant_families_check.py`](../experiments/constant_families_check.py)) gives
+([`check.py`](../experiments/constant_families_numeric/check.py), in the `numeric` CI job) gives
 minimal polynomials whose roots agree with the closed forms to 40 digits at
 $k=-1,1,6,10,14,30$ (E1) and $k=-1/2,1,10,14,20,100$ (E2), for example
 $27v^{12}-513v^8-639v^4-6859$ at E1, $k=1$, and $5v^4-9$ at E2, $k=14$.
@@ -263,20 +266,26 @@ $27v^{12}-513v^8-639v^4-6859$ at E1, $k=1$, and $5v^4-9$ at E2, $k=14$.
 
 ## What checks what
 
-| Result | Calculator (Proposition K) | Added tests | Only outside CI |
+Two CI jobs run the added tests: `suite` runs
+[`tests/test_constant_families.py`](../tests/test_constant_families.py) (standard library)
+and `numeric` runs
+[`tests_numeric/test_constant_families_numeric.py`](../tests_numeric/test_constant_families_numeric.py)
+(numpy, scipy, sympy, mpmath, pinned). Either fails the run on any disagreement.
+
+| Result | Calculator (Proposition K) | `suite` tests | `numeric` tests |
 | :--- | :--- | :--- | :--- |
-| Theorem S, two variables | **Exact** $C$, equal to the closed form (S2, S2b, M2q) | Exact closed forms; direct maximization of the two-term expansion | — |
-| Theorem S, three variables | **Numeric** $C$ to $10^{-9}$ (S3, S3b, U3, M3) | Same | Gröbner: exact $B$ of the three face pairs |
-| Theorem S, four to six variables | Outside: Theorem 3's exact tests stop at three variables | Direct maximization, $10^{-11}$ | — |
+| Theorem S, two variables | **Exact** $C$, equal to the closed form (S2, S2b, M2q) | Exact closed forms; direct maximization of the two-term expansion | Symbolic closed form; scipy maximization at $s=1,0.1,0.01$ |
+| Theorem S, three variables | **Numeric** $C$ to $10^{-9}$ (S3, S3b, U3, M3) | Same | Same, and Gröbner: exact $B$ of the three face pairs to $10^{-40}$ |
+| Theorem S, four to six variables | Outside: Theorem 3's exact tests stop at three variables | Direct maximization, $10^{-11}$ | Symbolic closed form; scipy maximization |
 | Literal channel, $n=2$ | Numeric $C$, equal to the $z^6+2z-1$ formula | Yes | — |
 | Literal channel, $n\ge4$ | Outside ($q\ge1$ and more than three variables) | AM–GM bound at rational points and exact positive witnesses past the threshold | — |
-| Proposition X, ends $C_0$, $C_1$ | **Confirmed** for X1–X6 (exact in two variables) | — | — |
+| Proposition X, ends $C_0$, $C_1$ | **Confirmed** for X1–X6 (exact in two variables) | — | $\Psi(0)=C_0$ |
 | Proposition X, scaling identity | Cannot (it is about the whole function $\Psi$) | Exact rational identity on all six families | — |
-| $\kappa_{1/2}$, the crossover table | Cannot | $\Psi$ by maximization, to $2\cdot10^{-5}$ | — |
-| Tail law | Cannot produce a tail exponent | Ratio to $A\kappa^{-\lambda}$ at $\kappa=10^4,10^5$, within $2\cdot10^{-3}$ and closing in | Fits to $\kappa=10^6$ |
-| Sharp $\kappa_c$ (X2, X5) | Cannot | Predicted root, polynomial residual, interior point above $C_1$ just below, $\Psi=C_1$ above | — |
-| E1, E2 at $k\ge0$ | **Numeric** $C$ to $10^{-9}$ at every $k$ tested | Exact rational identities behind both proofs | Gröbner, 40 digits |
-| E1 at $k=-1$, E2 at $k=-1/2$ | Outside: Hypothesis 0 is not shown with a negative mixed coefficient | Direct maximization, $10^{-9}$ | Gröbner |
+| $\kappa_{1/2}$, the crossover table | Cannot | $\Psi$ by maximization, to $2\cdot10^{-5}$ | $\kappa_{1/2}$ to $2\cdot10^{-6}$; all 16 table entries to the recorded digits |
+| Tail law | Cannot produce a tail exponent | Ratio to $A\kappa^{-\lambda}$ at $\kappa=10^4,10^5$, within $2\cdot10^{-3}$ and closing in | Ratio within $10^{-4}$ at $\kappa=10^6$; fitted exponent within $10^{-4}$ |
+| Sharp $\kappa_c$ (X2, X5) | Cannot | Predicted root, polynomial residual, interior point above $C_1$ just below, $\Psi=C_1$ above | The defining polynomials by resultant; bisection on $\Psi$ to $10^{-9}$ |
+| E1, E2 at $k\ge0$ | **Numeric** $C$ to $10^{-9}$ at every $k$ tested | Exact rational identities behind both proofs | Gröbner minimal polynomials, closed forms to $10^{-40}$; the resultant $-432(k-14)(k+1)$ |
+| E1 at $k=-1$, E2 at $k=-1/2$ | Outside: Hypothesis 0 is not shown with a negative mixed coefficient | Direct maximization, $10^{-9}$ | Gröbner, $10^{-40}$ |
 
 ## What is open
 

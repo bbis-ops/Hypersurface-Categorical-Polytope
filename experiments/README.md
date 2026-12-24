@@ -68,7 +68,7 @@ Each script reruns the computations behind one note.
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
 | [`constant_families.py`](constant_families.py) | [Constant families of Proposition K](../docs/RESEARCH_CONSTANT_FAMILIES.md) | `Constant families printed.` (tests: [`test_constant_families.py`](../tests/test_constant_families.py)) |
-| [`constant_families_check.py`](constant_families_check.py) | Same note, exact eliminations (needs sympy, mpmath, numpy, scipy; not in CI) | `E2 transition: resultant = -432*(k - 14)*(k + 1)` |
+| [`constant_families_numeric/check.py`](constant_families_numeric/check.py) | Same note, exact eliminations and scipy searches (needs numpy, scipy, sympy, mpmath; tests: [`test_constant_families_numeric.py`](../tests_numeric/test_constant_families_numeric.py), `numeric` job) | `E2 transition: resultant = -432*(k - 14)*(k + 1)` |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

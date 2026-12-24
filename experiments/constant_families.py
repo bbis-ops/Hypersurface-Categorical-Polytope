@@ -13,7 +13,8 @@ Proposition K (gitcalculator/propk.py). It provides:
   * the closed forms of the three-variable families E1 and E2.
 
 The Groebner eliminations quoted in the note need sympy and live in
-experiments/constant_families_check.py, which CI does not run.
+experiments/constant_families_numeric/check.py, which the `numeric` CI job runs through
+tests_numeric/test_constant_families_numeric.py.
 Usage: python experiments/constant_families.py   (prints the note's tables)
 """
 from __future__ import annotations

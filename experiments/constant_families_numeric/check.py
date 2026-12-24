@@ -1,6 +1,6 @@
 """Checks for docs/RESEARCH_CONSTANT_FAMILIES.md (needs sympy, mpmath, numpy, scipy).
 
-Not run by CI. Prints, for each result in the note, the closed form next to an
+Run in CI by tests_numeric/test_constant_families_numeric.py (the `numeric` job). Prints, for each result in the note, the closed form next to an
 independent computation:
 
   Theorem S   closed form vs a direct maximization of s*R - D on [0,1]^n
@@ -11,7 +11,7 @@ independent computation:
   E1, E2      closed forms vs Groebner elimination on every coordinate stratum,
               and the resultant that puts E2's transition at k = 14.
 
-Usage: python experiments/constant_families_check.py
+Usage: python experiments/constant_families_numeric/check.py
 """
 from __future__ import annotations
 
@@ -93,6 +93,33 @@ def psi(D, R, xs, starts=250, top=30, box=1.6, seed=3):
                 v = mp.mpf(str(sp.N(Fs.subs(dict(zip(vs, [sp.Float(t, 30) for t in r.x]))), 40)))
                 best = max(best, v)
     return best
+
+
+def psi_factory(D0, m, R, xs, starts=250, top=30, box=1.6, seed=3):
+    """kappa -> sup over x in [0, box]^n of R - D0 - kappa*m, every face; compiled once per family."""
+    kap = sp.Symbol("kappa")
+    F = sp.sympify(R) - sp.sympify(D0) - kap * sp.sympify(m)
+    n = len(xs)
+    faces = []
+    for k in range(1, n + 1):
+        for S in itertools.combinations(range(n), k):
+            Fs = F.subs({xs[j]: 0 for j in range(n) if j not in S})
+            vs = [xs[j] for j in S]
+            faces.append((k, sp.lambdify([vs, kap], -Fs, "numpy"),
+                          sp.lambdify([vs, kap], [-sp.diff(Fs, v) for v in vs], "numpy"),
+                          sp.lambdify([vs, kap], Fs, "mpmath")))
+
+    def psi_of(kappa):
+        rng = np.random.default_rng(seed)
+        best = -mp.inf
+        for k, fn, gr, exact in faces:
+            P = rng.uniform(0, box, size=(starts, k))
+            for i in np.argsort([fn(p, kappa) for p in P])[:top]:
+                r = minimize(fn, P[i], args=(kappa,), jac=lambda x, kk: np.array(gr(x, kk), float),
+                             method="L-BFGS-B", bounds=[(0, box)] * k, options=dict(ftol=1e-16, gtol=1e-14))
+                best = max(best, exact([mp.mpf(float(t)) for t in r.x], mp.mpf(kappa)))
+        return best
+    return psi_of
 
 
 def crit_values(Dw, Rw, oD, oR):

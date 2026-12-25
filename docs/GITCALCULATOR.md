@@ -124,8 +124,8 @@ The verdict combines all four columns.
 | :--- | :--- |
 | `proved` | Every hypothesis of the polyhedral theorem is discharged in exact arithmetic, or Lemma 2 proves $\Delta(s)=0$ for small $s$ |
 | `proved-v22` | The separately scoped curved-reduction theorem [V.22](FORMAL_CURVED_REDUCTION.md) applies, with its own exact checks |
-| `licensed` | The backend licenses the answer, but at least one hypothesis rests on a numerical probe or fails the exact check |
-| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved |
+| `licensed` | The backend licenses the answer and no counter-argument blocks it, but at least one hypothesis rests on a numerical probe |
+| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved, or a counter-argument blocks the backend's license |
 | `refused` | The input lies outside the law as stated |
 | `contradicted` | Certified lower bounds outgrow a licensed exponent: a candidate counterexample to the backend |
 
@@ -679,9 +679,14 @@ Where the verdict is `licensed`, `unlicensed` or `refused` and Theorem 3 decides
 the input, the receipt also prints Theorem 3's answer, beside its own and
 labelled as coming from an unreviewed note. A `licensed` verdict rests on the
 backend's numerical probes, so no exact theorem of the calculator decides it
-either: on the cube, $D=c_0^4+c_1^4+c_2^4+c_0^2c_1^2$, $R=c_0+c_1+c_2$ is
-licensed with $\gamma=4/3$ by the backend's probe while the `homogeneity-probe`
-counter-argument blocks, and Theorem 3 is what gives $4/3$ there. The verdict, $\gamma$, $q^\ast$ and the
+either. Where the backend licenses an answer that a counter-argument blocks, the
+verdict is `unlicensed`: on the cube, $D=c_0^4+c_1^4+c_2^4+c_0^2c_1^2$,
+$R=c_0+c_1+c_2$ is licensed with $\gamma=4/3$ by the backend's probe while the
+`homogeneity-probe` counter-argument blocks, so the receipt gives $4/3$ as a
+candidate, and Theorem 3 is what decides $4/3$ there. On the curved valley
+$D=(c_0-c_1^2)^2+c_1^6$, $R=c_1$ the same probe licensed $\gamma=4/3$, which is
+wrong: along $c_0=c_1^2$, $sR-D=sc_1-c_1^6$, so the response is of order $s^{6/5}$
+([negative coefficients in D](RESEARCH_NEGATIVE_D.md#5-the-calculator-on-these-inputs)). The verdict, $\gamma$, $q^\ast$ and the
 headline stay the calculator's own, and Design, Sweep, Attack, Map and the
 conjecture verdicts do not use Theorem 3, as
 [the quadratic-form law](#how-a-law-gets-sharpened) explains. The line is there

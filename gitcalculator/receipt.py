@@ -295,6 +295,17 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
 
     verdict, headline = _verdict(response, certificate, alternatives, measurement)
     counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
+    # A license that a counter-argument blocks is not a license: the backend's probe is contradicted by an
+    # exact check (for example H2 fails exactly while the backend licensed from a homogeneity probe), so the
+    # exponent stays a candidate. Without this the curved valley D = (c0 - c1^2)^2 + c1^6, R = c1 was licensed
+    # as Θ(s^4/3) although c0 = c1^2 gives Δ(s) ≥ (5/6)·6^(-1/5)·s^(6/5).
+    blocking = [c["id"] for c in counter if c["effect"] == "blocks"]
+    if verdict == "licensed" and blocking:
+        verdict = "unlicensed"
+        gamma_label = (response.get("universality_class") or {}).get("response_exponent_label")
+        headline = (f"candidate Δ(s) = Θ(s^{gamma_label}), not licensed: "
+                    f"{', '.join(blocking)} blocks the backend's license")
+        counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
     effects = {c["id"]: c for c in counter}
 
     universality = response.get("universality_class") or {}

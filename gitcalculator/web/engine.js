@@ -904,12 +904,109 @@
     };
     const DIRECTIONS = [];
     for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (let c = -3; c <= 3; c++) if (a || b || c) DIRECTIONS.push([a, b, c]);
-    const faceSigns3 = (f) => {
+    const SAMPLE = [[1, 4], [1, 3], [1, 2], [2, 3], [1, 1], [3, 2], [2, 1], [3, 1], [4, 1]].map(([a, b]) => new Q(BigInt(a), BigInt(b)));
+    const CIRCUIT_TRIES = 200;
+    const crossI3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const faceSignsLine = (f) => { // exponents on one line: a polynomial in the monomial ratio, as in two variables
+      const monomials = [...f.keys()].map(exps).sort(cmpExps);
+      const first = monomials[0], last = monomials[monomials.length - 1];
+      const diff = last.map((b, i) => b - first[i]);
+      const steps = diff.reduce((acc, d) => igcd(acc, d), 0);
+      const step = diff.map((d) => d / steps);
+      const p = Array.from({ length: steps + 1 }, () => Q.ZERO);
+      for (const [mk, c] of f) {
+        const m = exps(mk), i = step.findIndex((x) => x !== 0), k = (m[i] - first[i]) / step[i];
+        if (m.some((x, j) => first[j] + k * step[j] !== x)) throw new Error("not collinear");
+        p[k] = c;
+      }
+      let odd = 0;
+      for (const [a, k] of squarefreeFactors(p)) if (k % 2) odd += positiveRoots(a);
+      return [p[0].sign() > 0 || odd > 0, positiveRoots(p) > 0];
+    };
+    const collinear = (ms) => {
+      const vs = ms.slice(1).map((m) => m.map((x, i) => x - ms[0][i]));
+      const base = vs.find((v) => v.some((x) => x));
+      return !base || vs.every((v) => crossI3(base, v).every((x) => x === 0));
+    };
+    const barycentric = (alpha, support) => { // weights > 0 summing to 1 with alpha their combination, or null
+      const Qi = (a, b) => new Q(BigInt(a), BigInt(b));
+      if (support.length === 2) {
+        const [p, q] = support, k = [0, 1, 2].find((i) => p[i] !== q[i]);
+        if (k === undefined) return null;
+        let num = alpha[k] - q[k], den = p[k] - q[k];
+        if (den < 0) { num = -num; den = -den; }
+        const lam = Qi(num, den), rest = Q.ONE.sub(lam);
+        if (lam.sign() <= 0 || rest.sign() <= 0) return null;
+        for (let i = 0; i < 3; i++) if (!lam.mul(Q.of(p[i])).add(rest.mul(Q.of(q[i]))).sub(Q.of(alpha[i])).isZero()) return null;
+        return [lam, rest];
+      }
+      const [p, q, r] = support;
+      const u = [0, 1, 2].map((i) => p[i] - r[i]), v = [0, 1, 2].map((i) => q[i] - r[i]), t = [0, 1, 2].map((i) => alpha[i] - r[i]);
+      for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) {
+        let det = u[i] * v[j] - u[j] * v[i];
+        if (!det) continue;
+        let an = t[i] * v[j] - t[j] * v[i], bn = u[i] * t[j] - u[j] * t[i];
+        if (det < 0) { det = -det; an = -an; bn = -bn; }
+        const a = Qi(an, det), b = Qi(bn, det), c = Q.ONE.sub(a).sub(b);
+        if (a.sign() <= 0 || b.sign() <= 0 || c.sign() <= 0) return null;
+        for (let k = 0; k < 3; k++) if (!a.mul(Q.of(u[k])).add(b.mul(Q.of(v[k]))).sub(Q.of(t[k])).isZero()) return null;
+        return [a, b, c];
+      }
+      return null;
+    };
+    const combos = (xs, size) => size === 2 ? pairs(xs) : (() => { const out = []; for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) for (let k = j + 1; k < xs.length; k++) out.push([xs[i], xs[j], xs[k]]); return out; })();
+    const bigLcm = (a, b) => { let x = a, y = b; while (y) [x, y] = [y, x % y]; return (a / x) * b; };
+    const circuitCertificate = (f, strict) => { // AM-GM: as feasible_germ_check.circuit_certificate
+      const ms = [...f.keys()].map(exps).sort(cmpExps), coef = (m) => f.get(key(m));
+      const pos = ms.filter((m) => coef(m).sign() > 0), neg = ms.filter((m) => coef(m).sign() < 0);
+      if (!neg.length) return pos.length > 0;
+      const options = [];
+      for (const alpha of neg) {
+        const found = [];
+        for (const size of [2, 3]) for (const support of combos(pos, size)) { const lam = barycentric(alpha, support); if (lam) found.push([support, lam]); }
+        if (!found.length) return false;
+        options.push(found);
+      }
+      const idx = options.map(() => 0);
+      for (let tries = 0; ; tries++) {
+        if (tries >= CIRCUIT_TRIES) return false;
+        const choice = idx.map((i, a) => options[a][i]);
+        const uses = new Map();
+        for (const [support] of choice) for (const m of support) uses.set(key(m), (uses.get(key(m)) || 0) + 1);
+        const slack = pos.some((m) => !uses.has(key(m)));
+        let ok = true;
+        for (let a = 0; a < neg.length && ok; a++) {
+          const [support, lam] = choice[a];
+          const N = lam.reduce((acc, x) => bigLcm(acc, x.d), 1n);
+          let lhs = Q.ONE;
+          support.forEach((m, i) => { lhs = lhs.mul(coef(m).div(Q.of(uses.get(key(m)))).div(lam[i]).pow(Number(lam[i].mul(new Q(N)).n))); });
+          const rhs = coef(neg[a]).neg().pow(Number(N));
+          ok = strict && !slack ? rhs.lt(lhs) : !lhs.lt(rhs);
+        }
+        if (ok) return true;
+        let a = idx.length - 1; // the next choice, in the order of itertools.product
+        while (a >= 0 && idx[a] === options[a].length - 1) { idx[a] = 0; a--; }
+        if (a < 0) return false;
+        idx[a]++;
+      }
+    };
+    const faceSigns3 = (f) => { // as feasible_germ_check.face_signs_3d
       const signs = new Set([...f.values()].map((c) => c.sign() > 0));
       if (signs.size === 1) return [[...signs][0], false];
       const ms = [...f].map(([k, c]) => [exps(k), c]);
-      for (const [m, c] of ms)
-        if (c.sign() > 0 && DIRECTIONS.some((d) => ms.every(([o]) => o === m || dotI(d, m) < dotI(d, o)))) return [true, null];
+      if (collinear(ms.map(([m]) => m).sort(cmpExps))) return faceSignsLine(f);
+      let pos = false, neg = false, zero = false;
+      for (const x of SAMPLE) for (const y of SAMPLE) {
+        let v = Q.ZERO;
+        for (const [m, c] of ms) v = v.add(c.mul(x.pow(m[0])).mul(y.pow(m[1])));
+        pos = pos || v.sign() > 0; neg = neg || v.sign() < 0; zero = zero || v.isZero();
+      }
+      if (!pos) pos = ms.some(([m, c]) => c.sign() > 0 && DIRECTIONS.some((d) => ms.every(([o]) => o === m || dotI(d, m) < dotI(d, o))));
+      if (pos && neg) return [true, true];
+      const minus = new Map([...f].map(([k, c]) => [k, c.neg()]));
+      if (pos) { if (zero) return [true, true]; return circuitCertificate(f, true) ? [true, false] : [true, null]; }
+      if (circuitCertificate(minus, true)) return [false, false];
+      if (zero && circuitCertificate(minus, false)) return [false, true];
       return null;
     };
     const crossI = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -1201,7 +1298,7 @@
       return { status: "numeric", C: null, C_power: null, value: text12(Math.exp((Math.log(factor.toNumber()) + Math.log(best)) / k)),
         precision: n === 3 ? PK.NUMERIC_3D : PK.NUMERIC_2D, weights, pairs, source: PK.SOURCE };
     }
-    return { decide, theorem3, constant, text12 };
+    return { decide, theorem3, constant, text12, faceSigns3 };
   })();
 
   function envelope(model, gain, cutoff) {
@@ -1571,7 +1668,7 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide, propKConstant: T3.constant,
+    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide, faceSigns3d: T3.faceSigns3, propKConstant: T3.constant,
   });
   global.GitCalc.poly = { uval, uquo, uder, ugcd, usturm, uchanges }; // dense polynomials, for the phase fan
 })(typeof globalThis !== "undefined" ? globalThis : this);

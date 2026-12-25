@@ -143,27 +143,155 @@ def face_signs_2d(f):
 
 
 DIRECTIONS = [d for d in product(range(-3, 4), repeat=3) if any(d)]
+SAMPLE = [Q(1, 4), Q(1, 3), Q(1, 2), Q(2, 3), Q(1), Q(3, 2), Q(2), Q(3), Q(4)]
+CIRCUIT_TRIES = 200
+
+
+def face_signs_line(f):
+    """(positive somewhere, has a zero) for a part whose exponents lie on one line.
+
+    With z the monomial ratio along the line the part is a polynomial in z > 0,
+    decided exactly as in two variables."""
+    monomials = sorted(f)
+    first, last = monomials[0], monomials[-1]
+    diff = [b - a for a, b in zip(first, last)]
+    steps = 0
+    for d in diff:
+        steps = gcd(steps, abs(d))
+    step = [d // steps for d in diff]
+    p = [Q(0)] * (steps + 1)
+    for m, c in f.items():
+        k = next((m[i] - first[i]) // step[i] for i in range(len(m)) if step[i])
+        require(all(first[i] + k * step[i] == m[i] for i in range(len(m))), "not collinear")
+        p[k] = c
+    odd = sum(positive_roots(a) for a, k in squarefree_factors(p) if k % 2)
+    return p[0] > 0 or odd > 0, positive_roots(p) > 0
+
+
+def collinear(ms):
+    first = ms[0]
+    vs = [tuple(b - a for a, b in zip(first, m)) for m in ms[1:]]
+    base = next((v for v in vs if any(v)), None)
+    return base is None or all(cross(base, v) == (0, 0, 0) for v in vs)
+
+
+def barycentric(alpha, support):
+    """Weights lam > 0 with alpha = sum lam_i * support_i, sum lam_i = 1, or None."""
+    if len(support) == 2:
+        p, q = support
+        k = next((i for i in range(3) if p[i] != q[i]), None)
+        if k is None:
+            return None
+        lam = Q(alpha[k] - q[k], p[k] - q[k])
+        if not 0 < lam < 1 or any(alpha[i] != lam * p[i] + (1 - lam) * q[i] for i in range(3)):
+            return None
+        return (lam, 1 - lam)
+    p, q, r = support
+    u = [p[i] - r[i] for i in range(3)]
+    v = [q[i] - r[i] for i in range(3)]
+    t = [alpha[i] - r[i] for i in range(3)]
+    for i, j in ((0, 1), (0, 2), (1, 2)):
+        det = u[i] * v[j] - u[j] * v[i]
+        if det:
+            a = Q(t[i] * v[j] - t[j] * v[i], det)
+            b = Q(u[i] * t[j] - u[j] * t[i], det)
+            lam = (a, b, 1 - a - b)
+            if min(lam) <= 0 or any(t[k] != a * u[k] + b * v[k] for k in range(3)):
+                return None
+            return lam
+    return None
+
+
+def circuit_certificate(f, strict):
+    """True when f > 0 (strict) or f >= 0 on the open orthant follows from AM-GM.
+
+    Every negative term -b c^alpha is paid for by positive terms whose exponents
+    have alpha inside their convex hull (two or three of them, weights lam):
+    sum a_i c^(v_i) >= prod (a_i/lam_i)^lam_i * c^alpha, with each positive
+    coefficient split equally among the negative terms that use it. The
+    comparison prod (a_i/lam_i)^(N lam_i) vs b^N is exact; equality suffices for
+    f > 0 when some positive term is left unused. A certificate is a proof; its
+    absence decides nothing."""
+    pos = sorted(m for m, c in f.items() if c > 0)
+    neg = sorted(m for m, c in f.items() if c < 0)
+    if not neg:
+        return bool(pos)
+    options = []
+    for alpha in neg:
+        found = []
+        for size in (2, 3):
+            for support in combinations(pos, size):
+                lam = barycentric(alpha, support)
+                if lam is not None:
+                    found.append((support, lam))
+        if not found:
+            return False
+        options.append(found)
+    for tries, choice in enumerate(product(*options)):
+        if tries >= CIRCUIT_TRIES:
+            return False
+        uses = {}
+        for support, _ in choice:
+            for m in support:
+                uses[m] = uses.get(m, 0) + 1
+        # an unused positive term keeps the sum strictly positive on the open orthant
+        slack = any(m not in uses for m in pos)
+        ok = True
+        for alpha, (support, lam) in zip(neg, choice):
+            N = 1
+            for x in lam:
+                N = N * x.denominator // gcd(N, x.denominator)
+            lhs = Q(1)
+            for m, x in zip(support, lam):
+                lhs *= (f[m] / uses[m] / x) ** int(x * N)
+            rhs = (-f[alpha]) ** N
+            if not (lhs > rhs if strict and not slack else lhs >= rhs):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
 
 
 def face_signs_3d(f):
     """(positive somewhere, has a zero) on the open orthant, or None if undecided.
 
     Every decided answer is exact. A part whose coefficients share one sign never
-    vanishes there. A positive coefficient at a vertex of the part's Newton
-    polytope, certified by an integer direction that isolates it, makes the part
-    positive along a monomial curve; whether it also vanishes is then left open.
-    Anything else is undecided, and the case is skipped."""
+    vanishes there; a part on a line is decided as in two variables. Otherwise
+    exact rational sample points (x, y, 1) give witnesses (a face part is
+    weighted homogeneous, so fixing the last coordinate loses nothing): a
+    positive and a negative value force a zero, and an exact zero is one.
+    A positive coefficient at an isolated vertex of the part's Newton polytope
+    makes it positive somewhere. An AM-GM certificate of f > 0 or -f > 0 rules
+    out a zero, and of f >= 0 or -f >= 0 settles the sign. Anything else is
+    undecided, and the case is skipped."""
     signs = {c > 0 for c in f.values()}
     if len(signs) == 1:
         return signs.pop(), False
-    for m, c in f.items():
-        if c > 0 and any(all(dot(d, m) < dot(d, other) for other in f if other != m)
-                         for d in DIRECTIONS):
-            return True, None
+    ms = sorted(f)
+    if collinear(ms):
+        return face_signs_line(f)
+    pos = neg = zero = False
+    for x in SAMPLE:
+        for y in SAMPLE:
+            v = sum(c * x ** m[0] * y ** m[1] for m, c in f.items())
+            pos, neg, zero = pos or v > 0, neg or v < 0, zero or v == 0
+    if not pos:
+        pos = any(c > 0 and any(all(dot(d, m) < dot(d, other) for other in f if other != m)
+                                for d in DIRECTIONS) for m, c in f.items())
+    if pos and neg:
+        return True, True
+    minus = {m: -c for m, c in f.items()}
+    if pos:
+        if zero:
+            return True, True
+        return (True, False) if circuit_certificate(f, True) else (True, None)
+    if circuit_certificate(minus, True):
+        return False, False
+    if zero and circuit_certificate(minus, False):
+        return False, True
     return None
 
-
-# ------------------------------------------------------- Theorem 3, exactly
 
 def cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])

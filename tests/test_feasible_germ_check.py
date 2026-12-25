@@ -122,11 +122,28 @@ def test_face_signs_in_two_variables_are_exact():
     assert check.face_signs_2d({(2, 0): Q(-1), (1, 1): Q(1), (0, 2): Q(-1)}) == (False, False)
 
 
-def test_face_signs_in_three_variables_abstain_when_unsure():
-    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, None)
+def test_face_signs_in_three_variables():
     assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-2)}) == (False, False)
-    # The positive coefficient is not at a vertex, so the test does not decide.
-    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(3), (0, 2, 0): Q(-1)}) is None
+    # Exponents on one line: decided exactly, as in two variables.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, True)
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(3), (0, 2, 0): Q(-1)}) == (True, True)
+    assert check.face_signs_3d({(4, 0, 0): Q(1), (1, 0, 3): Q(-3, 2), (0, 0, 4): Q(1)}) == (True, False)
+    # An AM-GM certificate rules out a zero: positive definite with mixed signs.
+    half = Q(-1, 2)
+    quartic = {(4, 0, 0): Q(1), (0, 4, 0): Q(1), (0, 0, 4): Q(1), (2, 2, 0): half, (0, 2, 2): half, (2, 0, 2): half}
+    assert check.face_signs_3d(quartic) == (True, False)
+    assert check.face_signs_3d({m: -c for m, c in quartic.items()}) == (False, False)
+    # Equality in AM-GM plus an unused positive term: (c0 - c1)^2 + c2^4 has no zero inside.
+    assert check.face_signs_3d({(2, 0, 0): Q(1), (1, 1, 0): Q(-2), (0, 2, 0): Q(1), (0, 0, 4): Q(1)}) == (True, False)
+    # (c0 - c1)(c0 - c1 + c2^2): changes sign, and vanishes at the rational point (1, 1, 1).
+    assert check.face_signs_3d({(2, 0, 0): Q(1), (1, 1, 0): Q(-2), (0, 2, 0): Q(1), (1, 0, 2): Q(1),
+                                (0, 1, 2): Q(-1)}) == (True, True)
+    # -(c0 - c1)^2 - (c1 - c2)^2: never positive, zero on the diagonal.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(2), (0, 2, 0): Q(-2), (0, 1, 1): Q(2),
+                                (0, 0, 2): Q(-1)}) == (False, True)
+    # A nonnegative quartic whose only zeros inside are irrational: no witness, no certificate.
+    f = {(4, 0, 0): Q(1), (2, 2, 0): Q(-4), (0, 4, 0): Q(5), (1, 2, 1): Q(-2), (2, 0, 2): Q(1)}
+    assert check.face_signs_3d(f) == (True, None)
 
 
 def test_squarefree_factors_and_sturm_counts():

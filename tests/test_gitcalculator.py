@@ -536,11 +536,29 @@ def test_the_tied_coefficient_caveat_says_ties_between_weights_do_not_add():
     assert "tied terms add inside one weight, and terms that tie at different weights do not add" in detail
 
 
-def test_theorem_3_is_shown_beside_a_licensed_verdict():
-    # The backend licenses 4/3 from its probe while its own homogeneity probe blocks; Theorem 3 decides it.
-    answer = calculate(SEPARATED_TIE_3D, budget="quick")["answer"]
-    assert answer["verdict"] == "licensed" and answer["gamma"] == "4/3"
+def test_theorem_3_is_shown_beside_a_blocked_license():
+    # The backend licenses 4/3 from its probe while its own homogeneity probe blocks, so the verdict is
+    # only a candidate; Theorem 3 decides it and is shown beside it.
+    receipt = calculate(SEPARATED_TIE_3D, budget="quick")
+    answer = receipt["answer"]
+    assert answer["backend_status"] == "licensed"
+    assert answer["verdict"] == "unlicensed" and answer["gamma"] == "4/3"
+    assert "homogeneity-probe blocks the backend's license" in answer["headline"]
     assert answer["theorem3"]["gamma"] == "4/3" and answer["prop_k"]["value"] == "1.29795220593"
+
+
+def test_a_blocked_license_is_not_a_license():
+    # The curved valley D = (c0 - c1^2)^2 + c1^6, R = c1: the backend licensed Θ(s^4/3) from its homogeneity
+    # probe although H2 fails exactly; along c0 = c1^2, sR - D = s c1 - c1^6, so Δ(s) >= (5/6)·6^(-1/5)·s^(6/5).
+    request = {"system": SQUARE, "base": "-((x0-x1**2)**2+x1**6)", "perturbation": "x1"}
+    receipt = calculate(request, budget="quick")
+    effects = {c["id"]: c["effect"] for c in receipt["counterarguments"]}
+    assert receipt["answer"]["backend_status"] == "licensed" and effects["homogeneity-probe"] == "blocks"
+    assert receipt["answer"]["verdict"] == "unlicensed"
+    # No receipt keeps a license beside a counter-argument that blocks it.
+    for name in ("cube-3d", "tied-faces", "tilted-simplex"):
+        r = calculate(preset_request(name), budget="quick")
+        assert not (r["answer"]["verdict"] == "licensed" and any(c["effect"] == "blocks" for c in r["counterarguments"]))
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

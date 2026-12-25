@@ -175,6 +175,20 @@ def chart(p, rays):
     return compose(p, linear)
 
 
+def silent_n2_prime(D, R):
+    """(N2') for a piece with no qualifying weight: no part of R has a zero on the open orthant."""
+    rays = fgc.candidate_rays(D, R)
+    weights = {w for w in rays if min(w) > 0}
+    weights |= {w for w in (tuple(x + y for x, y in zip(a, b)) for a, b in itertools.combinations(sorted(rays), 2))
+                if min(w) > 0}
+    signs = fgc.face_signs_2d if len(next(iter(D))) == 2 else fgc.face_signs_3d
+    for w in weights:
+        sign = signs(fgc.part(R, w)[1])
+        if sign is None or sign[1] is not False:
+            return False
+    return True
+
+
 def piecewise(D, R, polygon):
     """Prop K-D per cover: every piece through the calculator's Theorem 3 and Proposition K.
 
@@ -190,7 +204,10 @@ def piecewise(D, R, polygon):
                 continue
             status, q = theorem3(Dk, Rk)
             if status == "zero" and q is None:
-                rows.append(("silent", None, None))
+                # Silent needs (N2'): no part of R with a zero at any weight. Theorem 3's (N2) only
+                # looks below r = 1, and R can be positive in a cancellation channel (random square
+                # case rnd2412-01 under the star cover: R = -2x1^2 + 2x1x2x3).
+                rows.append(("silent", None, None) if silent_n2_prime(Dk, Rk) else ("unresolved", None, None))
             elif status in ("law", "zero"):
                 B = b_constant(Dk, Rk, q)[0]
                 rows.append((status, q, B))

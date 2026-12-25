@@ -123,10 +123,29 @@ def test_face_signs_in_two_variables_are_exact():
 
 
 def test_face_signs_in_three_variables_abstain_when_unsure():
-    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, None)
     assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-2)}) == (False, False)
-    # The positive coefficient is not at a vertex, so the test does not decide.
-    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(3), (0, 2, 0): Q(-1)}) is None
+    # A positive vertex of a polygon part: positive somewhere, zero left open.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, None)
+    # A polygon part with a positive coefficient off every vertex: undecided.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (0, 0, 2): Q(-1),
+                                (1, 1, 0): Q(3), (0, 1, 1): Q(3), (1, 0, 1): Q(3)}) is None
+
+
+def test_face_signs_in_three_variables_are_exact_on_segments():
+    # -a^2 + abc = a^2 (z - 1) with z = bc/a: changes sign.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, True)
+    # -a^2 + 3ab - b^2: mixed signs, two simple positive roots in b/a.
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(3), (0, 2, 0): Q(-1)}) == (True, True)
+    # The kite cone K2, cover axis8: -b^2 + a^2 b - a^4 is negative definite in z = b/a^2.
+    assert check.face_signs_3d({(0, 2, 0): Q(-1), (2, 1, 0): Q(1), (4, 0, 0): Q(-1)}) == (False, False)
+    # boundary-sup-3d: a^2 - ab + b^2 > 0 (discriminant -3), no zero.
+    assert check.face_signs_3d({(2, 0, 0): Q(1), (1, 1, 0): Q(-1), (0, 2, 0): Q(1)}) == (True, False)
+    # boundary-sup-3d's D*: (a^2 - ab + b^2) + c^3 > 0, a polygon split into positive blocks.
+    assert check.face_signs_3d({(2, 0, 0): Q(1), (1, 1, 0): Q(-1), (0, 2, 0): Q(1), (0, 0, 3): Q(1)}) == (True, False)
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (1, 1, 0): Q(1), (0, 2, 0): Q(-1), (0, 0, 3): Q(-1)}) == (False, False)
+    # (2a - c)^4 vanishes on the open orthant.
+    assert check.face_signs_3d({(4, 0, 0): Q(16), (3, 0, 1): Q(-32), (2, 0, 2): Q(24),
+                                (1, 0, 3): Q(-8), (0, 0, 4): Q(1)}) == (True, True)
 
 
 def test_squarefree_factors_and_sturm_counts():

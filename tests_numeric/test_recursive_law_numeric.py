@@ -12,7 +12,8 @@ These cover what the standard-library tests in tests/test_recursive_law.py canno
    numerically, and finds the chart law's constants.
 
 Deterministic: fixed grids, fixed starts, fixed seeds, pinned versions. The searches are floating
-point, so every comparison carries a tolerance, stated per case. Slow approaches (Q1, S1, C2) are
+point, so every comparison carries a tolerance, stated per case. Where a high power of c0 - c1
+makes float scores unreliable (Q1, Q2, S1), points are scored in mpmath. Slow approaches (Q1, S1, C2) are
 checked by a looser tolerance at the last scale and by the ratio falling toward 1 between scales.
 """
 from __future__ import annotations
@@ -46,9 +47,10 @@ CASES = {
     "Z8": ("c0**4+c1**4+c2**4", "-(c0-c1)**2-(c1-c2)**2+c0**3", 3, 0, (6, 8), (4, 1 / 256), 1e-3, None, {}),
     "Z9": ("c0**4+c1**4+c2**6", "-(c0-2*c1)**2+c0*c1*c2", 3, 0, (6, 8), (3, 2 * math.sqrt(51) / 2601), 1e-3, None, {}),
     "G1": ("c0**4+c1**4+c2**4", "-(c0+c1-2*c2)**2+c0*c1*c2", 3, 0, (6, 8), (4, 1 / 256), 1e-4, None, {}),
-    "Q2": ("c0**8+c1**8+c2**8", "-(c0-c1)**4+c0**2*c2**4", 3, 0, (8, 10), (4, 1 / 128), 2e-3, None, {}),
-    "S1": ("c0**10+c1**10+c2**10", "-(c0-c1)**6+c0*c2**6", 3, 0, (30, 40), (mp.mpf(10) / 3, 0.0397875401853),
-           1e-3, None, dict(step=0.25, top=6, maxiter=8000)),
+    "Q2": ("c0**8+c1**8+c2**8", "-(c0-c1)**4+c0**2*c2**4", 3, 0, (8, 10), (4, 1 / 128), 2e-3, None,
+           dict(precise=True)),
+    "S1": ("c0**10+c1**10+c2**10", "-(c0-c1)**6+c0*c2**6", 3, 0, (50, 60), (mp.mpf(10) / 3, 0.0397875401853),
+           1e-3, None, dict(precise=True)),
     "H0": ("c0**6+c1**6+c2**6", "-(c0-c1-c2**2)**2+c2**5", 3, 0, (6, 8), (6, 3125 / 46656), 1e-6, None, {}),
     "K1": ("c0**4+c1**4+c2**6", "-(c0-c1)**2+(c0-c1)*c2**2+c0**3", 3, 0, (6, 8), (3, 1 / 432), 1e-5,
            (4, 27 / 2048), {}),
@@ -57,7 +59,7 @@ CASES = {
     "T2": ("c0**6+c1**6+c2**6", "-(c0-c1)**2-(c0-c1)*c2**2+c2**4", 3, 0, (4, 6), (3, 125 / 432), 1e-6,
            (3, 4 / 27), {}),
     "Q1": ("c0**8+c1**8+c2**8", "-(c0-c1)**4+(c0-c1)*c2**4+c2**6", 3, 0, (8, 10), (3, 1 / 64), 2e-2,
-           (4, 27 / 256), {}),
+           (4, 27 / 256), dict(precise=True)),
     "N1": ("c0**6+c1**6+c2**6", "-(c0-c1)**2-(c1-c2)**2+(c1-c2)*c0**2+c0**4", 3, 0, (6, 8), (3, 125 / 3888), 1e-3,
            (3, 4 / 243), {}),
     "G2": ("c0**6+c1**6+c2**6", "-(c0+c1-2*c2)**2+(c0+c1-2*c2)*c2**2+c0*c1*c2**2", 3, 0, (6, 8), (3, 125 / 3888),
@@ -78,6 +80,9 @@ CASES = {
            None, {}),
 }
 SLOW = {"Q1", "S1", "C2", "Q2"}  # approach 1 from above; the ratio must fall between the two scales
+# Q1, Q2 and S1 have a fourth or sixth power of c0 - c1, which loses most float digits when
+# expanded near c0 = c1. Their search scores every point in mpmath (precise=True), so the result
+# does not depend on the runner's rounding: S1 gives the same ratio under shifted grids.
 
 
 def _run(name):
@@ -206,3 +211,12 @@ def test_the_touch_case_has_a_positive_response_exactly(s):
     def ev(P):
         return sum(c * math.prod(xi ** e for xi, e in zip(x, m)) for m, c in P.items())
     assert s * ev(R) - ev(D) > 0
+
+
+def test_s1_search_does_not_depend_on_the_grid():
+    # The failure this replaces: with float scores, S1 at s = 1e-40 gave 1.00023, 0.9936 or 0.9885
+    # depending on the runner and on a shift of the grid. Scored in mpmath, it does not move.
+    D, R, n, elim, _, (g, C), _, _, _ = CASES["S1"]
+    s = mp.mpf(10) ** -60
+    vals = [DI.direct_max(D, R, n, s, lo=lo, step=0.5, top=3, maxiter=3000, precise=True)[0] for lo in (-40.0, -40.3)]
+    assert abs(vals[0] / vals[1] - 1) < 1e-12

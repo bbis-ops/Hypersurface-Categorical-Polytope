@@ -221,7 +221,7 @@ reruns two scales per case with a coarser search and per-case tolerances.
 | T1 | 1.0 at all four scales | 125/64 |
 | Q1 | 1.58, 1.16, 1.049, 1.015 | 1.5e9 |
 | Q2 | 1.069, 1.015, 1.0032, 1.0007 | same |
-| S1 | 1.226, 1.206, 1.180, 1.152; then 1.087, 1.044, 1.0101, 1.00023 at 10⁻¹⁵ to 10⁻⁴⁰ | same |
+| S1 | 1.226, 1.206, 1.180, 1.152; with every point scored in mpmath, 1.0101, 1.0022, 1.00048, 1.00010 at 10⁻³⁰ to 10⁻⁶⁰ | same |
 | N1 | 1.011, 1.0011, 1.0001, 1.000009 | 1.953 |
 | G1 | 1.0, 1.0, 0.99999999, 0.9999963 | same |
 | G2 | 0.9958, 0.99958, 0.999958, 0.9999923 | 1.953 |
@@ -231,7 +231,9 @@ reruns two scales per case with a coarser search and per-case tolerances.
 | P4b | 1.0039, 1.000039 (s = 10⁻⁴ and 10⁻⁶ only) | 4.4e4 |
 
 S1 approaches 1 slowly, because its ridge ratio 18/25 is only 0.02 above
-q_Z = 7/10. Ratios a few millionths below 1 are the search missing the peak.
+q_Z = 7/10. Its first float search gave 1.00023 at 10⁻⁴⁰, an underestimate: near
+c0 = c1 the expanded −(c0 − c1)⁶ loses most float digits, so CI scores the points of Q1, Q2 and
+S1 in mpmath. Ratios a few millionths below 1 are the search missing the peak.
 
 ## 5. Curved zero sets (checked numerically; the ridge rule is a conjecture)
 

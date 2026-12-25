@@ -1,0 +1,18 @@
+== boundary-sup-3d: D* = c0**2 - c0*c1 + c1**2 + c2**3, R = c0*c1 + c2**2 - c2**3; prediction gamma' = 3, C' = 4/27 = 0.14814815; Delta(s*(1-1e-3)) = 0
+   eps=1e-2: Delta/pred = 0.980296049
+   eps=1e-3: Delta/pred = 0.998002996
+   eps=1e-4: Delta/pred = 0.999800030
+   eps=1e-5: Delta/pred = 0.999980000
+   eps=1e-6: Delta/pred = 0.999998000
+== W1 3D tilted plane: D* = (c0-c1+c2**2)**2 + c0**4 + c2**4, R = 2*c0*c1 + c2**2; prediction gamma' = 2, C' = 5/4 = 1.25; Delta(s*(1-1e-3)) = 0
+   eps=1e-2: Delta/pred = 1.096968104, /Zrule = 1.21885
+   eps=1e-3: Delta/pred = 1.026961422, /Zrule = 1.14107
+   eps=1e-4: Delta/pred = 1.008165401, /Zrule = 1.12018
+   eps=1e-5: Delta/pred = 1.002546335, /Zrule = 1.11394
+   eps=1e-6: Delta/pred = 1.000801650, /Zrule = 1.112
+== W2 3D two-step valley: D* = (c0-c1)**2 + (c0-c2)**4 + c0**8, R = 2*c0*c1 + c2**2; prediction gamma' = 4/3, C' = 3^(7/3)/4^(4/3) = 2.0442607; Delta(s*(1-1e-3)) = 0
+   eps=1e-2: Delta/pred = 1.143619984
+   eps=1e-3: Delta/pred = 1.133684204
+   eps=1e-4: Delta/pred = 1.076054249
+   eps=1e-5: Delta/pred = 1.044234361
+   eps=1e-6: Delta/pred = 1.026046089

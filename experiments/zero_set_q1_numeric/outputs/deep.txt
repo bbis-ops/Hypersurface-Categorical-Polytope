@@ -1,0 +1,28 @@
+== V4 quartic transverse (deep): D* = (c0-c1)**4 + c0**6, R = 4*c0**3*c1 - 6*c0**2*c1**2 + 4*c0*c1**3; prediction gamma' = 3, C' = 32/27 = 1.1851852; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0, 1.0]
+   literal zero-set rule: gamma = 3, C = 32/27
+   eps=1e-6: Delta/pred = 1.046621533, /valley(eps) = 1.046621533, /Zrule = 1.04662
+   eps=1e-8: Delta/pred = 1.009768517, /valley(eps) = 1.009768517, /Zrule = 1.00977
+   eps=1e-10: Delta/pred = 1.002092113, /valley(eps) = 1.002092113, /Zrule = 1.00209
+   eps=1e-12: Delta/pred = 1.000450158, /valley(eps) = 1.000450158, /Zrule = 1.00045
+== TC1 total cancellation (deep): D* = (c0-c1)**4 + c0**6, R = c0**2 + c1**2; prediction gamma' = 3/2, C' = 4*sqrt(6)/9 = 1.0886621; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0, 1.0]
+   literal zero-set rule: gamma = 3/2, C = 4*sqrt(6)/9
+   eps=1e-6: Delta/pred = 1.101801499, /valley(eps) = 1.101801499, /Zrule = 1.1018
+   eps=1e-8: Delta/pred = 1.045672034, /valley(eps) = 1.045672034, /Zrule = 1.04567
+   eps=1e-10: Delta/pred = 1.020866403, /valley(eps) = 1.020866403, /Zrule = 1.02087
+   eps=1e-12: Delta/pred = 1.009614422, /valley(eps) = 1.009614422, /Zrule = 1.00961
+== V5 (deep): D* = (c0-c1+c0**2)**4 + c0**10, R = 4*c0**3*c1 - 6*c0**2*c1**2 + 4*c0*c1**3; prediction gamma' = 5/3, C' = 12*10**(1/3)/25 = 1.0341287; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0, 1.0]
+   literal zero-set rule: gamma = 2, C = 1
+   eps=1e-6: Delta/pred = 1.461829196, /valley(eps) = 1.031672459, /Zrule = 151.172
+   eps=1e-8: Delta/pred = 1.174581006, /valley(eps) = 1.005992198, /Zrule = 563.799
+   eps=1e-10: Delta/pred = 1.074301652, /valley(eps) = 1.001218559, /Zrule = 2393.5
+   eps=1e-12: Delta/pred = 1.033181853, /valley(eps) = 1.000255709, /Zrule = 10684.4
+== TC2 (deep): D* = (c0-c1+c0**2)**4 + c0**10, R = c0**2 + c1**2; prediction gamma' = 5/4, C' = 8*2**(1/4)*5**(3/4)/25 = 1.2724332; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0, 1.0]
+   literal zero-set rule: gamma = 4/3, C = 3*2**(2/3)/4
+   eps=1e-6: Delta/pred = 1.257366455, /valley(eps) = 1.026882509, /Zrule = 4.24961
+   eps=1e-8: Delta/pred = 1.128804886, /valley(eps) = 1.008284611, /Zrule = 5.5998
+   eps=1e-10: Delta/pred = 1.067944946, /valley(eps) = 1.002583662, /Zrule = 7.77623
+   eps=1e-12: Delta/pred = 1.036876457, /valley(eps) = 1.000810834, /Zrule = 11.0819

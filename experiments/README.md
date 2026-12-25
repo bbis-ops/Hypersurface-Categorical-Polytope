@@ -69,6 +69,7 @@ Each script reruns the computations behind one note.
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
 | [`propk_extensions.py`](propk_extensions.py) | [Proposition K past its edges](../docs/RESEARCH_PROPK_EXTENSIONS.md) | A summary table (tests: [`test_propk_extensions.py`](../tests/test_propk_extensions.py)) |
 | [`propk_extensions_numeric/`](propk_extensions_numeric/) | Same note, direct maximization and exact 3D sups (needs numpy, scipy, sympy, mpmath; CI: [`tests_numeric/`](../tests_numeric/), `numeric` job) | Results in [`propk_extensions_numeric/outputs/`](propk_extensions_numeric/outputs/) |
+| [`zero_set_q1_numeric/`](zero_set_q1_numeric/) | [The zero-set step at q = 1](../docs/RESEARCH_ZERO_SET_Q1.md) (needs numpy, scipy, sympy, mpmath; CI: [`tests_numeric/`](../tests_numeric/), `numeric` job) | Results in [`zero_set_q1_numeric/outputs/`](zero_set_q1_numeric/outputs/) |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

@@ -13,6 +13,7 @@ dependency, pinned, to `requirements.txt`. The job runs every file here in paral
 | File | Note | What it checks |
 | :--- | :--- | :--- |
 | [`test_propk_extensions_numeric.py`](test_propk_extensions_numeric.py) | [Proposition K past its edges](../docs/RESEARCH_PROPK_EXTENSIONS.md) | The 3D cover rule, the seeded random cases, the flat and super-critical onsets, exact 3D constants |
+| [`test_zero_set_q1_numeric.py`](test_zero_set_q1_numeric.py) | [The zero-set step at q = 1](../docs/RESEARCH_ZERO_SET_Q1.md) | The valley rule's exact constants, the literal zero-set rule's failures (V1, V2), the direct maximum against both, W1 in three variables |
 
 Run locally with `python -m pip install -r tests_numeric/requirements.txt` and
 `python -m pytest -n auto -p no:cacheprovider tests_numeric`.

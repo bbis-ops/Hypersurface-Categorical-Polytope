@@ -13,6 +13,7 @@ dependency, pinned, to `requirements.txt`. The job runs every file here in paral
 | File | Note | What it checks |
 | :--- | :--- | :--- |
 | [`test_propk_extensions_numeric.py`](test_propk_extensions_numeric.py) | [Proposition K past its edges](../docs/RESEARCH_PROPK_EXTENSIONS.md) | The 3D cover rule, the seeded random cases, the flat and super-critical onsets, exact 3D constants |
+| [`test_cover_rule_numeric.py`](test_cover_rule_numeric.py) | [Choosing a cover at a non-simple vertex](../docs/RESEARCH_COVER_RULE.md) | The exact 3D sign test, Theorem S and Lemma F on every piece of six cases, E4 under diag02, K2's certificate, the two counterexamples |
 
 Run locally with `python -m pip install -r tests_numeric/requirements.txt` and
 `python -m pytest -n auto -p no:cacheprovider tests_numeric`.

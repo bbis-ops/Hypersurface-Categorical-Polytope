@@ -124,6 +124,7 @@ and are not backend operations; each note states its own status.
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
 | [Proposition K past its edges](RESEARCH_PROPK_EXTENSIONS.md) | The constant at non-simple vertices, at q ≥ 1 and where Lemma A absorbs the gain: a threshold and an onset law | [`propk_extensions.py`](../experiments/propk_extensions.py) |
+| [Choosing a cover at a non-simple vertex](RESEARCH_COVER_RULE.md) | What a deciding cover must do (Lemma F), a cover that always works for D (Theorem S), two pairs no straight cover decides, and the kite case K2 decided exactly | [`cover_rule_numeric/`](../experiments/cover_rule_numeric/) |
 
 ### The feasible-germ line, in review
 

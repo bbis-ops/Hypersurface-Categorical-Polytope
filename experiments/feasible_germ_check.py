@@ -119,6 +119,32 @@ def squarefree_factors(p):
 
 # ------------------------------------------------------- signs of face parts
 
+def _segment(f):
+    """The univariate polynomial of a part whose exponents lie on one lattice line, or None.
+
+    With z = c^step along the line the part is c^first * p(z), and z runs over (0, oo)
+    as c runs over the open orthant, so p decides the signs exactly."""
+    monomials = sorted(f)
+    first, last = monomials[0], monomials[-1]
+    steps = 0
+    for a, b in zip(first, last):
+        steps = gcd(steps, abs(b - a))
+    step = tuple((b - a) // steps for a, b in zip(first, last))
+    p = [Q(0)] * (steps + 1)
+    for m, c in f.items():
+        k = next((m[i] - first[i]) // step[i] for i in range(len(m)) if step[i])
+        if tuple(a + k * d for a, d in zip(first, step)) != m:
+            return None
+        p[k] = c
+    return p
+
+
+def _univariate_signs(p):
+    """(positive somewhere, has a zero) on (0, oo) for a polynomial p with p(0) != 0."""
+    odd = sum(positive_roots(a) for a, k in squarefree_factors(p) if k % 2)
+    return p[0] > 0 or odd > 0, positive_roots(p) > 0
+
+
 def face_signs_2d(f):
     """(positive somewhere, has a zero) on the open quadrant, decided exactly.
 
@@ -128,34 +154,61 @@ def face_signs_2d(f):
     changes sign exactly at roots of odd multiplicity."""
     if len(f) == 1:
         return next(iter(f.values())) > 0, False
-    monomials = sorted(f)
-    first, last = monomials[0], monomials[-1]
-    steps = gcd(last[0] - first[0], abs(last[1] - first[1]))
-    step = ((last[0] - first[0]) // steps, (last[1] - first[1]) // steps)
-    p = [Q(0)] * (steps + 1)
-    for m, c in f.items():
-        k = (m[0] - first[0]) // step[0]
-        require((first[0] + k * step[0], first[1] + k * step[1]) == m,
-                 "a face part in two variables must lie on a segment")
-        p[k] = c
-    odd = sum(positive_roots(a) for a, k in squarefree_factors(p) if k % 2)
-    return p[0] > 0 or odd > 0, positive_roots(p) > 0
+    p = _segment(f)
+    require(p is not None, "a face part in two variables must lie on a segment")
+    return _univariate_signs(p)
 
 
 DIRECTIONS = [d for d in product(range(-3, 4), repeat=3) if any(d)]
+
+
+def _positive_blocks(f):
+    """True if f > 0 on the open orthant, shown by splitting f into lattice-segment parts that are
+    each positive there (decided exactly in one variable) plus monomials with positive coefficients.
+
+    Greedy and only sufficient: False means "not shown", not "f has a zero"."""
+    left = dict(f)
+    for m in sorted(f):
+        if m not in left or left[m] > 0:
+            continue
+        for other in sorted(left):
+            if other == m:
+                continue
+            step = tuple(b - a for a, b in zip(m, other))
+            line = {k: c for k, c in left.items()
+                    if all(step[i] * (k[j] - m[j]) == step[j] * (k[i] - m[i])
+                           for i in range(len(m)) for j in range(len(m)))}
+            p = _segment(line)
+            if p is not None and _univariate_signs(p) == (True, False):
+                for k in line:
+                    del left[k]
+                break
+        else:
+            return False
+    return all(c > 0 for c in left.values())
 
 
 def face_signs_3d(f):
     """(positive somewhere, has a zero) on the open orthant, or None if undecided.
 
     Every decided answer is exact. A part whose coefficients share one sign never
-    vanishes there. A positive coefficient at a vertex of the part's Newton
-    polytope, certified by an integer direction that isolates it, makes the part
-    positive along a monomial curve; whether it also vanishes is then left open.
-    Anything else is undecided, and the case is skipped."""
+    vanishes there. A part whose exponents lie on one lattice segment (an edge of
+    the Newton polytope, e.g. a binary form in two of the coordinates) is decided
+    exactly like a two-variable part, whatever its signs. A positive coefficient
+    at a vertex of the part's Newton polytope, certified by an integer direction
+    that isolates it, makes the part positive along a monomial curve; whether it
+    also vanishes is then left open. Anything else is undecided, and the case is
+    skipped."""
     signs = {c > 0 for c in f.values()}
     if len(signs) == 1:
         return signs.pop(), False
+    p = _segment(f)
+    if p is not None:
+        return _univariate_signs(p)
+    if _positive_blocks(f):
+        return True, False
+    if _positive_blocks({m: -c for m, c in f.items()}):
+        return False, False
     for m, c in f.items():
         if c > 0 and any(all(dot(d, m) < dot(d, other) for other in f if other != m)
                          for d in DIRECTIONS):

@@ -61,7 +61,7 @@ DECIDING = {
     "N2-channel-x2": {"star8"},
     "N3-unequal": {"star", "star8"},
     "K1-kite": {"axis8"},
-    "K2-kite-signed": set(),   # the note's numeric sign test decides axis8; the calculator's exact 3D test abstains
+    "K2-kite-signed": {"axis8"},   # exact since the 3D sign test settles segment parts of mixed sign
 }
 
 
@@ -174,11 +174,6 @@ def test_theorem_t_three_variables(name):
     assert close(E.b_constant(D, R, Q(1))[0], float(1 / s_star), 1e-9)
     D_star = E.add(D, E.scale(R, -s_star))
     st, q2 = E.theorem3(D_star, R)
-    if name == "boundary-sup-3d":
-        # D*'s face part c0^2 - c0 c1 + c1^2 has coefficients of both signs, which the calculator's
-        # exact three-variable sign test cannot settle; only the note's numeric check decides it.
-        assert st == "undecided"
-        return
     assert st == "law" and Q(1) / (1 - q2) == gamma
     assert close(float(propk.constant(D_star, R, q2, E.fgc)["value"]), C, 1e-9)
 
@@ -248,3 +243,14 @@ def test_lemma_a_threshold_and_next_order(name):
     else:
         B, B_exact, _ = E.b_constant(D, R, Q(1))
         assert q == 1 and B_exact == 1 / s_star and s0 <= s_star  # Prop A3
+
+
+def test_prop_k_d_silent_pieces_need_n2_prime():
+    # rnd2412-01 of the note: R = -2x1^2 + 2x1x2x3 has no qualifying weight in the star's pieces
+    # with x2 >= 0, yet R > 0 near x1 = x2x3/2 there. Those pieces are not silent.
+    D = E.poly({(2, 0, 0): 2, (0, 2, 0): 3, (0, 0, 4): 1})
+    R = E.poly({(2, 0, 0): -2, (1, 1, 1): 2})
+    res = E.piecewise(D, R, E.SQUARE)
+    assert [s for s, _, _ in res["star"]["pieces"]] == ["unresolved", "silent", "unresolved", "silent"]
+    assert not res["star"]["decides"]
+    assert res["star8"]["decides"] and res["star8"]["q"] == Q(3, 2)

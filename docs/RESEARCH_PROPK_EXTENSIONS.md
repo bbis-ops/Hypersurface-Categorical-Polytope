@@ -132,6 +132,12 @@ channel runs through its interior; N2's channel x2 = 0, x1 = x3²/2 lies on a wa
 no other cover. Rule of thumb from 21 of 21: put a ray on every direction where D's lowest part
 vanishes, and a wall through every curved channel of R.
 
+*Update ([Choosing a cover](RESEARCH_COVER_RULE.md)):* this rule is not sufficient as written (E4
+under `diag02` meets it and fails, because R's channel has its tangent inside a wall), and two pairs
+there have no deciding straight cover at all. What every deciding cover must do is proved there
+(Lemma F), with a cover that always works for D (Theorem S). With exact signs, K2's `axis8`
+decision is now exact, and K2 itself is proved without a cover (C = 1/432).
+
 **A bug found on the way.** The first full run (kept as
 [`outputs/part1_first_run_with_sign_bug.txt`](../experiments/propk_extensions_numeric/outputs/part1_first_run_with_sign_bug.txt)) had two kite cases where the diagonal cover claimed to
 decide and disagreed with the direct maximum (γ = 3 and 6/5 against "zero" and 2). The cause was in
@@ -357,7 +363,7 @@ Summary over the 20 cases:
 
 ## 5. Open
 
-- A finite procedure that picks a deciding cover in 3D (or proves none exists).
+- A finite procedure that picks a deciding cover in 3D (or proves none exists). Partly answered in [Choosing a cover](RESEARCH_COVER_RULE.md): necessary conditions, refinement, and pairs where none exists.
 - The zero-set step for the renormalised pair (one exact case, plus X1).
 - Exact 3D constants in general: `exact3d.py` gives them for the five face pairs of §6; a general
   procedure for larger face parts is not written.
@@ -381,7 +387,7 @@ Two CI jobs check this note, and each fails the run on any disagreement.
 | Prop K-D (§1) | Theorem 3 and Proposition K on every piece of every cover, after the exact chart expansion in [`propk_extensions.py`](../experiments/propk_extensions.py); E1–E4, N1–N3 and K1 come out at the exact constants to 1e-9 | The rule q = min, B = max over pieces (the calculator refuses a non-simple vertex); that a sum would be wrong | **The cover rule**: under the rule's cover (`star8` on the square, `axis8` on the kite), the note's numeric Newton code decides every piece of K2 and of the 12 seeded random cones, and Prop K-D's constant matches direct maximization over the pyramid at s = 1e-8 to 1e-4 (zero responses: Δ = 0 at 1e-6 and 1e-8) |
 | Prop K0 (arc formula) | — | — | proof only |
 | Prop K1 (§2.1) | q_all from Theorem 3 ("zero" with its exact q_all ≥ 1); B from propk's own sup routines at r(w) = q_all, exact where it is rational | ρ against a small theory-free search, 7 cases, to 1e-3 at t = 1e-6 and 1e-8; PR 48 (S5) exactly | **The 15 seeded random cases** (2D and 3D): direct ρ at t = 1e-10 to 2e-3, and the calculator's q_all and B wherever its exact Theorem 3 decides the pair |
-| Theorem T (§2.2) | s* = 1/B exactly; Proposition K on (D − s*R, R): 1/8, 4/27, C′³ = 27/65536 exact, A7 and A8 to 1e-9, 3D absorbed 1/256 to 1e-9; the calculator abstains ("base") on interior-sup and ("undecided") on boundary-sup-3d | Δ(s*(1 − 10⁻³)) = 0 and Δ(s* + 10⁻³) against the predicted law to 2%, by direct search; the exact identities for sub-critical and interior-sup | **Flat onsets** (critical-layer, tilted-q1): Δ = 0 below s*, and Δ(s* + 10⁻⁶)/10⁻⁶ = L² to 1e-3. **Super-critical**: the box threshold is 1/(1 + L) to 1e-9 for L = 0.5, 0.1, 0.01, and Δ(s*(1 − 10⁻³)) > 0 |
+| Theorem T (§2.2) | s* = 1/B exactly; Proposition K on (D − s*R, R): 1/8, 4/27, C′³ = 27/65536 exact, A7 and A8 to 1e-9, 3D absorbed 1/256 to 1e-9; the calculator abstains ("base") on interior-sup; it decides boundary-sup-3d since the 3D sign test settles mixed-sign segment parts ([Choosing a cover](RESEARCH_COVER_RULE.md) §3) | Δ(s*(1 − 10⁻³)) = 0 and Δ(s* + 10⁻³) against the predicted law to 2%, by direct search; the exact identities for sub-critical and interior-sup | **Flat onsets** (critical-layer, tilted-q1): Δ = 0 below s*, and Δ(s* + 10⁻⁶)/10⁻⁶ = L² to 1e-3. **Super-critical**: the box threshold is 1/(1 + L) to 1e-9 for L = 0.5, 0.1, 0.01, and Δ(s*(1 − 10⁻³)) > 0 |
 | Absorption (§3) | q_all ≥ 1 by Theorem 3 in all 8 named cases, q_all > 1 for strict absorption, s* exact | Lemma A's best s0 and s0 ≤ s* | **The 12 seeded random cases and A2**: each is classified from D*'s Newton data alone (a face part of D* negative somewhere means super-critical), then checked: sub-critical cases have box threshold s* and the onset law to 1e-2 at ε = 1e-6; super-critical ones have s0 ≤ threshold(0.1) ≤ threshold(0.01) < s*; strict ones follow the ρ law and their threshold at least doubles from L = 0.1 to 0.01 |
 | Exact 3D constants | The calculator's numeric 3D sup equals the exact value to 1e-9 on all five | — | **Exact by sympy** (Gröbner eliminants, exact root isolation, monomial directions to the boundary; [`exact3d.py`](../experiments/propk_extensions_numeric/exact3d.py)): the 3D signed channel B³ = 1/256, C = 1/1728; absorbed-3d's D*, B⁴ = 1/27, C′ = 1/256; boundary-sup-3d's D*, B = 1, C′ = 4/27; at q = 3/2, B² = 1/27; and the new constant **B⁴ = 16/9375** at q = 5/4 (D = c0⁴ + c1⁴ + c2⁴, R = c0²c1²c2 − c2⁵), each to 50 digits |
 | Pyramid-apex preset | The calculator refuses it (asserted) | Δ(s) = max(0, (s − 1)/2) exactly, from the five vertices of P | — |

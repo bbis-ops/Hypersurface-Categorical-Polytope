@@ -904,10 +904,51 @@
     };
     const DIRECTIONS = [];
     for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (let c = -3; c <= 3; c++) if (a || b || c) DIRECTIONS.push([a, b, c]);
+    // As feasible_germ_check._segment: the univariate polynomial of a part on one lattice line, or null.
+    const segment = (ms) => { // ms: [[exponents, coefficient]]
+      const sorted = [...ms].sort((a, b) => cmpExps(a[0], b[0]));
+      const first = sorted[0][0], last = sorted[sorted.length - 1][0];
+      const steps = first.reduce((g, a, i) => igcd(g, Math.abs(last[i] - a)), 0);
+      const step = first.map((a, i) => (last[i] - a) / steps);
+      const p = Array.from({ length: steps + 1 }, () => Q.ZERO);
+      for (const [m, c] of ms) {
+        const i0 = step.findIndex((d) => d !== 0), k = (m[i0] - first[i0]) / step[i0];
+        if (!Number.isInteger(k) || m.some((a, i) => first[i] + k * step[i] !== a)) return null;
+        p[k] = c;
+      }
+      return p;
+    };
+    const univariateSigns = (p) => {
+      let odd = 0;
+      for (const [a, k] of squarefreeFactors(p)) if (k % 2) odd += positiveRoots(a);
+      return [p[0].sign() > 0 || odd > 0, positiveRoots(p) > 0];
+    };
+    // As feasible_germ_check._positive_blocks: f > 0 shown by positive lattice-segment blocks plus positive monomials.
+    const positiveBlocks = (ms) => {
+      const left = new Map(ms.map(([m, c]) => [key(m), [m, c]]));
+      for (const [m] of [...ms].sort((a, b) => cmpExps(a[0], b[0]))) {
+        const here = left.get(key(m));
+        if (!here || here[1].sign() > 0) continue;
+        let covered = false;
+        for (const [o] of [...left.values()].sort((a, b) => cmpExps(a[0], b[0]))) {
+          if (key(o) === key(m)) continue;
+          const step = m.map((a, i) => o[i] - a);
+          const line = [...left.values()].filter(([k]) => step.every((_, i) => step.every((__, j) => step[i] * (k[j] - m[j]) === step[j] * (k[i] - m[i]))));
+          const p = segment(line);
+          if (p) { const sg = univariateSigns(p); if (sg[0] && !sg[1]) { for (const [k] of line) left.delete(key(k)); covered = true; break; } }
+        }
+        if (!covered) return false;
+      }
+      return [...left.values()].every(([, c]) => c.sign() > 0);
+    };
     const faceSigns3 = (f) => {
       const signs = new Set([...f.values()].map((c) => c.sign() > 0));
       if (signs.size === 1) return [[...signs][0], false];
       const ms = [...f].map(([k, c]) => [exps(k), c]);
+      const p = segment(ms);
+      if (p) return univariateSigns(p);
+      if (positiveBlocks(ms)) return [true, false];
+      if (positiveBlocks(ms.map(([m, c]) => [m, c.neg()]))) return [false, false];
       for (const [m, c] of ms)
         if (c.sign() > 0 && DIRECTIONS.some((d) => ms.every(([o]) => o === m || dotI(d, m) < dotI(d, o)))) return [true, null];
       return null;

@@ -188,17 +188,450 @@ def _positive_blocks(f):
     return all(c > 0 for c in left.values())
 
 
+# --------------------------------------- polygon parts: two variables, exactly
+# A face part of a three-variable polynomial at a positive weight is a vertex, a
+# segment or a polygon. On a polygon the exponents are m0 + k1 b1 + k2 b2 for a
+# basis (b1, b2) of their lattice, and c -> (c^b1, c^b2) maps the open orthant
+# onto the open quadrant, so the part has the signs of g(x, y) = sum c x^k1 y^k2
+# there. g is decided by a cylindrical decomposition over the x axis:
+# subresultants of g and g_y (by evaluation and interpolation), exact sample
+# points between the critical x values, Sturm counts on each vertical line, and,
+# at a critical x value, the multiple roots of g(x, .), which the first nonzero
+# subresultant gives in closed form when it has degree 1 or 2. Anything else is
+# left undecided.
+
+def _mul(p, q):
+    if not p or not q:
+        return []
+    out = [Q(0)] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        if a:
+            for j, b in enumerate(q):
+                out[i + j] += a * b
+    return trim(out)
+
+
+def _peval(p, x):
+    value = Q(0)
+    for c in reversed(p):
+        value = value * x + c
+    return value
+
+
+def _strip_x(p):
+    p = trim(p)
+    k = 0
+    while k < len(p) and p[k] == 0:
+        k += 1
+    return p[k:]
+
+
+# Univariate work below is in integers: a rational polynomial is scaled to a primitive
+# integer one (same roots), Sturm chains use primitive pseudo-remainders, and signs at a
+# rational point n/d are signs of d^deg p(n/d). This keeps the browser port fast too.
+
+def _integer(p):
+    """A primitive integer polynomial with the roots of p and the sign of its lead (ints)."""
+    p = trim(p)
+    if not p:
+        return []
+    scale = 1
+    for c in p:
+        scale = scale * Q(c).denominator // gcd(scale, Q(c).denominator)
+    q = [int(Q(c) * scale) for c in p]
+    content = 0
+    for c in q:
+        content = gcd(content, c)
+    return [c // content for c in q]
+
+
+def _sign_value(p, x):
+    """Sign of the integer polynomial p at x (a Fraction), or of its lead at x = None (+oo)."""
+    if not p:
+        return 0
+    if x is None:
+        return (p[-1] > 0) - (p[-1] < 0)
+    x = Q(x)
+    n, d, k = x.numerator, x.denominator, len(p) - 1
+    v = 0
+    for i, c in enumerate(p):
+        v += c * n ** i * d ** (k - i)
+    return (v > 0) - (v < 0)
+
+
+def _prem_step(a, b):
+    """One pseudo-division step loop: returns r with |lc b|^k a = q b + r, k >= 0."""
+    a = list(a)
+    lead, sign_b = abs(b[-1]), (1 if b[-1] > 0 else -1)
+    while len(a) >= len(b) and a:
+        shift, top = len(a) - len(b), a[-1]
+        a = [c * lead for c in a]
+        for i, c in enumerate(b):
+            a[i + shift] -= top * sign_b * c
+        while a and a[-1] == 0:
+            a.pop()
+    return a
+
+
+def _primitive_int(p):
+    content = 0
+    for c in p:
+        content = gcd(content, c)
+    return [c // content for c in p] if content else []
+
+
+def _sturm_chain(p):
+    p = _integer(p)
+    chain = [p, _primitive_int([k * p[k] for k in range(1, len(p))])]
+    while chain[-1]:
+        r = _prem_step(chain[-2], chain[-1])
+        chain.append(_primitive_int([-c for c in r]))
+    return [q for q in chain if q]
+
+
+def _count(p, lo, hi):
+    """Distinct roots of p in (lo, hi]; hi None is +oo."""
+    chain = _sturm_chain(p)
+
+    def changes(x):
+        signs = [s for s in (_sign_value(q, x) for q in chain) if s]
+        return sum(a != b for a, b in zip(signs, signs[1:]))
+
+    return changes(lo) - changes(hi)
+
+
+def _int_gcd(a, b):
+    a, b = _integer(a), _integer(b)
+    while b:
+        a, b = b, _primitive_int(_prem_step(a, b))
+    return [c if a[-1] > 0 else -c for c in a] if a else []
+
+
+def _int_divide(a, b):
+    """a / b for integer polynomials when b divides a (rational coefficients in general)."""
+    return divide([Q(c) for c in a], [Q(c) for c in b])[0]
+
+
+def _squarefree(p):
+    p = _integer(p)
+    if len(p) <= 1:
+        return p
+    g = _int_gcd(p, [k * p[k] for k in range(1, len(p))])
+    return _integer(_int_divide(p, g)) if len(g) > 1 else p
+
+
+def _root_intervals(p):
+    """Isolating intervals (lo, hi] of the roots of p in (0, oo), sorted, with 0 < lo and
+    no root at an end, or (r, r) for a rational root. p squarefree, p(0) != 0."""
+    p = _integer(p)
+    if len(p) <= 1:
+        return []
+    bound = 1 + max(Q(abs(c), abs(p[-1])) for c in p[:-1])
+    out, stack = [], [(Q(0), Q(bound))]
+    while stack:
+        lo, hi = stack.pop()
+        n = _count(p, lo, hi)
+        if n == 0:
+            continue
+        if n == 1 and lo > 0:
+            out.append((lo, hi))
+            continue
+        mid = (lo + hi) / 2
+        if _sign_value(p, mid) == 0:
+            out.append((mid, mid))
+            eps = (hi - lo) / 1024
+            while (_count(p, mid - eps, mid + eps) > 1 or _sign_value(p, mid - eps) == 0
+                   or _sign_value(p, mid + eps) == 0):
+                eps /= 2
+            stack += [(lo, mid - eps), (mid + eps, hi)]
+        else:
+            stack += [(lo, mid), (mid, hi)]
+    return sorted(out)
+
+
+def _samples(intervals):
+    """A rational point in every open gap of (0, oo) between the isolated roots."""
+    points, previous = [], Q(0)
+    for lo, hi in intervals:
+        points.append((previous + lo) / 2 if lo > previous else lo)
+        previous = hi
+    points.append(previous + 1)
+    return points
+
+
+def _sign_at(P, interval, crit):
+    """Sign of P at the root of crit that interval isolates."""
+    P = _integer(P)
+    if not P:
+        return 0
+    crit = _integer(crit)
+    lo, hi = interval
+    if lo == hi:
+        return _sign_value(P, lo)
+    common = _int_gcd(P, crit)
+    if len(common) > 1 and _count(common, lo, hi) > 0:
+        return 0
+    while _count(P, lo, hi) > 0 or _sign_value(P, hi) == 0:
+        mid = (lo + hi) / 2
+        if _sign_value(crit, mid) == 0:
+            return _sign_value(P, mid)
+        lo, hi = (lo, mid) if _count(crit, lo, mid) else (mid, hi)
+    return _sign_value(P, hi)
+
+
+def _line_signs(u):
+    """(positive somewhere, has a zero) on (0, oo) for u with u(0) != 0, in integers."""
+    u = _integer(u)
+    sq = _squarefree(u)
+    zero = _count(sq, Q(0), None) > 0
+    if u[0] > 0:
+        return True, zero
+    return any(_sign_value(u, s) > 0 for s in _samples(_root_intervals(sq))), zero
+
+
+def _det(M):
+    """Determinant of an integer matrix, by fraction-free (Bareiss) elimination."""
+    require(all(Q(v).denominator == 1 for row in M for v in row), "integer matrix expected")
+    M = [[int(v) for v in row] for row in M]
+    n, sign, previous = len(M), 1, 1
+    for c in range(n - 1):
+        pivot = next((r for r in range(c, n) if M[r][c]), None)
+        if pivot is None:
+            return Q(0)
+        if pivot != c:
+            M[c], M[pivot] = M[pivot], M[c]
+            sign = -sign
+        for r in range(c + 1, n):
+            for k in range(c + 1, n):
+                M[r][k] = (M[r][k] * M[c][c] - M[r][c] * M[c][k]) // previous
+            M[r][c] = 0
+        previous = M[c][c]
+    return Q(sign * M[n - 1][n - 1]) if n else Q(1)
+
+
+def _interpolate(xs, ys):
+    coef = list(ys)
+    for j in range(1, len(xs)):
+        for i in range(len(xs) - 1, j - 1, -1):
+            coef[i] = (coef[i] - coef[i - 1]) / (xs[i] - xs[i - j])
+    p = []
+    for k in range(len(xs) - 1, -1, -1):
+        p = subtract(_mul(p, [-xs[k], Q(1)]), [-coef[k]])
+    return trim(p)
+
+
+def _subresultant_minor(P, R, j, i):
+    """det of the j-th subresultant matrix of P, R (coefficients constant first, formal
+    degrees p >= r) with the column of y^i: the coefficient of y^i in S_j."""
+    p, r = len(P) - 1, len(R) - 1
+    width = p + r - j
+    rows = []
+    for shift, poly, count in ((None, P, r - j), (None, R, p - j)):
+        for k in range(count - 1, -1, -1):
+            row = [Q(0)] * width
+            for e, c in enumerate(poly):
+                row[width - 1 - (e + k)] = c
+            rows.append(row)
+    columns = list(range(p + r - 2 * j - 1)) + [width - 1 - i]
+    return _det([[row[c] for c in columns] for row in rows])
+
+
+def _subresultant(G, H, j, i, _memo={}):
+    """The polynomial in x that is the coefficient of y^i in S_j(G, H), G and H given as
+    lists over the power of y of integer polynomials in x; by evaluation at integers and
+    interpolation."""
+    key = (tuple(map(tuple, G)), tuple(map(tuple, H)), j, i)
+    if key in _memo:
+        return _memo[key]
+    p, r = len(G) - 1, len(H) - 1
+    degree = lambda B: max((len(c) - 1 for c in B if c), default=0)
+    bound = (r - j) * degree(G) + (p - j) * degree(H)
+    xs = [Q(k) for k in range(bound + 1)]
+    ys = [_subresultant_minor([_peval(c, x) for c in G], [_peval(c, x) for c in H], j, i) for x in xs]
+    if len(_memo) > 4096:
+        _memo.clear()
+    _memo[key] = out = _interpolate(xs, ys)
+    return out
+
+
+def _pseudo_quotient(A, B):
+    A = [list(c) for c in A]
+    lead_b, m, quotient = B[-1], len(B) - 1, []
+    while len(A) - 1 >= m and any(A):
+        d, lead = len(A) - 1, A[-1]
+        A = [_mul(lead_b, c) for c in A]
+        for i, c in enumerate(B):
+            A[d - m + i] = subtract(A[d - m + i], _mul(lead, c))
+        quotient = [_mul(lead_b, c) for c in quotient]
+        while len(quotient) <= d - m:
+            quotient.append([])
+        quotient[d - m] = subtract(quotient[d - m], [-c for c in lead])
+        while A and not trim(A[-1]):
+            A.pop()
+    return quotient
+
+
+def _primitive_part(B):
+    content = []
+    for a in B:
+        if trim(a):
+            content = trim(a) if not content else monic_gcd(content, a)
+    return [divide(a, content)[0] for a in B]
+
+
+def _bivariate_signs(f, transposed=False):
+    """(positive somewhere, has a zero) of g = sum f[(i, j)] x^i y^j on the open quadrant;
+    the zero may be None (undecided) when positive somewhere; None if undecided."""
+    out = _bivariate_signs_once(f)
+    if (out is None or out[1] is None) and not transposed:
+        other = _bivariate_signs({(j, i): c for (i, j), c in f.items()}, True)
+        if other is not None and other[1] is not None:
+            return other
+    return out
+
+
+def _bivariate_signs_once(f):
+    low_i, low_j = min(i for i, _ in f), min(j for _, j in f)
+    f = {(i - low_i, j - low_j): c for (i, j), c in f.items() if c}
+    dx, dy = max(i for i, _ in f), max(j for _, j in f)
+    if dx == 0 or dy == 0:
+        k = 1 if dx == 0 else 0
+        p = [Q(0)] * (max(m[k] for m in f) + 1)
+        for m, c in f.items():
+            p[m[k]] = c
+        return _line_signs(p)
+    scale = 1
+    for c in f.values():
+        scale = scale * c.denominator // gcd(scale, c.denominator)
+    G = [[Q(0)] * (dx + 1) for _ in range(dy + 1)]
+    for (i, j), c in f.items():
+        G[j][i] = c * scale              # integer coefficients: the same signs and zeros
+    G = [trim(c) for c in G]
+    Gy = [[k * a for a in G[k]] for k in range(1, dy + 1)]
+    content = []
+    for c in G:
+        content = c if not content else monic_gcd(content, c)
+    content = _strip_x(content)
+    zero_line = len(content) > 1 and _count(_squarefree(content), Q(0), None) > 0
+    k = next(j for j in range(dy) if _subresultant(G, Gy, j, j))
+    psc = _subresultant(G, Gy, k, k)
+    crit = _squarefree(_strip_x(_mul(_mul(G[-1], G[0]), psc)))
+    intervals = _root_intervals(crit)
+    lines = [trim([_peval(c, s) for c in G]) for s in _samples(intervals)]
+    pos = any(_line_signs(u)[0] for u in lines)
+    if zero_line:
+        return pos, True
+    if k > 0:
+        # g is not squarefree in y: its zeros are those of g / gcd(g, g_y) = g / S_k
+        quotient = _primitive_part([trim(c) for c in
+                                    _pseudo_quotient(G, [trim(_subresultant(G, Gy, k, i)) for i in range(k + 1)])])
+        while quotient and not trim(quotient[-1]):
+            quotient.pop()
+        reduced = {(i, j): c for j, col in enumerate(quotient) for i, c in enumerate(col) if c}
+        sub = _bivariate_signs(reduced, True) if reduced else None
+        if sub is None or sub[1] is None:
+            return (True, None) if pos else None
+        return pos, sub[1]
+    if any(_line_signs(u)[1] for u in lines):
+        return pos, True
+    # No vertical line between critical values meets a zero, so a zero at a critical x
+    # value is a multiple root of g(x, .), a root of the first subresultant that does
+    # not vanish there.
+    for interval in intervals:
+        if _sign_at(G[-1], interval, crit) == 0:
+            return (True, None) if pos else None
+        kk = next((j for j in range(dy) if _sign_at(_subresultant(G, Gy, j, j), interval, crit)), None)
+        if kk == 0:
+            continue
+        if kk == 1:
+            s0, s1 = (_subresultant(G, Gy, 1, i) for i in range(2))
+            if _sign_at(s0, interval, crit) * _sign_at(s1, interval, crit) < 0:
+                return pos, True
+            continue
+        if kk == 2:
+            a0, a1, a2 = (_subresultant(G, Gy, 2, i) for i in range(3))
+            c02 = _sign_at(_mul(a0, a2), interval, crit)
+            c12 = _sign_at(_mul(a1, a2), interval, crit)
+            disc = _sign_at(subtract(_mul(a1, a1), [4 * c for c in _mul(a0, a2)]), interval, crit)
+            if c02 < 0 or (c02 == 0 and c12 < 0) or (c02 > 0 and disc >= 0 and c12 < 0):
+                return pos, True
+            continue
+        return (True, None) if pos else None
+    return pos, False
+
+
+def _lattice_basis(vectors):
+    """An integer basis (Hermite form) of the lattice that integer vectors generate."""
+    rows = [list(v) for v in vectors if any(v)]
+    basis, col = [], 0
+    n = len(vectors[0]) if vectors else 0
+    while rows and col < n:
+        while True:
+            nonzero = [r for r in rows if r[col]]
+            if len(nonzero) <= 1:
+                break
+            nonzero.sort(key=lambda r: abs(r[col]))
+            pivot = nonzero[0]
+            for r in nonzero[1:]:
+                factor = r[col] // pivot[col]
+                for k in range(n):
+                    r[k] -= factor * pivot[k]
+            rows = [r for r in rows if any(r)]
+        nonzero = [r for r in rows if r[col]]
+        if nonzero:
+            basis.append(nonzero[0])
+            rows = [r for r in rows if r is not nonzero[0]]
+        col += 1
+    return basis
+
+
+def _polygon(f):
+    """g(x, y) for a part whose exponents span a two-dimensional lattice, or None."""
+    monomials = sorted(f)
+    first = monomials[0]
+    basis = _lattice_basis([tuple(a - b for a, b in zip(m, first)) for m in monomials[1:]])
+    if len(basis) != 2:
+        return None
+    b1, b2 = basis
+    # Lagrange-Gauss reduction: short basis vectors keep the degrees of g small
+    while True:
+        n1, n2 = dot(b1, b1), dot(b2, b2)
+        if n2 < n1:
+            b1, b2, n1 = b2, b1, n2
+        mu = Q(dot(b1, b2), n1)
+        k = (mu.numerator * 2 + mu.denominator) // (2 * mu.denominator)    # nearest integer
+        if k == 0:
+            break
+        b2 = [y - k * x for x, y in zip(b1, b2)]
+    pair = next(((i, j) for i in range(3) for j in range(i + 1, 3)
+                 if b1[i] * b2[j] - b1[j] * b2[i]), None)
+    i, j = pair
+    det2 = b1[i] * b2[j] - b1[j] * b2[i]
+    g = {}
+    for m, c in f.items():
+        d = [a - b for a, b in zip(m, first)]
+        k1 = Q(d[i] * b2[j] - d[j] * b2[i], det2)
+        k2 = Q(b1[i] * d[j] - b1[j] * d[i], det2)
+        if k1.denominator != 1 or k2.denominator != 1 or any(
+                k1 * x + k2 * y != e for x, y, e in zip(b1, b2, d)):
+            return None
+        g[(int(k1), int(k2))] = c
+    return g
+
+
 def face_signs_3d(f):
     """(positive somewhere, has a zero) on the open orthant, or None if undecided.
 
     Every decided answer is exact. A part whose coefficients share one sign never
     vanishes there. A part whose exponents lie on one lattice segment (an edge of
     the Newton polytope, e.g. a binary form in two of the coordinates) is decided
-    exactly like a two-variable part, whatever its signs. A positive coefficient
-    at a vertex of the part's Newton polytope, certified by an integer direction
-    that isolates it, makes the part positive along a monomial curve; whether it
-    also vanishes is then left open. Anything else is undecided, and the case is
-    skipped."""
+    exactly like a two-variable part, whatever its signs. A polygon part is
+    decided by a cylindrical decomposition in two variables (above), which
+    leaves only a few degenerate critical points undecided. Failing that, a
+    positive coefficient at a vertex of the part's Newton polytope, certified by
+    an integer direction that isolates it, makes the part positive along a
+    monomial curve; whether it also vanishes is then left open. Anything else is
+    undecided, and the case is skipped."""
     signs = {c > 0 for c in f.values()}
     if len(signs) == 1:
         return signs.pop(), False
@@ -209,6 +642,13 @@ def face_signs_3d(f):
         return True, False
     if _positive_blocks({m: -c for m, c in f.items()}):
         return False, False
+    g = _polygon(f)
+    if g is not None:
+        signs = _bivariate_signs(g)
+        if signs is not None and signs[1] is not None:
+            return signs
+        if signs is not None and signs[0]:
+            return True, None
     for m, c in f.items():
         if c > 0 and any(all(dot(d, m) < dot(d, other) for other in f if other != m)
                          for d in DIRECTIONS):

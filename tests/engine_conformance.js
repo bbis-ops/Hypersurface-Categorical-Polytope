@@ -37,6 +37,10 @@ function run(job) {
       links: Object.fromEntries(r.certificate.links.map((l) => [l.id, l.status])), absorption: link("absorption"), reduction: link("reduction"),
       newton: link("newton"), counters: r.counterarguments.map((c) => [c.id, c.effect]) };
   }
+  if (job.mode === "faceSigns3") {
+    const part = new Map(job.part.map(([e, n, d]) => [e.join(","), new G.Q(BigInt(n), BigInt(d))]));
+    return { signs: G.faceSigns3(part) };
+  }
   if (job.mode === "germ") return G.germ(job.request);
   if (job.mode === "answer") { const a = G.solve(job.request, { measure: false }).answer; return { verdict: a.verdict, gamma: a.gamma, q_star: a.q_star, theorem3: a.theorem3, prop_k: a.prop_k, headline: a.headline }; }
   if (job.mode === "sheet") return { markdown: G.sheet(job.receipt, job.options || {}) };

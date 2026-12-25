@@ -6,6 +6,8 @@ import json
 from math import inf
 from pathlib import Path
 import random
+import shutil
+import subprocess
 
 import pytest
 
@@ -122,13 +124,79 @@ def test_face_signs_in_two_variables_are_exact():
     assert check.face_signs_2d({(2, 0): Q(-1), (1, 1): Q(1), (0, 2): Q(-1)}) == (False, False)
 
 
-def test_face_signs_in_three_variables_abstain_when_unsure():
+def test_face_signs_in_three_variables_are_exact_on_polygons():
     assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-2)}) == (False, False)
-    # A positive vertex of a polygon part: positive somewhere, zero left open.
-    assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, None)
-    # A polygon part with a positive coefficient off every vertex: undecided.
+    # A positive vertex of a polygon part: positive somewhere, and it vanishes (a^2 + b^2 = abc).
+    assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (1, 1, 1): Q(1)}) == (True, True)
+    # Positive coefficients off every vertex: 3(ab + bc + ca) - a^2 - b^2 - c^2 vanishes at a = b, c small.
     assert check.face_signs_3d({(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (0, 0, 2): Q(-1),
-                                (1, 1, 0): Q(3), (0, 1, 1): Q(3), (1, 0, 1): Q(3)}) is None
+                                (1, 1, 0): Q(3), (0, 1, 1): Q(3), (1, 0, 1): Q(3)}) == (True, True)
+    # (a - c)^2 + (b - c)^2: an isolated zero at a = b = c (needs the subresultant step).
+    iso = {(2, 0, 0): Q(1), (0, 2, 0): Q(1), (0, 0, 2): Q(2), (1, 0, 1): Q(-2), (0, 1, 1): Q(-2)}
+    assert check.face_signs_3d(iso) == (True, True)
+    assert check.face_signs_3d({m: -c for m, c in iso.items()}) == (False, True)
+    # (a - c)^2 + (b - c)^2 + c^2: positive definite, no zero; and its negative.
+    pd = dict(iso)
+    pd[(0, 0, 2)] = Q(3)
+    assert check.face_signs_3d(pd) == (True, False)
+    assert check.face_signs_3d({m: -c for m, c in pd.items()}) == (False, False)
+    # ((a - c)^2 + (b - c)^2)^2: not squarefree, still an isolated zero.
+    sq = {}
+    for m1, c1 in iso.items():
+        for m2, c2 in iso.items():
+            m = tuple(x + y for x, y in zip(m1, m2))
+            sq[m] = sq.get(m, Q(0)) + c1 * c2
+    assert check.face_signs_3d({m: c for m, c in sq.items() if c}) == (True, True)
+    # (a - b)^2 + a^2 c^2 > 0: a polygon whose zero set misses the open orthant.
+    assert check.face_signs_3d({(2, 0, 0): Q(1), (1, 1, 0): Q(-2), (0, 2, 0): Q(1), (2, 0, 2): Q(1)}) == (True, False)
+
+
+def _polygon_parts(count, seed):
+    """Random weighted-homogeneous face parts in three variables whose support spans a polygon;
+    a third are squares (or negated squares), which have more zeros on the orthant."""
+    rnd, parts = random.Random(seed), []
+    while len(parts) < count:
+        w, n = [rnd.randint(1, 4) for _ in range(3)], rnd.randint(4, 12)
+        mons = [(a, b, c) for a in range(n + 1) for b in range(n + 1) for c in range(n + 1)
+                if w[0] * a + w[1] * b + w[2] * c == n]
+        if len(mons) < 3:
+            continue
+        f = {m: Q(rnd.choice([-3, -2, -1, 1, 2, 3])) for m in rnd.sample(mons, rnd.randint(3, min(6, len(mons))))}
+        if rnd.random() < 0.3 and len(f) <= 3 and n <= 7:
+            g = {}
+            for m1, c1 in f.items():
+                for m2, c2 in f.items():
+                    m = tuple(x + y for x, y in zip(m1, m2))
+                    g[m] = g.get(m, Q(0)) + c1 * c2
+            sign = rnd.choice([1, -1])
+            f = {m: sign * c for m, c in g.items() if c}
+        if check._polygon(f) is not None:
+            parts.append(f)
+    return parts
+
+
+NODE = shutil.which("node")
+CONFORMANCE = Path(__file__).resolve().parent / "engine_conformance.js"
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_browser_face_signs_match_python_on_polygon_parts():
+    fixed = [{(2, 0, 0): Q(-1), (0, 2, 0): Q(-1), (1, 1, 1): Q(1)},
+             {(2, 0, 0): Q(1), (0, 2, 0): Q(1), (0, 0, 2): Q(2), (1, 0, 1): Q(-2), (0, 1, 1): Q(-2)},
+             {(2, 0, 0): Q(1), (0, 2, 0): Q(1), (0, 0, 2): Q(3), (1, 0, 1): Q(-2), (0, 1, 1): Q(-2)},
+             {(2, 0, 0): Q(1), (1, 1, 0): Q(-2), (0, 2, 0): Q(1), (2, 0, 2): Q(1)},
+             {(2, 0, 0): Q(-1), (0, 2, 0): Q(-2)}]
+    expected = [(True, True), (True, True), (True, False), (True, False), (False, False)]
+    parts = fixed + _polygon_parts(60, 7)
+    jobs = [{"mode": "faceSigns3", "part": [[list(m), c.numerator, c.denominator] for m, c in f.items()]}
+            for f in parts]
+    done = subprocess.run([NODE, str(CONFORMANCE)], input=json.dumps(jobs), capture_output=True,
+                          encoding="utf-8", timeout=300, check=True)
+    browser = [r["signs"] for r in json.loads(done.stdout)]
+    python = [check.face_signs_3d(f) for f in parts]
+    assert python[:len(fixed)] == expected
+    assert [None if b is None else tuple(b) for b in browser] == python
+    assert sum(p is not None and p[1] is not None for p in python) >= len(parts) - 1
 
 
 def test_face_signs_in_three_variables_are_exact_on_segments():

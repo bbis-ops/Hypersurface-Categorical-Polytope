@@ -13,6 +13,7 @@ dependency, pinned, to `requirements.txt`. The job runs every file here in paral
 | File | Note | What it checks |
 | :--- | :--- | :--- |
 | [`test_recursive_law_numeric.py`](test_recursive_law_numeric.py) | [Recursive law](../docs/RESEARCH_RECURSIVE_LAW.md) | Direct maximization against the chart law on 22 cases, the numeric 4-variable Theorem 3 and Proposition K on P4a and P4b |
+| [`test_ridge_rule_numeric.py`](test_ridge_rule_numeric.py) | [Ridge rule](../docs/RESEARCH_RIDGE_RULE.md) | Theorem RR's constant on 19 cases, direct maximization of C1 to C4 at the theorem's rate |
 
 Run locally with `python -m pip install -r tests_numeric/requirements.txt` and
 `python -m pytest -n auto -p no:cacheprovider tests_numeric`.

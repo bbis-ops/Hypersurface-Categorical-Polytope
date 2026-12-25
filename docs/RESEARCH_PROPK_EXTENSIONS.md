@@ -31,7 +31,7 @@ new pair.**
 | q_all ≥ 1 (zero response) | ρ(t) ~ B t^{q_all} with the same B formula, for every q_all, under (N1) and a strengthened (N2') | Proved (Prop K1) |
 | q = 1 exactly | Δ = 0 up to the local threshold s* = 1/B, then Δ(s* + ε) ~ C′ ε^{γ′} with (γ′, C′) Prop K's data of the **renormalised pair (D − s*R, R)** | Proved (Theorem T), with a four-way classification of the onset |
 | Absorption (Lemma A) | Lemma A forces q_all ≥ 1. Strict absorption: ρ law with q_all > 1, no local threshold. Shared monomial: q_all = 1 and Theorem T, with s* ≥ Lemma A's s0 | Proved (Prop A1–A3) |
-| Renormalised pair fails (N1) | Restrict to the zero set of the failing face part and reapply | Conjecture (1 case here, exact; plus X1 from the Prop K review). PR 69 shows restriction alone can give the wrong answer where (N2) fails, so this is not expected to hold in general |
+| Renormalised pair fails (N1) | Restrict to the **valley** of D* (D* minimized across the zero set of the failing face part) and reapply; restricting to the zero set itself is false in general | Proved where D* is a nondegenerate square across the valley; conjecture beyond ([zero-set note](RESEARCH_ZERO_SET_Q1.md), two exact counterexamples to the zero-set version) |
 
 The loss-absorption preset gets an exact closed form: **Δ(s) = max(0, s − 1)²/8 for 0 < s ≤ 5**
 on the unit square. The calculator proves Δ = 0 for small s there and stops.
@@ -209,8 +209,10 @@ cancellation, D*_w = D_w − s* R_w. It has a zero in the open orthant exactly w
 is attained there. So (D*, R) fails (N1) precisely when the q = 1 sup is attained inside the
 orthant, and Theorem 3 on (D*, R) then gives only an upper bound on q′. Example `interior-sup`
 below: Theorem 3 on (D*, R) reads q′ = 1 (no response), while the truth is γ′ = 2. Restricting to
-the zero set c0 = c1 of the failing part gives the right law (**conjecture** in general; proved for
-this case by the identity in §2.3).
+the zero set c0 = c1 of the failing part gives the right law here (proved by the identity in §2.3).
+In general restricting to the zero set is **false**; restricting to the valley of D* is right, and is
+proved when D* is a nondegenerate square across it (Theorem V of the
+[zero-set note](RESEARCH_ZERO_SET_Q1.md), which also gives two counterexamples).
 
 ### 2.3 Checks ([`part2_qge1.py`](../experiments/propk_extensions_numeric/part2_qge1.py), [`outputs/part2.txt`](../experiments/propk_extensions_numeric/outputs/part2.txt))
 
@@ -341,9 +343,9 @@ Summary over the 20 cases:
 
 - **The recursion is real at q = 1.** Theorem T makes the same move as the recursive law of PR 69:
   when the face law stops, change the pair and apply the law again. Here the new pair is D − s*R.
-  The `interior-sup` case needs two moves in a row (renormalise, then restrict to a zero set). PR 69
-  shows that restriction alone can be wrong where (N2) fails, so that second move stays a conjecture
-  here even though it is exact in this case.
+  The `interior-sup` case needs two moves in a row (renormalise, then restrict to a zero set). The
+  [zero-set note](RESEARCH_ZERO_SET_Q1.md) shows that the second move must restrict to the valley of
+  D*, not to the zero set, and proves that version for a nondegenerate square.
 - **A finite list of onset types.** At the edge of the zero-response layer the response turns on in
   one of four ways (power law with Prop K's constant, linear and box-set, box-set threshold, or a
   zero-set law), and Newton data of D* tell the first three apart in every case run here.
@@ -358,7 +360,7 @@ Summary over the 20 cases:
 ## 5. Open
 
 - A finite procedure that picks a deciding cover in 3D (or proves none exists).
-- The zero-set step for the renormalised pair (one exact case, plus X1).
+- The zero-set step beyond a nondegenerate square: quartic or higher vanishing across the valley and total cancellation (conjecture, checked in the [zero-set note](RESEARCH_ZERO_SET_Q1.md)).
 - Exact 3D constants in general: `exact3d.py` gives them for the five face pairs of §6; a general
   procedure for larger face parts is not written.
 - Whether the sign of ρ(t) − Bt near 0 (sub- or super-critical) can be read from Newton data

@@ -124,6 +124,7 @@ and are not backend operations; each note states its own status.
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
 | [Proposition K past its edges](RESEARCH_PROPK_EXTENSIONS.md) | The constant at non-simple vertices, at q ≥ 1 and where Lemma A absorbs the gain: a threshold and an onset law | [`propk_extensions.py`](../experiments/propk_extensions.py) |
+| [The zero-set step at q = 1](RESEARCH_ZERO_SET_Q1.md) | Theorem T's zero-set step is false as stated (two exact counterexamples); restricting to the valley of D* is proved for a square across it, with no ridge correction | [`zero_set_q1_numeric/`](../experiments/zero_set_q1_numeric/) |
 
 ### The feasible-germ line, in review
 

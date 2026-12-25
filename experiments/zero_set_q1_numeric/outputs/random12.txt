@@ -1,0 +1,73 @@
+== rnd-12-00: D* = (c0 - c1 + (0)*c0**2 + (1/2)*c0*c1 + (2)*c1**2)**2 + (3)*c0**6 + (2)*c1**6 + (2)*(c0-c1)*c0**4, R = 2*c0*c1 + (-2)*c0**3 + (0)*c0**2*c1 + (1)*c1**3 + (0)*c0*c1*(c0-c1); prediction gamma' = 7/5, C' = 4*6750**(1/5)*7**(3/5)/147 = 0.51010812; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0263403359848609, 1.0026063761610389]
+   literal zero-set rule: gamma = 2, C = 4/25
+   eps=1e-2: Delta/pred = 0.477260635, /valley(eps) = 1.019423586, /Zrule = 24.1156
+   eps=1e-3: Delta/pred = 0.565987126, /valley(eps) = 1.002808836, /Zrule = 113.854
+   eps=1e-4: Delta/pred = 0.651841286, /valley(eps) = 1.000177516, /Zrule = 522.016
+   eps=1e-5: Delta/pred = 0.732311756, /valley(eps) = 1.000012307, /Zrule = 2334.74
+   eps=1e-6: Delta/pred = 0.802684426, /valley(eps) = 1.000000990, /Zrule = 10188
+== rnd-12-01: D* = (c0 - c1 + (1/2)*c0**2 + (-1/2)*c0*c1 + (2)*c1**2)**2 + (2)*c0**6 + (1)*c1**6 + (1)*(c0-c1)*c0**4, R = 2*c0*c1 + (1)*c0**3 + (0)*c0**2*c1 + (-1)*c1**3 + (0)*c0*c1*(c0-c1); prediction gamma' = 3/2, C' = 4*sqrt(6)/9 = 1.0886621; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.005069861235043, 1.0005006931069704]
+   literal zero-set rule: gamma = 2, C = 1/4
+   eps=1e-2: Delta/pred = 0.357811270, /valley(eps) = 0.988611961, /Zrule = 15.5814
+   eps=1e-3: Delta/pred = 0.623772307, /valley(eps) = 1.000910892, /Zrule = 85.8972
+   eps=1e-4: Delta/pred = 0.840713924, /valley(eps) = 1.000090994, /Zrule = 366.101
+   eps=1e-5: Delta/pred = 0.953106643, /valley(eps) = 1.000008347, /Zrule = 1312.49
+   eps=1e-6: Delta/pred = 0.991466166, /valley(eps) = 1.000000797, /Zrule = 4317.49
+== rnd-12-02: D* = (c0 - c1 + (-2)*c0**2 + (2)*c0*c1 + (-1/2)*c1**2)**2 + (2)*c0**4 + (1)*c1**4 + (-1)*(c0-c1)*c0**3, R = 2*c0*c1 + (1)*c0**3 + (-2)*c0**2*c1 + (-2)*c1**3 + (-2)*c0*c1*(c0-c1); prediction gamma' = 2, C' = 1/3 = 0.33333333; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [0.9991642506384821, 0.9999166425006264]
+   literal zero-set rule: gamma = 2, C = 4/13
+   eps=1e-2: Delta/pred = 0.836386496, /valley(eps) = 1.008429435, /Zrule = 0.906085
+   eps=1e-3: Delta/pred = 0.944215251, /valley(eps) = 1.000949152, /Zrule = 1.0229
+   eps=1e-4: Delta/pred = 0.981923919, /valley(eps) = 1.000098388, /Zrule = 1.06375
+   eps=1e-5: Delta/pred = 0.994239269, /valley(eps) = 1.000009949, /Zrule = 1.07709
+   eps=1e-6: Delta/pred = 0.998173806, /valley(eps) = 1.000000998, /Zrule = 1.08135
+== rnd-12-03: D* = (c0 - c1 + (-2)*c0**2 + (1)*c0*c1 + (1)*c1**2)**2 + (1)*c0**4 + (1/2)*c1**4 + (1)*(c0-c1)*c0**3, R = 2*c0*c1 + (2)*c0**3 + (0)*c0**2*c1 + (2)*c1**3 + (2)*c0*c1*(c0-c1); prediction gamma' = 2, C' = 2/3 = 0.66666667; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [0.9999998323293214, 0.9999999983323329]
+   literal zero-set rule: gamma = 2, C = 2/3
+   eps=1e-2: Delta/pred = 1.408117808, /valley(eps) = 1.023564256, /Zrule = 1.40812
+   eps=1e-3: Delta/pred = 1.110131237, /valley(eps) = 1.001276113, /Zrule = 1.11013
+   eps=1e-4: Delta/pred = 1.033316349, /valley(eps) = 1.000107745, /Zrule = 1.03332
+   eps=1e-5: Delta/pred = 1.010392773, /valley(eps) = 1.000010236, /Zrule = 1.01039
+   eps=1e-6: Delta/pred = 1.003272443, /valley(eps) = 1.000001007, /Zrule = 1.00327
+== rnd-12-04: D* = (c0 - c1 + (1/2)*c0**2 + (-2)*c0*c1 + (2)*c1**2)**2 + (2)*c0**4 + (1)*c1**4 + (2)*(c0-c1)*c0**3, R = 2*c0*c1 + (2)*c0**3 + (1)*c0**2*c1 + (2)*c1**3 + (1)*c0*c1*(c0-c1); prediction gamma' = 2, C' = 1/3 = 0.33333333; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0003341671599801, 1.000033341667166]
+   literal zero-set rule: gamma = 2, C = 4/13
+   eps=1e-2: Delta/pred = 1.417737189, /valley(eps) = 1.017228802, /Zrule = 1.53588
+   eps=1e-3: Delta/pred = 1.111226856, /valley(eps) = 1.001172715, /Zrule = 1.20383
+   eps=1e-4: Delta/pred = 1.033459315, /valley(eps) = 1.000105038, /Zrule = 1.11958
+   eps=1e-5: Delta/pred = 1.010419133, /valley(eps) = 1.000010155, /Zrule = 1.09462
+   eps=1e-6: Delta/pred = 1.003278946, /valley(eps) = 1.000001005, /Zrule = 1.08689
+rnd-12-05 failed: Cannot convert complex to float
+== rnd-12-06: D* = (c0 - c1 + (-2)*c0**2 + (0)*c0*c1 + (-1)*c1**2)**2 + (3)*c0**6 + (3)*c1**6 + (-1)*(c0-c1)*c0**4, R = 2*c0*c1 + (2)*c0**3 + (2)*c0**2*c1 + (2)*c1**3 + (-1)*c0*c1*(c0-c1); prediction gamma' = 3/2, C' = 4*sqrt(2)/9 = 0.62853936; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [0.9841627412342759, 0.9984016379847271]
+   literal zero-set rule: gamma = 2, C = 1/9
+   eps=1e-2: Delta/pred = 1.014172298, /valley(eps) = 1.322391291, /Zrule = 57.3702
+   eps=1e-3: Delta/pred = 1.652215746, /valley(eps) = 1.053087407, /Zrule = 295.557
+   eps=1e-4: Delta/pred = 1.608427272, /valley(eps) = 1.000091288, /Zrule = 909.864
+   eps=1e-5: Delta/pred = 1.356216824, /valley(eps) = 1.000009308, /Zrule = 2426.07
+   eps=1e-6: Delta/pred = 1.190800003, /valley(eps) = 1.000000854, /Zrule = 6736.18
+== rnd-12-07: D* = (c0 - c1 + (1)*c0**2 + (-1/2)*c0*c1 + (-1/2)*c1**2)**2 + (1/2)*c0**4 + (1)*c1**4 + (0)*(c0-c1)*c0**3, R = 2*c0*c1 + (-1)*c0**3 + (1)*c0**2*c1 + (-2)*c1**3 + (1)*c0*c1*(c0-c1); prediction gamma' = 2, C' = 2/3 = 0.66666667; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [0.9999973413312682, 0.9999999733413332]
+   literal zero-set rule: gamma = 2, C = 2/3
+   eps=1e-2: Delta/pred = 0.851999065, /valley(eps) = 1.004895790, /Zrule = 0.851999
+   eps=1e-3: Delta/pred = 0.949946219, /valley(eps) = 1.000800845, /Zrule = 0.949946
+   eps=1e-4: Delta/pred = 0.983830393, /valley(eps) = 1.000093268, /Zrule = 0.98383
+   eps=1e-5: Delta/pred = 0.994852109, /valley(eps) = 1.000009783, /Zrule = 0.994852
+   eps=1e-6: Delta/pred = 0.998368617, /valley(eps) = 1.000000993, /Zrule = 0.998369
+== rnd-12-08: D* = (c0 - c1 + (-1/2)*c0**2 + (2)*c0*c1 + (-2)*c1**2)**2 + (2)*c0**4 + (2)*c1**4 + (0)*(c0-c1)*c0**3, R = 2*c0*c1 + (0)*c0**3 + (-2)*c0**2*c1 + (1)*c1**3 + (0)*c0*c1*(c0-c1); prediction gamma' = 2, C' = 1/4 = 0.25; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [0.9989987696730419, 0.9998999875197423]
+   literal zero-set rule: gamma = 2, C = 4/17
+   eps=1e-2: Delta/pred = 0.947832357, /valley(eps) = 1.008879197, /Zrule = 1.00707
+   eps=1e-3: Delta/pred = 0.983917196, /valley(eps) = 1.000964040, /Zrule = 1.04541
+   eps=1e-4: Delta/pred = 0.994971113, /valley(eps) = 1.000098869, /Zrule = 1.05716
+   eps=1e-5: Delta/pred = 0.998415918, /valley(eps) = 1.000009964, /Zrule = 1.06082
+   eps=1e-6: Delta/pred = 0.999499704, /valley(eps) = 1.000000999, /Zrule = 1.06197
+== rnd-12-09: D* = (c0 - c1 + (0)*c0**2 + (2)*c0*c1 + (1/2)*c1**2)**2 + (1)*c0**6 + (1/2)*c1**6 + (-1)*(c0-c1)*c0**4, R = 2*c0*c1 + (-1)*c0**3 + (0)*c0**2*c1 + (0)*c1**3 + (1)*c0*c1*(c0-c1); prediction gamma' = 3/2, C' = 2*sqrt(6)/9 = 0.54433105; Delta(s*(1-1e-3)) = 0
+   numeric transverse min of D* / valley lead at y = 1e-3, 1e-4: [1.0037738401829186, 1.0003752370268428]
+   literal zero-set rule: gamma = 2, C = 4/25
+   eps=1e-2: Delta/pred = 0.771278939, /valley(eps) = 0.876848863, /Zrule = 26.2394
+   eps=1e-3: Delta/pred = 1.041333221, /valley(eps) = 1.001057345, /Zrule = 112.03
+   eps=1e-4: Delta/pred = 1.053993046, /valley(eps) = 1.000092591, /Zrule = 358.576
+   eps=1e-5: Delta/pred = 1.036417910, /valley(eps) = 1.000008435, /Zrule = 1115.01
+   eps=1e-6: Delta/pred = 1.021723648, /valley(eps) = 1.000000801, /Zrule = 3475.97

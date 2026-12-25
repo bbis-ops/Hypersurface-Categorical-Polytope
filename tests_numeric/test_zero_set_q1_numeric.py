@@ -59,11 +59,11 @@ def test_exact_reductions_of_section_2():
     assert sp.expand(f2.subs(M, M2) - ((2 * e + e ** 2) * y ** 2 + 2 * e * y ** 3 - y ** 6)) == 0
 
 
-def _direct(case, n, s, scale, Lbox=0.5):
+def _direct(case, n, s, scale, Lbox=0.5, **kw):
     Ds, R = case
     Df = direct_q1.compile_poly(f"({Ds}) + ({R})", n)
     Rf = direct_q1.compile_poly(R, n)
-    return direct_q1.delta(Df, Rf, n, s, scale, Lbox=Lbox)[0]
+    return direct_q1.delta(Df, Rf, n, s, scale, Lbox=Lbox, **kw)[0]
 
 
 def _valley_value(case, eps):
@@ -100,7 +100,9 @@ def test_w1_three_variables():
     try:
         case = ("(c0-c1+c2**2)**2 + c0**4 + c2**4", "2*c0*c1 + c2**2")
         eps = mp.mpf("1e-4")
-        d = _direct(case, 3, 1 + eps, eps ** 2)
+        # A coarser 3D grid than the note's runs (28 points a side, 2 polished starts per chart)
+        # keeps the numeric job short; it reaches the same maximum (ratio 1.0081654 in both).
+        d = _direct(case, 3, 1 + eps, eps ** 2, npts={1: 2000, 2: 240, 3: 28}, top=2)
     finally:
         direct_q1.FAST = False
     assert abs(d / (mp.mpf(5) / 4 * eps ** 2) - 1) < 0.02          # valley rule: 5/4 (ratio 1.0082)

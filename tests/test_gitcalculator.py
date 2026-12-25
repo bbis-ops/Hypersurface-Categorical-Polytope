@@ -536,11 +536,41 @@ def test_the_tied_coefficient_caveat_says_ties_between_weights_do_not_add():
     assert "tied terms add inside one weight, and terms that tie at different weights do not add" in detail
 
 
-def test_theorem_3_is_shown_beside_a_licensed_verdict():
-    # The backend licenses 4/3 from its probe while its own homogeneity probe blocks; Theorem 3 decides it.
-    answer = calculate(SEPARATED_TIE_3D, budget="quick")["answer"]
-    assert answer["verdict"] == "licensed" and answer["gamma"] == "4/3"
+def test_theorem_3_is_shown_beside_a_blocked_license():
+    # The backend licenses 4/3 from its probe while its own homogeneity probe blocks, so the verdict is
+    # only a candidate; Theorem 3 decides it and is shown beside it.
+    receipt = calculate(SEPARATED_TIE_3D, budget="quick")
+    answer = receipt["answer"]
+    assert answer["backend_status"] == "licensed"
+    assert answer["verdict"] == "unlicensed" and answer["gamma"] == "4/3"
+    assert "homogeneity-probe blocks the backend's license" in answer["headline"]
     assert answer["theorem3"]["gamma"] == "4/3" and answer["prop_k"]["value"] == "1.29795220593"
+
+
+def test_a_license_the_exact_face_data_contradict_is_not_a_license():
+    # D = D* + R with a valley in D* and R = 2 c0 c1: the exact face data have a critical layer at q = 1 and no
+    # qualified face, and Δ(s) = 0 for s <= 1, but measured edge orders of 2.00004 and 2.00008 made the backend
+    # license q* = 0.99999 and 0.99998, that is Θ(s^102333) and Θ(s^51173).
+    for base in ("-((x0-x1)**2+x0**2*(x0-x1)+x0**4+2*x0*x1)", "-((x0-x1+x0**2)**2+x0**6+2*x0*x1)"):
+        receipt = calculate({"system": SQUARE, "base": base, "perturbation": "2*x0*x1"}, budget="quick")
+        answer = receipt["answer"]
+        assert answer["backend_status"] == "licensed" and receipt["certificate"]["agreement"]["q_star"] is False
+        assert answer["verdict"] == "unlicensed" and answer["gamma"] is None and answer["q_star"] is None
+        assert "the exact face data select no face below q = 1" in answer["headline"]
+
+
+def test_a_blocked_license_is_not_a_license():
+    # The curved valley D = (c0 - c1^2)^2 + c1^6, R = c1: the backend licensed Θ(s^4/3) from its homogeneity
+    # probe although H2 fails exactly; along c0 = c1^2, sR - D = s c1 - c1^6, so Δ(s) >= (5/6)·6^(-1/5)·s^(6/5).
+    request = {"system": SQUARE, "base": "-((x0-x1**2)**2+x1**6)", "perturbation": "x1"}
+    receipt = calculate(request, budget="quick")
+    effects = {c["id"]: c["effect"] for c in receipt["counterarguments"]}
+    assert receipt["answer"]["backend_status"] == "licensed" and effects["homogeneity-probe"] == "blocks"
+    assert receipt["answer"]["verdict"] == "unlicensed"
+    # No receipt keeps a license beside a counter-argument that blocks it.
+    for name in ("cube-3d", "tied-faces", "tilted-simplex"):
+        r = calculate(preset_request(name), budget="quick")
+        assert not (r["answer"]["verdict"] == "licensed" and any(c["effect"] == "blocks" for c in r["counterarguments"]))
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

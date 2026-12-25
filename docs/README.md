@@ -122,6 +122,7 @@ and are not backend operations; each note states its own status.
 | Note | Question | Script |
 | :--- | :--- | :--- |
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
+| [Negative coefficients in D](RESEARCH_NEGATIVE_D.md) | When D has negative coefficients: (N1) or a valley, Theorem RZ's D-ridge condition, the valley law, and two calculator fixes | [`negative_d_numeric/`](../experiments/negative_d_numeric/) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
 
 ### The feasible-germ line, in review

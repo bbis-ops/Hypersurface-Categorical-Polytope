@@ -610,8 +610,11 @@ and checks its response, numerically or exactly. It then reports:
 
 The comparisons have limits. The random two-variable family met no failure of
 (N2), so abstention is exercised only by the V.22 family and the worked
-examples. In three variables a face part counts as decided only when its
-coefficients share a sign or a positive coefficient sits at a certified vertex.
+examples. In three variables a face part is decided when its coefficients
+share a sign, when its exponents lie on one line (then it is a polynomial in one
+monomial ratio, decided exactly), when exact rational sample points show both
+signs or an exact zero, or when an AM–GM certificate shows it or its negative to
+be positive ([negative coefficients in D](RESEARCH_NEGATIVE_D.md#5-the-calculator-on-these-inputs)).
 A case with any other face part would be skipped, and none was. The worst
 errors are floating-point measurements, so their last digit can differ on
 another platform. Agreement on seeded cases is evidence about the statements

@@ -295,6 +295,34 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
 
     verdict, headline = _verdict(response, certificate, alternatives, measurement)
     counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
+    # A license that a counter-argument blocks is not a license: the backend's probe is contradicted by an
+    # exact check (for example H2 fails exactly while the backend licensed from a homogeneity probe), so the
+    # exponent stays a candidate. Without this the curved valley D = (c0 - c1^2)^2 + c1^6, R = c1 was licensed
+    # as Θ(s^4/3) although c0 = c1^2 gives Δ(s) ≥ (5/6)·6^(-1/5)·s^(6/5).
+    blocking = [c["id"] for c in counter if c["effect"] == "blocks"]
+    if verdict == "licensed" and blocking:
+        verdict = "unlicensed"
+        gamma_label = (response.get("universality_class") or {}).get("response_exponent_label")
+        headline = (f"candidate Δ(s) = Θ(s^{gamma_label}), not licensed: "
+                    f"{', '.join(blocking)} blocks the backend's license")
+        counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
+    # A license whose q* the exact face data contradict is not a license either. The backend reads q* from
+    # numerically measured edge orders, so a critical layer at q = 1 can come out as 0.99998 and the receipt
+    # licensed Θ(s^51173) for D = (c0 - c1 + c0^2)^2 + c0^6 + 2 c0 c1, R = 2 c0 c1, where Δ(s) = 0 for s <= 1.
+    agreement = certificate.get("agreement") or {}
+    disowned = verdict == "licensed" and agreement.get("q_star") is False
+    if disowned:
+        verdict = "unlicensed"
+        exact_q = agreement.get("exact_q_star")
+        found = (f"the exact face data select q* = {exact_q}" if exact_q is not None
+                 else "the exact face data select no face below q = 1")
+        try:
+            backend_q = format(float(Fraction(str(agreement.get("backend_q_star")))), ".8g")
+        except (ValueError, ZeroDivisionError):
+            backend_q = agreement.get("backend_q_star")
+        headline = (f"not licensed: the backend's q* = {backend_q} comes from measured "
+                    f"edge orders, and {found}")
+        counter = assess(Context(inputs, response, certificate, model, measurement, alternatives, verdict))
     effects = {c["id"]: c for c in counter}
 
     universality = response.get("universality_class") or {}
@@ -305,6 +333,8 @@ def calculate(request: Mapping[str, Any], *, budget: str = "standard", include_b
         gamma, q_star = None, None  # Δ(s) = 0: no exponent, whatever the face data would have licensed
     elif verdict == "proved-v22" and curved_ok:
         gamma, q_star = alternatives["curved_reduction"]["gamma"], None
+    elif disowned:  # only the exact face data's exponent, if any, stands as a candidate
+        gamma, q_star = certificate.get("gamma"), certificate.get("q_star")
     else:
         gamma = universality.get("response_exponent_label") or certificate.get("gamma")
         q_star = universality.get("weighted_degree_label") or certificate.get("q_star")

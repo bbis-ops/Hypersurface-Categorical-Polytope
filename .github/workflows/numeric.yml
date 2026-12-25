@@ -1,0 +1,29 @@
+name: numeric
+
+# Checks that need numpy, scipy, sympy or mpmath, pinned in tests_numeric/requirements.txt.
+# The standard-library jobs in gitcalculator.yml are unchanged. Any note can add its checks
+# by putting a test file in tests_numeric/ (see tests_numeric/README.md); this job runs
+# every file there, in parallel, and fails on any disagreement.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  numeric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests_numeric/requirements.txt
+      - run: python -m pip install -r tests_numeric/requirements.txt
+      - name: Numeric checks (tests_numeric/)
+        run: python -m pytest -n auto -q -p no:cacheprovider tests_numeric --durations=15

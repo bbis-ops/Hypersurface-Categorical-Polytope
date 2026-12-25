@@ -14,8 +14,9 @@ What the calculator itself decides, and what only these tests add:
   exact rational computations in experiments/recursive_law.py.
 * Four variables (P4a, P4b) are outside the calculator's Theorem 3, so only the
   restricted pair, the ridge test and the curve are checked.
-* The curved zero sets C1 to C3 have no polynomial chart; the ridge rule there
-  is a conjecture, and only its exact lower bounds are checked.
+* The curved zero sets C1 to C3 have no polynomial chart; only the ridge rule's
+  exact lower bounds are checked here. The upper bounds are Theorem RR
+  (docs/RESEARCH_RIDGE_RULE.md, tests/test_ridge_rule.py).
 
 Nothing here is independently reviewed.
 """

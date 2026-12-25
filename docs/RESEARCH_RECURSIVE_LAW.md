@@ -233,7 +233,7 @@ reruns two scales per case with a coarser search and per-case tolerances.
 S1 approaches 1 slowly, because its ridge ratio 18/25 is only 0.02 above
 q_Z = 7/10. Ratios a few millionths below 1 are the search missing the peak.
 
-## 5. Curved zero sets (checked numerically; the ridge rule is a conjecture)
+## 5. Curved zero sets (the ridge rule, now proved as Theorem RR)
 
 No polynomial chart along Z exists here, and the calculator abstains on all
 three cases.
@@ -252,7 +252,11 @@ plain restriction. What is proved here are lower bounds:
 - **C2:** the ridge curve c1 = c2 = σ², c0 = σ² + σ⁴/2 gives the ridge rule's
   value exactly, C′² = 1/800000, and refutes the restriction's γ = 10/3.
 
-The upper bounds are not proved.
+The matching upper bounds are proved in [Theorem RR](RESEARCH_RIDGE_RULE.md),
+by a projection argument that needs no chart: C1 and C3 have γ = 6,
+C = 3125/11337408, and C2 has γ = 5/2, C = √5/2000, each with error O(s^γ·s^η)
+(η = 1, 1/4, 1). Theorem RR also reproduces Theorem RZ's cases and the chart
+law's values where Conjecture R fails.
 
 ## 6. The recursive law
 
@@ -315,8 +319,9 @@ outline, not a result.
 - **Negative coefficients in D:** this is Theorem RZ's (a). Moving off Z can
   then lower D at a linear rate. The chart law still applies, but Theorem RZ
   does not. Untested.
-- **The ridge rule** on curved zero sets in three variables: a conjecture with
-  three numerical confirmations.
+- **The ridge rule** on curved zero sets: proved under Theorem RR's hypotheses
+  ([RESEARCH_RIDGE_RULE.md](RESEARCH_RIDGE_RULE.md)), not yet reviewed; higher
+  powers −F^{2k}, k ≥ 2, are still open.
 - **Termination** in three or more variables.
 
 ## Files

@@ -69,6 +69,8 @@ Each script reruns the computations behind one note.
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
 | [`recursive_law.py`](recursive_law.py) | [Recursive law](../docs/RESEARCH_RECURSIVE_LAW.md) | `All recursive-law checks passed.` (tests: [`test_recursive_law.py`](../tests/test_recursive_law.py)) |
 | [`recursive_law_numeric/`](recursive_law_numeric/) | Same note: direct maximization and a numeric 4-variable Theorem 3 (numpy, scipy, sympy, mpmath; tests: [`test_recursive_law_numeric.py`](../tests_numeric/test_recursive_law_numeric.py), `numeric` job) | Ratios in [`direct_output.txt`](recursive_law_numeric/direct_output.txt) |
+| [`ridge_rule.py`](ridge_rule.py) | [Ridge rule](../docs/RESEARCH_RIDGE_RULE.md) | `All ridge-rule checks passed.` (tests: [`test_ridge_rule.py`](../tests/test_ridge_rule.py)) |
+| [`ridge_rule_numeric/`](ridge_rule_numeric/) | Same note: Theorem RR's constant on 19 cases and direct maximization (numpy, scipy, sympy, mpmath; tests: [`test_ridge_rule_numeric.py`](../tests_numeric/test_ridge_rule_numeric.py), `numeric` job) | Pass or fail in CI |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

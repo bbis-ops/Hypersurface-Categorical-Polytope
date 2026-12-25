@@ -1,0 +1,30 @@
+Z1   chart law gamma 4, C 0.00390625 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.00390625: right
+Z1b  chart law gamma 4, C 0.00390625 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.00390625: right
+Z5   chart law gamma 4, C 0.10546875 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.10546875: right
+Z8   chart law gamma 4, C 0.00390625 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.00390625: right
+Z9   chart law gamma 3, C 0.00549129444717 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 3, C 0.00549129444717: right
+G1   chart law gamma 4, C 0.00390625 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.00390625: right
+Q2   chart law gamma 4, C 0.0078125 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.0078125: right
+S1   chart law gamma 10/3, C 0.0397875401853 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 10/3, C 0.0397875401853: right
+H0   chart law gamma 6, C 0.0669795953361 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 6, C 0.0669795953361: right
+K1   chart law gamma 3, C 0.00231481481481 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.01318359375: WRONG
+T1   chart law gamma 3, C 0.289351851852 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 3, C 0.148148148148: WRONG
+T2   chart law gamma 3, C 0.289351851852 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 3, C 0.148148148148: WRONG
+Q1   chart law gamma 3, C 0.015625 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 4, C 0.10546875: WRONG
+N1   chart law gamma 3, C 0.0321502057613 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 3, C 0.0164609053498: WRONG
+G2   chart law gamma 3, C 0.0321502057613 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not cerH1   chart law gamma 4, C 0.000411987304688 (numeric: determH1   chart law gamma 4, C 0.000411987304688 (numeric: deterministic search in log coordinates on (0,∞)², a lower estimate of the sup, typically about 12 significant digits, not certified); restriction to Z gamma 8, C 0.0490869879723: WRONG
+curve K1: R ~ 1/4 s^4, D ~ 1 s^6: Delta >= (1+o(1)) 1/432 s^3
+curve T1: R ~ 5/4 s^4, D ~ 1 s^6: Delta >= (1+o(1)) 125/432 s^3
+curve T2: R ~ 5/4 s^4, D ~ 1 s^6: Delta >= (1+o(1)) 125/432 s^3
+curve N1: R ~ 5/4 s^4, D ~ 3 s^6: Delta >= (1+o(1)) 125/3888 s^3
+curve G2: R ~ 5/4 s^4, D ~ 3 s^6: Delta >= (1+o(1)) 125/3888 s^3
+curve H1: R ~ 1/4 s^6, D ~ 1 s^8: Delta >= (1+o(1)) 27/65536 s^4
+curve P4b: R ~ 1/4 s^4, D ~ 2 s^6: Delta >= (1+o(1)) 1/1728 s^3
+curve E2: R ~ 1/4 s^4, D ~ 2 s^6: Delta >= (1+o(1)) 1/1728 s^3
+2D E1: gamma 8, C 823543/2147483648; charts, depth (7, 4)
+2D E1b: gamma 12, C 285311670611/18260173718028288; charts, depth (11, 6)
+2D E2: gamma 3, C 1/1728; charts, depth (3, 2)
+2D V22: gamma 6, C 3125/46656; charts, depth (3, 2)
+2D E3: gamma 8, C 823543/2147483648; charts, depth (5, 3)
+2D E4: gamma 4, C 27/16; charts, depth (1, 1)
+All recursive-law checks passed.

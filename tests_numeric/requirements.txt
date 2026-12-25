@@ -1,0 +1,8 @@
+# Pinned for the `numeric` CI job (.github/workflows/numeric.yml), Python 3.13.
+# The standard-library suite (tests/) does not use these.
+numpy==2.5.3
+scipy==1.18.1
+sympy==1.14.0
+mpmath==1.3.0
+pytest==9.1.1
+pytest-xdist==3.9.0

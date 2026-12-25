@@ -122,6 +122,7 @@ and are not backend operations; each note states its own status.
 | Note | Question | Script |
 | :--- | :--- | :--- |
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
+| [Exact (N1) and (N2) in any dimension](RESEARCH_EXACT_N2.md) | Theorem 3 decided exactly in four and five variables, and wherever the 3D sign test abstained | [`exact_theorem3.py`](../experiments/exact_theorem3.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
 
 ### The feasible-germ line, in review

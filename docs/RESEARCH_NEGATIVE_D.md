@@ -37,7 +37,7 @@ always means D still satisfies D ≥ 0; only its coefficients change sign.
 7. **Without (N1), Theorem 3's exponent is only a lower bound**, and the true response can be far larger: γ 2 → 4/3
    (V1), 4/3 → 6/5 (V2, V3), 4 → 8/5 (V8), and a nonzero response s⁴/256 where the face law sees no qualifying
    weight or q_all = 5/4 (V6, V9).
-8. **Calculator (fixed on this branch, §5):** one wrong licensed verdict. On V3 (a curved valley) the Python CLI **licenses Δ = Θ(s^{4/3})** at
+8. **Calculator (fixed on this branch, §5):** one wrong licensed verdict here, and a second from another study. On V3 (a curved valley) the Python CLI **licenses Δ = Θ(s^{4/3})** at
    both main and PR 67; the true law is (5/6)·6^{−1/5}·s^{6/5}, attained exactly along c0 = c1². Its own receipt
    shows the contradiction (H2 fails exactly, the homogeneity probe "blocks", and its own measured lower bound at
    s = 0.01 is 2.31840e-3, the valley law's value). The germ layer abstained ("undecided") on every 3D case with
@@ -312,6 +312,13 @@ found**; the table is the behaviour before the fix.
   grid contradicts none of the decided ones. The script's own seeded comparisons still pass unchanged (0
   undecided signs skipped). It still abstains on a nonnegative part whose zeros inside are all irrational, for
   example (c0² − 2c1²)² + (c1² − c0c2)².
+- **A second wrong license, found by the separate q = 1 zero-set study** (its cases, not this note's; its claim that
+  Δ(s) = 0 for s ≤ 1 is unreviewed): D = (c0 − c1)² + c0²(c0 − c1) + c0⁴ + 2c0c1 and D = (c0 − c1 + c0²)² + c0⁶ + 2c0c1,
+  both with R = 2c0c1, were licensed as Θ(s^{102333.49}) and Θ(s^{51173.372}). The backend reads q* from measured
+  edge orders (2.000039 and 2.000078), which turned the critical layer q = 1 into 0.99999 and 0.99998, while the
+  exact face data find no qualified face and say so in the certificate (`agreement.q_star` false). **Fix:** a
+  `licensed` verdict whose q* the exact face data contradict becomes `unlicensed`, and only the exact data's
+  exponent, if any, is shown (here none).
 - The germ layer was already right in two variables: "law" with the correct exact or 12-digit constant on every
   2D case where (N1) and (N2) hold (A1 to A5, B7 and 30 random germs); "base" on V1, V2, V3, V7, V8;
   "unresolved" on B4 to B6.

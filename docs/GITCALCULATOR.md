@@ -124,8 +124,8 @@ The verdict combines all four columns.
 | :--- | :--- |
 | `proved` | Every hypothesis of the polyhedral theorem is discharged in exact arithmetic, or Lemma 2 proves $\Delta(s)=0$ for small $s$ |
 | `proved-v22` | The separately scoped curved-reduction theorem [V.22](FORMAL_CURVED_REDUCTION.md) applies, with its own exact checks |
-| `licensed` | The backend licenses the answer and no counter-argument blocks it, but at least one hypothesis rests on a numerical probe |
-| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved, or a counter-argument blocks the backend's license |
+| `licensed` | The backend licenses the answer, no counter-argument blocks it and the exact face data agree with its $q^\ast$, but at least one hypothesis rests on a numerical probe |
+| `unlicensed` | An exponent was computed, but a hypothesis fails or is unresolved, a counter-argument blocks the backend's license, or the exact face data contradict its $q^\ast$ (then only the exact data's exponent, if any, is shown) |
 | `refused` | The input lies outside the law as stated |
 | `contradicted` | Certified lower bounds outgrow a licensed exponent: a candidate counterexample to the backend |
 

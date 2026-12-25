@@ -547,6 +547,18 @@ def test_theorem_3_is_shown_beside_a_blocked_license():
     assert answer["theorem3"]["gamma"] == "4/3" and answer["prop_k"]["value"] == "1.29795220593"
 
 
+def test_a_license_the_exact_face_data_contradict_is_not_a_license():
+    # D = D* + R with a valley in D* and R = 2 c0 c1: the exact face data have a critical layer at q = 1 and no
+    # qualified face, and Δ(s) = 0 for s <= 1, but measured edge orders of 2.00004 and 2.00008 made the backend
+    # license q* = 0.99999 and 0.99998, that is Θ(s^102333) and Θ(s^51173).
+    for base in ("-((x0-x1)**2+x0**2*(x0-x1)+x0**4+2*x0*x1)", "-((x0-x1+x0**2)**2+x0**6+2*x0*x1)"):
+        receipt = calculate({"system": SQUARE, "base": base, "perturbation": "2*x0*x1"}, budget="quick")
+        answer = receipt["answer"]
+        assert answer["backend_status"] == "licensed" and receipt["certificate"]["agreement"]["q_star"] is False
+        assert answer["verdict"] == "unlicensed" and answer["gamma"] is None and answer["q_star"] is None
+        assert "the exact face data select no face below q = 1" in answer["headline"]
+
+
 def test_a_blocked_license_is_not_a_license():
     # The curved valley D = (c0 - c1^2)^2 + c1^6, R = c1: the backend licensed Θ(s^4/3) from its homogeneity
     # probe although H2 fails exactly; along c0 = c1^2, sR - D = s c1 - c1^6, so Δ(s) >= (5/6)·6^(-1/5)·s^(6/5).

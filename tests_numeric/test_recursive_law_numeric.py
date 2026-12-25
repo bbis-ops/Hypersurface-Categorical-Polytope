@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+from fractions import Fraction as Fr
 
 import mpmath as mp
 import pytest
@@ -137,3 +138,71 @@ def test_numeric_newton_code_matches_the_calculator_in_three_variables(name):
         num, ex = N4.newton(Dc.t, Rc.t), L.law(Dc, Rc)
         assert num["q"] == ex["q"] and num["N2"] is True
         assert num["C"] == pytest.approx(L.C_float(ex), rel=1e-6)
+
+
+# --------------------------------- two gaps the exact (N2) test found in newton4d.py
+# Both were found by an exact Theorem 3 in any number of variables (sympy, in a later PR).
+# Neither touches P4a or P4b. These tests fail on the code before the fix.
+
+def _poly(text, n):
+    import sympy as sp
+    from fractions import Fraction
+    xs = sp.symbols(f"c0:{n}")
+    P = sp.Poly(sp.sympify(text, locals={f"c{i}": xs[i] for i in range(n)}), *xs)
+    return {m: Fraction(int(c.p), int(c.q)) for m, c in P.terms()}
+
+
+GRID_CASES = {
+    # q_all sits at weight (3, 9, 4, 6): the old grid [1..8]^4 gave 7/8
+    "rand4-033": ("c0**8 + c0**4*c3**4/2 + c1**6 + 2*c2**6 + 2*c3**8",
+                  "c0**2*c2**2*c3 - 2*c0*c1*c2**2 - c2**2*c3**2/2", 4, (3, 9, 4, 6), Fr(5, 6)),
+    # q_all sits at weight (12, 4, 4, 4, 3): a grid [1..M]^5 needs M = 12; the old code gave 1/2
+    "rand5-006": ("2*c0**2 + 2*c1**6 + c2**6 + c3**6 + c4**8",
+                  "-2*c0**2*c1**2*c2 - c0*c1*c2*c3**2*c4/2 - c0*c1*c4/2 - c0*c4/2 + c1*c4**2", 5,
+                  (12, 4, 4, 4, 3), Fr(5, 12)),
+}
+
+
+@pytest.mark.parametrize("name", list(GRID_CASES))
+def test_weights_from_exponent_differences_reach_q_all(name):
+    D, R, n, w, q = GRID_CASES[name]
+    D, R = _poly(D, n), _poly(R, n)
+    r = N4.newton(D, R)
+    assert r["q"] == q and r["status"] == "law" and r["N1"] and r["N2"]
+    od, _ = N4.part(D, w)
+    orr, rp = N4.part(R, w)
+    assert Fr(orr, od) == q and any(c > 0 for _, c in rp)   # an exact witness that q_all <= q
+    assert w in N4.candidate_rays(D, R)
+
+
+TOUCH = ("c0**8+c1**8+c2**8+c3**8", "-(c0**2-2*c1*c2)**2-c3**4+c0*c1*c2*c3**2")
+
+
+def test_no_qualifying_weight_still_checks_n2():
+    # No weight qualifies, but -(c0^2 - 2 c1 c2)^2 vanishes inside the orthant at a weight with r < 1,
+    # so (N2) fails and Theorem 3 abstains. The old code called the response zero.
+    D, R = _poly(TOUCH[0], 4), _poly(TOUCH[1], 4)
+    r = N4.newton(D, R)
+    assert r["q"] is None
+    assert r["N2"] is False and r["status"] == "unresolved"
+
+
+@pytest.mark.parametrize("s", [Fr(1, 10 ** 3), Fr(1, 10 ** 6), Fr(1, 10 ** 9)])
+def test_the_touch_case_has_a_positive_response_exactly(s):
+    # Along c1 = c2 = u^2, c0 = a u^2, c3 = u^3 with a a convergent of sqrt(2):
+    # R = (a - 1) u^12 - (a^2 - 2)^2 u^8 and D = (a^8 + 2) u^16 + u^24, so s R - D > 0 once
+    # u^4 is below s (a - 1) / (4 (a^8 + 2)) and (a^2 - 2)^2 is small enough. Exact rationals.
+    D, R = _poly(TOUCH[0], 4), _poly(TOUCH[1], 4)
+    p, q = 1, 1
+    k = 1
+    while k ** 4 * s < 8 * 18:
+        k += 1
+    u = Fr(1, k)                           # u^4 <= s / 144
+    while Fr(p * p - 2 * q * q, q * q) ** 2 >= u ** 4 / 4:
+        p, q = p + 2 * q, p + q            # Pell convergents: p^2 - 2 q^2 = +-1
+    a = Fr(p, q)
+    x = (a * u * u, u * u, u * u, u ** 3)
+
+    def ev(P):
+        return sum(c * math.prod(xi ** e for xi, e in zip(x, m)) for m, c in P.items())
+    assert s * ev(R) - ev(D) > 0

@@ -310,7 +310,11 @@ outline, not a result.
 - **Review:** independent review of Lemmas 1 and 2, Theorem RZ and the
   two-variable termination sketch.
 - **(N2) in four variables:** checked only numerically (seeded sampling and a
-  touch-zero search in `newton4d.py`, weights up to 8), in the `numeric` CI job.
+  touch-zero search in `newton4d.py`), in the `numeric` CI job. The weights come
+  from the exponent differences, so q_all cannot fall outside them, and when no
+  weight qualifies (N2) is still checked below 1. An exact test in any number of
+  variables, which found both of those gaps in an earlier version, is in a
+  separate PR.
   In three variables the calculator's exact sign test decides every chart here.
 - **Negative coefficients in D:** this is Theorem RZ's (a). Moving off Z can
   then lower D at a linear rate. The chart law still applies, but Theorem RZ

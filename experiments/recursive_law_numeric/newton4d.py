@@ -3,8 +3,13 @@
 The calculator's exact Theorem 3 stops at three variables, so the four-variable charts of P4a and
 P4b are checked here instead. Needs numpy and scipy; run by the numeric CI job.
 
-- Weights: every primitive integer w in [1..M]^4 (brute force, no fan); r(w) and the face parts are
-  exact (Fractions, from experiments/recursive_law.py).
+- Weights: the rays of the common refinement of the two normal fans, found exactly as the primitive
+  normals to every n-1 exponent differences (and unit vectors) that come out strictly positive,
+  plus every pairwise sum of those rays (inside each two-dimensional cone), plus every primitive
+  integer w in [1..M]^n for M small. q_all is attained at a ray (Lemma 4), so it no longer depends
+  on M. r(w) and the face parts are exact (Fractions).
+- (N2) is checked below min(q_all, 1), and below 1 when no weight qualifies: then the answer is
+  "zero" only if (N1) and (N2) hold, and "unresolved" otherwise.
 - Signs of face parts on the open orthant: a face part is w-quasi-homogeneous, so xi_3 = 1 loses
   nothing. Positive somewhere: seeded log-uniform sampling. A zero: mixed signs in the sample, or
   a near-zero of f^2 / (sum of |monomials|)^2 under seeded Nelder-Mead (for zeros that do not change
@@ -30,6 +35,52 @@ def weights(n: int, M: int):
     for w in itertools.product(range(1, M + 1), repeat=n):
         if math.gcd(*w) == 1:
             yield w
+
+
+def _det(rows) -> int:
+    """Integer determinant by fraction-free elimination (Bareiss)."""
+    a = [list(r) for r in rows]
+    n = len(a)
+    sign, prev = 1, 1
+    for k in range(n - 1):
+        if a[k][k] == 0:
+            for i in range(k + 1, n):
+                if a[i][k]:
+                    a[k], a[i] = a[i], a[k]
+                    sign = -sign
+                    break
+            else:
+                return 0
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                a[i][j] = (a[i][j] * a[k][k] - a[i][k] * a[k][j]) // prev
+        prev = a[k][k]
+    return sign * a[-1][-1]
+
+
+def candidate_rays(D: dict, R: dict) -> set:
+    """Primitive strictly positive normals to every n-1 of the exponent differences and unit vectors.
+
+    Every ray of the common refinement of the normal fans of N(D) and N(R) in the open orthant is
+    such a normal, so the set contains all of them (and maybe extra weights, which do no harm)."""
+    n = len(next(iter(D)))
+    vecs = {tuple(a - b for a, b in zip(p, q)) for f in (D, R) for p, q in itertools.combinations(sorted(f), 2)}
+    vecs |= {tuple(int(i == j) for j in range(n)) for i in range(n)}
+    vecs = sorted(v for v in vecs if any(v))
+    rays = set()
+    for rows in itertools.combinations(vecs, n - 1):
+        w = [(-1) ** i * _det([[r[j] for j in range(n) if j != i] for r in rows]) for i in range(n)]
+        if not any(w):
+            continue
+        if all(x <= 0 for x in w):
+            w = [-x for x in w]
+        if min(w) <= 0:
+            continue
+        g = 0
+        for x in w:
+            g = math.gcd(g, x)
+        rays.add(tuple(x // g for x in w))
+    return rays
 
 
 def part(P: dict, w) -> tuple[int, tuple]:
@@ -94,12 +145,21 @@ def sup_ratio(Rf, Df, q: Q, rng) -> float:
     return -best
 
 
-def newton(D: dict, R: dict, M: int = 8, seed: int = 11) -> dict:
-    """q_all, (N1), (N2), and Prop K's B and C, numerically, for a pair in n >= 4 variables."""
-    rng = np.random.default_rng(seed)
+def all_weights(D: dict, R: dict, M: int) -> list:
+    rays = candidate_rays(D, R)
+    sums = {tuple(x + y for x, y in zip(a, b)) for a, b in itertools.combinations(sorted(rays), 2)}
     n = len(next(iter(D)))
+    return sorted(rays | sums | set(weights(n, M)))
+
+
+def newton(D: dict, R: dict, M: int = 4, seed: int = 11) -> dict:
+    """q_all, (N1), (N2), and Prop K's B and C, numerically, for a pair in n >= 3 variables.
+
+    status: 'law' (q_all < 1, (N1) and (N2) hold), 'zero' (q_all >= 1 or none, and they hold),
+    'unresolved' ((N2) fails) or 'base' ((N1) fails)."""
+    rng = np.random.default_rng(seed)
     rows = []
-    for w in weights(n, M):
+    for w in all_weights(D, R, M):
         (od, dp), (orr, rp) = part(D, w), part(R, w)
         rows.append((w, Q(orr, od), dp, rp))
     pos = {}
@@ -107,21 +167,21 @@ def newton(D: dict, R: dict, M: int = 8, seed: int = 11) -> dict:
         if rp not in pos:
             pos[rp] = positive_somewhere(rp, rng)
     quals = [r for _, r, _, rp in rows if pos[rp]]
-    if not quals:
-        return {"q": None}
-    q = min(quals)
+    q = min(quals) if quals else None
+    cut = 1 if q is None else min(q, 1)
     n1 = not any(has_zero(dp, rng) for dp in {row[2] for row in rows})
     zero = {}
     n2 = True
     for _, r, _, rp in rows:
-        if r < min(q, 1):
+        if r < cut:
             if rp not in zero:
                 zero[rp] = has_zero(rp, rng)
             if zero[rp]:
                 n2 = False
                 break
-    out = {"q": q, "N1": n1, "N2": n2, "gamma": 1 / (1 - q) if q < 1 else None}
-    if q >= 1 or not (n1 and n2):
+    status = "base" if not n1 else "unresolved" if not n2 else "law" if q is not None and q < 1 else "zero"
+    out = {"q": q, "N1": n1, "N2": n2, "status": status, "gamma": 1 / (1 - q) if status == "law" else None}
+    if status != "law":
         return out
     sups = {}
     for w, r, dp, rp in rows:

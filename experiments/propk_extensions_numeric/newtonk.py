@@ -63,8 +63,24 @@ def ordw(P, w):
 
 
 def face(P, w):
-    o = ordw(P, w)
-    return {m: c for m, c in P.items() if sum(a * b for a, b in zip(w, m)) == o}
+    dots = [sum(a * b for a, b in zip(w, m)) for m in P]
+    o = min(dots)
+    return {m: c for (m, c), d in zip(P.items(), dots) if d == o}
+
+
+def _faces_all(P, ws):
+    """[(ordw(P, w), face(P, w)) for w in ws] for integer weights, with one integer matrix product
+    (exact: int64, exponents and weights are small)."""
+    items = list(P.items())
+    M = np.array([m for m, _ in items], dtype=np.int64)
+    W = np.array(ws, dtype=np.int64)
+    dots = W @ M.T
+    mins = dots.min(axis=1)
+    out = []
+    for k in range(len(ws)):
+        sel = np.flatnonzero(dots[k] == mins[k])
+        out.append((int(mins[k]), {items[j][0]: items[j][1] for j in sel}))
+    return out
 
 
 def evalf(P, x):
@@ -114,18 +130,30 @@ def candidate_weights(D, R, n, grid=6):
                 if all(x > 0 for x in w):
                     rays.add(_prim(w))
     elif n == 3:
-        for a, b in itertools.combinations(set(vecs), 2):
-            w = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-            for s in (1, -1):
-                ws = tuple(s * x for x in w)
-                if all(x > 0 for x in ws):
-                    rays.add(_prim(ws))
+        # every pair of difference vectors: its cross product, either sign, when strictly positive
+        # (vectorized; the same set of primitive rays as the pairwise loop)
+        V = np.array(sorted(set(vecs)), dtype=np.int64)
+        for i in range(len(V) - 1):
+            A, Bm = V[i], V[i + 1:]
+            Wc = np.stack([A[1] * Bm[:, 2] - A[2] * Bm[:, 1],
+                           A[2] * Bm[:, 0] - A[0] * Bm[:, 2],
+                           A[0] * Bm[:, 1] - A[1] * Bm[:, 0]], axis=1)
+            for sgn in (1, -1):
+                Ws = sgn * Wc
+                Ws = Ws[(Ws > 0).all(axis=1)]
+                if len(Ws):
+                    g = np.gcd.reduce(Ws, axis=1)
+                    rays.update(map(tuple, (Ws // g[:, None]).tolist()))
     else:
         raise ValueError("n = 2 or 3 only")
     rays = sorted(rays)
     allw = set(rays)
-    for a, b in itertools.combinations(rays, 2):
-        allw.add(_prim(tuple(x + y for x, y in zip(a, b))))
+    # sums of two rays, made primitive (vectorized; same set as the pairwise loop)
+    Rm = np.array(rays, dtype=np.int64).reshape(len(rays), n)
+    for i in range(len(rays) - 1):
+        S = Rm[i] + Rm[i + 1:]
+        g = np.gcd.reduce(S, axis=1)
+        allw.update(map(tuple, (S // g[:, None]).tolist()))
     if n == 3 and len(rays) <= 40:
         for a, b, c in itertools.combinations(rays, 3):
             allw.add(_prim(tuple(x + y + z for x, y, z in zip(a, b, c))))
@@ -322,9 +350,8 @@ def analyse(D, R, n, grid=6):
     rays, allw = candidate_weights(D, R, n, grid)
     info = []
     methods = set()
-    for w in allw:
-        Dw, Rw = face(D, w), face(R, w)
-        r = Fr(ordw(R, w), ordw(D, w))
+    for w, (oD, Dw), (oR, Rw) in zip(allw, _faces_all(D, allw), _faces_all(R, allw)):
+        r = Fr(oR, oD)
         pos, zero, meth = sign_info(Rw, n)
         dpos, dzero, dmeth = sign_info(Dw, n)
         methods.update([meth, dmeth])

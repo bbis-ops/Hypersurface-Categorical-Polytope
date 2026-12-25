@@ -373,7 +373,7 @@ Two CI jobs check this note, and each fails the run on any disagreement.
   only, about three minutes, in the existing `suite` job.
 - [`tests_numeric/test_propk_extensions_numeric.py`](../tests_numeric/test_propk_extensions_numeric.py):
   49 tests in the new `numeric` job ([`numeric.yml`](../.github/workflows/numeric.yml)), which
-  installs pinned numpy, scipy, sympy and mpmath. About 15 minutes on four cores; the 3D cover
+  installs pinned numpy, scipy, sympy and mpmath. About 3½ minutes on four cores; the 3D cover
   cases take most of it.
 
 | Result | The calculator's own code confirms | Only the added code checks (standard library) | Numeric job |

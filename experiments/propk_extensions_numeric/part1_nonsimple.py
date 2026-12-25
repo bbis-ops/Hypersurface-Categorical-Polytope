@@ -114,6 +114,25 @@ def _inside(poly):
     return ok
 
 
+def _inside_point(poly):
+    """The test of _inside for one point, in plain float arithmetic (same IEEE operations, same
+    answer; the array version costs a numpy call per Nelder-Mead step)."""
+    P = [np.array(p, dtype=float) for p in poly]
+    edges = [(P[i], P[(i + 1) % 4]) for i in range(4)]
+    cx, cy = np.mean([p[0] for p in P]), np.mean([p[1] for p in P])
+    sgn = [np.sign((b[0] - a[0]) * (cy - a[1]) - (b[1] - a[1]) * (cx - a[0])) for a, b in edges]
+    rows = [(float(sg), float(a[0]), float(a[1]), float(b[0] - a[0]), float(b[1] - a[1]))
+            for (a, b), sg in zip(edges, sgn)]
+
+    def ok1(px, py):
+        px, py = float(px), float(py)
+        for sg, a0, a1, e0, e1 in rows:
+            if not sg * (e0 * (py - a1) - e1 * (px - a0)) >= -0.0:
+                return False
+        return True
+    return ok1
+
+
 def direct(Dx, Rx, poly, s, hmax=1.0, nh=90):
     """Theory-free max of s R - D over {x3 = h in (0, hmax], (x1, x2) = h p, p in the polygon}.
 
@@ -125,6 +144,7 @@ def direct(Dx, Rx, poly, s, hmax=1.0, nh=90):
     wherever the uniform grid lands), which covers every case in this file."""
     P = [np.array(p, dtype=float) for p in poly]
     ok = _inside(poly)
+    ok1 = _inside_point(poly)
     fD = sp.lambdify((x1, x2, x3), Dx, "numpy")
     fR = sp.lambdify((x1, x2, x3), Rx, "numpy")
     fDm = sp.lambdify((x1, x2, x3), Dx, "mpmath")
@@ -154,7 +174,7 @@ def direct(Dx, Rx, poly, s, hmax=1.0, nh=90):
     def neg(u):
         lh, px, py = u
         lh = min(lh, math.log(hmax))
-        if not ok(np.array([px]), np.array([py]))[0]:
+        if not ok1(px, py):
             return 1e300
         h = math.exp(lh)
         return -(sf * fR(h * px, h * py, h) - fD(h * px, h * py, h))

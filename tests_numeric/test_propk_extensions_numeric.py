@@ -19,14 +19,21 @@ direct searches are floating point, so their comparisons carry tolerances (state
 """
 from __future__ import annotations
 
-import math
-from fractions import Fraction as Fr
+import os
 
-import mpmath as mp
-import pytest
-import sympy as sp
+# One BLAS thread per test worker: with pytest -n auto, threaded BLAS in every worker
+# oversubscribes the runner and slows this file many times over.
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 
-from conftest import ROOT, numeric_dir
+import math  # noqa: E402
+from fractions import Fraction as Fr  # noqa: E402
+
+import mpmath as mp  # noqa: E402
+import pytest  # noqa: E402
+import sympy as sp  # noqa: E402
+
+from conftest import ROOT, numeric_dir  # noqa: E402
 
 numeric_dir("propk_extensions_numeric")
 import direct as DM  # noqa: E402

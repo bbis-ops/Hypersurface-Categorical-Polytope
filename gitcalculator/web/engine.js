@@ -941,6 +941,308 @@
       }
       return [...left.values()].every(([, c]) => c.sign() > 0);
     };
+    // As feasible_germ_check's polygon parts: a cylindrical decomposition in two variables.
+    const pmulU = (p, q) => {
+      if (!p.length || !q.length) return [];
+      const out = Array.from({ length: p.length + q.length - 1 }, () => Q.ZERO);
+      p.forEach((a, i) => { if (!a.isZero()) q.forEach((b, j) => { out[i + j] = out[i + j].add(a.mul(b)); }); });
+      return trim(out);
+    };
+    const pevalU = (p, x) => { let v = Q.ZERO; for (let i = p.length - 1; i >= 0; i--) v = v.mul(x).add(p[i]); return v; };
+    const stripX = (p) => { p = trim(p); let k = 0; while (k < p.length && p[k].isZero()) k++; return p.slice(k); };
+    // Univariate work in integers (BigInt), as in Python: primitive integer polynomials,
+    // primitive pseudo-remainder Sturm chains, and signs of d^deg p(n/d).
+    const bigGcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+    const primitiveInt = (p) => { let c = 0n; for (const v of p) c = bigGcd(c, v); return c ? p.map((v) => v / c) : []; };
+    const integerPoly = (p) => { // Q[] -> primitive BigInt[]
+      p = trim(p.map(Q.of));
+      if (!p.length) return [];
+      let scale = 1n;
+      for (const c of p) scale = scale / bigGcd(scale, c.d) * c.d;
+      return primitiveInt(p.map((c) => c.n * (scale / c.d)));
+    };
+    const signValue = (p, x) => { // p: BigInt[], x: Q or null (+oo)
+      if (!p.length) return 0;
+      if (x === null) return p[p.length - 1] > 0n ? 1 : -1;
+      const n = x.n, d = x.d, k = p.length - 1;
+      let v = 0n, np = 1n;
+      const dp = [1n]; for (let i = 1; i <= k; i++) dp.push(dp[i - 1] * d);
+      for (let i = 0; i <= k; i++) { v += p[i] * np * dp[k - i]; np *= n; }
+      return v > 0n ? 1 : v < 0n ? -1 : 0;
+    };
+    const premStep = (a, b) => {
+      a = a.slice();
+      const lead = b[b.length - 1] < 0n ? -b[b.length - 1] : b[b.length - 1], sb = b[b.length - 1] > 0n ? 1n : -1n;
+      while (a.length >= b.length && a.length) {
+        const shift = a.length - b.length, top = a[a.length - 1];
+        a = a.map((c) => c * lead);
+        b.forEach((c, i) => { a[i + shift] -= top * sb * c; });
+        while (a.length && a[a.length - 1] === 0n) a.pop();
+      }
+      return a;
+    };
+    const intSturm = (p) => {
+      p = integerPoly(p);
+      const chain = [p, primitiveInt(p.slice(1).map((c, k) => c * BigInt(k + 1)))];
+      while (chain[chain.length - 1].length) chain.push(primitiveInt(premStep(chain[chain.length - 2], chain[chain.length - 1]).map((c) => -c)));
+      return chain.filter((q) => q.length);
+    };
+    const countIn = (p, lo, hi) => { // distinct roots in (lo, hi]; hi null = +oo
+      const chain = intSturm(p);
+      const changes = (x) => {
+        const signs = chain.map((q) => signValue(q, x)).filter((v) => v);
+        let k = 0; for (let i = 1; i < signs.length; i++) if (signs[i] !== signs[i - 1]) k++; return k;
+      };
+      return changes(lo) - changes(hi);
+    };
+    const toQ = (p) => p.map((c) => new Q(c));
+    const intGcd = (a, b) => {
+      a = integerPoly(a); b = integerPoly(b);
+      while (b.length) [a, b] = [b, primitiveInt(premStep(a, b))];
+      return a.length && a[a.length - 1] < 0n ? a.map((c) => -c) : a;
+    };
+    const squarefreeU = (p) => {
+      p = integerPoly(p);
+      if (p.length <= 1) return p;
+      const g = intGcd(p, p.slice(1).map((c, k) => c * BigInt(k + 1)));
+      return g.length > 1 ? integerPoly(divide(toQ(p), toQ(g))[0]) : p;
+    };
+    const rootIntervals = (p) => {
+      p = integerPoly(p);
+      if (p.length <= 1) return [];
+      let bound = Q.ZERO;
+      const lead = p[p.length - 1] < 0n ? -p[p.length - 1] : p[p.length - 1];
+      for (const c of p.slice(0, -1)) { const r = new Q(c < 0n ? -c : c, lead); if (r.gt(bound)) bound = r; }
+      const out = [], stack = [[Q.ZERO, bound.add(Q.ONE)]];
+      while (stack.length) {
+        const [lo, hi] = stack.pop();
+        const n = countIn(p, lo, hi);
+        if (n === 0) continue;
+        if (n === 1 && lo.sign() > 0) { out.push([lo, hi]); continue; }
+        const mid = lo.add(hi).div(Q.of(2));
+        if (signValue(p, mid) === 0) {
+          out.push([mid, mid]);
+          let eps = hi.sub(lo).div(Q.of(1024));
+          while (countIn(p, mid.sub(eps), mid.add(eps)) > 1 || signValue(p, mid.sub(eps)) === 0 || signValue(p, mid.add(eps)) === 0) eps = eps.div(Q.of(2));
+          stack.push([lo, mid.sub(eps)], [mid.add(eps), hi]);
+        } else stack.push([lo, mid], [mid, hi]);
+      }
+      return out.sort((x, y) => x[0].cmp(y[0]));
+    };
+    const gapSamples = (intervals) => {
+      const points = []; let previous = Q.ZERO;
+      for (const [lo, hi] of intervals) { points.push(lo.gt(previous) ? previous.add(lo).div(Q.of(2)) : lo); previous = hi; }
+      points.push(previous.add(Q.ONE));
+      return points;
+    };
+    const signAt = (P, interval, crit) => {
+      P = integerPoly(P);
+      if (!P.length) return 0;
+      crit = integerPoly(crit);
+      let [lo, hi] = interval;
+      if (lo.eq(hi)) return signValue(P, lo);
+      const common = intGcd(P, crit);
+      if (common.length > 1 && countIn(common, lo, hi) > 0) return 0;
+      while (countIn(P, lo, hi) > 0 || signValue(P, hi) === 0) {
+        const mid = lo.add(hi).div(Q.of(2));
+        if (signValue(crit, mid) === 0) return signValue(P, mid);
+        if (countIn(crit, lo, mid)) hi = mid; else lo = mid;
+      }
+      return signValue(P, hi);
+    };
+    const lineSigns = (u) => { // (positive somewhere, has a zero) on (0, oo), u(0) != 0
+      u = integerPoly(u);
+      const sq = squarefreeU(u);
+      const zero = countIn(sq, Q.ZERO, null) > 0;
+      if (u[0] > 0n) return [true, zero];
+      return [gapSamples(rootIntervals(sq)).some((x) => signValue(u, x) > 0), zero];
+    };
+    const detQ = (M) => { // integer matrix (Q entries with denominator 1), Bareiss
+      const A = M.map((row) => row.map((v) => { if (v.d !== 1n) throw new Error("integer matrix expected"); return v.n; }));
+      const n = A.length; let sign = 1n, previous = 1n;
+      if (!n) return Q.ONE;
+      for (let c = 0; c < n - 1; c++) {
+        let pivot = -1;
+        for (let r = c; r < n; r++) if (A[r][c] !== 0n) { pivot = r; break; }
+        if (pivot < 0) return Q.ZERO;
+        if (pivot !== c) { [A[c], A[pivot]] = [A[pivot], A[c]]; sign = -sign; }
+        for (let r = c + 1; r < n; r++) {
+          for (let k = c + 1; k < n; k++) A[r][k] = (A[r][k] * A[c][c] - A[r][c] * A[c][k]) / previous;
+          A[r][c] = 0n;
+        }
+        previous = A[c][c];
+      }
+      return new Q(sign * A[n - 1][n - 1]);
+    };
+    const interpolateQ = (xs, ys) => {
+      const coef = ys.slice();
+      for (let j = 1; j < xs.length; j++) for (let i = xs.length - 1; i >= j; i--) coef[i] = coef[i].sub(coef[i - 1]).div(xs[i].sub(xs[i - j]));
+      let p = [];
+      for (let k = xs.length - 1; k >= 0; k--) p = subtract(pmulU(p, [xs[k].neg(), Q.ONE]), [coef[k].neg()]);
+      return trim(p);
+    };
+    const subresultantMinor = (P, R, j, i) => {
+      const p = P.length - 1, r = R.length - 1, width = p + r - j, rows = [];
+      for (const [poly, count] of [[P, r - j], [R, p - j]])
+        for (let k = count - 1; k >= 0; k--) {
+          const row = Array.from({ length: width }, () => Q.ZERO);
+          poly.forEach((c, e) => { row[width - 1 - (e + k)] = c; });
+          rows.push(row);
+        }
+      const columns = [...Array.from({ length: p + r - 2 * j - 1 }, (_, c) => c), width - 1 - i];
+      return detQ(rows.map((row) => columns.map((c) => row[c])));
+    };
+    const subresultantMemo = new Map();
+    const subresultantX = (G, H, j, i) => {
+      const memoKey = JSON.stringify([G.map((c) => c.map((v) => v.toString())), H.map((c) => c.map((v) => v.toString())), j, i]);
+      if (subresultantMemo.has(memoKey)) return subresultantMemo.get(memoKey);
+      if (subresultantMemo.size > 4096) subresultantMemo.clear();
+      const value = subresultantRaw(G, H, j, i);
+      subresultantMemo.set(memoKey, value);
+      return value;
+    };
+    const subresultantRaw = (G, H, j, i) => {
+      const p = G.length - 1, r = H.length - 1;
+      const degree = (B) => Math.max(0, ...B.filter((c) => c.length).map((c) => c.length - 1));
+      const bound = (r - j) * degree(G) + (p - j) * degree(H);
+      const xs = Array.from({ length: bound + 1 }, (_, k) => Q.of(k));
+      const ys = xs.map((x) => subresultantMinor(G.map((c) => pevalU(c, x)), H.map((c) => pevalU(c, x)), j, i));
+      return interpolateQ(xs, ys);
+    };
+    const pseudoQuotient = (A, B) => {
+      A = A.map((c) => c.slice());
+      const leadB = B[B.length - 1], m = B.length - 1; let quotient = [];
+      while (A.length - 1 >= m && A.some((c) => trim(c).length)) {
+        const d = A.length - 1, lead = A[A.length - 1];
+        A = A.map((c) => pmulU(leadB, c));
+        B.forEach((c, i) => { A[d - m + i] = subtract(A[d - m + i], pmulU(lead, c)); });
+        quotient = quotient.map((c) => pmulU(leadB, c));
+        while (quotient.length <= d - m) quotient.push([]);
+        quotient[d - m] = subtract(quotient[d - m], lead.map((c) => c.neg()));
+        while (A.length && !trim(A[A.length - 1]).length) A.pop();
+      }
+      return quotient;
+    };
+    const primitivePart = (B) => {
+      let content = [];
+      for (const a of B) if (trim(a).length) content = content.length ? monicGcd(content, a) : trim(a);
+      return B.map((a) => divide(a, content)[0]);
+    };
+        const bivariateSigns = (f, transposed = false) => { // f: Map "i,j" -> Q
+      const out = bivariateOnce(f);
+      if ((out === null || out[1] === null) && !transposed) {
+        const other = bivariateSigns(new Map([...f].map(([k, c]) => { const [i, j] = exps(k); return [key([j, i]), c]; })), true);
+        if (other !== null && other[1] !== null) return other;
+      }
+      return out;
+    };
+    const bivariateOnce = (f0) => {
+      const ms = [...f0].map(([k, c]) => [exps(k), c]).filter(([, c]) => !c.isZero());
+      const lowI = Math.min(...ms.map(([m]) => m[0])), lowJ = Math.min(...ms.map(([m]) => m[1]));
+      const terms = ms.map(([m, c]) => [[m[0] - lowI, m[1] - lowJ], c]);
+      const dx = Math.max(...terms.map(([m]) => m[0])), dy = Math.max(...terms.map(([m]) => m[1]));
+      if (dx === 0 || dy === 0) {
+        const k = dx === 0 ? 1 : 0, p = Array.from({ length: Math.max(...terms.map(([m]) => m[k])) + 1 }, () => Q.ZERO);
+        for (const [m, c] of terms) p[m[k]] = c;
+        return lineSigns(p);
+      }
+      let scale = 1n;
+      for (const [, c] of terms) scale = scale / bigGcd(scale, c.d) * c.d;
+      let G = Array.from({ length: dy + 1 }, () => Array.from({ length: dx + 1 }, () => Q.ZERO));
+      for (const [[i, j], c] of terms) G[j][i] = c.mul(new Q(scale)); // integer coefficients
+      G = G.map(trim);
+      const Gy = G.slice(1).map((col, k) => col.map((a) => a.mul(Q.of(k + 1))));
+      let content = [];
+      for (const c of G) content = content.length ? monicGcd(content, c) : c;
+      content = stripX(content);
+      const zeroLine = content.length > 1 && countIn(squarefreeU(content), Q.ZERO, null) > 0;
+      let k = 0;
+      while (!subresultantX(G, Gy, k, k).length) k++;
+      const psc = subresultantX(G, Gy, k, k);
+      const crit = squarefreeU(stripX(pmulU(pmulU(G[G.length - 1], G[0]), psc)));
+      const intervals = rootIntervals(crit);
+      const lines = gapSamples(intervals).map((s) => trim(G.map((c) => pevalU(c, s))));
+      const pos = lines.some((u) => lineSigns(u)[0]);
+      if (zeroLine) return [pos, true];
+      if (k > 0) {
+        let quotient = primitivePart(pseudoQuotient(G, Array.from({ length: k + 1 }, (_, i) => trim(subresultantX(G, Gy, k, i)))).map(trim));
+        while (quotient.length && !trim(quotient[quotient.length - 1]).length) quotient.pop();
+        const reduced = new Map();
+        quotient.forEach((col, j) => col.forEach((c, i) => { if (!c.isZero()) reduced.set(key([i, j]), c); }));
+        const sub = reduced.size ? bivariateSigns(reduced, true) : null;
+        if (sub === null || sub[1] === null) return pos ? [true, null] : null;
+        return [pos, sub[1]];
+      }
+      if (lines.some((u) => lineSigns(u)[1])) return [pos, true];
+      for (const interval of intervals) {
+        if (signAt(G[G.length - 1], interval, crit) === 0) return pos ? [true, null] : null;
+        let kk = null;
+        for (let j = 0; j < dy; j++) if (signAt(subresultantX(G, Gy, j, j), interval, crit)) { kk = j; break; }
+        if (kk === 0) continue;
+        if (kk === 1) {
+          if (signAt(subresultantX(G, Gy, 1, 0), interval, crit) * signAt(subresultantX(G, Gy, 1, 1), interval, crit) < 0) return [pos, true];
+          continue;
+        }
+        if (kk === 2) {
+          const [a0, a1, a2] = [0, 1, 2].map((i) => subresultantX(G, Gy, 2, i));
+          const c02 = signAt(pmulU(a0, a2), interval, crit), c12 = signAt(pmulU(a1, a2), interval, crit);
+          const disc = signAt(subtract(pmulU(a1, a1), pmulU(a0, a2).map((c) => c.mul(Q.of(4)))), interval, crit);
+          if (c02 < 0 || (c02 === 0 && c12 < 0) || (c02 > 0 && disc >= 0 && c12 < 0)) return [pos, true];
+          continue;
+        }
+        return pos ? [true, null] : null;
+      }
+      return [pos, false];
+    };
+    const latticeBasis = (vectors) => {
+      let rows = vectors.filter((v) => v.some((x) => x)).map((v) => v.slice());
+      const basis = [], n = vectors.length ? vectors[0].length : 0;
+      for (let col = 0; rows.length && col < n; col++) {
+        for (;;) {
+          const nonzero = rows.filter((r) => r[col]);
+          if (nonzero.length <= 1) break;
+          nonzero.sort((a, b) => Math.abs(a[col]) - Math.abs(b[col]));
+          const pivot = nonzero[0];
+          for (const r of nonzero.slice(1)) {
+            const factor = Math.floor(r[col] / pivot[col]);
+            for (let k = 0; k < n; k++) r[k] -= factor * pivot[k];
+          }
+          rows = rows.filter((r) => r.some((x) => x));
+        }
+        const nonzero = rows.filter((r) => r[col]);
+        if (nonzero.length) { basis.push(nonzero[0]); rows = rows.filter((r) => r !== nonzero[0]); }
+      }
+      return basis;
+    };
+    const polygonPart = (ms) => { // ms: [[exponents, coefficient]], three variables
+      const sorted = [...ms].sort((a, b) => cmpExps(a[0], b[0]));
+      const first = sorted[0][0];
+      const basis = latticeBasis(sorted.slice(1).map(([m]) => m.map((a, i) => a - first[i])));
+      if (basis.length !== 2) return null;
+      let [b1, b2] = basis;
+      for (;;) { // Lagrange-Gauss reduction, as in Python
+        let n1 = dotI(b1, b1); const n2 = dotI(b2, b2);
+        if (n2 < n1) { [b1, b2] = [b2, b1]; n1 = n2; }
+        const mu = new Q(BigInt(dotI(b1, b2)), BigInt(n1));
+        const num = mu.n * 2n + mu.d, den = 2n * mu.d; // nearest integer: floor(mu + 1/2)
+        const k = Number(num >= 0n ? num / den : -((-num + den - 1n) / den));
+        if (k === 0) break;
+        b2 = b2.map((y, i) => y - k * b1[i]);
+      }
+      let pair = null;
+      for (let i = 0; i < 3 && !pair; i++) for (let j = i + 1; j < 3; j++) if (b1[i] * b2[j] - b1[j] * b2[i]) { pair = [i, j]; break; }
+      const [i, j] = pair, det2 = b1[i] * b2[j] - b1[j] * b2[i];
+      const g = new Map();
+      for (const [m, c] of ms) {
+        const d = m.map((a, t) => a - first[t]);
+        const n1 = d[i] * b2[j] - d[j] * b2[i], n2 = b1[i] * d[j] - b1[j] * d[i];
+        if (n1 % det2 || n2 % det2) return null;
+        const k1 = n1 / det2, k2 = n2 / det2;
+        if (d.some((e, t) => k1 * b1[t] + k2 * b2[t] !== e)) return null;
+        g.set(key([k1, k2]), c);
+      }
+      return g;
+    };
     const faceSigns3 = (f) => {
       const signs = new Set([...f.values()].map((c) => c.sign() > 0));
       if (signs.size === 1) return [[...signs][0], false];
@@ -949,6 +1251,12 @@
       if (p) return univariateSigns(p);
       if (positiveBlocks(ms)) return [true, false];
       if (positiveBlocks(ms.map(([m, c]) => [m, c.neg()]))) return [false, false];
+      const g = polygonPart(ms);
+      if (g) {
+        const sg = bivariateSigns(g);
+        if (sg !== null && sg[1] !== null) return sg;
+        if (sg !== null && sg[0]) return [true, null];
+      }
       for (const [m, c] of ms)
         if (c.sign() > 0 && DIRECTIONS.some((d) => ms.every(([o]) => o === m || dotI(d, m) < dotI(d, o)))) return [true, null];
       return null;
@@ -1242,7 +1550,7 @@
       return { status: "numeric", C: null, C_power: null, value: text12(Math.exp((Math.log(factor.toNumber()) + Math.log(best)) / k)),
         precision: n === 3 ? PK.NUMERIC_3D : PK.NUMERIC_2D, weights, pairs, source: PK.SOURCE };
     }
-    return { decide, theorem3, constant, text12 };
+    return { decide, theorem3, constant, text12, faceSigns3 };
   })();
 
   function envelope(model, gain, cutoff) {
@@ -1612,7 +1920,7 @@
   global.GitCalc = Object.assign(global.GitCalc || {}, {
     Q, floorDecimal, log10Q, parseExpression, parseSystem, evalQ, curvature, transport, centered, polyText, monomialText, exps, key, wdeg,
     pconst, pvar, padd, pscale, pmul, ppow, pevalQ, dot, solveQ, vertexEnum, isBounded, combinations, LINKS, ORDER, link,
-    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide, propKConstant: T3.constant,
+    localize, analyze, faceTable, envelope, absorption, positiveEdges, positivePoint, curvedReduction, ambientAxes, measure, NonPolynomial, theorem3: T3.theorem3, decideTheorem3: T3.decide, faceSigns3: T3.faceSigns3, propKConstant: T3.constant,
   });
   global.GitCalc.poly = { uval, uquo, uder, ugcd, usturm, uchanges }; // dense polynomials, for the phase fan
 })(typeof globalThis !== "undefined" ? globalThis : this);

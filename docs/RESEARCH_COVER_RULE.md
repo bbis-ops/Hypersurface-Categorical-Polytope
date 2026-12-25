@@ -7,7 +7,7 @@
 [`experiments/cover_rule_numeric/`](../experiments/cover_rule_numeric/) and
 [`tests_numeric/test_cover_rule_numeric.py`](../tests_numeric/test_cover_rule_numeric.py).
 **Nobody else has reviewed the proofs here** (Lemma R, Lemma F, Theorem S, Proposition K2, the two
-counterexamples).
+counterexamples, and §6's Theorem S_R and Theorem E).
 
 Labels: **proved** (proof here, not yet read by anyone else), **checked** (exact computation or direct
 maximization in code that does not use the claim), **refuted**, **open**.
@@ -23,6 +23,9 @@ maximization in code that does not use the claim), **refuted**, **open**.
 | Refining a deciding cover | (N1) passes to every simplicial subcone, and so does the whole decision when the subcone keeps the same q. | **proved** |
 | K2 | **Decided exactly: q = 2/3, B = 1/4, C = 1/432.** Cover-free: R ≤ (1/4 + x3²) D^{2/3} everywhere, so s³/432 − s⁴/20736 ≤ Δ(s) ≤ s³/(432(1 − s)²). With exact signs, `axis8` decides it too, in the exact checks and in the calculator. | **proved**; direct maximum inside the bounds at 6 values of s |
 | The calculator's 3D sign test | Patched (Python and browser engine): exact on face parts that lie on a lattice segment, whatever their signs, and on parts that split into positive segments plus positive monomials. It now decides K2 (`axis8`) and boundary-sup-3d (review fix 11). | **checked**: 897 tests pass, browser = Python on 162 pieces |
+| R-side version of Theorem S (§6.1) | **Theorem S_R:** with R a sum of products of linear forms, a fan that refines all the forms gives every piece (N1), and a piece fails only at a weight where R's lowest products tie with both signs below the cut. | **proved**; 11 cases checked |
+| Finite test for straight covers (§6.2) | **Theorem E:** when D's lowest form vanishes on finitely many rays, a finite valley test at each ray says whether any straight cover has (N1); if none is obstructed, exactly the covers with those rays as rays do. The R side and planar zero sets stay open. | **proved** for (N1); 10 cones checked |
+| Polygon face parts in the stdlib test (§6.3) | Decided exactly by a cylindrical decomposition with integer subresultants, in Python and in the browser. | **checked**: 0 wrong of 540 against sympy; browser = Python on 765 |
 | A bug found on the way | A piece with no qualifying weight was called "silent" without checking (N2′). PR 70's `piecewise()` does this too. It changes no answer in the PR's cases, but in random case rnd2412-01 it made the `star` cover look decided. | **fixed** here, with a test |
 
 ---
@@ -210,7 +213,7 @@ isolated zeros. Always answers.
 
 - `face_signs_3d` decides exactly any part whose exponents lie on one lattice segment (the same
   Sturm computation as in two variables), and any part that splits into segment blocks that are
-  positive (or all negative) plus monomials of that sign. Other polygon parts behave as before.
+  positive (or all negative) plus monomials of that sign. Other polygon parts behave as before (§6.3 now decides them).
 - The browser engine (`engine.js`) gets the same two steps, so Python and browser stay equal.
 - `piecewise()` calls a piece silent only under (N2′).
 - Tests: K2 now expects `axis8` to decide; boundary-sup-3d now expects Theorem T(2) with
@@ -237,22 +240,178 @@ that fail elsewhere).
 
 ## 5. What stays open
 
-- **Sufficiency of the corrected rule for R.** Lemma F is necessary and matched all 384 pieces, but
-  CE2 shows it is not sufficient in general, and I have no R-side analogue of Theorem S. A proof for
-  R in a class (for example R a sum of products of linear forms with straight channels) would make the
-  rule a theorem for all 21 cases.
-- **A finite procedure that decides whether any straight cover decides.** Lemma R says deciding
-  covers are closed under refinement, and Lemma F gives finitely many necessary rays and walls; what is
-  missing is a proof that the cover built from exactly those rays and walls decides whenever any does.
-- **Polygon face parts in the stdlib calculator** are still only partly decided; the sympy test
-  decides all of them. A stdlib cylindrical decomposition in two variables would close it.
+§6 takes up the first three items of the first version of this list. What is left:
+
+- **The R side of the finite test.** Theorem E (§6.2) settles (N1) when D's lowest form vanishes on
+  finitely many rays. It does not settle (N2): the cut min(q, 1) is computed per piece, so (N2) is not
+  monotone under refinement, and a finite list of rays for R is not yet proved enough.
+- **Planar zero sets of D's lowest form.** When Z(D_d) contains a planar wedge, the wedge must be a
+  wall (Lemma F), and the analysis inside the wall needs a second level (the next form of D along the
+  wall). Theorem E does not cover it.
 - **Curved valleys and channels** (CE1, CE2): the law is exact here by a one-line bound, but a general
   procedure needs curved charts (the recursive law of PR 69 is the natural tool).
-- Independent review of Lemma R, Lemma F, Theorem S and Proposition K2.
+- **Three-variable parts that the calculator still leaves open**: the polygon test of §6.3 abstains
+  where a vertical line through a critical point meets three or more roots of g_y counted together
+  (k ≥ 3 in §6.3). It never happened on 700 random parts.
+- Independent review of Lemma R, Lemma F, Theorem S, Proposition K2, Theorem S_R and Theorem E.
+
+## 6. Three open items, 25 December
+
+Asked: an R-side version of Theorem S, a finite test for whether any straight cover decides, and
+polygon-shaped face parts in the standard-library sign test. Nobody else has read the two proofs
+below.
+
+### 6.1 Theorem S_R: the R side of Theorem S (proved)
+
+**Theorem S_R.** Let D = Σ_j a_j ℓ_j^{k_j} be as in Theorem S, and R = Σ_i β_i T_i with
+T_i = Π_k m_ik^{e_ik}, β_i ≠ 0, m_ik linear. Let σ refine the arrangement of all the ℓ_j and m_ik
+(each form keeps one sign on σ). In the chart put M_ik = m_ik∘φ_σ, o_i(w) = Σ_k e_ik·m_ik(w) (with
+m(w) as in Theorem S) and s_i = sign(β_i)·Π_k sign(M_ik)^{e_ik}. Call w a **mixed tie** when the i
+with o_i(w) minimal (call it o(w)) have both signs s_i.
+
+1. If w is not a mixed tie, R_{σ,w} = Σ_{o_i(w) = o(w)} β_i Π_k ((M_ik)_w)^{e_ik} and it has no zero on
+   the open orthant.
+2. Hence (N2) can fail in σ only at a mixed tie with o(w)/ord_w D_σ < min(q, 1), and (N2′) only at a
+   mixed tie. With Theorem S (2): **on a fan that refines the arrangement of all the forms, every piece
+   has (N1), and a piece is decided unless it has a mixed tie below its cut** (any mixed tie, for a
+   piece with no qualifying weight).
+
+*Proof.* On σ each ±M_ik has nonnegative coefficients, so s_i T_i∘φ_σ has nonnegative coefficients,
+w-order o_i(w) and w-leading part s_i Π_k ±((M_ik)_w)^{e_ik}, again with nonnegative coefficients and
+not 0. If all minimizing i have one sign s, the sum of their leading parts is s times a nonzero
+polynomial with nonnegative coefficients: it is not cancelled, so it is the face part R_{σ,w}, and it
+is > 0 (times s) on the open orthant. For (2): ord_w R_σ ≥ o(w) always, so a weight with ratio
+r(w) < cut has o(w)/ord_w D_σ < cut; if it is not a mixed tie, (1) gives no zero. ∎
+
+The result depends on how R is written. R = −(x1 − x2)² + x3³ written in coordinate monomials
+(−x1² + 2x1x2 − x2² + x3³) has a coordinate arrangement that does not refine x1 = x2, and its fan
+leaves two pieces open; written factored, its arrangement adds the wall x1 = x2 and every piece
+decides with q = 1/2.
+
+**Checked** ([`open_items.py`](../experiments/cover_rule_numeric/open_items.py), exact decision on
+every piece; the tie test samples w in {1, …, 7}³, so it can only report a tie it found):
+
+| Case | Cone | Pieces | Decides | q | Pieces with a tie found | Undecided without a tie |
+| :--- | :--- | ---: | :---: | :---: | ---: | ---: |
+| E1 | square | 8 | yes | 1/4 | 0 | 0 |
+| E2 | square | 8 | yes | 1/2 | 0 | 0 |
+| E3 | square | 2 | yes | 1/2 | 0 | 0 |
+| E4 | square | 4 | yes | 2/3 | 0 | 0 |
+| N1-tie-edges | square | 8 | yes | 1/2 | 0 | 0 |
+| N2-channel-x2 | square | 8 | yes | 2/3 | 0 | 0 |
+| N3-unequal | square | 8 | yes | 1/2 | 0 | 0 |
+| K1 | kite | 4 | yes | 1/2 | 0 | 0 |
+| K2 | kite | 4 | yes | 2/3 | 0 | 0 |
+| T-monomials | square | 8 | no: 2 open | 1/2 | 4 | 0 |
+| T-factored | square | 8 | yes | 1/2 | 0 | 0 |
+
+Every piece refines every form and has (N1). In T-monomials the two open pieces are exactly the two
+that x1 = x2 cuts, and both have a tie; two more pieces have a tie and still decide (a tie is
+necessary for a failure, not sufficient). E4's arrangement fan decides, where PR 70's `diag02` did not.
+
+### 6.2 Theorem E: a finite test for (N1) when D's zeros are rays (proved)
+
+Let D_d be D's lowest form and suppose Z(D_d) ∩ C ∖ 0 is finitely many rays θ_1, …, θ_m. For a ray θ,
+pick a plane E transverse to it and put F(a, y) = D(aθ + y), y ∈ E. For ρ > 0, F_ρ is the initial
+form of F for the weight 1 on a and ρ on y. A direction y ∈ E ∖ 0 **points into C** if aθ + εy ∈ C
+for small ε > 0. Say θ has a **valley obstruction** if for some ρ > 1, F_ρ(1, y*) = 0 for some
+y* ≠ 0 pointing into C.
+
+**Theorem E.**
+
+1. If some θ_i has a valley obstruction, no simplicial cover has (N1) in every piece.
+2. Otherwise a simplicial cover has (N1) in every piece if and only if every θ_i is a ray of every
+   piece that contains it.
+3. The test is finite: F_ρ changes only at the slopes of the Newton polygon of F in
+   (degree in a, degree in y), so it is a finite list of sign tests in two variables (one per edge
+   with slope ρ > 1, one per vertex in between).
+
+*Proof.* Let h = D_d∘φ_σ, of degree d, and let I be the set of indices i where w_i is smallest.
+Every monomial of D_σ has w-order ≥ (its degree)·min w ≥ d·min w, with equality only for degree-d
+monomials supported in I.
+
+(i) If I contains an index i with u_i ∉ Z, then h(u_i) > 0 gives the monomial c_i^d, so the face part
+is h restricted to the face cone(u_I), and it is > 0 on its open orthant unless that open face meets
+Z. If every θ_i is a ray of every piece containing it, no open face of dimension ≥ 1 meets Z, so this
+face part has no zero. If some θ_i lies in an open wall or open piece, Lemma F (1′) already fails.
+
+(ii) The only other case is I = {0} with u0 = θ a zero ray: w0 < w1, w2. Write u_i = α_iθ + v_i with
+v_i ∈ E. Then φ_σ(c) = (c0 + α1c1 + α2c2)θ + c1v1 + c2v2, and the substitution c0 ↦ c0 + α1c1 + α2c2
+only adds terms of higher w-weight to c0, so D_σ has the same w-face part as
+G(b) = F(b0, b1v1 + b2v2). Suppose that face part f vanishes at b > 0. Put q = min(w1, w2),
+ρ = q/w0 > 1 and y0 = Σ_{w_i = q} b_i v_i ≠ 0, which points into C. Along b(t) = (b_i t^{w_i}),
+G(b(t)) = o(t^N) with N = ord_w G, while F(b0t^{w0}, y(t)) = t^M (F_ρ(b0, y0) + o(1)) with
+M = the (w0, q)-order of F ≤ N. If F_ρ(b0, y0) ≠ 0 the order of G(b(t)) would be M ≤ N, a
+contradiction; so F_ρ(b0, y0) = 0, and by quasi-homogeneity F_ρ(1, y0/b0^ρ) = 0: a valley
+obstruction. Conversely, given an obstruction (ρ = q/p, y*), the ray of directions of y* lies in the
+closed sector of some piece around θ; if y* = b1v1 + b2v2 with b1, b2 > 0, the weight (p, q, q) gives
+face part F_ρ(b0, b1v1 + b2v2), which vanishes at (1, b1, b2); if y* lies on the edge through v1, the
+weight (p, q, Q) with Q large gives the wall's face part, which vanishes at (1, b1, any b2). Either
+way (N1) fails. Parts (1) and (2) follow, and (3) because F_ρ is constant in ρ between the Newton
+polygon's slopes. ∎
+
+So for D with isolated zero rays, "which rays to put in the cover" is now complete: the rays of Z,
+and nothing else is needed for (N1), unless a valley obstruction makes every straight cover fail.
+
+**Checked** ([`open_items.py`](../experiments/cover_rule_numeric/open_items.py) and
+[`propv.py`](../experiments/cover_rule_numeric/propv.py); θ = e3; each random fan has two lines
+through the axis and up to three other lines; exact (N1) per piece):
+
+| Case | D | Valley test | Random fans with θ a ray: (N1) | Diagonal fan (θ on a wall) |
+| :--- | :--- | :--- | :--- | :--- |
+| E1 | x1² + x2² + x3⁴ | none | all pieces, 4 of 4 fans | fails |
+| K1 (kite) | x1² + x2² + x3⁴ | none | all pieces, 4 of 4 fans | fails |
+| rnd-05 (kite) | 2x1² + x1x2/2 + x2² + x3⁶ | none | all pieces, 4 of 4 fans | fails |
+| V5 | (x1 − x3²)² + x2² + x3⁴ | none | all pieces, 4 of 4 fans | fails |
+| V7 | (x1 − x3³)² + x2² + x3⁶ | none | all pieces, 4 of 4 fans | fails |
+| V3 (half cone x1 ≤ 0) | (x1 − x3²)² + x2² + x3⁶ | none: the valley points out of C | all pieces, 4 of 4 fans | fails |
+| CE2 | (x1 − x3²)² + x2² + x3⁶ | ρ = 2, y* = (1, 0) | a failing piece in 6 of 6 fans | fails |
+| V2 | (x1 + x3²)² + x2² + x3⁶ | ρ = 2, y* = (−1, 0) | a failing piece in 6 of 6 fans | fails |
+| V4 | (x1 − x3²)² + (x2 − x3²)² + x3⁸ | ρ = 2, y* = (1, 1) | a failing piece in 4 of 4 fans | fails |
+| V6 | (x1 − x3³)² + x2² + x3⁸ | ρ = 3, y* = (1, 0) | a failing piece in 4 of 4 fans | fails |
+
+The prediction matches on every fan. V3 is the same D as CE2 on half the square: the valley
+x1 = x3² leaves the cone, and every fan with the axis as a ray satisfies (N1).
+
+### 6.3 Polygon face parts in the standard-library sign test (checked)
+
+`face_signs_3d` (Python) and `faceSigns3` (browser) now decide face parts whose exponents span a
+polygon, with standard-library integer arithmetic only:
+
+1. A lattice basis of the exponent differences (Hermite normal form, then Lagrange–Gauss reduction,
+   which keeps the degrees small), so that the part is m0·g(x, y) with g a polynomial on the open
+   quadrant.
+2. A cylindrical decomposition over x: critical values are the positive roots of
+   lc_y(g)·g(x, 0)·psc_k(x), where psc_k is the first nonzero principal subresultant coefficient of
+   (g, g_y), computed by evaluation at integers (Bareiss determinants) and interpolation. Between
+   critical values, an exact rational sample and Sturm counts on the vertical line give the signs
+   and zeros.
+3. At a critical value, a multiple root of g on the line comes from the subresultant of order 1 (a
+   sign test) or of order 2 (a discriminant); anything else abstains (returns None). A g that is not
+   squarefree is replaced by its primitive pseudo-quotient by S_k; content in x gives zero lines.
+   If the test abstains, it tries again with x and y exchanged.
+
+Sturm chains use primitive integer pseudo-remainders, and signs at n/d are signs of d^deg·p(n/d), so
+no fraction is ever reduced inside a chain.
+
+**Checked:**
+
+| Run | Result |
+| :--- | :--- |
+| Unit tests: a² + b² = abc, 3(ab + bc + ca) − a² − b² − c², (a − c)² + (b − c)² and its square and negative, a positive definite case and its negative, (a − b)² + a²c² | all exact (`test_face_signs_in_three_variables_are_exact_on_polygons`) |
+| Browser vs Python, 5 fixed + 60 random parts (seed 7) | equal on 65 of 65, 0 undecided (`test_browser_face_signs_match_python_on_polygon_parts`; fails on PR 75, which has no polygon step and no `faceSigns3` export) |
+| Browser vs Python, 400 random parts (seed 5) | equal on 400 of 400, about 1.5 s each side |
+| Python and browser vs sympy's exact test, 300 random parts (seed 21, exponents up to degree 14) | 300 of 300 equal, 0 wrong, 0 undecided |
+| Python vs sympy in `tests_numeric`, 120 parts at seeds 3 and 11 | 240 of 240 equal, 0 undecided |
+
+The integer arithmetic made the Python test about 100 times faster on the seed-5 set (188 s to 1.6 s)
+and the browser about the same.
 
 ## Files
 
 - [`experiments/cover_rule_numeric/exactsign.py`](../experiments/cover_rule_numeric/exactsign.py): exact signs of face parts (segments and polygons).
 - [`experiments/cover_rule_numeric/exactdecide.py`](../experiments/cover_rule_numeric/exactdecide.py): Theorem 3 with exact signs, same weights as the calculator, (N2′) for silent pieces.
 - [`experiments/cover_rule_numeric/criteria.py`](../experiments/cover_rule_numeric/criteria.py): Theorem S's test, the arrangement rule, Lemma F per piece.
+- [`experiments/cover_rule_numeric/open_items.py`](../experiments/cover_rule_numeric/open_items.py), [`arrfan.py`](../experiments/cover_rule_numeric/arrfan.py), [`propv.py`](../experiments/cover_rule_numeric/propv.py): §6's arrangement fans, tie test, valley test and random fans.
+- [`tests_numeric/test_cover_rule_open_items_numeric.py`](../tests_numeric/test_cover_rule_open_items_numeric.py): §6's checks that run in CI (polygon test vs sympy, Theorem S_R on the 11 cases, Theorem E on E1, V5, V3, CE2, V2).
 - [`tests_numeric/test_cover_rule_numeric.py`](../tests_numeric/test_cover_rule_numeric.py): the checks of §§2–4 that run in CI (six cases cover by cover, E4 under diag02, K2's certificate and bounds, CE1, CE2). The full 21-case, 384-piece run and its raw outputs were made with the same code outside the repository; the table in §4 reports them.

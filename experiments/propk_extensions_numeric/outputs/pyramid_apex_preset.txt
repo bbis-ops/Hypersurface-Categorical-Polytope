@@ -1,0 +1,13 @@
+pyramid-apex preset: D = x3 (height), R = x1 on the square pyramid of height 1/2 (the preset translated to its apex). Per-cover Prop K at q = 1, then direct Delta(s) vs max(0,(s-1)/2).
+diag02 {"q": "1", "B": 1.0, "B_if_summed": 2.0, "pieces_at_q": 2, "verdict": "zero response (q >= 1)"} [('1', 1.0), ('1', 1.0)]
+diag13 {"q": "1", "B": 1.0, "B_if_summed": 2.0, "pieces_at_q": 2, "verdict": "zero response (q >= 1)"} [('1', 1.0), ('1', 1.0)]
+star {"q": "1", "B": 1.0, "B_if_summed": 3.0, "pieces_at_q": 3, "verdict": "zero response (q >= 1)"} [('1', 1.0), ('None', None), ('1', 1.0), ('1', 1.0)]
+star8 {"q": "1", "B": 1.0, "B_if_summed": 4.0, "pieces_at_q": 4, "verdict": "zero response (q >= 1)"} [('1', 1.0), ('None', None), ('None', None), ('None', None), ('None', None), ('1', 1.0), ('1', 1.0), ('1', 1.0)]
+0.5 0.0 predicted 0 None
+0.999 0.0 predicted 0 None
+1.001 0.0005 predicted 0.0004999999999999449 (0.5, -2.320794416806386e-05, 0.5)
+1.01 0.005 predicted 0.0050000000000000044 (0.5, -2.320794416806386e-05, 0.5)
+1.1 0.05 predicted 0.050000000000000044 (0.5, -2.320794416806386e-05, 0.5)
+2.0 0.5 predicted 0.5 (0.5, -2.320794416806386e-05, 0.5)
+
+[exited with code 0]

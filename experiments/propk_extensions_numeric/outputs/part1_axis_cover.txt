@@ -1,0 +1,42 @@
+K1-kite-axis: D = x1**2 + x2**2 + x3**4, R = x1, cone kite (q=1/2 on the long ray)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "1/2", "B": 1.0, "B_if_summed": 3.7888543819998315, "pieces_at_q": 4, "gamma": "2", "C": 0.25, "C_if_summed": 3.5888543819998313}  Delta/(C s^g) = [1.0, 1.0, 1.0, 1.0]
+   direct: ['2.5e-9', '2.5e-13', '2.5e-17', '2.5e-21'] at s = 1e-4..1e-10; slopes [2.0, 2.0, 2.0]
+K2-kite-signed: D = x1**4 + x2**2 + x3**6, R = -x1**2 + x1*x3**2 + x2*x3**3, cone kite (?)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "2/3", "B": 0.25, "B_if_summed": 0.5, "pieces_at_q": 2, "gamma": "3", "C": 0.0023148148148148147, "C_if_summed": 0.018518518518518517}  Delta/(C s^g) = [0.999998, 1.0, 1.0, 1.0]
+   direct: ['2.31481e-15', '2.3148148e-21', '2.3148148e-27', '2.3148148e-33'] at s = 1e-4..1e-10; slopes [3.0, 3.0, 3.0]
+rnd2412-00: D = 2*x1**2 + x2**2 + x3**6, R = x1*x2*x3/2 + x1*x3**2 - x3**4, cone kite (random)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "1", "B": 0.125, "B_if_summed": 0.4722222222222222, "pieces_at_q": 4, "verdict": "zero response (q >= 1)"}
+   direct: ['0.0', '0.0', '0.0', '0.0'] at s = 1e-4..1e-10; slopes []
+rnd2412-02: D = x1**2 + x2**2 + x3**6, R = 2*x2*x3**2 + x2*x3/2 - x2, cone kite (random)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "1/2", "B": 1.0, "B_if_summed": 3.1543203766865053, "pieces_at_q": 4, "gamma": "2", "C": 0.25, "C_if_summed": 2.487434259694924}  Delta/(C s^g) = [0.99995, 0.999999, 1.0, 1.0]
+   direct: ['2.499875e-9', '2.4999987e-13', '2.5e-17', '2.5e-21'] at s = 1e-4..1e-10; slopes [2.0, 2.0, 2.0]
+rnd2412-05: D = 2*x1**2 + x1*x2/2 + x2**2 + x3**6, R = -2*x1*x2 + x3**4, cone kite (random)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "2/3", "B": 1.0, "B_if_summed": 8.0, "pieces_at_q": 8, "gamma": "3", "C": 0.14814814814814814, "C_if_summed": 75.85185185185185}  Delta/(C s^g) = [1.0, 1.0, 1.0, 1.0]
+   direct: ['1.4814815e-13', '1.4814815e-19', '1.4814815e-25', '1.4814815e-31'] at s = 1e-4..1e-10; slopes [3.0, 3.0, 3.0]
+rnd2412-07: D = x1**2 + 3*x2**2 + x3**6, R = 2*x1 + 2*x3, cone kite (random)
+   diag02  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   diag13  {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star    {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   star8   {"verdict": "abstains: some piece fails (N1) or (N2)"}
+   axis8   {"q": "1/6", "B": 2.0, "B_if_summed": 16.0, "pieces_at_q": 8, "gamma": "6/5", "C": 1.3379026029337178, "C_if_summed": 16.223049117152154}  Delta/(C s^g) = [1.000472, 1.000012, 1.0, 1.0]
+   direct: ['2.1214327e-5', '8.4416947e-8', '3.3606604e-10', '1.3379026e-12'] at s = 1e-4..1e-10; slopes [1.2001, 1.2, 1.2]

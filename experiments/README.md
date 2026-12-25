@@ -67,6 +67,8 @@ Each script reruns the computations behind one note.
 | [`activation_contact_check.py`](activation_contact_check.py) | [Activation contact law](../docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The path coefficients through $s^{19}$ |
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
+| [`propk_extensions.py`](propk_extensions.py) | [Proposition K past its edges](../docs/RESEARCH_PROPK_EXTENSIONS.md) | A summary table (tests: [`test_propk_extensions.py`](../tests/test_propk_extensions.py)) |
+| [`propk_extensions_numeric/`](propk_extensions_numeric/) | Same note, direct maximization and exact 3D sups (needs numpy, scipy, sympy, mpmath; CI: [`tests_numeric/`](../tests_numeric/), `numeric` job) | Results in [`propk_extensions_numeric/outputs/`](propk_extensions_numeric/outputs/) |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

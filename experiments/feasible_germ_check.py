@@ -690,13 +690,9 @@ def candidate_rays(D, R):
     return rays
 
 
-def decide(D, R):
-    """Theorem 3 in exact arithmetic, for two or three variables.
-
-    Returns (status, q_all). The status is 'law' (q = q_all < 1), 'zero'
-    (q_all >= 1, so no response for small s), 'unresolved' ((N2) fails),
-    'base' ((N1) fails; q_all then only bounds q above) or 'undecided'
-    (a sign question the three-variable test cannot settle)."""
+def theorem3_rows(D, R):
+    """The rows behind Theorem 3: (r(w), R_w, signs of R_w, signs of D_w) for every sampled weight,
+    or None when the three-variable sign test cannot settle a part."""
     n = len(next(iter(D)))
     for i in range(n):
         require(any(m[i] and sum(m) == m[i] for m in D),
@@ -718,22 +714,45 @@ def decide(D, R):
                 cache[key] = signs(dict(key[1]))
         d_sign, r_sign = cache[keys[0]], cache[keys[1]]
         if d_sign is None or r_sign is None or d_sign[1] is None:
-            return "undecided", None
+            return None
         rows.append((Q(order_r, order_d), r_part, r_sign, d_sign))
-    q_all = min((r for r, _, r_sign, _ in rows if r_sign[0]), default=None)
-    if any(d_sign[1] for *_, d_sign in rows):
-        return "base", q_all
-    cut = 1 if q_all is None else min(q_all, 1)
+    return rows
+
+
+def rows_q_all(rows):
+    return min((r for r, _, r_sign, _ in rows if r_sign[0]), default=None)
+
+
+def zero_below(rows, cut):
+    """True when some part of R with a zero on the open orthant sits at a ratio below `cut`."""
     # (N2) constrains every weight with r < cut, not only the sampled ones. Each
     # face of R_u is the part of R at weights near u, where r < cut still holds,
     # and a cone on which r dips below cut has a sampled ray u with r(u) < cut in
     # its closure, with that cone's part of R a face of R_u. So (N2) fails exactly
     # when a part of R with a zero is a face of R_u for a sampled u with r(u) < cut.
     zeros = [set(r_part) for _, r_part, r_sign, _ in rows if r_sign[1]]
-    if zeros:
-        low = [set(r_part) for r, r_part, _, _ in rows if r < cut]
-        if any(zero <= face for zero in zeros for face in low):
-            return "unresolved", q_all
+    if not zeros:
+        return False
+    low = [set(r_part) for r, r_part, _, _ in rows if r < cut]
+    return any(zero <= face for zero in zeros for face in low)
+
+
+def decide(D, R):
+    """Theorem 3 in exact arithmetic, for two or three variables.
+
+    Returns (status, q_all). The status is 'law' (q = q_all < 1), 'zero'
+    (q_all >= 1, so no response for small s), 'unresolved' ((N2) fails),
+    'base' ((N1) fails; q_all then only bounds q above) or 'undecided'
+    (a sign question the three-variable test cannot settle)."""
+    rows = theorem3_rows(D, R)
+    if rows is None:
+        return "undecided", None
+    q_all = rows_q_all(rows)
+    if any(d_sign[1] for *_, d_sign in rows):
+        return "base", q_all
+    cut = 1 if q_all is None else min(q_all, 1)
+    if zero_below(rows, cut):
+        return "unresolved", q_all
     return ("law", q_all) if q_all is not None and q_all < 1 else ("zero", q_all)
 
 

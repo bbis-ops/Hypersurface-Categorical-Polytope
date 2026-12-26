@@ -238,3 +238,59 @@ def direct_delta_closed(D, R, polygon, s, eps=0.25, hp=True, lo=-35.0):
             if ex > best[0]:
                 best = (ex, x, "ray%d" % i)
     return best
+
+
+def deep_direct(D, R, polygon, s, eps=0.25, samples=60000, starts=60, seed=1, lo=-35.0):
+    """A slower, more thorough version of direct_delta (same theory-free idea): random log-scale samples
+    in the cone, several best points per log-level as starts, Nelder-Mead from each, then the closed-cone
+    search.  Returns the best exact lower bound found."""
+    import random
+    rng = random.Random(seed)
+    s = Fraction(s)
+    hD, hR = compile_poly_hp(D), compile_poly_hp(R)
+    import flint
+    sa = flint.arb(s.numerator) / s.denominator
+    inside = _inside(polygon)
+    us = [p[0] for p in polygon]
+    vs = [p[1] for p in polygon]
+    u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
+    hi = math.log(eps)
+
+    def val(z, u, v):
+        x3 = math.exp(z)
+        return float(sa * hR(u * x3, v * x3, x3) - hD(u * x3, v * x3, x3))
+
+    def neg(p):
+        z, u, v = p
+        if z > hi or not inside(u, v):
+            return 1e300
+        return -val(z, u, v)
+    pts = []
+    while len(pts) < samples:
+        u, v = rng.uniform(u0, u1), rng.uniform(v0, v1)
+        if inside(u, v):
+            z = rng.uniform(lo, hi)
+            pts.append((val(z, u, v), z, u, v))
+    pts.sort(reverse=True)
+    # several levels, several points per level
+    nb = 20
+    bins = {}
+    for p in pts:
+        b = int((p[1] - lo) / (hi - lo) * nb)
+        bins.setdefault(b, []).append(p)
+    st = pts[:starts // 2] + [p for b in sorted(bins) for p in bins[b][:max(1, starts // (2 * nb))]]
+    best = (Fraction(0), None)
+    for (_, z, u, v) in st:
+        p, fv = nelder_mead(neg, [z, u, v], [0.3, (u1 - u0) / 30, (v1 - v0) / 30], iters=1500)
+        for _ in range(4):
+            p, fv = nelder_mead(neg, p, [0.03, (u1 - u0) / 3000, (v1 - v0) / 3000], iters=1500)
+        z, u, v = p
+        x3 = Fraction(math.exp(z))
+        x = (Fraction(u) * x3, Fraction(v) * x3, x3)
+        ex = s * exact_eval(R, x) - exact_eval(D, x)
+        if ex > best[0]:
+            best = (ex, x)
+    closed = direct_delta_closed(D, R, polygon, s, eps=eps)
+    if closed[0] > best[0]:
+        return closed[0], closed[1], closed[2]
+    return best[0], best[1], "interior (deep)"

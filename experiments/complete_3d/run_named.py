@@ -40,8 +40,7 @@ NAMED = {
     "SW1-R=x3": ("x1^2*x2^2+x1^6+x2^6+x3^8", "x3", SQUARE, F(1, 8), (7 / 8) * 8 ** (-1 / 7), "D of PR 77 §8.2"),
     "PR1": ("x1^4+x2^4+x3^4", "-x2^2+x3^3", SQUARE, F(3, 4), 27 / 256, "PR 77 §8.3"),
     "PR2": ("x1^6+x2^6+x3^6", "-(x2-x1^2)^2+x3^5", SQUARE, F(5, 6), 5 ** 5 / 6 ** 6, "PR 77 §8.3"),
-    "boundary-sup-3d": ("x1^2+x2^2+x3^2", "x1*x2+x3^2-x3^3", SQUARE, F(1), None, "PR 70 onset (q_all = 1)"),
-    "absorbed-3d": ("x1^4+x2^4+x3^4+x1*x2*x3", "x1*x2*x3", SQUARE, F(1), None, "PR 70 onset (q_all = 1)"),
+    "boundary-sup-3d": ("x1^2+x2^2+x3^2", "x1*x2+x3^2-x3^3", SQUARE, F(1), None, "PR 70's pair, here on the square"),
 }
 
 

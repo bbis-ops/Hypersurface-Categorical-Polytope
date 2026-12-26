@@ -300,3 +300,17 @@ def test_a_curved_r_valley_leaves_every_straight_cover_open():
     # No piece has a qualifying weight, and R_w = -(y1 - a^2)^2 - y2^2 at r = 4/6 has a zero, so the
     # cover is open; yet Delta(s) ~ (5^5/6^6) s^6 along the valley x1 = x3^2 (section 7.3).
     assert g["status"] == "unresolved" and g["q_hat"] is None and g["blocking"]
+
+
+def test_global_cut_needs_no_n1_where_r_has_no_positive_part():
+    # Review of Proposition G (docs/REVIEW_COVER_RULE.md, GC1): CE2's base with R = -x1. Under star8 the
+    # pieces with x1 >= 0 fail (N1) on CE2's valley, but R <= 0 there; piece by piece they are silent and
+    # the cover decides with q = 1/2, B = 1. global_cut must agree instead of answering 'base'.
+    D = E.poly({X(2, 0, 0): 1, X(1, 0, 2): -2, X(0, 0, 4): 1, X(0, 2, 0): 1, X(0, 0, 6): 1})
+    R = E.poly({X(1, 0, 0): -1})
+    pieces = E.covers(E.SQUARE)["star8"]
+    per_piece = E.piecewise(D, R, E.SQUARE)["star8"]
+    assert per_piece["decides"] and per_piece["q"] == Q(1, 2)
+    g = E.global_cut(D, R, pieces)
+    assert g["status"] == "law" and g["q"] == Q(1, 2)
+    assert abs(g["B"] - 1) < 1e-9

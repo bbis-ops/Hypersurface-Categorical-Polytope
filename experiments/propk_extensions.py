@@ -227,8 +227,9 @@ def piecewise(D, R, polygon):
 def global_cut(D, R, pieces):
     """Proposition G: one cut for the whole cover (docs/RESEARCH_COVER_RULE.md, section 7).
 
-    Every piece needs (N1); q_hat is the least qualifying ratio over all pieces and cut = min(q_hat, 1)
-    (1 when no piece qualifies). The cover is decided when no piece has a part of R with a zero at a
+    Every piece needs (N1), except a piece where R has no qualifying weight and no part with a
+    zero (R <= 0 near v there). q_hat is the least qualifying ratio over all pieces and
+    cut = min(q_hat, 1) (1 when no piece qualifies). The cover is decided when no piece has a part of R with a zero at a
     ratio below that one cut. Then q = q_hat and B is the largest B among the pieces with q_all = q_hat.
     Every cover that decides piece by piece decides here, and this test, unlike the piece-by-piece one,
     passes to every refinement."""
@@ -239,7 +240,13 @@ def global_cut(D, R, pieces):
         if r is None:
             return {"status": "undecided"}
         rows.append((Dk, Rk, r))
-    if any(d_sign[1] for *_, r in rows for *_, d_sign in r):
+    # A piece where R has no qualifying weight and no part with a zero at any weight ((N2'))
+    # has R <= 0 near v (Prop K1 with q_all = infinity; that argument does not use (N1)), so it
+    # contributes nothing and needs no (N1). piecewise() calls such a piece silent; without this
+    # exemption a cover that decides piece by piece could come out 'base' here.
+    def exempt(r):
+        return fgc.rows_q_all(r) is None and not any(r_sign[1] for _, _, r_sign, _ in r)
+    if any(d_sign[1] for *_, r in rows if not exempt(r) for *_, d_sign in r):
         return {"status": "base"}
     qs = [fgc.rows_q_all(r) for *_, r in rows]
     live = [q for q in qs if q is not None]

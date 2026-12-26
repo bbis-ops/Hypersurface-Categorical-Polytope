@@ -254,3 +254,49 @@ def test_prop_k_d_silent_pieces_need_n2_prime():
     assert [s for s, _, _ in res["star"]["pieces"]] == ["unresolved", "silent", "unresolved", "silent"]
     assert not res["star"]["decides"]
     assert res["star8"]["decides"] and res["star8"]["q"] == Q(3, 2)
+
+
+# ------------------------------------------------------------------ Proposition G: one cut for the cover
+
+_fan_spec = importlib.util.spec_from_file_location("arrfan", ROOT / "experiments" / "cover_rule_numeric" / "arrfan.py")
+arrfan = importlib.util.module_from_spec(_fan_spec)
+_fan_spec.loader.exec_module(arrfan)
+
+X = E.X
+M1 = (E.poly({X(4, 0, 0): 1, X(0, 4, 0): 1, X(0, 0, 4): 1}),
+      E.poly({X(1, 0, 1): 1, X(0, 2, 1): -1, X(0, 1, 2): 1, X(0, 0, 3): Q(-1, 4)}))       # x1x3 - (x2 - x3/2)^2 x3
+RH1 = (E.poly({X(4, 0, 0): 1, X(0, 4, 0): 1, X(0, 0, 4): 1}),
+       E.poly({X(2, 0, 0): -1, X(1, 0, 1): 1, X(0, 0, 2): Q(-1, 4), X(0, 2, 0): -1, X(0, 0, 3): 1}))  # -(x1 - x3/2)^2 - x2^2 + x3^3
+RV0 = (E.poly({X(4, 0, 0): 1, X(0, 4, 0): 1, X(0, 0, 6): 1}),
+       E.poly({X(2, 0, 0): -1, X(1, 0, 2): 2, X(0, 0, 4): -1, X(0, 2, 0): -1, X(0, 0, 5): 1}))  # -(x1 - x3^2)^2 - x2^2 + x3^5
+
+
+def _per_piece(D, R, pieces):
+    return [E.theorem3(E.chart(D, r), E.chart(R, r))[0] for r in pieces]
+
+
+def test_global_cut_decides_a_refinement_that_the_per_piece_cut_does_not():
+    D, R = M1
+    diag02 = E.covers(E.SQUARE)["diag02"]
+    split = arrfan.fan(E.SQUARE, [(1, 0, 0)])           # the wall x1 = 0 refines diag02's pieces
+    assert _per_piece(D, R, diag02) == ["law", "law"]
+    assert "unresolved" in _per_piece(D, R, split)       # silent side: -(x2 - x3/2)^2 x3 on the wall, r = 3/4
+    for pieces in (diag02, split, arrfan.fan(E.SQUARE, [(1, 0, 0), (0, 1, 0)])):
+        g = E.global_cut(D, R, pieces)
+        assert g["status"] == "law" and g["q"] == Q(1, 2)
+
+
+def test_global_cut_needs_the_r_channel_as_a_ray():
+    D, R = RH1
+    ray = arrfan.fan(E.SQUARE, [(2, 0, -1), (0, 1, 0)])  # (1/2, 0, 1), where -(x1 - x3/2)^2 - x2^2 vanishes
+    assert E.global_cut(D, R, ray)["status"] == "law" and E.global_cut(D, R, ray)["q"] == Q(3, 4)
+    assert E.global_cut(D, R, E.covers(E.SQUARE)["diag02"])["status"] == "unresolved"
+
+
+def test_a_curved_r_valley_leaves_every_straight_cover_open():
+    D, R = RV0
+    star = E.covers(E.SQUARE)["star"]                    # the axis is a ray, as Theorem E needs
+    g = E.global_cut(D, R, star)
+    # No piece has a qualifying weight, and R_w = -(y1 - a^2)^2 - y2^2 at r = 4/6 has a zero, so the
+    # cover is open; yet Delta(s) ~ (5^5/6^6) s^6 along the valley x1 = x3^2 (section 7.3).
+    assert g["status"] == "unresolved" and g["q_hat"] is None and g["blocking"]

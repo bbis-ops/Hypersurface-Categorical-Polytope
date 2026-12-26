@@ -7,7 +7,7 @@
 [`experiments/cover_rule_numeric/`](../experiments/cover_rule_numeric/) and
 [`tests_numeric/test_cover_rule_numeric.py`](../tests_numeric/test_cover_rule_numeric.py).
 **Nobody else has reviewed the proofs here** (Lemma R, Lemma F, Theorem S, Proposition K2, the two
-counterexamples, and §6's Theorem S_R and Theorem E).
+counterexamples, §6's Theorem S_R and Theorem E, and §7's results).
 
 Labels: **proved** (proof here, not yet read by anyone else), **checked** (exact computation or direct
 maximization in code that does not use the claim), **refuted**, **open**.
@@ -26,6 +26,10 @@ maximization in code that does not use the claim), **refuted**, **open**.
 | R-side version of Theorem S (§6.1) | **Theorem S_R:** with R a sum of products of linear forms, a fan that refines all the forms gives every piece (N1), and a piece fails only at a weight where R's lowest products tie with both signs below the cut. | **proved**; 11 cases checked |
 | Finite test for straight covers (§6.2) | **Theorem E:** when D's lowest form vanishes on finitely many rays, a finite valley test at each ray says whether any straight cover has (N1); if none is obstructed, exactly the covers with those rays as rays do. The R side and planar zero sets stay open. | **proved** for (N1); 10 cones checked |
 | Polygon face parts in the stdlib test (§6.3) | Decided exactly by a cylindrical decomposition with integer subresultants, in Python and in the browser. | **checked**: 0 wrong of 540 against sympy; browser = Python on 765 |
+| Per-piece (N2) under refinement (§7.1–7.2) | **Not monotone** (M1), but one cut min(q̂, 1) for the whole cover (Proposition G) gives the same exponent and constant, is implied by every per-piece decision, and passes to every refinement (Lemma R_G). | **refuted** / **proved**; calculator `global_cut` |
+| R side of the finite test (§7.3) | **Theorem E_R:** at the special rays, the R initial forms H_ρ below the cut decide (G); a curved R valley (RV0) blocks every straight cover though Δ ~ (5⁵/6⁶)s⁶. | **proved** (nondegenerate case); 3 cases checked |
+| Theorem E part 1 (§7.4) | **Wrong** for degenerate valleys (DG1); corrected as Theorem E′ (degenerate directions must be walls, plus a canonical test). | **refuted** / **proved** |
+| Planar zero sets (§7.5) | **Theorem P:** a transverse edge-polynomial test on each wall face plus Theorem E′ at the rays. CE3 (plane zero set, tangent valley) has no (N1) cover. | **proved**; K2, P2, CE3 checked |
 | A bug found on the way | A piece with no qualifying weight was called "silent" without checking (N2′). PR 70's `piecewise()` does this too. It changes no answer in the PR's cases, but in random case rnd2412-01 it made the `star` cover look decided. | **fixed** here, with a test |
 
 ---
@@ -240,20 +244,20 @@ that fail elsewhere).
 
 ## 5. What stays open
 
-§6 takes up the first three items of the first version of this list. What is left:
+§6 and §7 take up the items of earlier versions of this list. What is left:
 
-- **The R side of the finite test.** Theorem E (§6.2) settles (N1) when D's lowest form vanishes on
-  finitely many rays. It does not settle (N2): the cut min(q, 1) is computed per piece, so (N2) is not
-  monotone under refinement, and a finite list of rays for R is not yet proved enough.
-- **Planar zero sets of D's lowest form.** When Z(D_d) contains a planar wedge, the wedge must be a
-  wall (Lemma F), and the analysis inside the wall needs a second level (the next form of D along the
-  wall). Theorem E does not cover it.
-- **Curved valleys and channels** (CE1, CE2): the law is exact here by a one-line bound, but a general
-  procedure needs curved charts (the recursive law of PR 69 is the natural tool).
+- **Degenerate R valleys.** Theorem E_R (§7.3) is a finite test when R's valleys at the special rays
+  are nondegenerate. When an initial form of R vanishes on a whole half-plane through a ray, the cover
+  needs a wall there and a second-level test, as Theorem E′ does for D; that is not done for R.
+- **Several wedges, or a wedge of Z(R_e).** Theorem P (§7.5) treats planar wedges of D's lowest form
+  one plane at a time and assumes R's lowest form has isolated zeros or a ratio of at least the cut.
+- **Curved valleys and channels** (CE1, CE2, CE3, RV0): the law is exact in each by a one-line bound or
+  a direct maximum, but a general procedure needs curved charts (the recursive law of PR 69).
 - **Three-variable parts that the calculator still leaves open**: the polygon test of §6.3 abstains
   where a vertical line through a critical point meets three or more roots of g_y counted together
   (k ≥ 3 in §6.3). It never happened on 700 random parts.
-- Independent review of Lemma R, Lemma F, Theorem S, Proposition K2, Theorem S_R and Theorem E.
+- Independent review of Lemma R, Lemma F, Theorem S, Proposition K2, Theorems S_R and E′,
+  Proposition G, Lemma R_G, Theorem E_R and Theorem P.
 
 ## 6. Three open items, 25 December
 
@@ -317,7 +321,8 @@ form of F for the weight 1 on a and ρ on y. A direction y ∈ E ∖ 0 **points 
 for small ε > 0. Say θ has a **valley obstruction** if for some ρ > 1, F_ρ(1, y*) = 0 for some
 y* ≠ 0 pointing into C.
 
-**Theorem E.**
+**Theorem E.** *(Part 1 as first stated here is wrong when the zero y\* is degenerate; §7.4 gives
+the corrected Theorem E′ and the counterexample DG1. Part 2 stands.)*
 
 1. If some θ_i has a valley obstruction, no simplicial cover has (N1) in every piece.
 2. Otherwise a simplicial cover has (N1) in every piece if and only if every θ_i is a ray of every
@@ -407,6 +412,197 @@ no fraction is ever reduced inside a chain.
 The integer arithmetic made the Python test about 100 times faster on the seed-5 set (188 s to 1.6 s)
 and the browser about the same.
 
+## 7. The R side and planar zero sets, 26 December
+
+Asked next: the (N2) side of Theorem E, where each piece sets its own cut, and Theorem E when D's
+lowest form vanishes on more than finitely many rays. Nobody else has read the proofs below.
+Notation as in §6.2; for a cover Σ, q̂(Σ) is the least qualifying ratio over all its pieces (∞ if none).
+
+### 7.1 The per-piece cut does not survive refinement (checked)
+
+**M1.** D = x1⁴ + x2⁴ + x3⁴ and R = x1x3 − (x2 − x3/2)²x3 on the square pyramid. In `diag02` both pieces
+decide with q = 1/2: x1 changes sign on each piece, so the part x1x3 sets every face, at ratios ≥ 1/2.
+Split the square along x1 = 0. The half x1 ≤ 0 has R ≤ 0 and no qualifying weight, and on its wall
+x1 = 0 the part −(x2 − x3/2)²x3 vanishes at (0, 1/2, 1) at ratio 3/4 < 1, so that piece is
+"unresolved". A refinement of a deciding cover need not decide piece by piece, and Lemma R (2) only
+promises it when q is the same.
+
+### 7.2 Proposition G: one cut for the whole cover (proved)
+
+**Proposition G.** Let every piece of Σ satisfy (N1), put ĉ = min(q̂(Σ), 1), and suppose **(G)**: no
+face part of R in any piece has a zero on the open orthant at a ratio below ĉ. Then q = q̂(Σ) when
+q̂(Σ) < 1, with B the largest B_k over the pieces with q_all(σ_k) = q̂(Σ), and Δ(s) = 0 for small s
+when q̂(Σ) ≥ 1. Every cover that decides piece by piece satisfies (G), because each piece's own cut
+min(q_all(σ_k), 1) is at least ĉ.
+
+*Proof.* The lower bound is Theorem 3's, in the piece that attains q̂(Σ). Upper bound: if case 2 held
+with q < ĉ, the points attaining ρ(t) satisfy R ≥ (B/2)D^q, and infinitely many lie in one closed
+piece σ_k. Curve selection in its chart gives an arc and a weight w with D_w(ξ) > 0 by (N1) and
+r(w) ≤ q < ĉ ≤ q_all(σ_k), so R_w ≤ 0, and (G) gives R_w(ξ) < 0, which contradicts R > 0 on the arc.
+So q ≥ ĉ. For the constant: if a piece with q_all(σ_k) > q̂ had ρ_k(t) ≥ (B/2)t^{q̂} along a sequence,
+the same arc would have r(w) ≤ q̂; r(w) < q̂ is excluded as before, and r(w) = q̂ forces
+R_w(ξ) ≥ (B/2)D_w(ξ)^{q̂} > 0, a qualifying weight below q_all(σ_k). So those pieces add nothing to B,
+and the pieces with q_all = q̂ have their own cut equal to ĉ, so Proposition K gives their B_k. ∎
+
+**Lemma R_G.** If Σ satisfies (G), so does every refinement Σ′, with q̂(Σ′) = q̂(Σ).
+
+*Proof.* Use Lemma R's expansion. For a weight w′ of a piece σ′ ⊂ σ, either R_{σ′,w′} = R_{σ,w}∘ξ with
+r′ = r (case A), or R_{σ,w}∘ξ ≡ 0 (case B), so R_{σ,w} has a zero, hence r ≥ ĉ by (G), and r′ > r.
+A zero of R_{σ′,w′} below ĉ is impossible in case A (R_{σ,w} would have one below ĉ) and in case B
+(r′ > ĉ). A qualifying w′ has r′ ≥ q̂ in case A and r′ > ĉ in case B, so q̂(Σ′) ≥ ĉ, and ĉ′ = ĉ when
+q̂ ≥ 1. When q̂ < 1, take the qualifying arc t^wξ that attains q̂ in σ; it ends in one closed piece σ′.
+In σ′'s chart its D-order is the same (by (N1) in σ′) and its R-order can only drop; a drop would be a
+zero of R_{σ′,w′} below q̂ = ĉ, excluded above, so w′ qualifies at q̂ and q̂(Σ′) = q̂. ∎
+
+So the cover question for R should be asked for (G), not piece by piece: once one cover satisfies (G),
+every common refinement with it does too. On PR 70's 9 cases and their 38 standard covers, the
+calculator's new `global_cut` (in [`propk_extensions.py`](../experiments/propk_extensions.py)) gives the
+same verdicts, q and B as the per-piece rule (checked); on M1 it decides `diag02`, its split along
+x1 = 0 and the quadrant fan, all with q = 1/2, where the per-piece rule leaves the last two open.
+
+A piece with no qualifying weight therefore needs no zero below ĉ only, not (N2′) at every weight:
+(N2′), which PR 75 added to `piecewise()`, is safe but stronger than needed.
+
+### 7.3 Theorem E_R: the R side at the special rays (proved)
+
+Assume D's lowest form vanishes on finitely many rays Θ with no valley (Theorem E′), so every cover
+with Θ as rays has (N1). Let R_e be R's lowest form, of degree e, and c ∈ (0, 1] a cut. Assume e/d ≥ c,
+or Z(R_e) ∩ C ∖ 0 is finitely many rays H; put Ψ = Θ ∪ H. For ψ ∈ Ψ put F(a, y) = D(aψ + y) and
+H(a, y) = R(aψ + y), and for ρ > 1 let M_D, M_R be their (1, ρ)-orders, F_ρ, H_ρ their initial forms
+and r_ψ(ρ) = M_R/M_D. Say ψ has an **R-valley below c** if for some ρ > 1, r_ψ(ρ) < c and
+H_ρ(1, y\*) = 0 for some y\* ≠ 0 pointing into C; nondegenerate if H_ρ(1, ·) is not identically 0 on
+the ray of y\*.
+
+**Theorem E_R.**
+
+1. If some ψ has a nondegenerate R-valley below c, no cover has (N1) and no zero of R below c.
+2. If no ψ has an R-valley below c, every cover with Ψ as rays has (N1) and no zero of R below c.
+3. The test is finite: H_ρ and F_ρ change only at the slopes of the two Newton polygons.
+
+*Proof.* (2) Take a piece and a weight w; let I be where w is smallest. If I has an index with
+u_i ∉ Ψ, the face part of D is D_d on the face cone(u_I) (order d·min w), and that of R is either of
+order ≥ e·min w (ratio ≥ e/d ≥ c) or, when e/d < c, R_e on that face, whose relative interior misses
+Z(R_e). Otherwise I = {i} with u_i = ψ ∈ Ψ, and as in Theorem E's step (ii) the face parts are those of
+F and H at b(t). If R's vanished at b > 0 with ratio below c, then H(b(t)) = o(t^{N_R}) while
+H = t^{M_R}(H_ρ(b0, y0) + o(1)) with M_R ≤ N_R, so H_ρ(b0, y0) = 0; and N_D = M_D, since D's face
+part is positive and there is no D-valley. So r_ψ(ρ) ≤ r(w) < c: an R-valley. (1) If ψ is not a ray,
+either ψ ∈ Θ (Lemma F fails) or ψ ∈ H with e/d < c, and R_e vanishes inside a wall or a piece at
+ratio e/d. If ψ is a ray, y\* lies in some piece's closed sector, and the weight (p, q, q) or, on an
+edge, (p, q, Q) gives a face part H_ρ(b0, ·) that vanishes at ratio r_ψ(ρ) < c. ∎
+
+**Corollary (a finite test for (G)).** Suppose no valley or R-valley at Ψ is degenerate. Let Σ0 be any
+cover with Ψ as rays and c0 = min(q̂(Σ0), 1). Some cover satisfies (G) if and only if no ψ has an
+R-valley below c0, and then Σ0 and all its refinements do, with q = q̂(Σ0).
+
+*Proof.* "If" is (2) at c0. "Only if": a cover Σ with (G) gives Σ′ = Σ ∧ Σ0 with (G) and
+q̂ = q_true (Lemma R_G), and Σ′ has no zero below c\* = min(q_true, 1); by (1) there is no R-valley
+below c\*, and by (2) Σ0 has no zero below c\*. The arc that attains q_true in Σ′ ends in a piece of
+Σ0 where its R-order can only drop, and a drop would be a zero below c\*; so q̂(Σ0) = q_true and
+c0 = c\*. ∎
+
+**Checked.**
+
+- **RH1** (R channel at a ray off Z(D_d)): D = x1⁴ + x2⁴ + x3⁴, R = −(x1 − x3/2)² − x2² + x3³, so
+  R_e = −(x1 − x3/2)² − x2² (e/d = 1/2) vanishes on ψ = (1/2, 0, 1). At ψ, H = −y1² − y2² + a³:
+  ratio ρ/2 with H_ρ = −|y|² for 1 < ρ < 3/2, then a³ with ratio 3/4; no R-valley below 3/4. The fan cut by
+  2x1 = x3 and x2 = 0 satisfies (G) with q = 3/4 (γ = 4); `diag02`, with ψ inside a piece, does not.
+- **RV0** (curved R valley): D = x1⁴ + x2⁴ + x3⁶, R = −(x1 − x3²)² − x2² + x3⁵. At the axis
+  F = y1⁴ + y2⁴ + a⁶ and H = −(y1 − a²)² − y2² + a⁵; at ρ = 2, H_2 = −(y1 − a²)² − y2² vanishes at
+  y\* = (1, 0) (nondegenerate) with ratio 4/6 = 2/3 < 1. No straight cover satisfies (G) (checked on
+  the star cover in the calculator and on a random fan exactly). No piece has a qualifying weight, yet
+  along x1 = x3², R = x3⁵ and D ≈ x3⁶, and the direct maximum gives **Δ(s) ~ (5⁵/6⁶) s⁶**
+  (ratio 0.99965 at s = 10⁻², 1 − 3·10⁻¹² at s = 10⁻⁶): q = 5/6, γ = 6. A rule that calls a piece
+  without qualifying weights silent would answer Δ = 0.
+
+### 7.4 Correction: degenerate valleys (Theorem E′, proved; Theorem E part 1 refuted)
+
+Theorem E (§6.2) part 1 says any valley blocks every cover. That is false. **DG1:**
+D = x1²x3² + x2⁴ + x3⁶ on the square pyramid. Z(D_d) ∩ C is the axis, and at the axis
+F = a²y1² + y2⁴ + a⁶, so F_ρ = a²y1² for 1 < ρ < 2: it vanishes at y\* = (0, ±1), and on the whole line
+y1 = 0. Yet the quadrant fan (walls x1 = 0 and x2 = 0) has (N1) on all 8 pieces, and the fan cut by
+x1 = 0 and x1 = x2 on all 6 (exact); fans with the axis as a ray but no wall on x1 = 0 fail. The step
+that breaks is "on an edge the wall's face part is F_ρ restricted": here that restriction is 0, and
+the wall's real face part (x2⁴ + x3⁶ on the wall) is positive.
+
+Call a valley y\* **degenerate** when F_ρ(1, s y\*) = 0 for every s > 0 (F_ρ vanishes on the half-plane
+spanned by θ and y\*). For a wall direction ℓ at θ and a side, the **canonical test** asks that no face
+part of D(aθ + p e∥ + n e⊥), with e∥ along ℓ and e⊥ toward the side, at a weight with
+w_a < w_p < w_n, vanishes with a, p, n > 0.
+
+**Theorem E′.** Let Z(D_d) ∩ C ∖ 0 be finitely many rays.
+
+1. A nondegenerate valley at some θ: no cover has (N1).
+2. Otherwise a cover has (N1) if and only if every θ is a ray of the pieces containing it, every
+   degenerate valley direction at θ is a wall direction there, and the canonical test passes for each
+   such wall and each side.
+
+*Proof.* (1) is Theorem E's argument, now valid on an edge because F_ρ restricted to the edge is not 0.
+(2) In step (ii) of Theorem E a failure gives F_ρ(b0, y0) = 0 with y0 in the closed sector. A
+nondegenerate y0 is excluded, so y0 lies on a degenerate line, which is a wall direction; then only
+that wall's coordinate has the least weight after a, and the triangular change b_j ↦ b_j + αb_k shows
+the face part is the canonical form's, which has no zero. Conversely a degenerate direction inside a
+sector fails at the weight (p, q, q), and a failing canonical test fails at its own weight. ∎
+
+Checked: at DG1's axis the valley test finds only the degenerate line y1 = 0 (at ρ = 5/4, 3/2, 7/4), and
+the canonical test D(a e3 + p e2 ± n e1) = n²a² + p⁴ + a⁶ passes on both sides (a sum of monomials). The
+four obstructed cones of §6.2 (CE2, V2, V4, V6) have nondegenerate valleys, so their verdicts stand.
+
+### 7.5 Theorem P: planar zero sets (proved), with K2, P2 and a counterexample CE3
+
+Let Z(D_d) ∩ C ∖ 0 be finitely many rays Θ and planar wedges W = C ∩ P, P = {ν = 0}. For a wedge,
+fix n0 with ν(n0) = 1 and write D(z + t n0) = Σ_n t^n A_n(z) for z ∈ P, with a_n the lowest degree of
+A_n and A_n^low its lowest form. For λ > 1 let E(λ) be the n minimizing nλ + a_n, and the **edge
+polynomial** P_{λ,z}(t) = Σ_{n∈E(λ)} t^n A_n^low(z). The **transverse zero set** S_±(W) is the set of
+directions z ∈ W where some P_{λ,z} has a zero t with ±t > 0.
+
+**Theorem P.** A cover has (N1) in every piece if and only if
+
+1. every wedge is a union of walls and every θ ∈ Θ and every edge of every wedge is a ray (Lemma F);
+2. for every wall face τ ⊂ W and every side ± with a piece of the cover on it, the relative interior of
+   τ misses S_±(W);
+3. at every ray of the cover that lies in Z, the conditions of Theorem E′ hold (for a ray in W the line
+   P ∩ E is one of its wall directions).
+
+*Proof.* Take a piece, a weight w and I as before. If the face cone(u_I) is not inside Z, D_d does not
+vanish on it identically and gives a positive face part, as in Theorem E (i). If cone(u_I) is a wall
+face τ ⊂ W (w_i = w_j = m < w_k = Q), write the chart point as π(x) + ν(x)n0 with ν(x) = ν(u_k)b_k.
+The b_k-part of π(x) has higher weight, so the n-th term contributes (ν(u_k)b_k)^n A_n^low(b_iu_i + b_ju_j)
+at order nQ + a_n m, and the face part is the edge polynomial at λ = Q/m: it has a zero for some b > 0
+exactly when relint τ meets S_± on u_k's side. If I is a single ray in Z, Theorem E′'s analysis applies.
+Each step reverses, giving the "only if". ∎
+
+**Corollary P.** If S_±(W) contains an arc of directions on a side where C extends past W, no cover has
+(N1). Otherwise S_± is finite, its directions must be rays, and an (N1) cover exists if and only if
+Theorem E′'s conditions hold at the forced rays (Θ, the wedges' edges and S_±); then every cover with
+exactly those rays in W, and every refinement (Lemma R), has (N1).
+
+**Checked** (transverse test in [`open_items2.py`](../experiments/cover_rule_numeric/open_items2.py),
+exact (N1) on every piece):
+
+| Case | D | Edges of (n, a_n) | S_+ / S_− | Covers |
+| :--- | :--- | :--- | :--- | :--- |
+| K2 (kite) | x1⁴ + x2² + x3⁶ | (2, 0)–(0, 4) at λ = 2: t² + z1⁴ | the axis / the axis | wall x2 = 0 with the axis: 4 of 4 pieces; wall split elsewhere: 2 of 6 fail |
+| P2 | x2² + x1²(x1 − x3/2)² + x3⁶ | (2, 0)–(0, 4): t² + z1²(z1 − z3/2)² | the axis and (1/2, 0, 1), both sides | both rays: 12 of 12; only the axis or only (1/2, 0, 1): 2 of 8 fail each |
+| CE3 | (x2 − x1²)² + x1⁶ + x3⁸ | (2, 0)–(1, 2)–(0, 4) at λ = 2: (t − z1²)² | **an arc** (every z1 ≠ 0) / the axis | quadrant fan: 3 of the 4 pieces with x2 > 0 fail, all 4 with x2 < 0 pass |
+
+**CE3 is a counterexample: its zero set is the plane x2 = 0, and no straight cover has (N1).** The
+valley x2 = x1² leaves the plane tangentially, so every wall face on the side x2 > 0 has a zero
+(t = z1²), and at every ray of the wedge other than the axis the valley is a nondegenerate valley of
+Theorem E′ (direction e2, ρ = 2), which is why the fourth upper piece, touching the wedge only at
+(−1, 0, 1), fails too. Its law is still exact: with R = x3, D ≥ x3⁸ with equality on the axis, so
+Δ(s) = max_h (sh − h⁸) = (7/8)(s/8)^{1/7} s, γ = 8/7.
+
+### 7.6 Checks
+
+| Run | Result |
+| :--- | :--- |
+| `global_cut` vs `piecewise`, PR 70's 9 cases × 38 covers | same verdict on 38 of 38; same q and B on the 17 that decide |
+| M1: per piece vs (G) | `diag02` decides both ways; split along x1 = 0 and quadrants: per piece "unresolved", (G) law q = 1/2 |
+| RH1 | (G) law q = 3/4 with (1/2, 0, 1) a ray; `diag02` open; no R-valley below 3/4 |
+| RV0 | R-valley at the axis, ρ = 2, ratio 2/3; star cover and a random fan open; direct Δ/((5⁵/6⁶)s⁶) → 1 |
+| DG1 | only degenerate valleys (line x1 = 0); canonical test passes; walled fans pass, others fail |
+| K2, P2, CE3 | transverse test as in the table; exact (N1) on 2 + 3 + 3 covers agrees with Theorem P |
+
 ## Files
 
 - [`experiments/cover_rule_numeric/exactsign.py`](../experiments/cover_rule_numeric/exactsign.py): exact signs of face parts (segments and polygons).
@@ -414,4 +610,6 @@ and the browser about the same.
 - [`experiments/cover_rule_numeric/criteria.py`](../experiments/cover_rule_numeric/criteria.py): Theorem S's test, the arrangement rule, Lemma F per piece.
 - [`experiments/cover_rule_numeric/open_items.py`](../experiments/cover_rule_numeric/open_items.py), [`arrfan.py`](../experiments/cover_rule_numeric/arrfan.py), [`propv.py`](../experiments/cover_rule_numeric/propv.py): §6's arrangement fans, tie test, valley test and random fans.
 - [`tests_numeric/test_cover_rule_open_items_numeric.py`](../tests_numeric/test_cover_rule_open_items_numeric.py): §6's checks that run in CI (polygon test vs sympy, Theorem S_R on the 11 cases, Theorem E on E1, V5, V3, CE2, V2).
+- [`experiments/cover_rule_numeric/open_items2.py`](../experiments/cover_rule_numeric/open_items2.py): §7's tests (Proposition G with exact signs, degenerate valleys and the canonical test, R-valleys, the transverse test).
+- [`tests_numeric/test_cover_rule_global_numeric.py`](../tests_numeric/test_cover_rule_global_numeric.py): §7's checks that run in CI.
 - [`tests_numeric/test_cover_rule_numeric.py`](../tests_numeric/test_cover_rule_numeric.py): the checks of §§2–4 that run in CI (six cases cover by cover, E4 under diag02, K2's certificate and bounds, CE1, CE2). The full 21-case, 384-piece run and its raw outputs were made with the same code outside the repository; the table in §4 reports them.

@@ -224,6 +224,42 @@ def piecewise(D, R, polygon):
     return out
 
 
+def global_cut(D, R, pieces):
+    """Proposition G: one cut for the whole cover (docs/RESEARCH_COVER_RULE.md, section 7).
+
+    Every piece needs (N1); q_hat is the least qualifying ratio over all pieces and cut = min(q_hat, 1)
+    (1 when no piece qualifies). The cover is decided when no piece has a part of R with a zero at a
+    ratio below that one cut. Then q = q_hat and B is the largest B among the pieces with q_all = q_hat.
+    Every cover that decides piece by piece decides here, and this test, unlike the piece-by-piece one,
+    passes to every refinement."""
+    rows = []
+    for rays in pieces:
+        Dk, Rk = chart(D, rays), chart(R, rays)
+        r = fgc.theorem3_rows(Dk, Rk) if Rk else []
+        if r is None:
+            return {"status": "undecided"}
+        rows.append((Dk, Rk, r))
+    if any(d_sign[1] for *_, r in rows for *_, d_sign in r):
+        return {"status": "base"}
+    qs = [fgc.rows_q_all(r) for *_, r in rows]
+    live = [q for q in qs if q is not None]
+    q_hat = min(live, default=None)
+    cut = 1 if q_hat is None else min(q_hat, 1)
+    blocking = [k for k, (*_, r) in enumerate(rows) if fgc.zero_below(r, cut)]
+    if blocking:
+        return {"status": "unresolved", "q_hat": q_hat, "blocking": blocking}
+    if q_hat is None or q_hat >= 1:
+        return {"status": "zero", "q_hat": q_hat}
+    at_q = [k for k, q in enumerate(qs) if q == q_hat]
+    B = max(b_constant(rows[k][0], rows[k][1], q_hat)[0] for k in at_q)
+    return {"status": "law", "q": q_hat, "B": B, "at_q": at_q}
+
+
+def piecewise_global(D, R, polygon):
+    """global_cut on each of the standard covers of `polygon`."""
+    return {name: global_cut(D, R, pieces) for name, pieces in covers(polygon).items()}
+
+
 # ------------------------------------------------------------------ Lemma A
 
 def lemma_a_s0(D, R):

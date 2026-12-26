@@ -59,8 +59,12 @@ polynomial **Newton-positive**.
 **Lemma R.** Let σ' ⊂ σ be simplicial cones in C.
 
 1. If (N1) holds in σ, it holds in σ'.
-2. If σ is decided with q = q_σ, then q_{σ'} ≥ q_σ (or σ' is silent). If moreover q_{σ'} = q_σ, or
-   q_σ ≥ 1, then σ' is decided.
+2. Let σ be decided with q = q_σ. If q_σ ≤ 1, then q_{σ'} ≥ q_σ (or σ' has no qualifying weight),
+   and σ' is decided when q_{σ'} = q_σ. If q_σ > 1, then q_{σ'} > 1 (or no weight qualifies), and σ'
+   has (N1) and no zero of R below 1, which is all Proposition G (§7.2) needs; σ' need not be decided
+   piece by piece. *(Corrected 26 December after review: the first version claimed q_{σ'} ≥ q_σ and
+   "σ' is decided" also for q_σ ≥ 1. Counterexamples LR1 and LR2 in
+   [the review](REVIEW_COVER_RULE.md).)*
 3. Always ρ_{σ'} ≤ ρ_σ.
 
 *Proof.* Write u'_j = Σ_i M_ij u_i with M ≥ 0 invertible, so D_{σ'} = D_σ∘M. Fix w' > 0 and ξ' > 0.
@@ -74,9 +78,12 @@ D_{σ',w'} = D_{σ,w}∘ξ > 0 on the open orthant. This is (1).
 For (2), the same expansion for R. If R_{σ,w}∘ξ ≢ 0, then R_{σ',w'} = R_{σ,w}∘ξ and r'(w') = r(w)
 (case A). If R_{σ,w}∘ξ ≡ 0, then R_{σ,w} vanishes on the image of ξ, which lies in the open orthant,
 so by (N2) in σ, r(w) ≥ cut_σ = min(q_σ, 1); and r'(w') > r(w) (case B). A qualifying w' in case A has
-a qualifying w, so r' ≥ q_σ; in case B, r' > cut_σ. So q_{σ'} ≥ q_σ when q_σ ≤ 1, and ≥ 1 otherwise.
-(N2) in σ': a weight w' with r'(w') < cut_{σ'} = cut_σ is in case A with r(w) < cut_σ, and
-R_{σ,w}∘ξ has no zero because R_{σ,w} has none. (3) is P_{σ'} ⊂ P_σ. ∎
+a qualifying w, so r' ≥ q_σ; in case B, r' > cut_σ. So q_{σ'} ≥ q_σ when q_σ ≤ 1, and q_{σ'} > 1 otherwise
+(not ≥ q_σ: in LR1 it drops from 2 to 5/4).
+No zero below the cut in σ': a weight w' with r'(w') < cut_σ is in case A with r(w) < cut_σ, and
+R_{σ,w}∘ξ has no zero because R_{σ,w} has none. When q_{σ'} = q_σ ≤ 1, or both exceed 1, cut_{σ'} = cut_σ and
+this is (N2) in σ'. A σ' with no qualifying weight would need (N2′), which this does not give (LR2).
+(3) is P_{σ'} ⊂ P_σ. ∎
 
 So a deciding cover stays deciding (for (N1) always, for the whole decision on the pieces that carry
 the answer) under any refinement. If σ' has a larger q than σ, it may fail (N2) even though σ is
@@ -146,7 +153,7 @@ pieces that refine the arrangement all satisfy (N1) (212 are decided; the other 
 Both on PR 47's square pyramid, with R = x3. In both, D ≥ x3⁶ with equality along a curve through v
 inside the cone, so ρ(t) = t^{1/6} exactly, q = 1/6, B = 1, and
 **Δ(s) = max_h (s h − h⁶) = (5/6)(s/6)^{1/5} s** while (s/6)^{1/5} ≤ 1, i.e. γ = 6/5 and
-C = (5/6)·6^{−1/5} = 0.594556. Prop K0 (the arc formula) gives the same B.
+C = (5/6)·6^{−1/5} = 0.582356 *(corrected after review; first written 0.594556)*. Prop K0 (the arc formula) gives the same B.
 
 - **CE1, round zero cone:** D = (x1² + x2² − x3²/4)² + x3⁶. Z is the cone x1² + x2² = x3²/4. Any
   cover has finitely many rays; take a ray of Z that is none of them. In the piece containing it, it
@@ -339,6 +346,9 @@ monomials supported in I.
 is h restricted to the face cone(u_I), and it is > 0 on its open orthant unless that open face meets
 Z. If every θ_i is a ray of every piece containing it, no open face of dimension ≥ 1 meets Z, so this
 face part has no zero. If some θ_i lies in an open wall or open piece, Lemma F (1′) already fails.
+The same holds when |I| ≥ 2 and every u_i with i ∈ I is a zero ray: the open face cone(u_I) then contains
+no zero ray, so h restricted to that face is not identically 0, is the face part, and is > 0 on its open
+orthant. *(This case was missing from the first version; added after review.)*
 
 (ii) The only other case is I = {0} with u0 = θ a zero ray: w0 < w1, w2. Write u_i = α_iθ + v_i with
 v_i ∈ E. Then φ_σ(c) = (c0 + α1c1 + α2c2)θ + c1v1 + c2v2, and the substitution c0 ↦ c0 + α1c1 + α2c2
@@ -429,11 +439,16 @@ promises it when q is the same.
 
 ### 7.2 Proposition G: one cut for the whole cover (proved)
 
-**Proposition G.** Let every piece of Σ satisfy (N1), put ĉ = min(q̂(Σ), 1), and suppose **(G)**: no
+**Proposition G.** Let every piece of Σ satisfy (N1), except pieces where R has no qualifying weight and
+no face part with a zero (there R ≤ 0 near v, by Prop K1's argument for q_all = ∞, which does not use
+(N1), so they add nothing and are left out below), put ĉ = min(q̂(Σ), 1), and suppose **(G)**: no
 face part of R in any piece has a zero on the open orthant at a ratio below ĉ. Then q = q̂(Σ) when
 q̂(Σ) < 1, with B the largest B_k over the pieces with q_all(σ_k) = q̂(Σ), and Δ(s) = 0 for small s
 when q̂(Σ) ≥ 1. Every cover that decides piece by piece satisfies (G), because each piece's own cut
-min(q_all(σ_k), 1) is at least ĉ.
+min(q_all(σ_k), 1) is at least ĉ, and it meets the (N1) hypothesis because its silent pieces are
+exactly the exempt ones. *(The exemption was added after review: without it a cover can decide piece
+by piece and fail the hypothesis, GC1 in [the review](REVIEW_COVER_RULE.md); `global_cut` now
+exempts those pieces too.)*
 
 *Proof.* The lower bound is Theorem 3's, in the piece that attains q̂(Σ). Upper bound: if case 2 held
 with q < ĉ, the points attaining ρ(t) satisfy R ≥ (B/2)D^q, and infinitely many lie in one closed
@@ -444,13 +459,15 @@ the same arc would have r(w) ≤ q̂; r(w) < q̂ is excluded as before, and r(w)
 R_w(ξ) ≥ (B/2)D_w(ξ)^{q̂} > 0, a qualifying weight below q_all(σ_k). So those pieces add nothing to B,
 and the pieces with q_all = q̂ have their own cut equal to ĉ, so Proposition K gives their B_k. ∎
 
-**Lemma R_G.** If Σ satisfies (G), so does every refinement Σ′, with q̂(Σ′) = q̂(Σ).
+**Lemma R_G.** If Σ satisfies (G), so does every refinement Σ′. When q̂(Σ) < 1, q̂(Σ′) = q̂(Σ); when
+q̂(Σ) ≥ 1, only q̂(Σ′) ≥ 1, so Δ = 0 for both. *(Corrected after review: the first version claimed
+q̂(Σ′) = q̂(Σ) always; LR1 in [the review](REVIEW_COVER_RULE.md) has q̂ = 2 and q̂(Σ′) = 5/4.)*
 
 *Proof.* Use Lemma R's expansion. For a weight w′ of a piece σ′ ⊂ σ, either R_{σ′,w′} = R_{σ,w}∘ξ with
 r′ = r (case A), or R_{σ,w}∘ξ ≡ 0 (case B), so R_{σ,w} has a zero, hence r ≥ ĉ by (G), and r′ > r.
 A zero of R_{σ′,w′} below ĉ is impossible in case A (R_{σ,w} would have one below ĉ) and in case B
-(r′ > ĉ). A qualifying w′ has r′ ≥ q̂ in case A and r′ > ĉ in case B, so q̂(Σ′) ≥ ĉ, and ĉ′ = ĉ when
-q̂ ≥ 1. When q̂ < 1, take the qualifying arc t^wξ that attains q̂ in σ; it ends in one closed piece σ′.
+(r′ > ĉ). A qualifying w′ has r′ ≥ q̂ in case A and r′ > ĉ in case B, so q̂(Σ′) ≥ ĉ, and ĉ′ = ĉ = 1 when
+q̂ ≥ 1 (here q̂(Σ′) can be smaller than q̂, LR1). When q̂ < 1, take the qualifying arc t^wξ that attains q̂ in σ; it ends in one closed piece σ′.
 In σ′'s chart its D-order is the same (by (N1) in σ′) and its R-order can only drop; a drop would be a
 zero of R_{σ′,w′} below q̂ = ĉ, excluded above, so w′ qualifies at q̂ and q̂(Σ′) = q̂. ∎
 
@@ -467,7 +484,8 @@ A piece with no qualifying weight therefore needs no zero below ĉ only, not (N2
 
 Assume D's lowest form vanishes on finitely many rays Θ with no valley (Theorem E′), so every cover
 with Θ as rays has (N1). Let R_e be R's lowest form, of degree e, and c ∈ (0, 1] a cut. Assume e/d ≥ c,
-or Z(R_e) ∩ C ∖ 0 is finitely many rays H; put Ψ = Θ ∪ H. For ψ ∈ Ψ put F(a, y) = D(aψ + y) and
+or Z(R_e) ∩ C ∖ 0 is finitely many rays H; put H = ∅ when e/d ≥ c, and Ψ = Θ ∪ H (Θ stays in Ψ even
+then, because at a zero ray of D the ratio can drop below e/d) *(H = ∅ made explicit after review)*. For ψ ∈ Ψ put F(a, y) = D(aψ + y) and
 H(a, y) = R(aψ + y), and for ρ > 1 let M_D, M_R be their (1, ρ)-orders, F_ρ, H_ρ their initial forms
 and r_ψ(ρ) = M_R/M_D. Say ψ has an **R-valley below c** if for some ρ > 1, r_ψ(ρ) < c and
 H_ρ(1, y\*) = 0 for some y\* ≠ 0 pointing into C; nondegenerate if H_ρ(1, ·) is not identically 0 on
@@ -482,7 +500,9 @@ the ray of y\*.
 *Proof.* (2) Take a piece and a weight w; let I be where w is smallest. If I has an index with
 u_i ∉ Ψ, the face part of D is D_d on the face cone(u_I) (order d·min w), and that of R is either of
 order ≥ e·min w (ratio ≥ e/d ≥ c) or, when e/d < c, R_e on that face, whose relative interior misses
-Z(R_e). Otherwise I = {i} with u_i = ψ ∈ Ψ, and as in Theorem E's step (ii) the face parts are those of
+Z(R_e). The same holds when |I| ≥ 2 and every u_i with i ∈ I is in Ψ: the open face cone(u_I) contains
+no ray of Ψ, so D_d and R_e restricted to it are not identically 0 and have no zero there *(case added
+after review)*. Otherwise I = {i} with u_i = ψ ∈ Ψ, and as in Theorem E's step (ii) the face parts are those of
 F and H at b(t). If R's vanished at b > 0 with ratio below c, then H(b(t)) = o(t^{N_R}) while
 H = t^{M_R}(H_ρ(b0, y0) + o(1)) with M_R ≤ N_R, so H_ρ(b0, y0) = 0; and N_D = M_D, since D's face
 part is positive and there is no D-valley. So r_ψ(ρ) ≤ r(w) < c: an R-valley. (1) If ψ is not a ray,
@@ -534,7 +554,8 @@ w_a < w_p < w_n, vanishes with a, p, n > 0.
 1. A nondegenerate valley at some θ: no cover has (N1).
 2. Otherwise a cover has (N1) if and only if every θ is a ray of the pieces containing it, every
    degenerate valley direction at θ is a wall direction there, and the canonical test passes for each
-   such wall and each side.
+   such wall and each side of it on which the cover has a piece *("on which the cover has a piece"
+   added after review: on a wall in ∂C the outer side does not count)*.
 
 *Proof.* (1) is Theorem E's argument, now valid on an edge because F_ρ restricted to the edge is not 0.
 (2) In step (ii) of Theorem E a failure gives F_ρ(b0, y0) = 0 with y0 in the closed sector. A
@@ -557,7 +578,9 @@ directions z ∈ W where some P_{λ,z} has a zero t with ±t > 0.
 
 **Theorem P.** A cover has (N1) in every piece if and only if
 
-1. every wedge is a union of walls and every θ ∈ Θ and every edge of every wedge is a ray (Lemma F);
+1. every wedge is a union of walls and every θ ∈ Θ and every edge of every wedge is a ray (Lemma F),
+   and no piece meets a wedge in its interior or in an open wall not contained in the wedge (automatic
+   for a fan; needed when pieces overlap, *added after review*);
 2. for every wall face τ ⊂ W and every side ± with a piece of the cover on it, the relative interior of
    τ misses S_±(W);
 3. at every ray of the cover that lies in Z, the conditions of Theorem E′ hold (for a ray in W the line

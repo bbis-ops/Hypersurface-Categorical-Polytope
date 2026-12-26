@@ -1,0 +1,273 @@
+# A complete decision procedure for cornered germs, by polar curves
+
+26 December 2026. Built on PR 79's head `0f8a688` (draft, stacked 67 → 70 → 75 → 76 → 77 → 78 → 79;
+`main` is `1db47ad`). Nothing on GitHub was changed. Code: [`experiments/complete_3d/`](../experiments/complete_3d/).
+
+Labels as in [RESEARCH_COVER_RULE.md](RESEARCH_COVER_RULE.md): **proved** (proof here, by hand, not
+read by anyone else), **checked** (exact computation, or direct maximization in code that does not use
+the claim), **refuted**, **open**.
+
+## 0. The answer in one screen
+
+__SUMMARY__
+
+---
+
+## 1. Setting
+
+C ⊂ R³ is a pointed polyhedral cone with rational rays r_1, …, r_m in cyclic order (the vertex of a
+polytope moved to 0). D, R ∈ Q[x1, x2, x3] with D(0) = R(0) = 0 and
+
+  **(H)** D > 0 on (C ∖ 0) ∩ B_ε for some ε > 0.
+
+For small t > 0 and s > 0 put
+
+  ρ(t) = sup{ R(x) : x ∈ C ∩ B_ε, D(x) ≤ t },   Δ(s) = sup{ sR(x) − D(x) : x ∈ C ∩ B_ε }.
+
+Both are germs at 0 that do not depend on ε once ε is small (for small t the set {D ≤ t} ∩ C ∩ B_ε lies in
+B_{ε/2}; for small s the maximizers of sR − D tend to 0 because D ≤ sR there). ρ ≥ 0 because x = 0 is
+allowed. The law of the germ is q and B with ρ(t) = B t^q (1 + o(1)), or "ρ = 0 near 0".
+
+The **faces** of C are the m rays, the m facets cone(r_i, r_{i+1}) and the interior. For a face F, span F
+is its linear span, relint F its relative interior, and ∇_F the gradient of the restriction to span F.
+
+## 2. Structure of the answer (proved)
+
+**Theorem A.** Under (H), either ρ(t) = 0 for all small t, or ρ(t) = B t^q (1 + o(1)) with q ∈ Q_{>0} and
+B > 0 a real algebraic number. In the second case
+
+  Δ(s) = C(q, B) s^{1/(1−q)} (1 + o(1)),  C(q, B) = (1 − q) q^{q/(1−q)} B^{1/(1−q)},   if q < 1,
+
+and Δ(s) = 0 for all small s if q ≥ 1 or ρ = 0 (zero response).
+
+*Proof.* ρ is a semialgebraic function of t on (0, t0) (Tarski–Seidenberg: its graph is defined by a
+first-order formula with rational polynomials), so it is a Puiseux series in t^{1/N} for small t: either
+identically 0 or with a leading term B t^q, B ≠ 0. B > 0 since ρ ≥ 0, and B is algebraic because the
+coefficients of a semialgebraic Puiseux germ defined over Q are. That the arcs of §3 realize ρ gives the
+same conclusion constructively (§3.3). For Δ: maximizers of sR − D for small s have D(x) ≤ s·max R → 0,
+so Δ(s) = sup_{t ≤ t1(s)} (s ρ(t) − t) with t1(s) → 0. If q < 1 this is the Legendre-type transform of
+B t^q, whose maximum is at t ~ (qBs)^{1/(1−q)}, giving C(q, B) s^{1/(1−q)}; the o(1) in ρ passes to Δ.
+If q ≥ 1 (or ρ = 0), s ρ(t) ≤ 2sB t^q < t for 0 < t ≤ t1(s) once s < 1/(2B) and t small, so the sup is
+attained at t = 0 and Δ = 0. ∎
+
+So for polynomial data a law always exists; the question is only whether a given procedure finds it.
+
+## 3. The polar reduction (proved)
+
+### 3.1 Where the maximum lives
+
+For a face F of dimension k let P_F = { x ∈ relint F : ∇_F D(x) and ∇_F R(x) are linearly dependent }
+(for a ray, P_F = relint F).
+
+**Lemma M.** For small t, every maximizer x* of R on K_t = C ∩ B_ε ∩ {D ≤ t} lies in P_F, where F is the
+face with x* ∈ relint F.
+
+*Proof.* K_t is compact and lies in B_{ε/2}, so a maximizer exists and only the constraints of span F and
+D ≤ t are active at x*. If D(x*) < t, x* is a local maximum of R on the open set relint F, so ∇_F R = 0.
+If D(x*) = t and ∇_F D(x*) ≠ 0, the Lagrange condition gives ∇_F R = λ ∇_F D. If ∇_F D(x*) = 0, the rank is
+≤ 1 anyway. ∎
+
+P_F is a real algebraic set. If it is a curve, it has finitely many half-branches at 0, and Lemma M already
+reduces ρ to them. When P_F contains a surface (or all of relint F), Lemma S replaces that part by curves.
+
+**Lemma S (surface parts).** Let F be the interior and V(g) an irreducible surface through 0 on which all
+2 × 2 minors of [∇D, ∇R] vanish, S its real points in int C. Let ℓ be a linear form with
+g ∤ det(∇g, ∇D, ∇ℓ). For small u > 0, every connected component K of S ∩ {D = u} ∩ B_ε contains, in its
+closure, a point of the curve V(g, det(∇g, ∇D, ∇ℓ)), of the singular curve V(g, ∇g), or of ∂C, and R is
+constant on K's closure. The same holds for a facet on which det(∇_F D, ∇_F R) ≡ 0, with the curve
+det(∇_F D, ∇_F ℓ) = 0 and the facet's boundary rays, and for the interior when all minors vanish
+identically, with the curve rank[∇D, ∇ℓ] ≤ 1 and ∂C.
+
+*Proof.* At a smooth point of S where d(D|S) ≠ 0, ∇R ∥ ∇D (the minors vanish on V(g)), so dR vanishes on
+the tangent line of the level curve: R is locally constant on the regular part of K, hence constant on K
+and, by continuity, on its closure. K lies in the compact set C ∩ closed B_ε and misses |x| = ε for small u.
+If K is a closed loop in the regular part, ℓ has a maximum on it, where ∇ℓ ∈ span(∇g, ∇D), i.e. det = 0.
+Otherwise K's closure adds limit points outside the regular part: points with ∇g = 0, points with
+d(D|S) = 0 (which satisfy det = 0 for every ℓ), or points of ∂C. Points of ∂C lie in a lower face, whose
+own sup is taken separately. The facet and full-rank cases are the same argument one dimension down or
+with surfaces in place of curves. ∎
+
+### 3.2 Theorem PC
+
+For each face F let Γ_F be **any** real algebraic curve (a finite union of half-branches at 0 inside
+relint F) that contains the curve part of P_F and, for each surface part, the curves of Lemma S. For a
+half-branch γ(τ) → 0 (τ → 0+) in relint F put D(γ(τ)) = a τ^α (1 + o(1)) (a > 0 by (H)) and, unless
+R ∘ γ ≡ 0, R(γ(τ)) = b τ^β (1 + o(1)). Say γ **offers** (β/α, b a^{−β/α}) when b > 0.
+
+**Theorem PC.** ρ(t) = 0 for small t if no half-branch of ⋃_F Γ_F offers anything. Otherwise
+q = min of the offered exponents and B = max of the constants offered at q.
+
+*Proof.* Lower bound: a half-branch γ that offers (β/α, b a^{−β/α}) is an arc of C; along it D is
+increasing for small τ, so {τ : D(γ(τ)) ≤ t} is an interval [0, τ(t)] and ρ(t) ≥ R(γ(τ(t))) =
+b (t/a)^{β/α} (1 + o(1)). Upper bound: by Lemma M the maximizer x*(t) lies in some P_F; if it lies on the
+curve part, it lies on a half-branch γ ⊂ Γ_F with D(x*) ≤ t; if it lies on a surface part, by Lemma S
+R(x*) equals R at a point of Γ_F (or of a lower face) with the same value of D. On a half-branch with
+b > 0, R increases with τ near 0, so R ≤ b (t/a)^{β/α} (1 + o(1)) on its part with D ≤ t; on one with
+b < 0 or R ≡ 0, R ≤ 0 there. There are finitely many half-branches, so ρ(t) is at most the largest of
+these, plus o of it. ∎
+
+Two remarks that the algorithm uses:
+
+- **Any superset is fine.** Γ_F may contain extra curves: every half-branch of Γ_F is an arc of C, so its
+  offer is a valid lower bound. Only the inclusion of the polar curve matters. So projections, resultants
+  and combinations that add components never cause a wrong answer.
+- **Nothing is special about 3D in Theorem PC.** Lemma M and Lemma S work in any dimension (with polar
+  varieties of the strata in place of curves); the implementation below is for 3D.
+
+### 3.3 The algorithm (implemented in [`polar_decide.py`](../experiments/complete_3d/polar_decide.py))
+
+1. **Rays.** D(τ r_i), R(τ r_i) are polynomials in τ; read off (α, a, β, b).
+2. **Facets.** In plane coordinates x = a r_i + b r_{i+1}, the polar curve is
+   J = ∂_a D_F ∂_b R_F − ∂_b D_F ∂_a R_F = 0 (if J ≡ 0, the level curves of D_F: 2∂_a D_F − ∂_b D_F = 0).
+   Its squarefree part, without the factors a and b, is a plane curve; its real half-branches with a > 0,
+   b > 0 come from the real Newton–Puiseux algorithm (step 4).
+3. **Interior.** The 2 × 2 minors of [∇D, ∇R]; g = their gcd. The curve part is V(minors/g); for each
+   irreducible factor g_i of g through 0, add V(g_i, det(∇g_i, ∇D, ∇ℓ)) and V(g_i, ∇g_i) (Lemma S); if all
+   minors vanish, V(minors of [∇D, ∇ℓ]). Each such curve V(e_1, …, e_r) is computed by: a random rational
+   change of coordinates x = Ay; two random combinations a, b of the e_j (gcd 1); the resultant
+   h = Res_Z(a, b) ∈ Q[P1, P2]; for each irreducible factor h_i through 0, the lift Z = −s_{k,k−1}/(k s_{k,k})
+   from the first subresultant S_k of (a, b) that does not vanish on V(h_i), accepted only when S_k is
+   exactly s_{k,k}(Z − z)^k modulo h_i and a leading coefficient survives on V(h_i) (otherwise: a new random
+   projection); the real half-branches of h_i (both signs of P1, and the line P1 = 0 when h_i = P1), lifted.
+   Lifted arcs with Z → 0 that lie in the open cone (every facet form has a positive leading coefficient)
+   are kept.
+4. **Real Newton–Puiseux**, exact. For f(t, Y) over a real number field K (PARI `nfinit`-free: a defining
+   polynomial and a chosen real root), walk the Newton polygon; for each edge of slope μ = p/q factor the
+   edge polynomial over K (`nffactor`), keep its real roots c (a new field K(c) from `rnfequation` when the
+   factor is not linear, with the embedding fixed by the numerical root), substitute t ↦ t^q,
+   Y ↦ t^p(c + Y) exactly, and recurse until the root is simple; then the tail is a power series by the
+   implicit function theorem, computed by Newton's iteration in K[[t]]. Every coefficient is exact.
+5. **Leading terms.** Along each arc, D, R and the facet forms are power series with exact coefficients in
+   the arc's field; the first nonzero coefficient is found by exact zero tests. When no nonzero term
+   appears within the computed precision, either the function vanishes on the component (tested exactly:
+   divisibility in Q[P1, P2] or reduction modulo h_i in Q(P1)[P2]) or the precision is doubled.
+   Signs come from the real embedding at 300 digits.
+6. **Answer.** Theorem PC. B is returned as a real number and with its minimal polynomial over Q (from the
+   characteristic polynomial of B^v = b^v/a^u in K, q = u/v).
+
+**Theorem T (termination; proved).** For every input satisfying (H), steps 1–6 stop and return the law.
+
+*Proof.* Each face gives finitely many curves (step 3 is finite: if no ℓ has g_i ∤ det(∇g_i, ∇D, ∇ℓ), then D is
+constant, hence 0, on the complex surface V(g_i) ∋ 0, so by (H) V(g_i) has no real point in C ∖ 0 near 0
+and is skipped).
+Newton–Puiseux stops on a squarefree polynomial: along a branch the multiplicity of the edge root drops to 1
+after finitely many steps (the classical argument: the multiplicity is nonincreasing and cannot stay
+constant forever for a reduced curve). The projection step fails only for A in a proper Zariski closed set
+(non-birational projection onto some component, vanishing leading coefficients, a component on the vertical
+line); taking A from a fixed sequence that is not contained in any proper algebraic set (a moment curve
+with integer parameters) makes it deterministic. In step 5, D ∘ γ ≢ 0 by (H), and R ∘ γ ≡ 0 or not is
+decided exactly, so doubling the precision ends. ∎
+
+(The code draws A at random, retries up to 6 times and raises an error if all fail; it never returns an
+answer from a failed projection.)
+
+### 3.4 Checking (H), and analytic input (proved)
+
+**Proposition H (an exact test of (H)).** Put N = |x|². For small r, min{D(x) : x ∈ C, N(x) = r} is attained
+on the polar curves of (N, D) in the faces of C (Lemma M with an equality constraint; for N the rank
+condition is "x and ∇D are dependent"). So (H) holds if and only if, along every half-branch at 0 of those
+curves, D ∘ γ ≢ 0 and its leading coefficient is positive; and then D ≥ c|x|^L on C near 0 with
+L = max over the half-branches of 2·ord D / ord N, and no smaller exponent works.
+
+*Proof.* As Lemma M and Theorem PC with the roles of the two functions exchanged and an equality
+constraint: the minimizer x*(r) of D on C ∩ {N = r} lies in P_F for (N, D) on its face, and on a half-branch
+N is increasing, so D(x*(r)) is the smallest of finitely many Puiseux germs D(γ(τ(r))). ∎
+
+`check_H(D, rays)` implements it (same code as §3.3). Checked: L = 6 for CE1 and CE2, L = 4 for
+x1² + x2² + x3⁴; it reports the failures of (x1² + x2² − x3²/4)² (D ≡ 0 on a polar arc) and of
+x1⁴ + x2⁴ − x3⁴/100 + x3⁶ (D < 0 on a polar arc).
+
+**Proposition J (finite determinacy).** Let D, R be analytic near 0 with D ≥ c|x|^L on C near 0, and let
+j^K f be the Taylor polynomial of order K. For every K ≥ L, the pair (j^K D, j^K R) satisfies (H) and has
+the same law as (D, R): the same q and B when q < 1, and zero response when q ≥ 1 or ρ = 0.
+
+*Proof.* On C near 0, |D − j^K D| ≤ M|x|^{K+1} ≤ (M/c)|x|^{K+1−L} D, so j^K D = D(1 + o(1)) (and j^K D > 0, so
+(H) holds), and |R − j^K R| ≤ M|x|^{K+1} ≤ M' D^{(K+1)/L} with (K+1)/L > 1. Write ρ, ρ′ for the two pairs.
+For every ε > 0 and small t: {j^K D ≤ t} ⊂ {D ≤ (1 + ε)t}, so ρ′(t) ≤ ρ((1 + ε)t) + M″t^{(K+1)/L}, and the same
+the other way round. If q < 1, B t^q dominates t^{(K+1)/L}, so ρ′(t) = B t^q (1 + O(ε) + o(1)) for every ε:
+the same q and B. If q ≥ 1 or ρ = 0, then ρ′(t) = O(t^{min(q, (K+1)/L)}) with exponent ≥ 1, so ρ′ is not a
+power law with exponent below 1 either, and Theorem A gives zero response for both. ∎
+
+**Corollary (analytic input).** For an analytic germ given by its Taylor coefficients, the procedure
+"for K = 2, 3, 4, …: test (H) and compute L_K for j^K D by Proposition H; stop at the first K with
+(H) and L_K ≤ K, and decide (j^K D, j^K R) by Theorem PC" stops if and only if D satisfies (H), and
+then returns the law of (D, R). *Proof.* If (H) holds for D with exponent L, then for K ≥ L the jet
+j^K D satisfies (H) with the same exponent L (it is D(1 + o(1))), so the loop stops by K = ⌈L⌉; when it
+stops at K with L_K ≤ K, D ≥ (c/2)|x|^{L_K} for the same reason, and Proposition J applies. If (H) fails
+for D, every jet either fails (H) or has L_K > K. ∎
+
+So the inputs on which **no finite search can decide** are exactly those outside the problem: D with a zero
+in C ∖ 0 arbitrarily close to 0 (or D < 0 there). For polynomial input the loop is not needed.
+
+## 4. Where the earlier methods stop, and why this one does not
+
+Earlier notes decide a germ by Theorem 3 (the face law) in the charts of a cover. That needs (N1) and (N2)
+(or Proposition G's single cut) in every piece, and the cover-rule note proves that no straight cover gives
+them for CE1, CE2, CE3, RV0 and PR2, and that curved charts that are diffeomorphisms cannot help for CE1
+(§2.4, §7.3, §7.5, §8.3, §8.4 there). Those results stand: they are statements about covers. They are not
+obstructions to deciding the germ.
+
+Why the polar method does not meet them: a cover has to make *every* weight of *every* piece behave (no
+zero of a face part below the cut), including weights that carry nothing. The polar method looks only where
+the supremum can be attained. In each of the five counterexamples the maximizing arcs are simple:
+
+| Case | Why covers fail | Where the polar method finds the law |
+| :--- | :--- | :--- |
+| CE1 | D's lowest form vanishes on a round cone (Lemma F) | the minors of [∇D, ∇R] share the factor x1² + x2² − x3²/4: a polar *surface*; Lemma S's level curves on it give the rays of the round cone, D = x3⁶, R = x3 |
+| CE2 | a curved valley x1 = x3² through a forced ray | with R = x3 the polar curve is ∂1D = ∂2D = 0, which is the valley (h², 0, h) itself |
+| CE3 | a valley leaves the zero plane tangentially (an arc in S₊) | the polar curve contains the axis, D = x3⁸ |
+| RV0 | a curved R-valley below the cut at the axis | a polar branch runs along the channel x1 = x3², x2 = 0 (it is not the channel itself), with R ~ x3⁵ and D ~ x3⁶ |
+| PR2 | an arc of zeros of R's edge polynomial | the polar curve contains the axis |
+
+What the polar method gives up: it says nothing about covers, and its arithmetic is heavier (number fields,
+resultants of degree about deg D · deg R squared), so it is a decision procedure beside the calculator, not a
+replacement for its fast standard-library path.
+
+## 5. Checks
+
+__CHECKS__
+
+## 6. Relation to the literature, and what is new
+
+What I compared with (a short search, not a survey; I could not identify which 2020 paper by Phạm the
+brief meant):
+
+- **Decidability in principle is classical.** ρ is semialgebraic, so its exponent and coefficient can be
+  found by quantifier elimination (Tarski–Seidenberg; e.g. Bochnak–Coste–Roy), and exponents of Łojasiewicz
+  type are rational for the same reason. Theorem A is this observation.
+- **Polar curves and arcs for Łojasiewicz exponents** are the standard tool: Teissier's polar invariants,
+  Kuo and Lu, and Kuo–Parusiński's Newton polygon relative to an arc
+  ([Kuo–Parusiński](https://math.univ-cotedazur.fr/u/parus/publis/newton.pdf)). Lemma M is the
+  real, constrained version of the fact that the extremal arcs lie on the polar curve.
+- **Đinh, Guo, Nguyễn, Phạm, [arXiv 2405.06302](https://arxiv.org/pdf/2405.06302)** (2024) give explicit
+  formulas and an algorithm (BiLojEx) for the Łojasiewicz exponent of one real analytic germ with respect to
+  another, **in two variables**, by curve selection, Newton–Puiseux roots and Kuo–Parusiński's sliding.
+  [Hoang–Nguyen, arXiv 2603.15532](https://arxiv.org/pdf/2603.15532) do separation exponents in the real
+  plane, without a termination proof for their sliding.
+- **Polar varieties in real algebraic computation** (Bank, Giusti, Heintz, Safey El Din, Schost,
+  [arXiv 0910.1476](https://arxiv.org/abs/0910.1476v1)) use the same rank condition to find points on real
+  varieties.
+
+What is new here, as far as that search goes (proved by hand, not reviewed):
+
+1. The quantity is not a two-sided exponent |g| ≤ C|f|^θ: it is the one-sided supremum of R under D ≤ t,
+   on a polyhedral cone, and the answer includes the constant B (hence C for Δ), not only the exponent.
+2. A procedure in **three variables** with a termination proof (Theorem T) and an exact implementation, with
+   the two devices that make it work: any curve containing the polar curve may be used (§3.2), and polar
+   surfaces are replaced by curves (Lemma S; needed for CE1, where the maximizers fill a cone).
+3. An exact test of the hypothesis (H) and finite determinacy for analytic input (§3.4), which together say
+   precisely where no finite procedure can decide: only where (H) fails.
+4. For this repository: every germ that the cover rule proved undecidable by straight covers is decided, and
+   two laws that were known only by their exponent now have exact constants (RH1: B = (16/17)^{3/4},
+   C = 432/4913; M1: B = 2^{−1/2}, C = 1/8; both confirmed by direct maximization, §5).
+
+None of the ingredients is new; the combination, the constant, the cone and the 3D implementation are what I
+did not find elsewhere. A specialist could know a reference I missed.
+
+## 7. What stays open
+
+__OPEN__
+
+## Files
+
+__FILES__

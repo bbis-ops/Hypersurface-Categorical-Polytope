@@ -314,3 +314,15 @@ def test_global_cut_needs_no_n1_where_r_has_no_positive_part():
     g = E.global_cut(D, R, pieces)
     assert g["status"] == "law" and g["q"] == Q(1, 2)
     assert abs(g["B"] - 1) < 1e-9
+
+
+def test_curved_chart_sandwich_gives_ce2_its_law():
+    # Proposition CC: CE2 pulled back by (x1 + x3^2, x2, x3) is x1^2 + x2^2 + x3^6 with R = x3; on the
+    # square pyramid narrowed and widened by 1/10 the star cover decides with q = 1/6 and B = 1,
+    # so Delta(s) ~ (5/6) 6^(-1/5) s^(6/5), as the direct bound gives.
+    D = E.poly({X(2, 0, 0): 1, X(0, 2, 0): 1, X(0, 0, 6): 1})
+    R = E.poly({X(0, 0, 1): 1})
+    for eps in (Q(-1, 10), Q(1, 10)):
+        r = 1 + eps
+        g = E.global_cut(D, R, E.covers([(r, r), (-r, r), (-r, -r), (r, -r)])["star"])
+        assert g["status"] == "law" and g["q"] == Q(1, 6) and close(g["B"], 1.0, 1e-9)

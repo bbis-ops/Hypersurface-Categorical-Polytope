@@ -28,12 +28,20 @@ from propv import F_poly, a, initial_forms, s, t, y1, y2, zero_in_sector
 
 def global_decide(Dx, Rx, pieces):
     """(status, q_hat, per-piece rows summary). status: 'base', 'unresolved', 'law' or 'zero'."""
-    info = []
-    for rays in pieces:
-        Dk, Rk = chart(Dx, rays), chart(Rx, rays)
-        rs = rows(Dk, Rk) if Rk else []
-        info.append(rs)
-    if any(x["ds"][1] for rs in info for x in rs):
+    return global_decide_rows([piece_rows(Dx, Rx, rays) for rays in pieces])
+
+
+def piece_rows(Dx, Rx, rays):
+    """Theorem 3's rows of one piece's chart (empty when R vanishes on it)."""
+    Dk, Rk = chart(Dx, rays), chart(Rx, rays)
+    return rows(Dk, Rk) if Rk else []
+
+
+def global_decide_rows(info):
+    """Proposition G's decision from each piece's rows, as global_decide returns it."""
+    def exempt(rs):   # no qualifying weight and no zero of R: R <= 0 near v, no (N1) needed (review, GC1)
+        return not any(x["rs"][0] for x in rs) and not any(x["rs"][1] for x in rs)
+    if any(x["ds"][1] for rs in info if not exempt(rs) for x in rs):
         return "base", None, info
     qs = [min((x["r"] for x in rs if x["rs"][0]), default=None) for rs in info]
     live = [q for q in qs if q is not None]

@@ -93,6 +93,22 @@ orthant.
   no cover satisfies (G): a cover with ĉ > 2/3 fails by Theorem E_R (1), and one with ĉ ≤ 2/3 would
   have a qualifying weight at ratio ≤ 2/3 < 5/6, which the lower bound of Theorem 3 rules out.
 
+## Errata: applied to the note
+
+Each correction above is now applied in [the cover-rule note](RESEARCH_COVER_RULE.md), in the passage
+named, and marked there as added or corrected after review. Nothing else in the note was changed.
+
+| Erratum | Where in the note | Status |
+| :--- | :--- | :--- |
+| Lemma R (2) restated (q_σ ≤ 1 vs q_σ > 1), and the matching sentences of its proof | §2.1 | applied |
+| C = 0.582356 for CE1/CE2 | §2.4 | applied |
+| Theorem E step (i): the case \|I\| ≥ 2 with every u_i a zero ray | §6.2 | applied |
+| Proposition G: pieces with no qualifying weight and no zero need no (N1) | §7.2 | applied |
+| Lemma R_G: q̂(Σ′) = q̂(Σ) only when q̂ < 1, and the matching sentence of its proof | §7.2 | applied |
+| Theorem E_R: H = ∅ when e/d ≥ c, and the missed case in step (2) of its proof | §7.3 | applied |
+| Theorem E′ (2): the canonical test only on sides with a piece | §7.4 | applied |
+| Theorem P condition 1 for covers whose pieces overlap | §7.5 | applied |
+
 ## What was checked, and how
 
 All exact (sympy rationals); scripts in [`experiments/cover_rule_review/`](../experiments/cover_rule_review/).
@@ -104,7 +120,7 @@ All exact (sympy rationals); scripts in [`experiments/cover_rule_review/`](../ex
 | K2 | `fans.py` | wall x2 = 0 with the axis: 4 of 4; wall split at (1/2, 0, 1): 2 of 6 fail |
 | P2 | `fans.py` | both rays: 12 of 12; axis only: 2 of 8 fail; (1/2, 0, 1) only: 2 of 8 fail |
 | CE3 | `fans.py` | quadrant fan: 3 of the 4 pieces with x2 > 0 fail, all 4 with x2 < 0 pass |
-| Own R-side checker (q_all, least ratio of a zero of R over each cell of the joint arrangement) | `rcheck.py` | used below |
+| Own R-side checker (q_all, least ratio of a zero of R over each cell of the joint arrangement; positivity of a part by exact evaluation at sample points) | `rcheck.py` | used below |
 | M1 | `rside.py` | `diag02` decides per piece (q = 1/2); split along x1 = 0 and quadrants leave a piece open per piece (zero at 3/4) and satisfy (G) with q̂ = 1/2 |
 | RH1 | `rside.py` | `diag02` fails (G); the fan cut by 2x1 = x3 and x2 = 0 satisfies (G) with q̂ = 3/4 |
 | LR1, LR2 | `lemmaR.py` | as above |
@@ -112,6 +128,15 @@ All exact (sympy rationals); scripts in [`experiments/cover_rule_review/`](../ex
 | CE1, CE2, CE3, RV0 laws | `consts.py` | max_h(sh − h⁶) = (5/6)(s/6)^{1/5}s, max_h(sh − h⁸) = (7/8)(s/8)^{1/7}s, RV0's two bounds |
 | GC1 in the calculator | `tests/test_propk_extensions.py` | on PR 77's head: `piecewise` decides (q = 1/2, B = 1), `global_cut` says "base"; with this branch's fix both agree |
 
-Not rerun: PR 70's 38 covers through the fixed `global_cut`. The fix only stops a piece with no
-qualifying weight and no zero of R from forcing "base"; such a piece has no zero and no qualifying
-weight, so it changes nothing else in the verdict.
+**PR 70's 38 covers, rerun on 26 December.** All 9 cases × 38 covers through the old `global_cut`
+(PR 77, `adea55a`), the fixed one and `piecewise()`: the same verdict on 38 of 38 for all three, and the
+same q and B on the 17 that decide (E1, E2 under `star` and `star8`; E3 under `diag02`, `star`, `star8`;
+E4 under `star`, `star8`; N1-tie-edges under `diag02`, `star`, `star8`; N2-channel-x2 under `star8`;
+N3-unequal under `star`, `star8` with B = √5/2; K1 and K2 under `axis8`). Nothing changes: in these cases
+every piece without a qualifying weight already had (N1). The results are fixed in
+[`tests_numeric/test_cover_rule_review_numeric.py`](../tests_numeric/test_cover_rule_review_numeric.py),
+with LR1 and LR2.
+
+One limit of the R-side checker: it decides that a face part of R is positive somewhere by exact
+evaluation at 400 random rational points, so it could miss a very small positive region. Where a claim
+rests on "no weight qualifies" (LR2), that is proved by hand above.

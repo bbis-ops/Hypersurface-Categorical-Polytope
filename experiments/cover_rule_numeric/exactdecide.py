@@ -43,16 +43,19 @@ def weights(D, R):
     return sorted(ws)
 
 
-def _parts(P, W):
+def _parts(P, W, chunk=100000):
+    """Lowest order and face part of P at each weight. Weights go through in blocks of `chunk`, so a
+    piece with millions of weights needs one block's weights-by-monomials matrix, not the whole one."""
     import numpy as np
     items = list(P.items())
     M = np.array([m for m, _ in items], dtype=np.int64)
-    dots = W @ M.T
-    mins = dots.min(axis=1)
     out = []
-    for k in range(W.shape[0]):
-        sel = np.flatnonzero(dots[k] == mins[k])
-        out.append((int(mins[k]), tuple(sel.tolist())))
+    for start in range(0, W.shape[0], chunk):
+        dots = W[start:start + chunk] @ M.T
+        mins = dots.min(axis=1)
+        eq = dots == mins[:, None]
+        for k in range(eq.shape[0]):
+            out.append((int(mins[k]), tuple(np.flatnonzero(eq[k]).tolist())))
     return out, items
 
 

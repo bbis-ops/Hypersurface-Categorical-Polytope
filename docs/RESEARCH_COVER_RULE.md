@@ -716,6 +716,12 @@ and on C_{+ε}. Divide by s^γ, let s → 0, then ε → 0. ∎ The shear need n
 | CE3 | (x1, x2 + x1², x3) | x2² + x1⁶ + x3⁸, x3 | quadrants | (G) law, q = 1/8 | Δ = (7/8)(s/8)^{1/7}s |
 | PR2 | (x1, x2 + x1², x3) | x1⁶ + (x2 + x1²)⁶ + x3⁶, −x2² + x3⁵ | quadrants | (G) law, q = 5/6 | Δ = 5⁵s⁶/6⁶ |
 
+CE2 and CE3 run in CI (tests_numeric). RV0 and PR2 are run by hand with
+`curved_sandwich.py [--jobs N]`; on 26 December both gave the law on both cones. PR2 gives q = 5/6
+on each of the 8 pieces of each cone, taking 2,983 CPU seconds per cone and at most 1 GB per process.
+Its two pieces beside the shear's axis take about 1,185 s each, nearly all of it in the pair sums of the
+calculator's weights (62,053 candidate directions, 2,508,050 weights).
+
 For RV0 the review found a two-line bound as well (R ≤ x3⁵ ≤ D^{5/6} on C, and the arc x1 = x3²), so
 Proposition CC confirms a law that is already proved; it is the only route here that goes through
 straight covers.

@@ -8,6 +8,7 @@
    PR2's R edge polynomial -(t - z1^2)^2 vanishes on an arc at ratio 2/3 < 5/6, so no cover decides.
 4. Proposition CC: CE2 and CE3 pulled back by a shear decide (G) on the square pyramid narrowed and
    widened by 1/10, with the q of their known laws (RV0 and PR2: curved_sandwich.py, by hand).
+5. The calculator's face parts in blocks, and curved_sandwich's pieces in parallel, change no decision.
 """
 from __future__ import annotations
 
@@ -69,3 +70,26 @@ def test_a_planar_zero_set_of_r_lowest_form():
 def test_curved_chart_sandwich(name, eps):
     (status, q_hat), q = curved_sandwich.check(name, eps)
     assert (status, q_hat) == ("law", q)
+
+
+def test_face_parts_in_blocks_match_one_block():
+    """exactdecide._parts works through the weights in blocks; the block size changes nothing."""
+    import numpy as np
+
+    import exactdecide as ed
+    from open_items import chart
+
+    D, R, kind, _ = curved_sandwich.CC["CE3"]
+    rays = curved_sandwich.fan(kind, Q(-1, 10))[0]
+    Dk, Rk = chart(D, rays), chart(R, rays)
+    ws = ed.weights(Dk, Rk)[:20000]
+    W = np.array(ws, dtype=np.int64).reshape(len(ws), -1)
+    for P in (Dk, Rk):
+        assert ed._parts(P, W, chunk=7)[0] == ed._parts(P, W, chunk=len(ws))[0]
+
+
+def test_parallel_pieces_give_the_same_decision():
+    """curved_sandwich.check_parallel (pieces worked out two at a time) agrees with check on CE2."""
+    out = curved_sandwich.check_parallel("CE2", 2)
+    for eps in (Q(-1, 10), Q(1, 10)):
+        assert out[eps] == curved_sandwich.check("CE2", eps)[0] == ("law", Q(1, 6))

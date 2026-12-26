@@ -33,7 +33,9 @@ def global_decide(Dx, Rx, pieces):
         Dk, Rk = chart(Dx, rays), chart(Rx, rays)
         rs = rows(Dk, Rk) if Rk else []
         info.append(rs)
-    if any(x["ds"][1] for rs in info for x in rs):
+    def exempt(rs):   # no qualifying weight and no zero of R: R <= 0 near v, no (N1) needed (review, GC1)
+        return not any(x["rs"][0] for x in rs) and not any(x["rs"][1] for x in rs)
+    if any(x["ds"][1] for rs in info if not exempt(rs) for x in rs):
         return "base", None, info
     qs = [min((x["r"] for x in rs if x["rs"][0]), default=None) for rs in info]
     live = [q for q in qs if q is not None]

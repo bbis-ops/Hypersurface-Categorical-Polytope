@@ -30,6 +30,10 @@ maximization in code that does not use the claim), **refuted**, **open**.
 | R side of the finite test (§7.3) | **Theorem E_R:** at the special rays, the R initial forms H_ρ below the cut decide (G); a curved R valley (RV0) blocks every straight cover though Δ ~ (5⁵/6⁶)s⁶. | **proved** (nondegenerate case); 3 cases checked |
 | Theorem E part 1 (§7.4) | **Wrong** for degenerate valleys (DG1); corrected as Theorem E′ (degenerate directions must be walls, plus a canonical test). | **refuted** / **proved** |
 | Planar zero sets (§7.5) | **Theorem P:** a transverse edge-polynomial test on each wall face plus Theorem E′ at the rays. CE3 (plane zero set, tangent valley) has no (N1) cover. | **proved**; K2, P2, CE3 checked |
+| Degenerate R valleys (§8.1) | **Theorem E′_R:** each degenerate R-valley direction must be a wall, then an R canonical test decides (DR1). | **proved**; DR1 checked |
+| Several zero wedges (§8.2) | Theorem P holds as stated; crossing lines are forced rays (SW1). | **proved**; SW1 checked |
+| Planar zero set of R's lowest form (§8.3) | **Theorem P_R:** an R edge-polynomial test on the walls; PR2 (tangent R valley) has an arc, so no straight cover works. | **proved**; PR1, PR2 checked |
+| Curved charts (§8.4) | **Proposition CC:** a shear plus a sandwich of cones decides CE2, CE3, RV0 and PR2; refuted for curved zero cones (CE1) for every diffeomorphic chart. | **proved** / **refuted** |
 | A bug found on the way | A piece with no qualifying weight was called "silent" without checking (N2′). PR 70's `piecewise()` does this too. It changes no answer in the PR's cases, but in random case rnd2412-01 it made the `star` cover look decided. | **fixed** here, with a test |
 
 ---
@@ -251,20 +255,17 @@ that fail elsewhere).
 
 ## 5. What stays open
 
-§6 and §7 take up the items of earlier versions of this list. What is left:
+§6–§8 take up the items of earlier versions of this list. What is left:
 
-- **Degenerate R valleys.** Theorem E_R (§7.3) is a finite test when R's valleys at the special rays
-  are nondegenerate. When an initial form of R vanishes on a whole half-plane through a ray, the cover
-  needs a wall there and a second-level test, as Theorem E′ does for D; that is not done for R.
-- **Several wedges, or a wedge of Z(R_e).** Theorem P (§7.5) treats planar wedges of D's lowest form
-  one plane at a time and assumes R's lowest form has isolated zeros or a ratio of at least the cut.
-- **Curved valleys and channels** (CE1, CE2, CE3, RV0): the law is exact in each by a one-line bound or
-  a direct maximum, but a general procedure needs curved charts (the recursive law of PR 69).
+- **Singular charts.** Proposition CC (§8.4) handles valleys that a shear tangent to the identity
+  straightens, but no diffeomorphic chart straightens a curved zero cone of D's lowest form (CE1).
+- **Second-level degeneracy.** Theorems E′, E′_R, P and P_R each test one level below a wall; a
+  canonical form that is itself degenerate on a further line is not treated.
 - **Three-variable parts that the calculator still leaves open**: the polygon test of §6.3 abstains
   where a vertical line through a critical point meets three or more roots of g_y counted together
   (k ≥ 3 in §6.3). It never happened on 700 random parts.
-- Independent review of Lemma R, Lemma F, Theorem S, Proposition K2, Theorems S_R and E′,
-  Proposition G, Lemma R_G, Theorem E_R and Theorem P.
+- Independent review of §8 (Theorems E′_R and P_R, the several-wedge case of Theorem P, and
+  Proposition CC). §1–§7 were reviewed in [REVIEW_COVER_RULE.md](REVIEW_COVER_RULE.md).
 
 ## 6. Three open items, 25 December
 
@@ -626,6 +627,105 @@ Theorem E′ (direction e2, ρ = 2), which is why the fourth upper piece, touchi
 | DG1 | only degenerate valleys (line x1 = 0); canonical test passes; walled fans pass, others fail |
 | K2, P2, CE3 | transverse test as in the table; exact (N1) on 2 + 3 + 3 covers agrees with Theorem P |
 
+## 8. Degenerate R valleys, several wedges, R's planar zero sets and curved charts, 26 December
+
+Asked next: the four research items left in §5. The review in [REVIEW_COVER_RULE.md](REVIEW_COVER_RULE.md)
+covers §1–§7; nobody else has read the proofs of this section yet. Notation as in §7.
+
+### 8.1 Degenerate R valleys (Theorem E′_R, proved)
+
+In the setting of Theorem E_R, call an R-valley (ψ, ρ, y\*) **degenerate** when H_ρ(1, s y\*) = 0 for
+every s > 0, and for a wall direction ℓ at ψ and a side, the **R canonical test** asks that no face
+part of R(aψ + p e∥ + n e⊥) at a weight with w_a < w_p < w_n vanishes on the open orthant while its
+order is below c times the order of D(aψ + p e∥ + n e⊥) at that weight.
+
+**Theorem E′_R.** With no D-valley at Ψ and a cut c:
+
+1. a nondegenerate R-valley below c: no cover has (N1) and no zero of R below c;
+2. otherwise a cover with Ψ as rays has none if and only if every degenerate R-valley direction below
+   c is a wall direction there and the R canonical test passes for each such wall and each side on
+   which the cover has a piece.
+
+*Proof.* As Theorem E′ with H in place of F: a failure at I = {ψ} gives H_ρ(b0, y0) = 0 at a ratio
+r_ψ(ρ) ≤ r(w) < c with y0 in the closed sector; y0 is degenerate, so on a wall line, only that wall's
+coordinate has the least weight after a, and the face parts of R and D are the canonical forms' (the
+change b_j ↦ b_j + αb_k only adds higher weight), so the canonical test fails. Conversely a degenerate
+direction inside a sector fails at (p, q, q), and a failing canonical test fails at its weight. ∎
+
+The Corollary of §7.3 holds without its nondegeneracy assumption if Σ0 also has a wall on every
+degenerate direction (of D, and of R below 1): walls are refinements, which (G) survives.
+
+**DR1:** D = x1⁴ + x2⁴ + x3⁸, R = −x1²x3² − x2⁴ + x3⁷. At the axis H = −a²y1² − y2⁴ + a⁷ and
+F = y1⁴ + y2⁴ + a⁸. The R-valleys below 7/8 lie at ρ from 11/8 to 9/4 (sampled), with H_ρ = −a²y1² and
+ratios 3/4 to 19/22, all degenerate along y1 = 0 (the plane x1 = 0); the R canonical test passes on both sides. The
+quadrant fan satisfies (G) with q = 7/8; the fan cut by x1 = ±x2 (the axis a ray, no wall x1 = 0) does
+not. The law is exact: R ≤ x3⁷ and D ≥ x3⁸ with equality on the axis, so Δ(s) = 7⁷s⁸/8⁸.
+
+### 8.2 Several zero wedges (Theorem P, unchanged; proved)
+
+Theorem P's proof treats one wall face at a time, so it holds as stated for any finite number of
+wedges. The only new point: where two wedges' planes cross inside C, the line of crossing is a union of
+edges of the walls of both, so it is a forced ray, and at it both plane lines are wall directions for
+Theorem E′. **SW1:** D = x1²x2² + x1⁶ + x2⁶ + x3⁸, Z(D_d) = the planes x1 = 0 and x2 = 0, crossing on
+the axis. On each wedge the transverse test leaves only the axis (edge t²z2² + z2⁶ at λ = 2); at the
+axis all valleys are degenerate along both walls and the canonical test (n²p² + n⁶ + p⁶ + a⁸, all
+positive monomials) passes. The quadrant fan has (N1) on all 8 pieces; the fan with the wall x2 = 0
+and the line x1 = x2 (no wall x1 = 0) fails on 3 of 6.
+
+### 8.3 A planar zero set of R's lowest form (Theorem P_R, proved)
+
+Let W_R = C ∩ P_R be a wedge of Z(R_e) with e/d < c on which D_d does not vanish. Expand
+R(z + t n0) = Σ t^n B_n(z), with b_n and B_n^low as for D, and call the **R edge polynomial** at λ > 1
+Σ_{n∈E_R(λ)} t^n B_n^low(z), with ratio (nλ + b_n)/d. Let S^R_±(W_R; c) be the directions where an R
+edge polynomial with ratio below c has a zero t with ±t > 0.
+
+**Theorem P_R.** A cover with (N1) has no zero of R below c in the pieces that touch W_R if and only
+if W_R is a union of walls (R_e would vanish inside a piece or wall at ratio e/d < c), the relative
+interior of each wall face misses S^R_± on each side with a piece, and Theorem E′_R holds at the rays
+in W_R. *Proof.* As Theorem P: on a wall face (w_i = w_j = m < w_k = Q) D's face part is D_d on the face
+(order d·m) and R's is the R edge polynomial at λ = Q/m. ∎ If S^R_± contains an arc, no cover works.
+
+**PR1:** D = x1⁴ + x2⁴ + x3⁴, R = −x2² + x3³. R_e = −x2² vanishes on the plane x2 = 0 (e/d = 1/2); the
+R edge polynomials are −t² (ratio λ/2, no zero) and then z3³ at ratio 3/4, so S^R below 3/4 is empty.
+The quadrant fan satisfies (G) with q = 3/4; `diag02`, with the plane inside its pieces, does not.
+Exact: R ≤ x3³ and D ≥ x3⁴ with equality on the axis, Δ(s) = 27s⁴/256.
+
+**PR2 (counterexample):** D = x1⁶ + x2⁶ + x3⁶, R = −(x2 − x1²)² + x3⁵. The R edge polynomial at λ = 2
+is −(t − z1²)², ratio 4/6 = 2/3, below q̂ = 5/6, and it vanishes for every z1 ≠ 0 on the side
+x2 > 0: an arc, so no straight cover satisfies (G) (the quadrant fan is open, q̂ = 5/6). Exact:
+Δ(s) = 5⁵s⁶/6⁶ by the same bound.
+
+### 8.4 Curved charts (Proposition CC proved; refuted for curved zero cones)
+
+**Proposition CC (sandwich).** Let Φ be analytic near 0 with Φ(0) = 0 and DΦ(0) = I, and let C_{±ε}
+be polyhedral cones with C_{−ε} ⊂ int C ∪ {0} and C ⊂ int C_{+ε} ∪ {0}, shrinking to C, on which
+D∘Φ > 0 away from 0. If for all small ε the pairs (D∘Φ, R∘Φ) on C_{±ε} have laws with the same q (for
+example by Proposition G with straight covers) and constants B_{±ε} → B, then (D, R) on C has
+Δ(s) ~ C(q, B)s^{1/(1−q)} (and Δ = 0 for small s if q ≥ 1).
+
+*Proof.* Φ^{-1}(x) = x + O(|x|²), so near 0, C_{−ε} ⊂ Φ^{-1}(C) ⊂ C_{+ε}. As s → 0 the maximizers of
+sR − D tend to 0, so Δ_C(s) = sup over Φ^{-1}(C) of sR∘Φ − D∘Φ lies between the same problem on C_{−ε}
+and on C_{+ε}. Divide by s^γ, let s → 0, then ε → 0. ∎ The shear need not preserve C.
+
+**Checked** (Φ a shear, C_{±ε} the square pyramid with |x1|, |x2| ≤ (1 ± 1/10)x3):
+
+| Case | Φ | Pulled-back pair | Cover on C_{±ε} | Result on both | Known law |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| CE2 | (x1 + x3², x2, x3) | x1² + x2² + x3⁶, x3 | star | (G) law, q = 1/6, B = 1 (calculator) | Δ = (5/6)6^{−1/5}s^{6/5} |
+| RV0 | (x1 + x3², x2, x3) | (x1 + x3²)⁴ + x2⁴ + x3⁶, −x1² − x2² + x3⁵ | star | (G) law, q = 5/6 | Δ ~ (5⁵/6⁶)s⁶ (direct maximum) |
+| CE3 | (x1, x2 + x1², x3) | x2² + x1⁶ + x3⁸, x3 | quadrants | (G) law, q = 1/8 | Δ = (7/8)(s/8)^{1/7}s |
+| PR2 | (x1, x2 + x1², x3) | x1⁶ + (x2 + x1²)⁶ + x3⁶, −x2² + x3⁵ | quadrants | (G) law, q = 5/6 | Δ = 5⁵s⁶/6⁶ |
+
+For RV0 the review found a two-line bound as well (R ≤ x3⁵ ≤ D^{5/6} on C, and the arc x1 = x3²), so
+Proposition CC confirms a law that is already proved; it is the only route here that goes through
+straight covers.
+
+**Where it cannot help (refuted).** A chart with DΦ(0) = A only changes D's lowest form to D_d∘A, so
+Z((D∘Φ)_d) = A^{-1}Z(D_d). In CE1, Z(D_d) is the round cone x1² + x2² = x3²/4, and so is every A^{-1} of
+it up to a linear change: it is never a union of rays and planes, so by Lemma F no straight cover of
+any C_{±ε} has (N1). Diffeomorphic curved charts therefore never decide CE1; a singular chart (a
+blow-up along the cone) would be needed, and that is open.
+
 ## Files
 
 - [`experiments/cover_rule_numeric/exactsign.py`](../experiments/cover_rule_numeric/exactsign.py): exact signs of face parts (segments and polygons).
@@ -634,5 +734,7 @@ Theorem E′ (direction e2, ρ = 2), which is why the fourth upper piece, touchi
 - [`experiments/cover_rule_numeric/open_items.py`](../experiments/cover_rule_numeric/open_items.py), [`arrfan.py`](../experiments/cover_rule_numeric/arrfan.py), [`propv.py`](../experiments/cover_rule_numeric/propv.py): §6's arrangement fans, tie test, valley test and random fans.
 - [`tests_numeric/test_cover_rule_open_items_numeric.py`](../tests_numeric/test_cover_rule_open_items_numeric.py): §6's checks that run in CI (polygon test vs sympy, Theorem S_R on the 11 cases, Theorem E on E1, V5, V3, CE2, V2).
 - [`experiments/cover_rule_numeric/open_items2.py`](../experiments/cover_rule_numeric/open_items2.py): §7's tests (Proposition G with exact signs, degenerate valleys and the canonical test, R-valleys, the transverse test).
+- [`experiments/cover_rule_numeric/open_items3.py`](../experiments/cover_rule_numeric/open_items3.py): §8's tests (R valleys with their kind, the R canonical and transverse tests, the widened and narrowed square).
+- [`tests_numeric/test_cover_rule_section8_numeric.py`](../tests_numeric/test_cover_rule_section8_numeric.py): §8's checks that run in CI.
 - [`tests_numeric/test_cover_rule_global_numeric.py`](../tests_numeric/test_cover_rule_global_numeric.py): §7's checks that run in CI.
 - [`tests_numeric/test_cover_rule_numeric.py`](../tests_numeric/test_cover_rule_numeric.py): the checks of §§2–4 that run in CI (six cases cover by cover, E4 under diag02, K2's certificate and bounds, CE1, CE2). The full 21-case, 384-piece run and its raw outputs were made with the same code outside the repository; the table in §4 reports them.

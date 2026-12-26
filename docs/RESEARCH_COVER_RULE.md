@@ -712,13 +712,16 @@ and on C_{+ε}. Divide by s^γ, let s → 0, then ε → 0. ∎ The shear need n
 | Case | Φ | Pulled-back pair | Cover on C_{±ε} | Result on both | Known law |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | CE2 | (x1 + x3², x2, x3) | x1² + x2² + x3⁶, x3 | star | (G) law, q = 1/6, B = 1 (calculator) | Δ = (5/6)6^{−1/5}s^{6/5} |
-| RV0 | (x1 + x3², x2, x3) | (x1 + x3²)⁴ + x2⁴ + x3⁶, −x1² − x2² + x3⁵ | star | (G) law, q = 5/6 | Δ ~ (5⁵/6⁶)s⁶ (direct maximum) |
+| RV0 | (x1 + x3², x2, x3) | (x1 + x3²)⁴ + x2⁴ + x3⁶, −x1² − x2² + x3⁵ | star | (G) law, q = 5/6; B = 1 on the narrowed cone (calculator) | Δ ~ (5⁵/6⁶)s⁶ (direct maximum) |
 | CE3 | (x1, x2 + x1², x3) | x2² + x1⁶ + x3⁸, x3 | quadrants | (G) law, q = 1/8 | Δ = (7/8)(s/8)^{1/7}s |
 | PR2 | (x1, x2 + x1², x3) | x1⁶ + (x2 + x1²)⁶ + x3⁶, −x2² + x3⁵ | quadrants | (G) law, q = 5/6 | Δ = 5⁵s⁶/6⁶ |
 
 CE2 and CE3 run in CI (tests_numeric). RV0 and PR2 are run by hand with
-`curved_sandwich.py [--jobs N]`; on 26 December both gave the law on both cones. PR2 gives q = 5/6
-on each of the 8 pieces of each cone, taking 2,983 CPU seconds per cone and at most 1 GB per process.
+`curved_sandwich.py [--jobs N]`; on 26 December both gave the law on both cones. RV0 gives q = 5/6
+on each of the 4 pieces of each cone, taking 917 and 946 CPU seconds for the narrowed and widened cone
+and at most 476 MB per process. Its B = 1 comes from the calculator's global_cut on the narrowed cone
+only (2,023 s); that route did not finish the widened cone. PR2 gives q = 5/6 on each of the 8 pieces
+of each cone, taking 2,983 CPU seconds per cone and at most 1 GB per process.
 Its two pieces beside the shear's axis take about 1,185 s each, nearly all of it in the pair sums of the
 calculator's weights (62,053 candidate directions, 2,508,050 weights).
 

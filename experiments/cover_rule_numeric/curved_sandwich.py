@@ -4,10 +4,10 @@ pyramid narrowed and widened by 1/10, through Proposition G with exact signs.
     python experiments/cover_rule_numeric/curved_sandwich.py [--jobs N] [CE2 RV0 CE3 PR2]
 
 CE2 and CE3 take seconds and run in tests_numeric; RV0 and PR2 (degree 8 and 12 after the shear) are run
-by hand. Measured on 26 December, one core per piece: RV0 about 2,000 s per cone; PR2 2,983 s per cone,
-1 GB at most per process. PR2's two pieces beside the shear's axis take about 1,185 s each, nearly all of
+by hand. Measured on 26 December, one process per piece: RV0 917 and 946 CPU s for the narrowed and widened
+cone, at most 476 MB per process; PR2 2,983 CPU s per cone, at most 1 GB per process. PR2's two pieces beside the shear's axis take about 1,185 s each, nearly all of
 it in the pair sums of exactdecide.weights (62,053 candidate directions, 2,508,050 weights). --jobs N
-works out the pieces of both cones N at a time (PR2 with 4 jobs on 4 cores: 26 to 31 minutes)."""
+works out the pieces of both cones N at a time (with 4 jobs on 4 cores, RV0 takes 8 minutes and PR2 26 to 31)."""
 import sys
 from fractions import Fraction as Q
 

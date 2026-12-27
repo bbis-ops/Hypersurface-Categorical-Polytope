@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "experiments"))
 
 import families as fam  # noqa: E402
-from direct import direct_delta_closed  # noqa: E402
+from direct3d import direct_delta_closed  # noqa: E402
 
 
 def polar(case):

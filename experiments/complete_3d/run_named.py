@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import polar_decide as pd  # noqa: E402
-from direct import direct_delta_closed  # noqa: E402
+from direct3d import direct_delta_closed  # noqa: E402
 from families import KITE, SQUARE  # noqa: E402
 
 # name: (D, R, polygon, expected q (None = zero response), expected C or None, source)

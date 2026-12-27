@@ -304,7 +304,7 @@ All numbers from the corrected engine (head of the branch) unless marked "first 
 
 **Named cases (21).** `germ3d` proves every one with the expected exponent and constant: E1–E4, N1–N3,
 K1, K2, CE1–CE3, M1, RH1, RV0, DG1, DR1, SW1, PR1, PR2, boundary-sup-3d. Direct maximization
-(`direct.py`, which knows nothing about polar curves) gives ratios to C s^γ within 10⁻⁴ of 1 on all
+(`direct3d.py`, which knows nothing about polar curves) gives ratios to C s^γ within 10⁻⁴ of 1 on all
 power laws at s = 10⁻⁷ (within 10⁻⁶ except M1, 0.99993, whose correction is O(t^{1/4})). The independent review derived the laws of CE1, CE2, CE3, RV0, DG1, DR1, PR2, RH1,
 M1 by hand and found the same (q, B).
 
@@ -489,7 +489,7 @@ B strictly decreasing.
 | [`gitcalculator/germ3d.py`](../gitcalculator/germ3d.py) | `python -m gitcalculator germ3d`: verdicts and receipts |
 | [`gitcalculator/cone_site.py`](../gitcalculator/cone_site.py) | the exact site of §7 |
 | [`gitcalculator/realalg.py`](../gitcalculator/realalg.py) | real algebraic numbers, standard library |
-| [`experiments/complete_3d/`](../experiments/complete_3d/) | `direct.py` (theory-free maximizer), `families.py`, `check_one.py`, `run_families.py`, `run_named.py`, `arc_lower.py` (exact lower bound along the carrying arc), `recheck_flagged.py`, `summarize.py`, `calc_one.py`, `make_regression.py`; `polar_decide.py` re-exports the engine |
+| [`experiments/complete_3d/`](../experiments/complete_3d/) | `direct3d.py` (theory-free maximizer), `families.py`, `check_one.py`, `run_families.py`, `run_named.py`, `arc_lower.py` (exact lower bound along the carrying arc), `recheck_flagged.py`, `summarize.py`, `calc_one.py`, `make_regression.py`; `polar_decide.py` re-exports the engine |
 | [`tests/test_realalg_and_cone_site.py`](../tests/test_realalg_and_cone_site.py) | standard-library tests of the order, gluing, products, covers |
 | [`tests_numeric/test_complete_3d_numeric.py`](../tests_numeric/test_complete_3d_numeric.py), [`test_germ3d_numeric.py`](../tests_numeric/test_germ3d_numeric.py) | named cases, receipts, site with engine laws, 50-germ regression set, the thin-channel arc |
 | [GERM3D.md](GERM3D.md) | the user guide |

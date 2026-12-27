@@ -9,7 +9,7 @@ import sys
 from fractions import Fraction as F
 
 import families as fam
-from direct import deep_direct, direct_delta_closed
+from direct3d import deep_direct, direct_delta_closed
 
 src, out = sys.argv[1], sys.argv[2]
 done = set()

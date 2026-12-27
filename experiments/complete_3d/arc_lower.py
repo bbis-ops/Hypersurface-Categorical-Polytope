@@ -1,6 +1,6 @@
 """A lower-bound check of a power law along the engine's own maximizing arc, in exact arithmetic.
 
-The direct maximizer (direct.py) knows nothing about the answer and can miss thin channels.  This script
+The direct maximizer (direct3d.py) knows nothing about the answer and can miss thin channels.  This script
 uses the answer only to choose where to look: it takes the half-branch that carries the law, truncates
 its Puiseux series, rounds the coefficients to rationals, and maximizes s R - D over the arc parameter.
 The value it reports is sR - D at an actual rational point, re-evaluated exactly, with the point tested
@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 
 import families as fam  # noqa: E402
-from direct import exact_eval, exact_inside  # noqa: E402
+from direct3d import exact_eval, exact_inside  # noqa: E402
 from gitcalculator import polar3d as pd  # noqa: E402
 
 pari = pd.pari

@@ -1,7 +1,7 @@
 """Theorem PC (docs/RESEARCH_COMPLETE_3D.md): the polar-curve procedure on the named cases.
 
 Needs cypari2 (PARI/GP) and python-flint; skipped without them.  Each case is checked against the law
-proved in the cover-rule notes and against the theory-free maximizer in experiments/complete_3d/direct.py.
+proved in the cover-rule notes and against the theory-free maximizer in experiments/complete_3d/direct3d.py.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parents[1] / "experiments" / "complete_3d"
 sys.path.insert(0, str(HERE))
 
 import polar_decide as pd  # noqa: E402
-from direct import direct_delta_closed  # noqa: E402
+from direct3d import direct_delta_closed  # noqa: E402
 from run_named import NAMED, _dict  # noqa: E402
 
 FAST = ["E1", "E2", "E3", "E4", "N1-tie-edges", "N2-channel-x2", "N3-unequal", "K1-kite", "K2-kite",

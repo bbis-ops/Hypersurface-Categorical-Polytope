@@ -12,7 +12,24 @@ the claim), **refuted**, **open**.
 
 ## 0. The answer in one screen
 
-__SUMMARY__
+For D, R ∈ Q[x1, x2, x3] on a pointed polyhedral cone C with rational rays (or at an interior point),
+with D(0) = R(0) = 0 and (H) D > 0 on C ∖ 0 near 0:
+
+| Statement | Status |
+| :--- | :--- |
+| ρ(t) = sup{R : D ≤ t} is 0 near 0 or B t^q (1 + o(1)), q ∈ Q_{>0}, B > 0 algebraic; Δ(s) = C(q, B) s^{1/(1−q)} or 0 (Theorem A) | proved; reviewed |
+| The maximizer lies on the polar set of its face (Lemma M); polar surfaces reduce to curves (Lemma S); degenerate faces need no curve (Lemma N) | proved; M and S reviewed, N proposed by the review and checked here, not reviewed by a second reader |
+| q = min and B = max of the offers of the polar half-branches (Theorem PC) | proved; reviewed |
+| The procedure stops on every input with (H) (Theorem T) | proved, corrected after the review |
+| (H) is decidable exactly, with the Łojasiewicz exponent L (Proposition H; Pólya shortcut) | proved; H reviewed |
+| Analytic input: the jet of order ⌈L⌉ has the same response law (Proposition J and corollary) | proved; reviewed (corollary reworded) |
+| No finite search decides only where (H) fails | proved (corollary) |
+| The exact site: restriction lowers the law, gluing is an exact max, products, stalks need not be laws (S1–S4) | proved; not reviewed |
+| `python -m gitcalculator germ3d` decides every such germ with a receipt naming these statements | implemented; checked on 21 named cases, 300 random germs, the review's 9 inputs |
+| Dimension ≥ 4 | open |
+
+Every germ that the cover-rule notes proved undecidable by straight covers (CE1, CE2, CE3, RV0, PR2) is
+decided, and RH1 and M1 get exact constants: B = (16/17)^{3/4}, C = 432/4913 and B = 2^{−1/2}, C = 1/8.
 
 ---
 
@@ -283,7 +300,57 @@ replacement for its fast standard-library path.
 
 ## 5. Checks
 
-__CHECKS__
+All numbers from the corrected engine (head of the branch) unless marked "first pass".
+
+**Named cases (21).** `germ3d` proves every one with the expected exponent and constant: E1–E4, N1–N3,
+K1, K2, CE1–CE3, M1, RH1, RV0, DG1, DR1, SW1, PR1, PR2, boundary-sup-3d. Direct maximization
+(`direct.py`, which knows nothing about polar curves) gives ratios to C s^γ within 10⁻⁴ of 1 on all
+power laws at s = 10⁻⁷ (within 10⁻⁶ except M1, 0.99993, whose correction is O(t^{1/4})). The independent review derived the laws of CE1, CE2, CE3, RV0, DG1, DR1, PR2, RH1,
+M1 by hand and found the same (q, B).
+
+**The review's inputs (9).** T2, D = R = (x1 + x2 + x3)², T3, TB1, T5, R ≡ 0 (all failed before the
+review's fixes), AD1, LR1, LR2: all now give the review's hand-derived laws, exactly (TB1: B = 1 + 10⁻⁴⁰⁰;
+T5: B = 10⁻³⁰⁰). They are regression tests.
+
+**300 random germs** (`families.py`: valleys, round zero cones, curved channels of R, the menus that make
+straight covers fail; square and kite cones).
+
+| | First pass (before the review) | Corrected engine |
+| :--- | ---: | ---: |
+| decided | 287 | 299 |
+| power law with q < 1 | 156 | 159 |
+| q ≥ 1 (zero response, exact q and B) | – | 100 |
+| ρ = 0 | – | 40 |
+| timeouts | 10 (600 s) | 1 (seed 231, 1200 s) |
+| errors | 3 | 0 |
+
+The two runs agree on q and on B's minimal polynomial for all 287 germs that both decided; 12 more are
+decided now. Exponents seen: 1/8 … 13/4 (26 values); B has degree up to 24 (seed 27).
+
+**Direct maximization against the laws.** First pass, at s = 10⁻⁴, 10⁻⁶, 10⁻⁸: median |direct/pred − 1| =
+1.9·10⁻⁵ on the power laws. 34 germs had a ratio outside [0.99, 1.01] at s = 10⁻⁸. For all 34, the exact
+lower bound along the carrying arc (`arc_lower.py`: the Puiseux arc rounded to rationals, tested exactly
+inside the cone, sR − D evaluated exactly) tends to 1, from below or above as the o(1) term dictates; at
+s = 10⁻¹² the ratios lie in [0.943, 1.019] and move toward 1 (seed 37, the slowest, has q = 1/8). Three
+germs (238, 256, 261) have maximizers in channels too thin for the direct grid, which returns 0; the arc
+gives 1.000000, 1.000000 and 0.999999. Seed 27 (degree 24): 1.040, 1.011, 1.0029, 1.0008, 1.0001 at
+s = 10⁻¹², 10⁻¹⁶, 10⁻²⁰, 10⁻²⁴, 10⁻³⁰. No zero-response germ has a positive direct value at s = 10⁻², 10⁻⁴,
+10⁻⁶ (one apparent exception, seed 170, was a float point just outside the cone; the exact inside test
+removed it), including the 5 newly decided q ≥ 1 germs.
+
+**Against the straight-cover calculator** (first 11 seeds; stopped because each took up to 900 s): 9 decided
+by a cover, all with the same q and B; 2 decided by no cover.
+
+**Running time** of `germ3d` end to end (test of (H), engine, exact constants), one core:
+
+| | median | 90 % | max | under 10 s | under 60 s |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 300 random germs (degrees 4–8 in D, 1–6 in R) | 10.8 s | 160 s | 1094 s | 145 | 230 |
+| 21 named cases | 0.4 s | 33 s | 390 s | 15 | 19 |
+
+The cost is in exact elimination: the two subresultants and the resultant over Q[P1, P2] and its
+factorization take about 90 % of the engine's time; on SW1 and CE3 the polar test of (H) dominates (389 s
+and 33 s, against 0.2 s for the law). No pruning is needed for correctness or speed in these runs.
 
 ## 6. Relation to the literature, and what is new
 

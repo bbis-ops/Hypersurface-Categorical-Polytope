@@ -31,7 +31,16 @@ if __name__ == "__main__":
     first, last, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 3
     tmo = int(sys.argv[sys.argv.index("--timeout") + 1]) if "--timeout" in sys.argv else 1200
-    seeds = list(range(first, last + 1))
+    done = set()
+    try:
+        for l in open(out):
+            try:
+                done.add(json.loads(l)["seed"])
+            except ValueError:
+                pass
+    except FileNotFoundError:
+        pass
+    seeds = [s for s in range(first, last + 1) if s not in done]   # resumable
     running = {}
     with open(out, "a") as fh:
         while seeds or running:

@@ -59,15 +59,15 @@ code       9653fce99c13 gitcalculator/polar3d.py  …
 | exact | B and C as real algebraic numbers: an integer polynomial and an interval holding exactly one root |
 | check | (H): D > 0 on the cone minus 0 near 0, tested exactly (Proposition H), with the Łojasiewicz exponent L |
 | carried by | the half-branch(es) of the polar curve where the supremum is attained; its leading terms give q and B |
-| proved by | the statements in [RESEARCH_COMPLETE_3D.md](RESEARCH_COMPLETE_3D.md) that make the verdict a theorem |
+| proved by | the statements (Proposition H, Theorem PC with Lemmas M, S, N, Theorem T, Theorem A, and S2 for glued answers) in [RESEARCH_COMPLETE_3D.md](RESEARCH_COMPLETE_3D.md) that make the verdict a theorem |
 | code | git blob ids of the files that produced the answer (`git cat-file -p <id>` shows them) |
 
 Δ follows from ρ by Theorem A: Δ(s) = C s^{1/(1−q)} (1 + o(1)) with C = (1 − q) q^{q/(1−q)} B^{1/(1−q)} when
 q < 1, and Δ(s) = 0 for small s when q ≥ 1 or ρ = 0 (zero response).
 
 **Fail closed.** The command never prints a law it did not prove. If PARI is missing, if (H) fails, or if
-the engine gives up (it retries a random projection up to 12 times, see below), the verdict is not
-`PROVED` and there is no law in the receipt. The exit code is 0 for `PROVED`, 3 for `OUTSIDE`, 2 otherwise.
+the engine gives up (it draws up to 60 projections, see below), the verdict is not `PROVED` and there
+is no law in the receipt. The exit code is 0 for `PROVED`, 3 for `OUTSIDE`, 2 otherwise.
 
 ## The exact site (`gitcalculator/cone_site.py`)
 
@@ -102,5 +102,9 @@ __TIMES__
 - Cones are pointed, with rays in cyclic order (any polygon of rays in three variables; two rays in two).
   Interior points use `--interior`.
 - The browser calculator does not have this engine: it needs PARI, which the browser build does not ship.
-- The projection step is randomized. A projection that fails a check is discarded and another is drawn;
-  the proof (Theorem T) uses a fixed sequence, which the code does not implement.
+- The projection step draws up to 60 projections (12 from a small range, then from growing ranges). A
+  projection that fails an exact check is discarded, so a drawn projection never gives a wrong answer;
+  Theorem T needs an unbounded sequence, so 60 is a practical cap, after which the verdict is UNDECIDED.
+- The command is exact throughout: signs, real roots, B and its comparison between half-branches are
+  decided from isolating intervals, not from floating point. The 20-digit decimals in a receipt are for
+  reading only.

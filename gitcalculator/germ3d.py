@@ -30,7 +30,7 @@ CONES = {
 DOC = "docs/RESEARCH_COMPLETE_3D.md"
 THEOREMS = {
     "H": "Proposition H (exact test of (H), and D >= c|x|^L)",
-    "PC": "Theorem PC (rho is the best offer of the polar half-branches) with Lemmas M and S",
+    "PC": "Theorem PC (rho is the best offer of the polar half-branches) with Lemmas M, S and N",
     "T": "Theorem T (the procedure stops)",
     "A": "Theorem A (Delta from rho: C(q, B) s^(1/(1-q)), or 0 when q >= 1)",
     "S2": "Proposition S2 (exact max gluing over a finite cover)",

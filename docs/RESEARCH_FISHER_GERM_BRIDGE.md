@@ -14,7 +14,7 @@ Labels: **proved** (proof here or in the cited note), **checked** (exact or inde
 | Question | Answer | Status |
 | :--- | :--- | :--- |
 | Is the Fisher factorization gap a germ response $\Delta(s)$? | Yes. With the factorized (blockwise) optimum as the base point and the coupling as the perturbation, the gap of the independent block solve **equals** $\Delta(s)$ for every admissible $s$, not only asymptotically. | proved (§2) |
-| Is the gap a germ? | Yes, under localization: its germ at $s=0$, and so its law, depends only on the germ of the data at the factorized optimum (Proposition G). Exceptions: the one-pass routine with coupling inside a block, and data whose maximizer is not unique or does not localize. | proved, checked (§2.1) |
+| Is the gap a germ? | Yes, under localization: its germ at $s=0$, and so its law, depends only on the germ of the data at the factorized optimum (Proposition FG). Exceptions: the one-pass routine with coupling inside a block, and data whose maximizer is not unique or does not localize. | proved, checked (§2.1) |
 | Its exponent and constant | $`\Delta(s)=\tfrac12s^2\,g^\top(D+sE)^{-1}g`$ with $g=Ev$; law $q=\tfrac12$, $\gamma=2$, $C=\tfrac12g^\top D^{-1}g$. | proved, checked |
 | The legacy one-pass gap | $\Delta(s)-\Delta_{\text{slice}}(s)$, a difference of two germ responses (two blocks, diagonal inside each block). Not a germ response when a block has internal coupling. | proved, checked |
 | Does face selection occur in the legacy model? | No. Its factorized optimum is interior, the most degenerate case of the law (Morse, $q=\tfrac12$). Face selection starts when the blockwise optimum sits on the boundary of a Cartesian box, which is the legacy V.1–V.14 example; fractional exponents start when a block is flat. | proved, checked (§3) |
@@ -66,7 +66,7 @@ with leading constant $C_{\text{pass}}=\tfrac12g_A^\top D_A^{-1}g_A$. *Proof.* T
 
 **Where it stops being a germ response (checked).** With coupling inside a block, the coordinate pass does not reach $v_A$, and its gap does not vanish as $s\to0$ (the "general blocks" example: pass gap $/(C_{\text{pass}}s^2)$ = 884, 9.4·10⁴, 9.4·10⁶ at $s$/10, /100, /1000). The independent block solve still obeys B1 there. If the coupling had separable parts, the blockwise optimum would move with $s$, and the gap would be a response for an $s$-dependent base; the legacy model avoids this because $E$ has zero diagonal blocks.
 
-### 2.1 Proposition G: the factorization gap is a germ
+### 2.1 Proposition FG: the factorization gap is a germ
 
 This makes the statement "a factorization gap is a germ: the local behavior of a function near a point, considered up to agreement in some neighborhood" exact.
 
@@ -83,7 +83,7 @@ Two functions of $s$ have the same **germ at $0$** if they agree on $[0,s_0)$ fo
 - (L1) $P$ is compact. Then (L) holds by Lemma 1 of [FORMAL_FACE_SELECTION.md](FORMAL_FACE_SELECTION.md#2-global-isolation) (every maximizer of $F+sG$ tends to $v$). On the legacy box this is the setting of V.1–V.14 and of Theorem 1 of [FORMAL_THEOREMS.md](FORMAL_THEOREMS.md).
 - (L2) the Fisher quadratic of Theorem B1 on $P=\mathbb R^n$. The joint maximizer is $(D+sE)^{-1}c$, which tends to $v$. In the counterexample it is exactly $\tfrac4{4+s}(1,1)$, at distance $s/(4+s)$ from $v$.
 
-**Proposition G.** Assume (L).
+**Proposition FG.** Assume (L).
 
 1. **The law is a property of the gap's germ.** "No response", and $(q,B)$ with $\mathrm{gap}(s)\sim(1-q)q^{q/(1-q)}(Bs)^{1/(1-q)}$, are statements about $s\to0$, so they depend only on the germ of $\mathrm{gap}$ at $0$.
 2. **Independent solve.** For $z(s)\equiv v$, $\mathrm{gap}=\Delta$, and its germ at $0$ depends only on the germ of $(P,F,G)$ at $v$. If two data have the same germ at $v$, $v$ is the unique maximizer for both, and both satisfy (L), then their gaps agree for all small $s$.
@@ -115,7 +115,7 @@ Put the blocks in a box $H=H_A\times H_B$ and maximize the separable base blockw
 
 - **Strictly active vertex** (every inward slope of the base negative): $D$ has a positive linear part on every edge, so $R=O(\lvert x\rvert)=O(D)$ for any $C^1$ coupling and $\Delta(s)=0$ for small $s$ (Theorem 2, case 1, of the germ note; PR 48 needs $R$ to degree $\lceil L\rceil-1=0$). **The factorized answer is exactly optimal under small coupling.** Example $c=(4,4)$, $D=4I$, $H=[0,\tfrac12]^2$, $G=-\theta_0\theta_1$: KKT gives exactness for all $s\le4$. Proved; calculator "Δ(s) = 0"; direct maximization 0 at $s=0.1,\dots,0.001$.
 - **Degenerate vertex** (zero inward slopes): $q=\tfrac12$, $C=\tfrac12\sup_y (g^\top y)_+^2/(y^\top Dy)$ over the cone of zero-slope directions. Example $c=(2,2)$: $\Delta(s)=s^2/(4(4+s))$, $C=1/16$. Mixed, $c=(4,2)$: $\Delta(s)=s^2/32$ exactly.
-- **The legacy V.7 `face_bowl` example is this case.** The base $b+k+[1-(1-\lambda)^2]+[1-\sigma^2]$ is separable, the interaction couples $\lambda,\sigma$, and the corner has zero slopes. In the edge chart $D=c_0^2+c_1^2$, $R$ has linear part $\tfrac34(c_0+c_1)$, so $B=\tfrac34\sqrt2$ and $C=B^2/4=9/32$: the repository's Theorem 7.1 is Proposition K at $q=\tfrac12$. Checked: calculator $\Theta(s^2)$, direct ratio 0.99975 at $s=10^{-3}$.
+- **The legacy V.7 `face_bowl` example is this case.** The base $b+k+[1-(1-\lambda)^2]+[1-\sigma^2]$ is separable, the interaction couples $\lambda,\sigma$, and the corner has zero slopes. In the edge chart $D=c_0^2+c_1^2$, $R$ has linear part $\tfrac34(c_0+c_1)$, so $B=\tfrac34\sqrt2$ and $C=B^2/4=9/32$: the repository's Theorem 7.1 is Proposition K (PR 67, not merged) at $q=\tfrac12$. Checked: calculator $\Theta(s^2)$, direct ratio 0.99975 at $s=10^{-3}$.
 - **Flat blocks give other exponents.** Base $-\theta_A^4-\theta_B^2$, coupling $\theta_A\theta_B$: at $v=(0,0)$, $\Delta\sim s^4/64$ (smaller than the $\varepsilon^2$ intuition); at $v=(0,1)$ the coupling has a linear term in the flat block and $\Delta\sim\tfrac{3}{4^{4/3}}s^{4/3}$ (larger). Checked: calculator exponents $4$ and $4/3$, direct ratios 0.99993 and 1.000003.
 
 So for factorization problems the exponent spectrum is the germ law's: quadratic Fisher models give only $\gamma=2$ or no response; flat blocks give the rest.
@@ -237,7 +237,7 @@ Prototype output: quadrant laws $0,(2,\tfrac18),(2,\tfrac18),(2,\tfrac14)$ glue 
 | :--- | :--- |
 | B1: independent-solve gap $=\Delta(s)$, closed form, law | proved; checked (7 legacy instances, Fractions = numpy to 1e-15) |
 | B2: one pass $=\Delta-\Delta_{\text{slice}}$ (two blocks, diagonal inside blocks) | proved; checked; fails with in-block coupling (checked) |
-| Proposition G (gap is a germ; law a germ property; one pass without in-block coupling) | proved; checked |
+| Proposition FG (gap is a germ; law a germ property; one pass without in-block coupling) | proved; checked |
 | One pass with in-block coupling: gap tends to $4327/15840\gt0$ | checked (exact) |
 | (L) is needed: two maximizers, unbounded $P$; far changes matter only for larger $s$ | checked |
 | Corollary 2.1 leading term is sharp iff $w$ is a top singular vector of $K$ | proved |
@@ -249,7 +249,7 @@ Prototype output: quadrant laws $0,(2,\tfrac18),(2,\tfrac18),(2,\tfrac14)$ glue 
 | Max gluing, additive products, distributivity | proved; checked |
 | Thin shadows have the left adjoint of join | proved (elementary) |
 | Extremal selection as the coexponential's substitute | analogy built on §6.1–6.2 |
-| Proposition K itself | proved in project notes, not merged, not independently reviewed |
+| Proposition K itself | proved in PR 67 (not merged); reviewed in a separate thread, not independently published |
 | Theorem 3 of the germ note, PR 48 | proved there, not independently reviewed; PR 48 not merged |
 | Germ laws for $n\ge3$ factorization problems beyond the examples | open |
 

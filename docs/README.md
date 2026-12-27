@@ -123,6 +123,7 @@ and are not backend operations; each note states its own status.
 | :--- | :--- | :--- |
 | [Feasible-germ law](RESEARCH_FEASIBLE_GERM_LAW.md) | Which local data determine the constrained maximum at all | [`feasible_germ_check.py`](../experiments/feasible_germ_check.py) |
 | [Activation contact law](RESEARCH_ACTIVATION_CONTACT_LAW.md) | The signed family beyond the leading crossover | [`activation_contact_check.py`](../experiments/activation_contact_check.py) |
+| [Fisher factorization and the germ law](RESEARCH_FISHER_GERM_BRIDGE.md) | Whether the earlier Fisher factorization gap is a germ response, and what of the categorical framing carries over | [`fisher_germ_bridge/`](../experiments/fisher_germ_bridge/README.md) |
 
 ### The feasible-germ line, in review
 

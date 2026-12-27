@@ -67,6 +67,7 @@ Each script reruns the computations behind one note.
 | [`activation_contact_check.py`](activation_contact_check.py) | [Activation contact law](../docs/RESEARCH_ACTIVATION_CONTACT_LAW.md) | The path coefficients through $s^{19}$ |
 | [`note_publication_check.py`](note_publication_check.py) | [Corrected categorical note](../docs/FORMAL_THEOREMS.md) | A JSON summary of the rational examples |
 | [`appendix_leading_coefficients.py`](appendix_leading_coefficients.py) | [Vertex-threshold series](../docs/FORMAL_VERTEX_THRESHOLD.md) | A table of leading gap coefficients |
+| [`fisher_germ_bridge/`](fisher_germ_bridge/README.md) (five scripts) | [Fisher factorization and the germ law](../docs/RESEARCH_FISHER_GERM_BRIDGE.md) | Each script prints its comparisons; see the folder index |
 
 The open feasible-germ pull requests (#42, #46–#50) add their scripts here; list
 them in this table when they merge.

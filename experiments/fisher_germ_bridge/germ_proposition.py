@@ -1,4 +1,4 @@
-"""Checks for Proposition G of the bridge note: the factorization gap is a germ.
+"""Checks for Proposition FG of the bridge note: the factorization gap is a germ.
 
 Run from the repository root:  python experiments/fisher_germ_bridge/germ_proposition.py
   (a) localization for the Fisher quadratic on R^n, exactly: theta*(s) = (D+sE)^{-1} c -> v;

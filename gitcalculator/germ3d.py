@@ -80,7 +80,7 @@ def decide(D: str, R: str, rays: Optional[Sequence[tuple]] = None, interior_dim:
             rec.update(verdict="OUTSIDE", reason="(H) fails on %s: %s" % (entry["rays"], reason))
             rec["theorems"] = [THEOREMS["H"]]
             return rec
-        entry["H"] = "holds; D >= c|x|^%s on the cone, and no smaller exponent works" % L
+        entry["H"] = "holds; D >= c|x|^%s on the cone, and no smaller exponent works: %s" % (L, reason)
         tp = time.time()
         try:
             res = polar3d.Germ(D, R, list(prays), seed=seed).decide()

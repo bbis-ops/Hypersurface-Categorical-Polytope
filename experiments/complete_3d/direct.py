@@ -46,6 +46,23 @@ def compile_poly_hp(terms, bits=320):
     return f
 
 
+def exact_inside(polygon, u, v):
+    """(u, v) in the closed polygon, exactly (Fractions)."""
+    u, v = Fraction(u), Fraction(v)
+    m = len(polygon)
+    cx = sum(Fraction(p[0]) for p in polygon) / m
+    cy = sum(Fraction(p[1]) for p in polygon) / m
+    for i in range(m):
+        (a, b), (c, d) = polygon[i], polygon[(i + 1) % m]
+        nx, ny = Fraction(b - d), Fraction(c - a)
+        off = nx * a + ny * b
+        if nx * cx + ny * cy < off:
+            nx, ny, off = -nx, -ny, -off
+        if nx * u + ny * v < off:
+            return False
+    return True
+
+
 def exact_eval(terms, x):
     tot = Fraction(0)
     for (i, j, k), c in terms.items():
@@ -178,6 +195,8 @@ def direct_delta(D, R, polygon, s, eps=0.5, lo=-35.0, nz=71, nuv=33, starts=12, 
     if best[1] is None:
         return Fraction(0), None
     z, u, v = best[1]
+    if not exact_inside(polygon, u, v):
+        return Fraction(0), None   # the float search ended a hair outside the cone
     x3 = Fraction(math.exp(z))
     x = (Fraction(u) * x3, Fraction(v) * x3, x3)
     exact = s * exact_eval(R, x) - exact_eval(D, x)
@@ -285,6 +304,8 @@ def deep_direct(D, R, polygon, s, eps=0.25, samples=60000, starts=60, seed=1, lo
         for _ in range(4):
             p, fv = nelder_mead(neg, p, [0.03, (u1 - u0) / 3000, (v1 - v0) / 3000], iters=1500)
         z, u, v = p
+        if not exact_inside(polygon, u, v):
+            continue
         x3 = Fraction(math.exp(z))
         x = (Fraction(u) * x3, Fraction(v) * x3, x3)
         ex = s * exact_eval(R, x) - exact_eval(D, x)

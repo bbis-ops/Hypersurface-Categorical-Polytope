@@ -392,6 +392,7 @@ class ArcData:
     K: NF
     n: int
     note: str = ""
+    x: object = None        # the arc itself: three series in T over K (for independent checks)
 
     def offers(self):
         """(q, B_real) offered by this arc, or None when R <= 0 along it."""
@@ -482,7 +483,7 @@ class Germ:
                 raise ValueError("D vanishes on ray %d" % i)
             lr = lead(Rt, NF())
             out.append(ArcData("ray%d" % i, ld[0], ld[1], lr[0] if lr else None,
-                               lr[1] if lr else None, NF(), 1))
+                               lr[1] if lr else None, NF(), 1, x=sub))
         return out
 
     def facet_arcs(self, Nstart=16) -> List[ArcData]:
@@ -514,6 +515,7 @@ class Germ:
                 for (s, br) in plane_half_branches(h, sigmas=(1,)):
                     arc = self._eval_plane_arc("facet%d" % i, br, DF, RF, h, Nstart, note)
                     if arc is not None:
+                        arc.x = [pari.substvec(c, [AA, BB], arc.x) for c in sub]
                         out.append(arc)
         return out
 
@@ -547,12 +549,12 @@ class Germ:
             lr = lead(Rs, K)
             if lr is None:
                 if _vanishes_plane(pari.substvec(RF, [AA, BB], [P1, P2]), h):
-                    return ArcData(face, ld[0], ld[1], None, None, K, n, note)
+                    return ArcData(face, ld[0], ld[1], None, None, K, n, note, x=ab)
                 N *= 2
                 if N > 4096:
                     raise RuntimeError("precision guard in %s (R-series)" % face)
                 continue
-            return ArcData(face, ld[0], ld[1], lr[0], lr[1], K, n, note)
+            return ArcData(face, ld[0], ld[1], lr[0], lr[1], K, n, note, x=ab)
 
     def interior_arcs(self, Nstart=16, tries=12) -> List[ArcData]:
         if self.dim < 3:
@@ -734,10 +736,10 @@ class Germ:
             lr = lead(Rs, K)
             if lr is None:
                 if self._R_vanishes_on(hi, A, s0p, s1p):
-                    return ArcData("interior", ld[0], ld[1], None, None, K, n, label)
+                    return ArcData("interior", ld[0], ld[1], None, None, K, n, label, x=x)
                 N *= 2
                 continue
-            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, n, label)
+            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, n, label, x=x)
 
     def _R_vanishes_on(self, hi, A, s0, s1):
         sub = [A[k][0] * P1 + A[k][1] * P2 + A[k][2] * Zv for k in range(3)]
@@ -961,6 +963,71 @@ def _B_minpoly(arc: ArcData, q: Fraction):
     return best[1]
 
 
+def lowest_form_positive(D, rays, Nmax=64):
+    """A fast sufficient test of (H): the lowest homogeneous part D_d of D is > 0 on the closed cone minus 0.
+
+    The cone is split into simplicial cones (a fan from the first ray); on each, D_d(a r0 + b r1 + c r2) is a
+    form H in barycentric coordinates, and by Polya's theorem H > 0 on the closed simplex iff for some N every
+    coefficient of (a + b + c)^N H is > 0.  All arithmetic is exact.  Returns (d, N) when certified, else None.
+    If it holds, D >= c|x|^d on the cone near 0 and no smaller exponent works (D = O(|x|^d)).
+    """
+    f = pari(D)
+    lam = pari("lam")
+    g = pari.substvec(f, [X1, X2, X3], [X1 * lam, X2 * lam, X3 * lam])
+    if g == 0:
+        return None
+    d = int(pari.valuation(g, lam))
+    Dd = pari.polcoef(g, d, lam)
+    rays = [tuple(r) + (0,) * (3 - len(r)) for r in rays]
+    m = len(rays)
+    if m == 1:
+        simplices = [(rays[0],)]
+    elif m == 2:
+        simplices = [(rays[0], rays[1])]
+    else:
+        simplices = [(rays[0], rays[i], rays[i + 1]) for i in range(1, m - 1)]
+    U = [pari("pa"), pari("pb"), pari("pc")]
+    Nmax_used = 0
+    for sx in simplices:
+        k = len(sx)
+        u = U[:k]
+        sub = [sum((pari(str(sx[j][c])) * u[j] for j in range(k)), pari(0)) for c in range(3)]
+        H = pari.substvec(Dd, [X1, X2, X3], sub)
+        ssum = sum(u, pari(0))
+        N, ok = 0, False
+        while N <= Nmax:
+            P = H * ssum ** N
+            tot = d + N
+            ok, hopeless = True, False
+            if k == 1:
+                c = pari.polcoef(P, tot, u[0])
+                ok = c > 0
+                hopeless = not ok
+            else:
+                for i in range(tot + 1):
+                    Pi = pari.polcoef(P, i, u[0])
+                    rng = [tot - i] if k == 2 else range(tot - i + 1)
+                    for j in rng:
+                        c = pari.polcoef(Pi, j, u[1])
+                        if k == 3:
+                            c = pari.polcoef(c, tot - i - j, u[2])
+                        if not c > 0:
+                            ok = False
+                            # a vertex coefficient is the value at that vertex: no N can help
+                            if i == tot or (k == 2 and i == 0) or (k == 3 and i == 0 and j in (0, tot)):
+                                hopeless = True
+                            break
+                    if not ok:
+                        break
+            if ok or hopeless:
+                break
+            N = 1 if N == 0 else 2 * N
+        if not ok:
+            return None
+        Nmax_used = max(Nmax_used, N)
+    return d, Nmax_used
+
+
 def check_H(D, rays, seed=5):
     """Exact test of (H): D > 0 on C minus 0 near 0, and the Lojasiewicz exponent L of D on C.
 
@@ -969,6 +1036,10 @@ def check_H(D, rays, seed=5):
     of those curves, and then D >= c |x|^L on C near 0 with L = max over the half-branches of
     2 ord D / ord |x|^2 (and no smaller L works).  Returns (holds, L as Fraction or None, reason).
     """
+    fast = lowest_form_positive(D, rays)
+    if fast is not None:
+        d, Np = fast
+        return True, Fraction(d), "the lowest form of D (degree %d) is > 0 on the cone (Polya certificate, N = %d)" % (d, Np)
     N = "x1^2+x2^2+x3^2"
     g = Germ(N, D, rays, seed=seed)
     try:
@@ -982,7 +1053,7 @@ def check_H(D, rays, seed=5):
         if a.K.sign(a.b) <= 0:
             return False, None, "D < 0 along a polar arc in %s" % a.face
         L = max(L, Fraction(2 * a.beta, a.alpha))
-    return True, L, ""
+    return True, L, "D > 0 along every polar arc of (|x|^2, D) (Proposition H)"
 
 
 def _main(argv):

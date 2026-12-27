@@ -1,7 +1,7 @@
 # A complete decision procedure for cornered germs, by polar curves
 
 26 December 2026. Built on PR 79's head `0f8a688` (draft, stacked 67 → 70 → 75 → 76 → 77 → 78 → 79;
-`main` is `1db47ad`). Nothing on GitHub was changed. Code: [`experiments/complete_3d/`](../experiments/complete_3d/).
+`main` is `1db47ad`). Nothing on GitHub was changed. Code: [`gitcalculator/polar3d.py`](../gitcalculator/polar3d.py), [`germ3d.py`](../gitcalculator/germ3d.py), [`cone_site.py`](../gitcalculator/cone_site.py); checks in [`experiments/complete_3d/`](../experiments/complete_3d/). User guide: [GERM3D.md](GERM3D.md).
 
 Labels as in [RESEARCH_COVER_RULE.md](RESEARCH_COVER_RULE.md): **proved** (proof here, by hand, not
 read by anyone else), **checked** (exact computation, or direct maximization in code that does not use
@@ -114,7 +114,7 @@ Two remarks that the algorithm uses:
 - **Nothing is special about 3D in Theorem PC.** Lemma M and Lemma S work in any dimension (with polar
   varieties of the strata in place of curves); the implementation below is for 3D.
 
-### 3.3 The algorithm (implemented in [`polar_decide.py`](../experiments/complete_3d/polar_decide.py))
+### 3.3 The algorithm (implemented in [`polar3d.py`](../gitcalculator/polar3d.py))
 
 1. **Rays.** D(τ r_i), R(τ r_i) are polynomials in τ; read off (α, a, β, b).
 2. **Facets.** In plane coordinates x = a r_i + b r_{i+1}, the polar curve is
@@ -158,8 +158,8 @@ line); taking A from a fixed sequence that is not contained in any proper algebr
 with integer parameters) makes it deterministic. In step 5, D ∘ γ ≢ 0 by (H), and R ∘ γ ≡ 0 or not is
 decided exactly, so doubling the precision ends. ∎
 
-(The code draws A at random, retries up to 6 times and raises an error if all fail; it never returns an
-answer from a failed projection.)
+(The code draws A at random, retries up to 12 times and raises an error if all fail; `germ3d` then says
+UNDECIDED. It never returns an answer from a failed projection.)
 
 ### 3.4 Checking (H), and analytic input (proved)
 
@@ -173,7 +173,16 @@ L = max over the half-branches of 2·ord D / ord N, and no smaller exponent work
 constraint: the minimizer x*(r) of D on C ∩ {N = r} lies in P_F for (N, D) on its face, and on a half-branch
 N is increasing, so D(x*(r)) is the smallest of finitely many Puiseux germs D(γ(τ(r))). ∎
 
-`check_H(D, rays)` implements it (same code as §3.3). Checked: L = 6 for CE1 and CE2, L = 4 for
+**A fast sufficient test (proved).** If the lowest homogeneous part D_d of D is > 0 on C ∖ 0, then (H) holds
+with L = d (D ≥ (m/2)|x|^d near 0 with m = min D_d on the unit sphere in C, and D = O(|x|^d), so no smaller
+exponent works). Positivity of D_d is certified exactly by Pólya's theorem: split C into simplicial cones
+by a fan from its first ray; on each, H(a, b, c) = D_d(a r_0 + b r_i + c r_{i+1}) is > 0 on the closed simplex
+iff every coefficient of (a + b + c)^N H is > 0 for some N. `check_H` tries N = 0, 1, 2, 4, …, 64 first and
+falls back to the polar test when no certificate is found (always when D_d vanishes somewhere in C, as for
+CE1). On PR2's D = x1⁶ + x2⁶ + x3⁶ the certificate is found at N = 4 in milliseconds, where the polar test
+exhausts PARI's 3 GB stack.
+
+`check_H(D, rays)` implements both (the polar test with the same code as §3.3). Checked: L = 6 for CE1 and CE2, L = 4 for
 x1² + x2² + x3⁴; it reports the failures of (x1² + x2² − x3²/4)² (D ≡ 0 on a polar arc) and of
 x1⁴ + x2⁴ − x3⁴/100 + x3⁶ (D < 0 on a polar arc).
 
@@ -264,10 +273,107 @@ What is new here, as far as that search goes (proved by hand, not reviewed):
 None of the ingredients is new; the combination, the constant, the cone and the 3D implementation are what I
 did not find elsewhere. A specialist could know a reference I missed.
 
-## 7. What stays open
+## 7. The exact site (proved; implemented in [`cone_site.py`](../gitcalculator/cone_site.py))
 
-__OPEN__
+Fix D, R satisfying (H) on a pointed cone C ⊂ Rⁿ (n ≤ 3). The **site** is the set of closed pointed
+polyhedral subcones σ ⊆ C, ordered by inclusion; a **cover** of σ is a finite family σ_1, …, σ_k ⊆ σ with
+∪σ_i = σ (`covers()` checks this exactly: polygon clipping on the section x_n = 1, interval sweep for n = 2).
+The **section** over σ is the law ℓ(σ) of (D, R) on σ (Theorem A: zero, or q ∈ Q_{>0} and B > 0
+algebraic). Laws are **totally ordered** by the size of ρ for small t:
+
+  zero < every power law;  (q, B) < (q′, B′) ⟺ q > q′, or q = q′ and B < B′.
+
+This is exactly the order of germs: ρ < ρ′ for all small t iff ℓ < ℓ′ (for q ≠ q′ the smaller exponent
+dominates; for q = q′ the constants decide). It is a dense total order without a least power law.
+
+**Proposition S1 (restriction).** σ′ ⊆ σ implies ℓ(σ′) ≤ ℓ(σ). *Proof.* ρ_{σ′} ≤ ρ_σ pointwise (a supremum
+over a smaller set). ∎ So restriction is a monotone map, not a copy: ℓ(σ′) can be strictly smaller (checked: CE1
+on the square cone has q = 1/6, B = 1; on the subcone with rays (3,3,5), (4,3,5), (4,4,5), (3,4,5), which
+misses the round cone of maximizers, `germ3d` proves q = 1/4, B = (100/47)^{1/2}, by hand 0.47^{−1/2} from
+D ≥ (0.47 x3²)² at the ray (3,3,5)).
+What restriction keeps is only the upper bound. The q ≥ 1 caveat of PR 78 concerns the cover calculator,
+which reports every q ≥ 1 piece as "zero response" with a lower bound q̂ and no B. In the quotient where
+zero and all laws with q ≥ 1 form one class Z, Z is a down-set, so S1 and S2 hold in the quotient too; but
+the quotient forgets q and B on Z, so a glued Z cannot be refined to an exact q ≥ 1 law from Z pieces.
+The site module keeps exact q ≥ 1 laws (the polar engine computes them), so nothing is lost there.
+
+**Proposition S2 (gluing; the sheaf condition).** For a cover σ = ∪σ_i, ℓ(σ) = max_i ℓ(σ_i): the smallest q
+among the pieces, and the largest B among the pieces with that q (zero if every piece is zero).
+Equivalently, the presheaf of certificates 𝒞(σ) = {U : ℓ(σ) ≤ U} satisfies 𝒞(σ) = ∩_i 𝒞(σ_i), so it is a
+sheaf for finite covers. *Proof.* ρ_σ(t) = max_i ρ_{σ_i}(t) for every t, because a supremum over a finite
+union is the maximum of the suprema. If ρ_i = B_i t^{q_i}(1 + o(1)), the maximum of finitely many such germs
+is B t^q (1 + o(1)) with q = min q_i and B = max{B_i : q_i = q}; zero pieces do not contribute. The
+certificate form is the definition of max in a total order. ∎ This is equality, not a tolerance: it
+replaces the toy's 35 % `gluing_ok` with an exact identity, and Theorem PC's "max over faces" is the special
+case of the cover of C by its faces' stars. `germ3d --interior n` is S2 on the 2ⁿ orthants.
+
+**Proposition S3 (products of separable blocks).** Let σ = σ_A × σ_B in a splitting x = (y, z) and
+D = D_A(y) + D_B(z), R = R_A(y) + R_B(z), each pair satisfying (H) on its block. Then
+ℓ(σ) = ℓ_A ⊗ ℓ_B, where ⊗ is: zero is the unit; if q_A ≠ q_B the law with the smaller q; if q_A = q_B = q < 1,
+B = (B_A^γ + B_B^γ)^{1/γ} with γ = 1/(1 − q), i.e. C = C_A + C_B for Δ; if q_A = q_B = q ≥ 1, B = max(B_A, B_B).
+*Proof.* Δ_σ(s) = sup_y (sR_A − D_A) + sup_z (sR_B − D_B) = Δ_A(s) + Δ_B(s) exactly. For q < 1 on both sides,
+Theorem A turns this into the statement on (γ, C): the larger Δ exponent wins, and on a tie the C's add;
+C ∝ B^γ inverts to the formula for B. If one side has q ≥ 1 or is zero, its Δ vanishes for small s, and
+ρ_σ(t) = sup_{t_A + t_B ≤ t} ρ_A(t_A) + ρ_B(t_B) is then dominated by the side with q < 1 (if any). When
+both have q ≥ 1, t ↦ B t^q is convex, so the sup over t_A + t_B = t of B_A t_A^q + B_B t_B^q is at an endpoint:
+max(B_A, B_B) t^q (1 + o(1)); with unequal q ≥ 1 the smaller q dominates as before. ∎ Checked: the
+bridge note's tie (2, 1/4) ⊗ (2, 1/4) = (2, 1/2) in its (exponent of Δ, C) notation, and the
+tests in `tests_numeric/test_germ3d_numeric.py` against direct maximization of the product germ.
+
+**Proposition S4 (stalks).** For a direction v ∈ C, the laws ℓ(σ) over cones σ ∋ v shrinking to v decrease,
+and their infimum exists in the Dedekind completion of the order, but **need not be a law**. *Example.*
+D = |x|², R = x1, v = e3, σ_θ = the square cone of half-width tan θ around e3. Then ρ_{σ_θ}(t) = sin θ′ ·
+t^{1/2} with θ′ → 0 as θ → 0 (the largest x1/|x| on σ_θ), so ℓ(σ_θ) = (1/2, B_θ) with B_θ ↓ 0. Every
+(1/2, B) with B > 0 eventually lies above, every law with q > 1/2 lies below; the infimum is the cut
+"q = 1/2, B → 0", which is not a law, and there is no largest law below all ℓ(σ_θ). *Proof.* Monotonicity is
+S1; the example is a direct computation (the sup of x1 on {|x|² ≤ t} ∩ σ_θ is at the boundary of σ_θ). ∎
+So a framing that takes stalks to be laws is wrong for this site; `GermSite.stalk_sequence` returns the
+sequence of laws instead of a value. Nothing in Theorem PC needs stalks: it uses finitely many half-branches,
+each a finite piece of exact data, and S2 over the faces.
+
+**What the module checks exactly.** `GermSite.check_gluing(σ, cover)` verifies the cover, computes every
+piece's law with the polar engine and compares max_i ℓ(σ_i) with ℓ(σ) as real algebraic numbers;
+`check_restriction` compares ℓ(σ′) ≤ ℓ(σ). Tests (all pass): CE1 and CE2 over a star cover, a twice-refined
+cover and a diagonal cover; a refinement test on the N2 channel; the Fisher quadrants (laws 0, (2, 1/8),
+(2, 1/8), (2, 1/4) glue to (2, 1/4)); products and the tie; and the stalk sequence of the example above with
+B strictly decreasing.
+
+## 8. What stays open
+
+- **Review.** Every proof here is by hand and has not been read by anyone else. The steps most worth a
+  second reader: Lemma S (polar surfaces replaced by level curves and the singular curve, including the
+  case where all minors vanish), the projection part of Theorem T (the claim that a fixed moment-curve
+  sequence of A avoids every bad Zariski closed set), and Proposition H's reduction of (H) to polar arcs
+  of (|x|², D).
+- **Deterministic projection.** Theorem T uses a fixed sequence of projections; the code draws them at
+  random and gives up after 12 failures. A failure is
+  reported as UNDECIDED, never as a law.
+- **Cost of the polar test of (H).** On D = x1⁶ + x2⁶ + x3⁶ the polar test overflows PARI's 3 GB stack (its
+  polar set of (|x|², D) is 13 lines through 0, and the resultant step handles many lines badly). The Pólya
+  certificate now settles every D whose lowest form is positive on the cone, which covers this one; a D
+  whose lowest form vanishes in the cone and whose polar set has many lines could still overflow, and
+  `germ3d` then says UNDECIDED.
+- **Cost on large inputs.** Time is dominated by the resultant and its factorization over Q in two
+  variables (degree about deg D · deg R squared in the worst case). Inputs of total degree 10 or more with
+  dense coefficients can take minutes; 7 of the random germs exceeded 600 s (§5).
+- **More than three variables.** Lemma M and Theorem PC hold in any dimension; Lemma S and the curve
+  computation of step 3 are written for n = 3. In n variables the polar set of each face can have
+  dimension up to n − 1, and Lemma S has to be iterated; that is open here.
+- **Non-polyhedral cones and real-analytic input without jets.** Proposition J needs the Taylor jet up to
+  order ⌈L⌉; an input given only by evaluation is outside the procedure.
+- **Browser.** The browser calculator has no PARI; porting the engine to the standard-library real
+  algebraic numbers of `realalg.py` (which already does the site's exact order and products) would need an
+  exact Newton–Puiseux over number fields there. Not attempted.
 
 ## Files
 
-__FILES__
+| File | What it is |
+| :--- | :--- |
+| [`gitcalculator/polar3d.py`](../gitcalculator/polar3d.py) | the engine: real Newton–Puiseux, faces, space curves, Theorem PC, `check_H` |
+| [`gitcalculator/germ3d.py`](../gitcalculator/germ3d.py) | `python -m gitcalculator germ3d`: verdicts and receipts |
+| [`gitcalculator/cone_site.py`](../gitcalculator/cone_site.py) | the exact site of §7 |
+| [`gitcalculator/realalg.py`](../gitcalculator/realalg.py) | real algebraic numbers, standard library |
+| [`experiments/complete_3d/`](../experiments/complete_3d/) | `direct.py` (theory-free maximizer), `families.py`, `check_one.py`, `run_families.py`, `run_named.py`, `arc_lower.py` (exact lower bound along the carrying arc), `recheck_flagged.py`, `summarize.py`, `calc_one.py`, `make_regression.py`; `polar_decide.py` re-exports the engine |
+| [`tests/test_realalg_and_cone_site.py`](../tests/test_realalg_and_cone_site.py) | standard-library tests of the order, gluing, products, covers |
+| [`tests_numeric/test_complete_3d_numeric.py`](../tests_numeric/test_complete_3d_numeric.py), [`test_germ3d_numeric.py`](../tests_numeric/test_germ3d_numeric.py) | named cases, receipts, site with engine laws, 50-germ regression set, the thin-channel arc |
+| [GERM3D.md](GERM3D.md) | the user guide |

@@ -415,9 +415,22 @@ def _isolate(p: Poly, lo: Fraction, hi: Fraction, narrower) -> RealAlg:
     seq = sturm(p)
     for _ in range(2000):
         if lo < hi and ev(p, lo) != 0 and ev(p, hi) != 0 and count_roots(p, lo, hi, seq) == 1:
-            return RealAlg(p, lo, hi)
+            return _snap(RealAlg(p, lo, hi))
         lo, hi = narrower()
     raise ArithmeticError("could not isolate the result")
+
+
+def _snap(x: RealAlg) -> RealAlg:
+    """Replace x by an exact Fraction when it is one with a small denominator (a cheap exact test)."""
+    if x._exact is not None:
+        return x
+    x.interval(Q(1, 10**24))
+    mid = (x.lo + x.hi) / 2
+    for bound in (10, 10**3, 10**6, 10**9):
+        r = mid.limit_denominator(bound)
+        if x.lo < r < x.hi and ev(x.p, r) == 0:
+            return RealAlg.rational(r)
+    return x
 
 
 def _binary(x: RealAlg, y: RealAlg, op: str) -> RealAlg:

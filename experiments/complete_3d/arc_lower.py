@@ -38,6 +38,9 @@ def arc_polys(arc):
     for c in arc.x:
         f = pari.truncate(c) if pd.ty(c) == "t_SER" else c
         f = arc.K.embed_poly(f) * pari("1.")
+        if f == 0:
+            out.append([F(0)])
+            continue
         d = int(pari.poldegree(f, pd.T)) if pd.ty(f) == "t_POL" else 0
         coeffs = [_rat(pari.polcoef(f, e, pd.T)) for e in range(d + 1)] if pd.ty(f) == "t_POL" else [_rat(f)]
         out.append(coeffs)

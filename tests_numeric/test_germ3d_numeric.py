@@ -161,3 +161,47 @@ def test_receipt_proves_pr2():
     rec = germ3d.decide("x1^6+x2^6+x3^6", "-(x2-x1^2)^2+x3^5", SQUARE)
     assert rec["verdict"] == "PROVED"
     assert rec["law"]["q"] == "5/6"
+
+
+# ---------------------------------------------------------------- the review's inputs (REVIEW.md section 5)
+
+OCT = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+
+
+@pytest.mark.parametrize("name,D,R,rays,q,B", [
+    # T2: all minors of [grad D, grad R] vanish; Lemma N, the rays carry the law
+    ("T2", "x3^2", "x3", SQUARE, F(1, 2), F(1)),
+    # T3: the lift over the axis needs a subresultant of order 5
+    ("T3", "x1^6+x2^6+x1^4*x2^2+x1^2*x2^4+x3^2", "x3", SQUARE, F(1, 2), F(1)),
+    # TB1: two rays offer B = 1 and 1 + 10^-400; the exact comparison keeps the larger
+    ("TB1", "x1^2+x2^2+x3^2+10*(x1*x2+x2*x3+x1*x3)", "x1+(1+10^(-400))*x2-10*x3", OCT, F(1, 2), 1 + F(1, 10**400)),
+    # T5: a tiny exact coefficient has an exact sign
+    ("T5", "x1^2+x2^2+x3^2", "10^(-300)*x3", SQUARE, F(1, 2), F(1, 10**300)),
+    # AD1: the law is attained on a whole polar surface (Lemma S)
+    ("AD1", "(x1^2+x2^2-x3^2/4)^2+(x3^2+x1*x3)^3", "x3^2+x1*x3", SQUARE, F(1, 3), F(1)),
+    # the second all-minors input of the review: D = R, a q = 1 law on the orthant
+    ("DeqR", "(x1+x2+x3)^2", "(x1+x2+x3)^2", OCT, F(1), F(1)),
+    # LR2: q >= 1 is still an exact law of rho
+    ("LR2", "x1^2+x2^2+x3^2", "-(x1-x2)^2+x3^4-x3^2*(x1+x2)^2", OCT, F(2), F(1)),
+])
+def test_review_inputs(name, D, R, rays, q, B):
+    from gitcalculator import polar3d
+    r = polar3d.Germ(D, R, rays, seed=1).decide()
+    assert r.q == q
+    assert r.B_exact == RealAlg.rational(B)
+
+
+def test_R_identically_zero():
+    from gitcalculator import polar3d
+    r = polar3d.Germ("x1^2+x2^2+x3^2", "0", SQUARE).decide()
+    assert r.law == "zero" and r.q is None
+
+
+def test_decide_checks_its_hypotheses():
+    from gitcalculator import polar3d
+    with pytest.raises(ValueError):
+        polar3d.Germ("x3^2+x1", "x3", SQUARE).decide()          # D < 0 at (-x3, 0, x3): (H) fails
+    with pytest.raises(ValueError):
+        polar3d.Germ("x3^2", "x3+1", SQUARE).decide()          # R(0) != 0
+    with pytest.raises(ValueError):
+        polar3d.Germ("(x1^2+x2^2-x3^2/4)^2", "x3", SQUARE).decide()   # (H) fails

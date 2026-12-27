@@ -83,7 +83,7 @@ def decide(D: str, R: str, rays: Optional[Sequence[tuple]] = None, interior_dim:
         entry["H"] = "holds; D >= c|x|^%s on the cone, and no smaller exponent works: %s" % (L, reason)
         tp = time.time()
         try:
-            res = polar3d.Germ(D, R, list(prays), seed=seed).decide()
+            res = polar3d.Germ(D, R, list(prays), seed=seed).decide(check=False)  # (H) was tested above
         except Exception as e:
             rec["pieces"].append(entry)
             rec.update(verdict="UNDECIDED", reason="the polar engine gave up: %s: %s" % (type(e).__name__, e))

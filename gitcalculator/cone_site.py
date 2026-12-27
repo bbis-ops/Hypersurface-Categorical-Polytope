@@ -350,6 +350,8 @@ def polar_engine(D: str, R: str, rays: List[Vec]) -> Law:
 def law_constant(res) -> RealAlg:
     """B of a polar3d result as an exact real algebraic number."""
     from . import polar3d
+    if getattr(res, "B_exact", None) is not None:
+        return res.B_exact
     mp = res.B_minpoly
     X = polar3d.Xv
     d = int(polar3d.pari.poldegree(mp, X))

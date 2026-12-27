@@ -39,6 +39,8 @@ from typing import List, Optional, Sequence, Tuple
 
 import cypari2
 
+from .realalg import RealAlg, count_roots, ev as _ev, primitive as _primitive, squarefree as _sqfree, sturm as _sturm
+
 pari = cypari2.Pari()
 pari.allocatemem(3 * 10**9, silent=True) if hasattr(pari, "allocatemem") else None
 # Variable priorities (highest first).  w (number-field generator) must be the lowest.
@@ -66,32 +68,134 @@ AA, BB = pari("aa"), pari("bb")
 # Real number fields
 # ---------------------------------------------------------------------------
 
-class NF:
-    """Q (mod is None) or Q(theta) = Q[w]/(mod) with a chosen real embedding theta -> theta0."""
+def _frac(c) -> Fraction:
+    """A PARI rational (t_INT or t_FRAC) as a Fraction."""
+    c = pari(c)
+    return Fraction(int(pari.numerator(c)), int(pari.denominator(c)))
 
-    def __init__(self, mod=None, theta0=None):
+
+def _pcoeffs(f, var) -> List[Fraction]:
+    """Coefficients (low to high) of a PARI polynomial in var with rational coefficients."""
+    if ty(f) != "t_POL" or pari.variable(f) != var:
+        return [_frac(f)]
+    d = int(pari.poldegree(f, var))
+    return [_frac(pari.polcoef(f, k, var)) for k in range(d + 1)]
+
+
+def _to_real(x: Fraction):
+    return pari(x.numerator) * pari("1.") / pari(x.denominator)
+
+
+def _dec(x) -> Fraction:
+    """A PARI real as an exact Fraction (its binary value)."""
+    k = 900
+    return Fraction(int(pari.round(x * pari(2) ** k)), 2**k)
+
+
+def _ienc(coeffs: Sequence[Fraction], lo: Fraction, hi: Fraction) -> Tuple[Fraction, Fraction]:
+    """An interval that contains p(x) for every x in [lo, hi] (exact interval Horner)."""
+    L = U = Fraction(0)
+    for c in reversed(coeffs):
+        cands = (L * lo, L * hi, U * lo, U * hi)
+        L, U = min(cands) + c, max(cands) + c
+    return L, U
+
+
+def real_roots_certified(f, var) -> List[RealAlg]:
+    """All real roots of a squarefree polynomial with rational coefficients, each with an isolating
+    interval, exactly: PARI's polrootsreal gives approximations, a Sturm count on a Cauchy bound proves
+    that none is missing, and each interval is checked to hold exactly one root."""
+    cs = _primitive(_sqfree(_pcoeffs(f, var)))
+    if len(cs) <= 1:
+        return []
+    seq = _sturm(cs)
+    bound = 1 + max(abs(c / cs[-1]) for c in cs[:-1])
+    total = count_roots(cs, -bound, bound, seq)
+    approx = [] if total == 0 else list(pari.polrootsreal(pari.subst(f, var, Xv), precision=1100))
+    out = [RealAlg.root_near(cs, _dec(r), radius=Fraction(1, 2**880)) for r in approx]
+    out.sort(key=lambda r: r.lo)
+    if len(out) != total or any(a.hi > b.lo for a, b in zip(out, out[1:])):
+        raise ArithmeticError("real root isolation did not certify")
+    return out
+
+
+class NF:
+    """Q (mod is None) or Q(theta) = Q[w]/(mod) with a chosen real embedding theta -> theta0.
+
+    The embedding is fixed exactly by an isolating interval of a real root of mod (`iso`); theta0 is a
+    300-digit value inside it, used only to print numbers and to evaluate rounded series.  Signs and
+    real values of field elements are decided exactly from the interval (`sign`, `real_alg`).
+    """
+
+    def __init__(self, mod=None, theta0=None, ra: Optional[RealAlg] = None):
         self.mod = mod
         self.theta0 = theta0
+        self._ra = ra
 
     def is_q(self):
         return self.mod is None
 
+    def ra(self) -> RealAlg:
+        if self._ra is None:
+            self._ra = RealAlg.root_near(_pcoeffs(self.mod, W), _dec(self.theta0), radius=Fraction(1, 2**880))
+        return self._ra
+
     def real(self, e):
-        """Real value (PARI t_REAL) of an element of the field under the embedding."""
+        """Real value (PARI t_REAL, 300 digits) of an element of the field under the embedding."""
         if ty(e) == "t_POLMOD":
             e = pari.lift(e)
         if ty(e) == "t_POL":
             return pari.subst(e, W, self.theta0) * pari("1.")
         return e * pari("1.")
 
+    def _wcoeffs(self, e):
+        if ty(e) == "t_POLMOD":
+            e = pari.lift(e)
+        if ty(e) == "t_POL":
+            return _pcoeffs(e, W)
+        return [_frac(e)]
+
     def sign(self, e):
+        """Exact sign of a field element under the embedding (interval evaluation on a shrinking
+        isolating interval of theta; it stops because e is exactly nonzero)."""
         if e == 0:
             return 0
-        v = self.real(e)
-        # e is exactly nonzero; at 300 digits its value cannot round to 0 for the sizes here.
-        if abs(v) < pari("1e-250"):
-            raise ArithmeticError("sign not resolved at working precision")
-        return 1 if v > 0 else -1
+        cs = self._wcoeffs(e)
+        if len(cs) == 1:
+            return 1 if cs[0] > 0 else -1
+        ra = self.ra()
+        for _ in range(4000):
+            L, U = _ienc(cs, ra.lo, ra.hi)
+            if L > 0:
+                return 1
+            if U < 0:
+                return -1
+            ra.refine(8)
+        raise ArithmeticError("sign not resolved")
+
+    def real_alg(self, e) -> RealAlg:
+        """The exact real value of a field element: its minimal polynomial over Q and an isolating
+        interval (the enclosure of e(theta) on a shrinking interval of theta)."""
+        cs = self._wcoeffs(e)
+        if len(cs) == 1:
+            return RealAlg.rational(cs[0])
+        el = pari.Mod(pari.lift(e) if ty(e) == "t_POLMOD" else e, self.mod)
+        fac = pari.factor(pari.charpoly(el, "X"))
+        mu = None
+        for r in range(int(pari.matsize(fac)[0])):
+            g = fac[r, 0]
+            if pari.subst(g, Xv, el) == 0:
+                mu = _pcoeffs(g, Xv)
+                break
+        if len(mu) == 2:
+            return RealAlg.rational(-mu[0] / mu[1])
+        ra = self.ra()
+        for _ in range(4000):
+            L, U = _ienc(cs, ra.lo, ra.hi)
+            if L < U and _ev(mu, L) != 0 and _ev(mu, U) != 0 and count_roots(_primitive(mu), L, U) == 1:
+                return RealAlg(mu, L, U)
+            ra.refine(8)
+        raise ArithmeticError("real value not isolated")
 
     def embed_poly(self, f):
         """Substitute theta0 into a polynomial whose coefficients lie in the field."""
@@ -112,10 +216,13 @@ def _monic_integral(phi_x):
 
 
 def real_roots_over(K: NF, phi):
-    """Nonzero real roots of phi(X) (coefficients in K) under K's embedding.
+    """Nonzero real roots of phi(X) (coefficients in K) under K's embedding, decided exactly.
 
     Returns a list of (L, mapK, c, multiplicity): L the field containing the root, mapK a
-    function sending elements of K into L, c the root as an element of L.
+    function sending elements of K into L, c the root as an element of L.  For an irreducible factor g
+    of degree >= 2, the real roots of g are in bijection with the real roots w of the absolute
+    polynomial of K(c) whose image of theta is K's theta (checked by interval enclosure); the roots of a
+    polynomial over Q are isolated exactly (real_roots_certified).
     """
     out = []
     if K.is_q():
@@ -136,41 +243,44 @@ def real_roots_over(K: NF, phi):
                 continue
             out.append((K, lambda e: e, c, mult))
             continue
-        # real roots of the embedded factor
-        ge = K.embed_poly(g)
-        roots = pari.polroots(ge, precision=1100)
-        reals = [pari.real(z) for z in roots if abs(pari.imag(z)) < pari("1e-200")]
-        if not reals:
-            continue
         if K.is_q():
-            M, ximg = _monic_integral(pari.liftall(g))
-            Mroots = [pari.real(z) for z in pari.polroots(pari.subst(M, W, Xv), precision=1100)
-                      if abs(pari.imag(z)) < pari("1e-200")]
-            for c0 in reals:
-                # theta = den * c ; pick the root of M closest to den*c0
-                den = pari.denominator(pari.content(pari.liftall(g) / pari.pollead(g)))
-                th0 = min(Mroots, key=lambda z: abs(z - den * c0))
-                L = NF(M, th0)
-                c = pari.Mod(ximg, M)
-                out.append((L, (lambda e: e), c, mult))
+            gq = pari.liftall(g)
+            M, ximg = _monic_integral(gq)
+            den = _frac(pari.denominator(pari.content(gq / pari.pollead(gq))))
+            for rc in real_roots_certified(gq, Xv):
+                ra = RealAlg(_pcoeffs(M, W), den * rc.lo, den * rc.hi)
+                L = NF(M, _to_real((ra.lo + ra.hi) / 2), ra)
+                out.append((L, (lambda e: e), pari.Mod(ximg, M), mult))
             continue
-        # K = Q(theta) proper; absolute field via rnfequation
+        # K = Q(theta) proper; absolute field via rnfequation: w = c + k theta, theta = a(w)
         res = pari.rnfequation(K.mod, g, 1)
         absX, a_img, k = res[0], res[1], res[2]
         M = pari.subst(absX, Xv, W)
         a_w = pari.subst(pari.lift(a_img), Xv, W)  # theta as poly in new w
-        Mroots = [pari.real(z) for z in pari.polroots(absX, precision=1100) if abs(pari.imag(z)) < pari("1e-200")]
-        for c0 in reals:
-            th_new = c0 + k * K.theta0
-            th0 = min(Mroots, key=lambda z: abs(z - th_new))
-            L = NF(M, th0)
+        acs = _pcoeffs(a_w, W)
+        tra = K.ra()
+        for rw in real_roots_certified(absX, Xv):
+            keep = None
+            for _ in range(4000):
+                Lo, Up = _ienc(acs, rw.lo, rw.hi)
+                if tra.lo < Lo and Up < tra.hi:
+                    keep = True   # a(w) is a root of K.mod inside theta's isolating interval: a(w) = theta
+                    break
+                if Up < tra.lo or Lo > tra.hi:
+                    keep = False
+                    break
+                rw.refine(8)
+                tra.refine(8)
+            if keep is None:
+                raise ArithmeticError("embedding of the extension not decided")
+            if not keep:
+                continue
+            ra = RealAlg(_pcoeffs(M, W), rw.lo, rw.hi)
+            L = NF(M, _to_real((ra.lo + ra.hi) / 2), ra)
             a_mod = pari.Mod(a_w, M)
 
             def mapK(e, a_mod=a_mod, M=M):
-                if ty(e) == "t_POLMOD":
-                    return pari.Mod(pari.subst(pari.lift(e), W, a_mod), M) if False else \
-                        pari.subst(pari.liftall(e), W, a_mod)
-                return pari.subst(pari.liftall(e), W, a_mod) if ty(e) == "t_POL" else e
+                return pari.subst(pari.liftall(e), W, a_mod) if ty(e) in ("t_POL", "t_POLMOD") else e
 
             c = pari.Mod(W, M) - k * a_mod
             out.append((L, mapK, c, mult))
@@ -395,7 +505,7 @@ class ArcData:
     x: object = None        # the arc itself: three series in T over K (for independent checks)
 
     def offers(self):
-        """(q, B_real) offered by this arc, or None when R <= 0 along it."""
+        """(q, B_real) offered by this arc, or None when R <= 0 along it (B_real: 300 digits, for display)."""
         if self.beta is None:
             return None
         if self.K.sign(self.b) <= 0:
@@ -403,6 +513,13 @@ class ArcData:
         q = Fraction(self.beta, self.alpha)
         Bv = self.K.real(self.b) / self.K.real(self.a) ** (pari(q.numerator) / q.denominator)
         return q, Bv
+
+    def B_exact(self) -> RealAlg:
+        """B = b / a^q exactly: B^v = b^v / a^u in K, its real value isolated, then the v-th root."""
+        q = Fraction(self.beta, self.alpha)
+        u, v = q.numerator, q.denominator
+        e = self.b ** v / self.a ** u
+        return self.K.real_alg(e).power(Fraction(1, v))
 
 
 @dataclass
@@ -413,6 +530,7 @@ class Result:
     B_minpoly: Optional[object]
     arcs: List[ArcData]
     notes: List[str] = field(default_factory=list)
+    B_exact: Optional[RealAlg] = None
 
     @property
     def zero_response(self):
@@ -443,6 +561,8 @@ class Germ:
         self.D = P(D) if isinstance(D, str) else D
         self.R = P(R) if isinstance(R, str) else R
         self.rays = [[Fraction(c) for c in r] for r in rays]
+        self.rays_in = [tuple(r) for r in self.rays]
+        self.seed = seed
         self.dim = len(self.rays[0])
         if any(len(r) != self.dim for r in self.rays) or self.dim not in (1, 2, 3):
             raise ValueError("rays must all have 1, 2 or 3 coordinates")
@@ -500,8 +620,9 @@ class Germ:
             J = pari.deriv(DF, AA) * pari.deriv(RF, BB) - pari.deriv(DF, BB) * pari.deriv(RF, AA)
             note = ""
             if J == 0:
-                J = 2 * pari.deriv(DF, AA) - pari.deriv(DF, BB)
-                note = "J=0: level curves of D_F"
+                # Lemma N (b): every level component of D_F in the open facet reaches its boundary rays
+                # with R constant on it, so a maximizer there is matched by one on a ray: no curve needed.
+                continue
             Jp = pari.simplify(pari.substvec(J, [AA, BB], [P1, P2]))
             fac = pari.factor(Jp)
             for r in range(int(pari.matsize(fac)[0])):
@@ -565,9 +686,9 @@ class Germ:
         minors = [gD[i] * gR[j] - gD[j] * gR[i] for (i, j) in ((0, 1), (0, 2), (1, 2))]
         curves = []
         if all(mm == 0 for mm in minors):
-            ell = [pari(self.rng.randint(1, 9)) for _ in range(3)]
-            curves.append(("level surfaces of D", [gD[i] * ell[j] - gD[j] * ell[i]
-                                                   for (i, j) in ((0, 1), (0, 2), (1, 2))]))
+            # Lemma N (a): R is constant on every level component of D in the open cone, and each
+            # component reaches the boundary, so the faces of lower dimension carry the law.
+            pass
         else:
             g = pari.gcd(pari.gcd(minors[0], minors[1]), minors[2])
             if ty(g) == "t_POL" and _total_degree(g) > 0:
@@ -581,15 +702,15 @@ class Germ:
                     if pari.substvec(gi, [X1, X2, X3], [0, 0, 0]) != 0:
                         continue  # the surface does not pass through the apex
                     gg = [pari.deriv(gi, v) for v in (X1, X2, X3)]
-                    for _ in range(20):
-                        ell = [pari(self.rng.randint(-9, 9)) for _ in range(3)]
+                    for ell in ([pari(1), pari(0), pari(0)], [pari(0), pari(1), pari(0)], [pari(0), pari(0), pari(1)]):
+                        # det is linear in ell: if g_i divides it for x1, x2 and x3 it divides it for all ell
                         det = _det3([gg, gD, ell])
                         if det != 0 and not _divides(gi, det):
                             curves.append(("polar surface: level curves", [gi, det]))
                             break
                     else:
-                        # D is constant (= 0) on the complex surface V(g_i): by (H) it has no real
-                        # points in C minus 0 near 0, so it carries no maximizer.
+                        # grad D is normal to V(g_i) along it, so D is constant (= 0) on the complex
+                        # surface V(g_i): by (H) it has no real points in C minus 0 near 0.
                         continue
                     if _total_degree(gi) > 1:
                         curves.append(("polar surface: singular curve", [gi] + gg))
@@ -608,22 +729,27 @@ class Germ:
             return []  # a nonzero constant among the equations: the set is empty
         eqs = [_squarefree_part(e) for e in eqs]
         last_err = None
-        for attempt in range(tries):
+        # Every acceptance test below is exact, so any accepted projection is correct; Theorem T only
+        # needs the sequence of draws to leave every proper Zariski closed set, which draws from growing
+        # ranges do.  The code stops after tries + extra draws (then the caller reports no verdict).
+        extra = 48
+        for attempt in range(tries + extra):
+            width = 3 if attempt < tries else 4 + (attempt - tries) // 3
             try:
-                return self._space_curve_arcs_once(label, eqs, N0)
+                return self._space_curve_arcs_once(label, eqs, N0, width)
             except _Retry as e:
                 last_err = e
                 continue
-        raise RuntimeError("projection kept failing for %s: %s" % (label, last_err))
+        raise RuntimeError("projection kept failing for %s after %d draws: %s" % (label, tries + extra, last_err))
 
-    def _space_curve_arcs_once(self, label, eqs, N0):
+    def _space_curve_arcs_once(self, label, eqs, N0, width=3):
         rng = self.rng
         # random rational change x = A y
         while True:
-            A = [[pari(rng.randint(-3, 3)) for _ in range(3)] for _ in range(3)]
+            A = [[pari(rng.randint(-width, width)) for _ in range(3)] for _ in range(3)]
             # the projection direction (third column): nonzero entries of distinct sizes, so that it is
             # not along the special lines (axes, diagonals) that structured inputs tend to contain
-            col = [rng.choice([1, -1]) * v for v in rng.sample(range(1, 12), 3)]
+            col = [rng.choice([1, -1]) * v for v in rng.sample(range(1, 4 * width + 1), 3)]
             for k in range(3):
                 A[k][2] = pari(col[k])
             if pari.matdet(pari.matrix(3, 3, [c for row in A for c in row])) != 0:
@@ -632,8 +758,8 @@ class Germ:
         E = [pari.substvec(e, [X1, X2, X3], sub) for e in eqs]
         if len(E) == 1:
             raise ValueError("a curve needs two equations")
-        al = [pari(rng.randint(-5, 5)) for _ in E]
-        be = [pari(rng.randint(-5, 5)) for _ in E]
+        al = [pari(rng.randint(-width - 2, width + 2)) for _ in E]
+        be = [pari(rng.randint(-width - 2, width + 2)) for _ in E]
         a = sum((c * e for c, e in zip(al, E)), pari(0))
         b = sum((c * e for c, e in zip(be, E)), pari(0))
         if a == 0 or b == 0:
@@ -744,6 +870,8 @@ class Germ:
     def _R_vanishes_on(self, hi, A, s0, s1):
         sub = [A[k][0] * P1 + A[k][1] * P2 + A[k][2] * Zv for k in range(3)]
         Rz = pari.substvec(self.R, [X1, X2, X3], sub)
+        if Rz == 0:
+            return True
         d = int(pari.poldegree(Rz, Zv))
         s0m = pari.Mod(s0, hi)
         s1m = pari.Mod(s1, hi)
@@ -754,7 +882,18 @@ class Germ:
 
     # -- the law -------------------------------------------------------------
 
-    def decide(self, Nstart=16) -> Result:
+    def decide(self, Nstart=16, check=True) -> Result:
+        """The law by Theorem PC.  With check=True the hypotheses are tested first: D(0) = R(0) = 0 and
+        (H) by check_H (ValueError if they fail)."""
+        z = [pari(0)] * 3
+        if pari.substvec(self.D, [X1, X2, X3], z) != 0 or pari.substvec(self.R, [X1, X2, X3], z) != 0:
+            raise ValueError("D(0) = R(0) = 0 is required")
+        if check:
+            ok, _, why = check_H(str(self.D), self.rays_in, seed=self.seed)
+            if not ok:
+                raise ValueError("hypothesis (H) fails: %s" % why)
+        if self.R == 0:
+            return Result("zero", None, None, None, [], ["R = 0: rho = 0"])
         arcs = self.ray_arcs() + self.facet_arcs(Nstart) + self.interior_arcs(Nstart)
         best_q = None
         best = []
@@ -764,14 +903,22 @@ class Germ:
                 continue
             q, Bv = off
             if best_q is None or q < best_q:
-                best_q, best = q, [(Bv, arc)]
+                best_q, best = q, [arc]
             elif q == best_q:
-                best.append((Bv, arc))
+                best.append(arc)
         if best_q is None:
             return Result("zero", None, None, None, arcs, ["no arc with R > 0: rho = 0"])
-        Bv, arc = max(best, key=lambda z: z[0])
-        mp = _B_minpoly(arc, best_q)
-        return Result("power", best_q, Bv, mp, arcs)
+        # the largest B at the smallest q, compared exactly
+        Bs = [(arc.B_exact(), arc) for arc in best]
+        Bx, arc = Bs[0]
+        for (b, a) in Bs[1:]:
+            if b > Bx:
+                Bx, arc = b, a
+        mp = _minpoly_of(Bx)
+        Bv = arc.offers()[1]
+        res = Result("power", best_q, Bv, mp, arcs)
+        res.B_exact = Bx
+        return res
 
 
 class _Retry(Exception):
@@ -927,7 +1074,9 @@ class _Lift:
             self.cache[k] = _subres(self.a, self.b, k)
         return self.cache[k]
 
-    def for_component(self, h, kmax=4):
+    def for_component(self, h, kmax=None):
+        if kmax is None:
+            kmax = int(min(pari.poldegree(self.a, Zv), pari.poldegree(self.b, Zv)))
         for k in range(1, kmax + 1):
             s = self.sub(k)
             if not _mod_h_zero(s[k], h):
@@ -941,26 +1090,20 @@ class _Lift:
         raise _Retry("no subresultant of order <= %d is nonzero on a component" % kmax)
 
 
-def _B_minpoly(arc: ArcData, q: Fraction):
-    """Minimal polynomial over Q of B = b / a^q (B > 0 real)."""
-    K = arc.K
-    u, v = q.numerator, q.denominator
-    e = arc.b ** v / arc.a ** u  # B^v as an element of K
-    if K.is_q():
-        cp = Xv - e
-    else:
-        cp = pari.minpoly(pari.Mod(pari.liftall(e), K.mod), "X") if False else \
-            pari.charpoly(pari.Mod(pari.liftall(e), K.mod), "X")
-    poly = pari.subst(cp, Xv, Xv**v)
-    fac = pari.factor(poly)
-    Bv = K.real(arc.b) / K.real(arc.a) ** (pari(u) / v)
-    best = None
+def _minpoly_of(x: RealAlg):
+    """The minimal polynomial over Q (in X, integer coefficients) of a real algebraic number: the
+    irreducible factor of its defining polynomial with a root in its isolating interval (Sturm, exact)."""
+    f = sum((pari(Fraction(c).numerator) / pari(Fraction(c).denominator) * Xv ** k
+             for k, c in enumerate(x.p)), pari(0))
+    fac = pari.factor(f)
     for r in range(int(pari.matsize(fac)[0])):
         g = fac[r, 0]
-        val = abs(pari.subst(g, Xv, Bv))
-        if best is None or val < best[0]:
-            best = (val, g)
-    return best[1]
+        if pari.poldegree(g, Xv) < 1:
+            continue
+        cs = _primitive(_pcoeffs(g, Xv))
+        if count_roots(cs, x.lo, x.hi) == 1:
+            return g / pari.content(g)
+    raise ArithmeticError("no factor has the root")
 
 
 def lowest_form_positive(D, rays, Nmax=64):
@@ -1069,7 +1212,7 @@ def _main(argv):
     if not ok:
         print("hypothesis (H) fails:", why)
         return 1
-    res = Germ(a.D, a.R, rays).decide()
+    res = Germ(a.D, a.R, rays).decide(check=False)
     print("D >= c|x|^%s on the cone" % L)
     if res.q is None:
         print("rho = 0 near 0: zero response (Delta = 0 for small s)")

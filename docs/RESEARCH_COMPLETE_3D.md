@@ -3,6 +3,9 @@
 26 December 2026. Built on PR 79's head `0f8a688` (draft, stacked 67 → 70 → 75 → 76 → 77 → 78 → 79;
 `main` is `1db47ad`). Nothing on GitHub was changed. Code: [`gitcalculator/polar3d.py`](../gitcalculator/polar3d.py), [`germ3d.py`](../gitcalculator/germ3d.py), [`cone_site.py`](../gitcalculator/cone_site.py); checks in [`experiments/complete_3d/`](../experiments/complete_3d/). User guide: [GERM3D.md](GERM3D.md).
 
+An independent review of §2–§3 (27 December; `complete_3d/review/REVIEW.md` in the project files) found
+gaps and five inputs on which the engine failed; the corrections are applied below and marked *(review)*.
+
 Labels as in [RESEARCH_COVER_RULE.md](RESEARCH_COVER_RULE.md): **proved** (proof here, by hand, not
 read by anyone else), **checked** (exact computation, or direct maximization in code that does not use
 the claim), **refuted**, **open**.
@@ -42,13 +45,15 @@ and Δ(s) = 0 for all small s if q ≥ 1 or ρ = 0 (zero response).
 
 *Proof.* ρ is a semialgebraic function of t on (0, t0) (Tarski–Seidenberg: its graph is defined by a
 first-order formula with rational polynomials), so it is a Puiseux series in t^{1/N} for small t: either
-identically 0 or with a leading term B t^q, B ≠ 0. B > 0 since ρ ≥ 0, and B is algebraic because the
+identically 0 or with a leading term B t^q, B ≠ 0. ρ(t) → 0 by (H) (the set {D ≤ t} ∩ C ∩ B_ε shrinks
+to {0} and R(0) = 0), so q > 0 *(review)*. B > 0 since ρ ≥ 0, and B is algebraic because the
 coefficients of a semialgebraic Puiseux germ defined over Q are. That the arcs of §3 realize ρ gives the
 same conclusion constructively (§3.3). For Δ: maximizers of sR − D for small s have D(x) ≤ s·max R → 0,
 so Δ(s) = sup_{t ≤ t1(s)} (s ρ(t) − t) with t1(s) → 0. If q < 1 this is the Legendre-type transform of
 B t^q, whose maximum is at t ~ (qBs)^{1/(1−q)}, giving C(q, B) s^{1/(1−q)}; the o(1) in ρ passes to Δ.
 If q ≥ 1 (or ρ = 0), s ρ(t) ≤ 2sB t^q < t for 0 < t ≤ t1(s) once s < 1/(2B) and t small, so the sup is
-attained at t = 0 and Δ = 0. ∎
+attained at t = 0 and Δ = 0. At q = 1 the threshold is genuinely s < 1/(2B) (Δ(s) > 0 for s > 1/B), so
+"small s" depends on B there *(review)*. ∎
 
 So for polynomial data a law always exists; the question is only whether a given procedure finds it.
 
@@ -65,7 +70,8 @@ face with x* ∈ relint F.
 *Proof.* K_t is compact and lies in B_{ε/2}, so a maximizer exists and only the constraints of span F and
 D ≤ t are active at x*. If D(x*) < t, x* is a local maximum of R on the open set relint F, so ∇_F R = 0.
 If D(x*) = t and ∇_F D(x*) ≠ 0, the Lagrange condition gives ∇_F R = λ ∇_F D. If ∇_F D(x*) = 0, the rank is
-≤ 1 anyway. ∎
+≤ 1 anyway. ∎ (The apex x* = 0 lies in no listed face; it is a maximizer only when ρ(t) = 0, which Theorem PC
+covers by "no offer ⇒ ρ = 0" *(review)*.)
 
 P_F is a real algebraic set. If it is a curve, it has finitely many half-branches at 0, and Lemma M already
 reduces ρ to them. When P_F contains a surface (or all of relint F), Lemma S replaces that part by curves.
@@ -74,23 +80,46 @@ reduces ρ to them. When P_F contains a surface (or all of relint F), Lemma S re
 2 × 2 minors of [∇D, ∇R] vanish, S its real points in int C. Let ℓ be a linear form with
 g ∤ det(∇g, ∇D, ∇ℓ). For small u > 0, every connected component K of S ∩ {D = u} ∩ B_ε contains, in its
 closure, a point of the curve V(g, det(∇g, ∇D, ∇ℓ)), of the singular curve V(g, ∇g), or of ∂C, and R is
-constant on K's closure. The same holds for a facet on which det(∇_F D, ∇_F R) ≡ 0, with the curve
-det(∇_F D, ∇_F ℓ) = 0 and the facet's boundary rays, and for the interior when all minors vanish
-identically, with the curve rank[∇D, ∇ℓ] ≤ 1 and ∂C.
+constant on K's closure. One of ℓ = x1, x2, x3 always works unless D ≡ 0 on V(g): det is linear in ℓ, so if
+g divides it for the three coordinates it divides it for every ℓ, ∇D is normal to V(g) along it, and D is
+constant, hence 0, on V(g) ∋ 0; then by (H) V(g) has no real point in C ∖ 0 near 0 *(review)*. (The earlier
+version also claimed this for a facet with det(∇_F D, ∇_F R) ≡ 0 and for the interior when all minors vanish,
+with the curve rank[∇D, ∇ℓ] ≤ 1. That "curve" can be a surface: for D = x3², R = x3 every such minor is a
+multiple of x3. Those two cases are Lemma N below, which needs no curve.)
 
 *Proof.* At a smooth point of S where d(D|S) ≠ 0, ∇R ∥ ∇D (the minors vanish on V(g)), so dR vanishes on
-the tangent line of the level curve: R is locally constant on the regular part of K, hence constant on K
-and, by continuity, on its closure. K lies in the compact set C ∩ closed B_ε and misses |x| = ε for small u.
+the tangent line of the level curve: R is locally constant on the regular part of K. For small u, K has only
+finitely many non-regular points (points of V(g, ∇g) and critical points of D|S on the level u lie on curves
+through 0 along which D is not constant, so each meets {D = u} in finitely many points); K is a finite
+union of arcs joined at finitely many points, R is constant on each arc and continuous, so it is constant
+on K and on its closure *(review)*. K lies in the compact set C ∩ closed B_ε and misses |x| = ε for small u.
 If K is a closed loop in the regular part, ℓ has a maximum on it, where ∇ℓ ∈ span(∇g, ∇D), i.e. det = 0.
 Otherwise K's closure adds limit points outside the regular part: points with ∇g = 0, points with
 d(D|S) = 0 (which satisfy det = 0 for every ℓ), or points of ∂C. Points of ∂C lie in a lower face, whose
-own sup is taken separately. The facet and full-rank cases are the same argument one dimension down or
-with surfaces in place of curves. ∎
+own sup is taken separately. ∎
+
+**Lemma N (degenerate faces; proposed by the review, proof checked here).** Assume (H). (a) If all 2 × 2
+minors of [∇D, ∇R] vanish identically, then for small u every connected component K of {D = u} ∩ int C has
+R constant on its closure, and its closure meets ∂C. (b) If F is a facet with det(∇_F D, ∇_F R) ≡ 0, the same
+holds for the components of {D_F = u} ∩ relint F, whose closures meet the boundary rays of F. So such a face
+may take Γ_F = ∅: a maximizer x* in such a K is matched by a point y of ∂K in a lower face with
+D(y) = D(x*) and R(y) = R(x*), itself a maximizer there.
+
+*Proof.* (a) Let Σ = {∇D = 0}. If Σ met C ∖ 0 arbitrarily close to 0, the curve selection lemma would give an
+analytic arc γ in Σ ∩ (C ∖ 0) from 0; along it (D ∘ γ)′ = ∇D · γ′ = 0, so D = D(0) = 0 on γ, against (H). So for
+small δ, ∇D ≠ 0 on (C ∖ 0) ∩ B_δ; for small u, {D = u} ∩ int C ∩ B_δ is a smooth surface, ∇R = λ∇D on it, and R
+is locally constant, hence constant on K and on its closure. If the closure of K missed ∂C (it misses
+|x| = δ for small u), K would be a compact connected surface without boundary in int C; the bounded
+component U of its complement lies in conv(K), which lies in C ∩ B_δ and misses 0 (0 is an extreme point of
+C and D(0) ≠ u); U is open, so U ⊂ int C. D = u on ∂U, so D has an interior extremum in U or is constant
+there: a critical point in (C ∖ 0) ∩ B_δ, a contradiction. (b) is the same in the plane span F (Jordan curve
+theorem; relint F is convex). ∎
 
 ### 3.2 Theorem PC
 
 For each face F let Γ_F be **any** real algebraic curve (a finite union of half-branches at 0 inside
-relint F) that contains the curve part of P_F and, for each surface part, the curves of Lemma S. For a
+relint F) that contains the curve part of P_F and, for each surface part, the curves of Lemma S; Γ_F = ∅
+for the faces of Lemma N. For a
 half-branch γ(τ) → 0 (τ → 0+) in relint F put D(γ(τ)) = a τ^α (1 + o(1)) (a > 0 by (H)) and, unless
 R ∘ γ ≡ 0, R(γ(τ)) = b τ^β (1 + o(1)). Say γ **offers** (β/α, b a^{−β/α}) when b > 0.
 
@@ -101,7 +130,9 @@ q = min of the offered exponents and B = max of the constants offered at q.
 increasing for small τ, so {τ : D(γ(τ)) ≤ t} is an interval [0, τ(t)] and ρ(t) ≥ R(γ(τ(t))) =
 b (t/a)^{β/α} (1 + o(1)). Upper bound: by Lemma M the maximizer x*(t) lies in some P_F; if it lies on the
 curve part, it lies on a half-branch γ ⊂ Γ_F with D(x*) ≤ t; if it lies on a surface part, by Lemma S
-R(x*) equals R at a point of Γ_F (or of a lower face) with the same value of D. On a half-branch with
+R(x*) equals R at a point of Γ_F (or of a lower face) with the same value of D; on a face of Lemma N, at
+a point of a lower face with the same value of D, which is again a maximizer, so the argument goes down the
+faces. On a half-branch with
 b > 0, R increases with τ near 0, so R ≤ b (t/a)^{β/α} (1 + o(1)) on its part with D ≤ t; on one with
 b < 0 or R ≡ 0, R ≤ 0 there. There are finitely many half-branches, so ρ(t) is at most the largest of
 these, plus o of it. ∎
@@ -111,55 +142,71 @@ Two remarks that the algorithm uses:
 - **Any superset is fine.** Γ_F may contain extra curves: every half-branch of Γ_F is an arc of C, so its
   offer is a valid lower bound. Only the inclusion of the polar curve matters. So projections, resultants
   and combinations that add components never cause a wrong answer.
-- **Nothing is special about 3D in Theorem PC.** Lemma M and Lemma S work in any dimension (with polar
-  varieties of the strata in place of curves); the implementation below is for 3D.
+- **Higher dimensions are open** *(review)*. Lemma M and Lemma N are dimension-free. Lemma S in
+  dimension n ≥ 4 replaces level curves by level sets of dimension ≥ 2 on polar strata, where "max of ℓ"
+  gives a polar set of dimension ≥ 1 that may again contain non-curves; the recursion this needs is not
+  written. Everything here is for n ≤ 3.
 
 ### 3.3 The algorithm (implemented in [`polar3d.py`](../gitcalculator/polar3d.py))
 
+0. **Hypotheses.** D(0) = R(0) = 0 and (H) are tested exactly (§3.4); if R ≡ 0, ρ = 0.
 1. **Rays.** D(τ r_i), R(τ r_i) are polynomials in τ; read off (α, a, β, b).
 2. **Facets.** In plane coordinates x = a r_i + b r_{i+1}, the polar curve is
-   J = ∂_a D_F ∂_b R_F − ∂_b D_F ∂_a R_F = 0 (if J ≡ 0, the level curves of D_F: 2∂_a D_F − ∂_b D_F = 0).
-   Its squarefree part, without the factors a and b, is a plane curve; its real half-branches with a > 0,
-   b > 0 come from the real Newton–Puiseux algorithm (step 4).
-3. **Interior.** The 2 × 2 minors of [∇D, ∇R]; g = their gcd. The curve part is V(minors/g); for each
-   irreducible factor g_i of g through 0, add V(g_i, det(∇g_i, ∇D, ∇ℓ)) and V(g_i, ∇g_i) (Lemma S); if all
-   minors vanish, V(minors of [∇D, ∇ℓ]). Each such curve V(e_1, …, e_r) is computed by: a random rational
-   change of coordinates x = Ay; two random combinations a, b of the e_j (gcd 1); the resultant
-   h = Res_Z(a, b) ∈ Q[P1, P2]; for each irreducible factor h_i through 0, the lift Z = −s_{k,k−1}/(k s_{k,k})
-   from the first subresultant S_k of (a, b) that does not vanish on V(h_i), accepted only when S_k is
-   exactly s_{k,k}(Z − z)^k modulo h_i and a leading coefficient survives on V(h_i) (otherwise: a new random
-   projection); the real half-branches of h_i (both signs of P1, and the line P1 = 0 when h_i = P1), lifted.
-   Lifted arcs with Z → 0 that lie in the open cone (every facet form has a positive leading coefficient)
-   are kept.
-4. **Real Newton–Puiseux**, exact. For f(t, Y) over a real number field K (PARI `nfinit`-free: a defining
-   polynomial and a chosen real root), walk the Newton polygon; for each edge of slope μ = p/q factor the
-   edge polynomial over K (`nffactor`), keep its real roots c (a new field K(c) from `rnfequation` when the
-   factor is not linear, with the embedding fixed by the numerical root), substitute t ↦ t^q,
-   Y ↦ t^p(c + Y) exactly, and recurse until the root is simple; then the tail is a power series by the
-   implicit function theorem, computed by Newton's iteration in K[[t]]. Every coefficient is exact.
+   J = ∂_a D_F ∂_b R_F − ∂_b D_F ∂_a R_F = 0. If J ≡ 0 the facet contributes nothing (Lemma N (b)). Otherwise
+   the irreducible factors of J through 0, without a and b, are plane curves; their real half-branches with
+   a > 0, b > 0 come from the real Newton–Puiseux algorithm (step 4).
+3. **Interior.** The 2 × 2 minors of [∇D, ∇R]. If all vanish, the interior contributes nothing (Lemma N (a)).
+   Otherwise g = their gcd; the curve part is V(minors/g); for each irreducible factor g_i of g through 0,
+   add V(g_i, det(∇g_i, ∇D, ∇ℓ)) for the first ℓ ∈ {x1, x2, x3} with g_i ∤ det (none: skip, Lemma S) and
+   V(g_i, ∇g_i). Each such curve V(e_1, …, e_r) is computed by: a rational change of coordinates x = Ay;
+   two combinations a, b of the e_j (gcd 1); the resultant h = Res_Z(a, b) ∈ Q[P1, P2]; for each irreducible
+   factor h_i through 0, the lift Z = −s_{k,k−1}/(k s_{k,k}) from the first subresultant S_k of (a, b), of any
+   order k, that does not vanish on V(h_i), accepted only when S_k is exactly s_{k,k}(Z − z)^k modulo h_i and
+   a leading coefficient survives on V(h_i) (otherwise: the next projection); the real half-branches of h_i
+   (both signs of P1, and the line P1 = 0 when h_i = P1), lifted. Lifted arcs with Z → 0 that lie in the open
+   cone (every facet form has a positive leading coefficient) are kept.
+4. **Real Newton–Puiseux**, exact. For f(t, Y) over a real number field K = Q(θ) (a defining polynomial and
+   an isolating interval of the real root θ), walk the Newton polygon; for each edge of slope μ = p/q factor
+   the edge polynomial over K (`nffactor`); for an irreducible factor of degree ≥ 2, the real roots are the
+   real roots ω of the absolute polynomial of K(c) (`rnfequation`, ω = c + kθ) whose image of θ is θ,
+   decided by isolating every real root of that rational polynomial (Sturm count plus intervals) and
+   enclosing the image of θ in θ's interval *(review: this replaces a test |Im z| < 10⁻²⁰⁰)*; substitute
+   t ↦ t^q, Y ↦ t^p(c + Y) exactly, and recurse until the root is simple; then the tail is a power series by
+   the implicit function theorem, computed by Newton's iteration in K[[t]]. Every coefficient is exact.
 5. **Leading terms.** Along each arc, D, R and the facet forms are power series with exact coefficients in
    the arc's field; the first nonzero coefficient is found by exact zero tests. When no nonzero term
    appears within the computed precision, either the function vanishes on the component (tested exactly:
    divisibility in Q[P1, P2] or reduction modulo h_i in Q(P1)[P2]) or the precision is doubled.
-   Signs come from the real embedding at 300 digits.
-6. **Answer.** Theorem PC. B is returned as a real number and with its minimal polynomial over Q (from the
-   characteristic polynomial of B^v = b^v/a^u in K, q = u/v).
+   Signs are decided exactly: interval evaluation of the element on θ's isolating interval, halved until the
+   enclosure excludes 0, which happens because the element is exactly nonzero *(review: this replaces a
+   300-digit evaluation that refused |b| < 10⁻²⁵⁰)*.
+6. **Answer.** Theorem PC. Each offer's B is an exact real algebraic number: B^v = b^v/a^u ∈ K, its minimal
+   polynomial over Q from the characteristic polynomial, its root isolated by the enclosure of step 5, then
+   the v-th root. Offers at the same q are compared exactly *(review: this replaces a numerical max, which
+   returned B = 1 instead of 1 + 10⁻⁴⁰⁰)*.
 
-**Theorem T (termination; proved).** For every input satisfying (H), steps 1–6 stop and return the law.
+**Theorem T (termination; proved, corrected after the review).** For every input satisfying (H), steps
+0–6 stop and return the law, provided the projections and combinations of step 3 are drawn from a sequence
+that leaves every proper Zariski closed set (for instance all integer matrices and vectors enumerated by
+height).
 
-*Proof.* Each face gives finitely many curves (step 3 is finite: if no ℓ has g_i ∤ det(∇g_i, ∇D, ∇ℓ), then D is
-constant, hence 0, on the complex surface V(g_i) ∋ 0, so by (H) V(g_i) has no real point in C ∖ 0 near 0
-and is skipped).
-Newton–Puiseux stops on a squarefree polynomial: along a branch the multiplicity of the edge root drops to 1
-after finitely many steps (the classical argument: the multiplicity is nonincreasing and cannot stay
-constant forever for a reduced curve). The projection step fails only for A in a proper Zariski closed set
-(non-birational projection onto some component, vanishing leading coefficients, a component on the vertical
-line); taking A from a fixed sequence that is not contained in any proper algebraic set (a moment curve
-with integer parameters) makes it deterministic. In step 5, D ∘ γ ≢ 0 by (H), and R ∘ γ ≡ 0 or not is
-decided exactly, so doubling the precision ends. ∎
+*Proof.* Each face gives finitely many curves: in step 3 one of x1, x2, x3 works for each g_i unless D ≡ 0
+on V(g_i), in which case by (H) V(g_i) has no real point in C ∖ 0 near 0 (Lemma S); faces where everything
+degenerates contribute nothing (Lemma N). Newton–Puiseux stops on a squarefree polynomial: along a branch the
+multiplicity of the edge root drops to 1 after finitely many steps (the multiplicity is nonincreasing and
+cannot stay constant forever for a reduced curve); the real-root step is a finite exact computation. The
+projection step fails only for (A, a, b) in a proper Zariski closed set (non-birational projection onto
+some component, vanishing leading coefficients, a component on the vertical line, a common factor of a and
+b); a sequence that leaves every proper closed set reaches an accepted draw, and since every acceptance test
+is exact, the accepted draw is correct. *(The earlier version said a moment curve with integer parameters
+does this. That is false: the moment curve is itself a proper algebraic set (review).)* In step 5,
+D ∘ γ ≢ 0 by (H), R ∘ γ ≡ 0 or not is decided exactly, so doubling the precision ends; each sign
+computation ends because the element is nonzero; the comparison of two B's ends because they are distinct
+real algebraic numbers or equal (decided by a gcd). ∎
 
-(The code draws A at random, retries up to 12 times and raises an error if all fail; `germ3d` then says
-UNDECIDED. It never returns an answer from a failed projection.)
+(The code draws 12 random projections from a bounded range, then 48 more from ranges growing with the
+attempt; if all 60 fail it raises an error and `germ3d` says UNDECIDED. It never returns an answer from a
+failed projection. So the code is a faithful implementation with a cap, not an unbounded search.)
 
 ### 3.4 Checking (H), and analytic input (proved)
 
@@ -200,7 +247,9 @@ power law with exponent below 1 either, and Theorem A gives zero response for bo
 **Corollary (analytic input).** For an analytic germ given by its Taylor coefficients, the procedure
 "for K = 2, 3, 4, …: test (H) and compute L_K for j^K D by Proposition H; stop at the first K with
 (H) and L_K ≤ K, and decide (j^K D, j^K R) by Theorem PC" stops if and only if D satisfies (H), and
-then returns the law of (D, R). *Proof.* If (H) holds for D with exponent L, then for K ≥ L the jet
+then returns the **response law** of (D, R): q and B when q < 1, zero response otherwise *(review: when q ≥ 1 or ρ = 0
+the jet's (q, B) can differ from that of (D, R): D = |x|², R = x3⁵ stops at K = 2 with j²R = 0, so ρ = 0 for the jet while
+ρ(t) = t^{5/2} for (D, R); both are zero response; to get ρ's own law, continue to K ≥ L·max(1, q) + 1)*. *Proof.* If (H) holds for D with exponent L, then for K ≥ L the jet
 j^K D satisfies (H) with the same exponent L (it is D(1 + o(1))), so the loop stops by K = ⌈L⌉; when it
 stops at K with L_K ≤ K, D ≥ (c/2)|x|^{L_K} for the same reason, and Proposition J applies. If (H) fails
 for D, every jet either fails (H) or has L_K > K. ∎

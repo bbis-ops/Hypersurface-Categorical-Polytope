@@ -357,7 +357,13 @@ class RealAlg:
             root = _rational_root(r, b)
             if root is not None:
                 return RealAlg.rational(root)
-            return RealAlg.root_near([-r] + [Q(0)] * (b - 1) + [Q(1)], Q(float(r) ** (1 / b)))
+            st = {"extra": 0}
+
+            def narrower():
+                st["extra"] += 64
+                return _root_bounds(r, r, b, st["extra"])
+            l, h = _root_bounds(r, r, b)
+            return _isolate([-r] + [Q(0)] * (b - 1) + [Q(1)], l, h, narrower)
         # z = x^a: resultant of p(y) and z - y^a in y, by interpolation over z
         dz = deg(self.p)
         zs = [Q(k) for k in range(dz + 1)]
@@ -399,14 +405,35 @@ def _rational_root(r: Fraction, b: int):
     return Q(n, d)
 
 
-def _root_bounds(lo: Fraction, hi: Fraction, b: int):
-    """Rationals l <= lo^(1/b) and h >= hi^(1/b) (0 < lo < hi)."""
-    l = Q(lo ** 0 * 0) if lo <= 0 else Q(float(lo) ** (1 / b)) * Q(999999, 1000000)
-    while l ** b > lo:
-        l *= Q(99, 100)
-    h = Q(float(hi) ** (1 / b)) * Q(1000001, 1000000) + Q(1, 10**30)
-    while h ** b < hi:
-        h *= Q(101, 100)
+def _iroot_floor(n: int, b: int) -> int:
+    """floor(n^(1/b)) for an integer n >= 0 (exact integer Newton iteration)."""
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + b - 1) // b)
+    while True:
+        y = ((b - 1) * x + n // x ** (b - 1)) // b
+        if y >= x:
+            break
+        x = y
+    while x ** b > n:
+        x -= 1
+    while (x + 1) ** b <= n:
+        x += 1
+    return x
+
+
+def _root_bounds(lo: Fraction, hi: Fraction, b: int, extra: int = 0):
+    """Rationals l <= lo^(1/b) and h >= hi^(1/b) (0 <= lo < hi), exactly, with about 200 + extra
+    significant bits whatever the size of lo and hi."""
+    def bits_for(x):
+        if x <= 0:
+            return 200 + extra
+        mag = (x.denominator.bit_length() - x.numerator.bit_length()) // b
+        return max(0, mag) + 200 + extra
+    k = bits_for(lo)
+    l = Q(0) if lo <= 0 else Q(_iroot_floor(lo.numerator * 2 ** (b * k) // lo.denominator, b), 2**k)
+    k = bits_for(hi)
+    h = Q(_iroot_floor(-(-hi.numerator * 2 ** (b * k) // hi.denominator), b) + 1, 2**k)
     return l, h
 
 

@@ -116,8 +116,8 @@ d(D|S) = 0 (which satisfy det = 0 for every ℓ), or points of ∂C. Points of �
 own sup is taken separately. ∎
 
 **Lemma N (degenerate faces; proposed by the review, proof checked here).** Assume (H). (a) If all 2 × 2
-minors of [∇D, ∇R] vanish identically, then for small u every connected component K of {D = u} ∩ int C has
-R constant on its closure, and its closure meets ∂C. (b) If F is a facet with det(∇_F D, ∇_F R) ≡ 0, the same
+minors of [∇D, ∇R] vanish identically, then for small δ and u every connected component K of
+{D = u} ∩ int C ∩ B_δ *(second review: B_δ was missing)* has R constant on its closure, and its closure meets ∂C. (b) If F is a facet with det(∇_F D, ∇_F R) ≡ 0, the same
 holds for the components of {D_F = u} ∩ relint F, whose closures meet the boundary rays of F. So such a face
 may take Γ_F = ∅: a maximizer x* in such a K is matched by a point y of ∂K in a lower face with
 D(y) = D(x*) and R(y) = R(x*), itself a maximizer there.
@@ -228,9 +228,22 @@ D ∘ γ ≢ 0 by (H), R ∘ γ ≡ 0 or not is decided exactly, so doubling the
 computation ends because the element is nonzero; the comparison of two B's ends because they are distinct
 real algebraic numbers or equal (decided by a gcd). ∎
 
-(The code draws 12 random projections from a bounded range, then 48 more from ranges growing with the
-attempt; if all 60 fail it raises an error and `germ3d` says UNDECIDED. It never returns an answer from a
-failed projection. So the code is a faithful implementation with a cap, not an unbounded search.)
+**What the code does instead of "ends" (caps; second review).** Every loop that the proof lets run until it
+stops has a cap in the code, after which it raises and `germ3d` says UNDECIDED; none of them can produce a
+wrong answer:
+
+| Step | Cap |
+| :--- | :--- |
+| projections and equation pairs (step 3) | 3 pairs × 4 projections, then 12 draws from a small range and 48 from growing ranges |
+| series precision (steps 4–5) | doubled up to 4096 terms (512 for a lift that vanishes along a branch) |
+| a sign in a number field, a field element's real value (step 5) | 4000 rounds of 8 halvings of θ's interval (about 32 000 bits) |
+| which real root of an extension field restricts to θ (step 4) | 4000 rounds of 8 halvings of both intervals |
+| a comparison of two real algebraic numbers | 100 000 refinement steps |
+| an isolated power B^{1/v}, a sum or a product of real algebraic numbers | 2000 narrowings |
+| real roots of a rational polynomial | none: exact Sturm bisection, which ends for every squarefree polynomial |
+
+The second review reached none of these caps on any input (signs were right down to |e| ≈ 10⁻⁶⁸⁹⁰). So the
+code is a faithful implementation with caps, not an unbounded search.
 
 ### 3.4 Checking (H), and analytic input (proved)
 
@@ -377,6 +390,19 @@ outside its interval. Separately, the old test |Im z| < 10^{−200} counted 4 re
 this made duplicate branches rather than a wrong law. A scan of 128 near-multiple-root polynomials of this
 kind found no other mismatch. Both inputs are regression tests.
 
+**The second review's probes** (`complete_3d/review_pr81/` in the project files; reviewed at 2f233d0, rerun on
+the present head). Fixed and now right: the quadrant germ D = c1x1²x2 − 2x1x2² + c3x2³ + x1⁴ with polar
+branches 2.8δ apart gave OUTSIDE at δ = 10⁻³⁰⁰ (an arithmetic failure inside the (H) test was read as "(H)
+fails"); it is now PROVED, q = 1/3, B = 0.908560296416…, at δ = 10⁻¹⁰⁰, 10⁻²⁰⁰ and 10⁻³⁰⁰, and an arithmetic
+failure there now gives UNDECIDED. Real roots of X² − 3·10⁻⁵⁶⁰ (down to −3·10⁻⁸⁰⁰), (X − 1)² − 2·10⁻⁶⁰⁰ (down
+to −2·10⁻⁸⁰⁰) and X³ − 3·10⁻⁶⁰⁰X are isolated (they raised before). The cubic near-tie D = |x|² on the quadrant
+with two maximizing rays 2.8δ apart is PROVED with q = 3/2 and the direct search's B for δ = 10⁻⁵ … 10⁻⁶⁰ (it was
+UNDECIDED from δ = 10⁻³⁰). The square root of the root of (x − 2)² − 2·10⁻²ᵏ in (2, 3) works for 2k up to 200. Rays
+out of cyclic order are refused before the Pólya test (it certified D = x3³ + 2x2(x2² − x1²), which is −1 at
+(0, −1, 1)). RealAlg.sign returns 0 for an isolated zero. The receipt marks an arc as carrying the law by exact
+comparison of B, not as doubles. Unchanged and right: exact signs down to |e| ≈ 10⁻⁶⁸⁹⁰, lifts of order 5, 7, 9,
+11, the degree-17 near-tie (3 ∓ ε)^{−1/17} at ε = 10⁻²⁰ and 10⁻³⁰⁰, and the S1–S4 checks against hand laws.
+
 **Against the straight-cover calculator** (first 11 seeds; stopped because each took up to 900 s): 9 decided
 by a cover, all with the same q and B; 2 decided by no cover.
 
@@ -442,8 +468,10 @@ algebraic). Laws are **totally ordered** by the size of ρ for small t:
 
   zero < every power law;  (q, B) < (q′, B′) ⟺ q > q′, or q = q′ and B < B′.
 
-This is exactly the order of germs: ρ < ρ′ for all small t iff ℓ < ℓ′ (for q ≠ q′ the smaller exponent
-dominates; for q = q′ the constants decide). It is a dense total order without a least power law.
+It is the order of the leading terms: ℓ < ℓ′ implies ρ < ρ′ for all small t, and ρ ≤ ρ′ for all small t
+implies ℓ ≤ ℓ′ (for q ≠ q′ the smaller exponent dominates; for q = q′ the constants decide). The converse
+of the first fails: R = x3 and R = x3 + x3² on the square cone with D = |x|² have the same law (1/2, 1), but
+ρ′ > ρ *(second review; the earlier wording said "iff")*. It is a dense total order without a least power law.
 
 **Proposition S1 (restriction).** σ′ ⊆ σ implies ℓ(σ′) ≤ ℓ(σ). *Proof.* ρ_{σ′} ≤ ρ_σ pointwise (a supremum
 over a smaller set). ∎ So restriction is a monotone map, not a copy: ℓ(σ′) can be strictly smaller (checked: CE1
@@ -499,10 +527,12 @@ B strictly decreasing.
 
 ## 8. What stays open
 
-- **Review.** Theorem A, Lemma M, Lemma S, Theorem PC, Proposition H and Proposition J were checked by an
-  independent in-project review (with the errata applied). **Lemma N, Proposition H′, the Pólya test of
-  (H), the exactness code (isolating intervals, Sturm bisection), Theorem T as corrected, and the site
-  propositions S1–S4 have been read by no one but the author.**
+- **Review.** Theorem A, Lemma M, Lemma S, Theorem PC, Proposition H and Proposition J were checked by the
+  first in-project review (errata applied). A second in-project review (of commit 2f233d0) checked Lemma N, the
+  Pólya criterion, exact signs and comparisons of B, and S1–S4 (all hold), and found the five code faults
+  fixed above. **Proposition H′, the Sturm-bisection fallback, the reduction of step 3 to pairs, and the
+  fixes made after the second review have been read by no one but the author.** Both reviews were done by
+  other sessions in this project, not by an outside reader.
 - **Deterministic projection.** Theorem T needs a sequence of projections that leaves every proper
   Zariski closed set; the code tries pairs of equations with 4 random projections each, then 12 draws from
   a small range and 48 from growing ranges, and reports UNDECIDED after that. It never returns an answer from

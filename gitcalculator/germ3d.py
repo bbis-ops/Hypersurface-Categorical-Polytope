@@ -110,8 +110,10 @@ def _arc_row(a, res) -> Dict[str, Any]:
            "ord_R": a.beta, "lead_R": float(a.K.real(a.b)) if a.b is not None else None,
            "field_degree": 1 if a.K.is_q() else int(_deg(a.K.mod))}
     row["offers"] = None if off is None else {"q": str(off[0]), "B": float(off[1])}
+    bx = getattr(a, "B_exact_value", None)
     row["carries_the_law"] = bool(off is not None and res.q is not None and off[0] == res.q
-                                  and abs(float(off[1]) / float(res.B) - 1) < 1e-30)
+                                  and bx is not None and getattr(res, "B_exact", None) is not None
+                                  and bx == res.B_exact)   # exact comparison, not as doubles
     return row
 
 

@@ -280,3 +280,67 @@ def test_maximizers_on_two_lines_closer_than_the_working_precision():
     pari.set_real_precision(int(old))
     assert M > P
     assert r.B_exact.lo < M < r.B_exact.hi and not (r.B_exact.lo < P < r.B_exact.hi)
+
+
+# ---------------------------------------------------------------- the second review's inputs (REVIEW_PR81.md)
+
+QUAD = [(1, 0), (0, 1)]
+
+
+def _cluster_D(e):
+    # P = c1 a^2 b - 2 a b^2 + c3 b^3, D = P + a^4 on the quadrant: (H) holds (the quadratic factor of P has
+    # negative discriminant), and the polar curve of (|x|^2, D) has two branches 2.8 10^-e apart
+    d2 = F(1, 10 ** (2 * e))
+    lam = 3 - 2 * d2
+    c1 = lam * (1 - 2 * d2)
+    c3 = (lam - 4 + 2 * c1) / 3
+    return "(%s)*x1^2*x2+(-2)*x1*x2^2+(%s)*x2^3+x1^4" % (c1, c3)
+
+
+@pytest.mark.parametrize("method", ["linear", "sphere"])
+def test_H_holds_with_polar_branches_closer_than_the_precision(method):
+    from gitcalculator import polar3d
+    ok, L, _ = polar3d.check_H(_cluster_D(300), QUAD, method=method)
+    assert ok and L == 4
+
+
+def test_cluster_germ_is_proved_not_outside():
+    rec = germ3d.decide(_cluster_D(300), "x2", rays=QUAD)
+    assert rec["verdict"] == "PROVED" and rec["law"]["q"] == "1/3"
+
+
+def test_real_roots_of_tiny_clusters():
+    from gitcalculator import polar3d
+    X = polar3d.Xv
+    for f, n in (("X^2-3*10^(-560)", 2), ("(X-1)^2-2*10^(-600)", 2), ("X^3-3*10^(-600)*X", 3)):
+        rs = polar3d.real_roots_certified(polar3d.pari(f), X)
+        assert len(rs) == n and all(a.hi <= b.lo for a, b in zip(rs, rs[1:]))
+
+
+def test_power_of_an_irrational_base_with_a_close_conjugate():
+    from gitcalculator.realalg import RealAlg
+    # the root of (x - 2)^2 - 2 10^-140 in (2, 3); its conjugate is 2.8 10^-70 away
+    x = RealAlg([F(4) - 2 * F(1, 10 ** 140), F(-4), F(1)], F(2), F(3))
+    y = x.power(F(1, 2))
+    assert y * y == x
+
+
+def test_near_tie_of_conjugate_B_values():
+    # D = x1^2 + x2^2, R a cubic whose two maximizing rays are 2.8 10^-30 apart: q = 3/2
+    d2 = F(1, 10 ** 60)
+    c1 = 1 - 2 * d2
+    R = "(2/3)*x1^3+(%s)*x1^2*x2+(%s)*x2^3" % (c1, (1 + 2 * c1) / 3)
+    rec = germ3d.decide("x1^2+x2^2", R, rays=QUAD)
+    assert rec["verdict"] == "PROVED" and rec["law"]["q"] == "3/2"
+
+
+def test_rays_out_of_cyclic_order_are_refused_before_the_polya_test():
+    from gitcalculator import polar3d
+    rays = [SQUARE[0], SQUARE[2], SQUARE[1], SQUARE[3]]
+    with pytest.raises(ValueError):
+        polar3d.check_H("x3^3+2*x2*(x2^2-x1^2)", rays)
+
+
+def test_sign_of_an_isolated_zero():
+    from gitcalculator.realalg import RealAlg
+    assert RealAlg([F(0), F(-1), F(1)], F(-1, 3), F(1, 2)).sign() == 0

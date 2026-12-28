@@ -976,6 +976,8 @@ class Germ:
             return Result("zero", None, None, None, arcs, ["no arc with R > 0: rho = 0"])
         # the largest B at the smallest q, compared exactly
         Bs = [(arc.B_exact(), arc) for arc in best]
+        for (b, a) in Bs:
+            a.B_exact_value = b
         Bx, arc = Bs[0]
         for (b, a) in Bs[1:]:
             if b > Bx:
@@ -1192,6 +1194,7 @@ def lowest_form_positive(D, rays, Nmax=64):
     coefficient of (a + b + c)^N H is > 0.  All arithmetic is exact.  Returns (d, N) when certified, else None.
     If it holds, D >= c|x|^d on the cone near 0 and no smaller exponent works (D = O(|x|^d)).
     """
+    Germ("x1^2+x2^2+x3^2", "x1", rays)    # refuses rays that are not in cyclic order: the fan needs it
     f = pari(D)
     lam = pari("lam")
     g = pari.substvec(f, [X1, X2, X3], [X1 * lam, X2 * lam, X3 * lam])
@@ -1293,6 +1296,8 @@ def check_H(D, rays, seed=5, method="linear", polya=True):
     method="sphere" uses |x|^2 in place of l (the original Proposition H; higher degrees, kept for checks).
     Returns (holds, L as Fraction or None, reason).
     """
+    # the cone first: Germ refuses rays that are not in cyclic order (the Polya fan relies on the order)
+    Germ("x1^2+x2^2+x3^2", D, rays, seed=seed)
     fast = lowest_form_positive(D, rays) if polya else None
     if fast is not None:
         d, Np = fast
@@ -1304,10 +1309,10 @@ def check_H(D, rays, seed=5, method="linear", polya=True):
         N = "+".join("(%s)*%s" % (c[k], v) for k, v in enumerate(("x1", "x2", "x3")) if c[k] != 0)
         scale, what = 1, "(l, D) with l = %s (Proposition H')" % N
     g = Germ(N, D, rays, seed=seed)
-    try:
-        arcs = g.ray_arcs() + g.facet_arcs() + g.interior_arcs()
-    except ValueError as e:
-        return False, None, str(e)
+    # No exception here is a finding about D: the engine's own checks speak of its first function, which
+    # is l or |x|^2, positive on C minus 0.  A failure to compute propagates (germ3d: UNDECIDED); the
+    # findings about D are the two tests below.
+    arcs = g.ray_arcs() + g.facet_arcs() + g.interior_arcs()
     L = Fraction(0)
     for a in arcs:
         if a.beta is None:

@@ -49,7 +49,8 @@ check      (H) holds; D >= c|x|^6 on the cone, and no smaller exponent works: D 
            law rho ~ 0.25 t^2/3; Delta ~ 0.0023148 s^3   [1.4 s]
            carried by a half-branch in interior (polar curve): D ~ 0.148 tau^6, R ~ 0.0699 tau^4, field of degree 1
            12 half-branches examined
-proved by  Proposition H, Theorem PC with Lemmas M and S, Theorem T, Theorem A
+proved by  Proposition H or H' (exact test of (H), and D >= c|x|^L), or a Polya certificate; Theorem PC
+           with Lemmas M, S and N; Theorem T; Theorem A
 code       9653fce99c13 gitcalculator/polar3d.py  …
 ```
 
@@ -60,7 +61,7 @@ code       9653fce99c13 gitcalculator/polar3d.py  …
 | exact | B and C as real algebraic numbers: an integer polynomial and an interval holding exactly one root |
 | check | (H): D > 0 on the cone minus 0 near 0, tested exactly (Proposition H), with the Łojasiewicz exponent L |
 | carried by | the half-branch(es) of the polar curve where the supremum is attained; its leading terms give q and B |
-| proved by | the statements (Proposition H, Theorem PC with Lemmas M, S, N, Theorem T, Theorem A, and S2 for glued answers) in [RESEARCH_COMPLETE_3D.md](RESEARCH_COMPLETE_3D.md) that make the verdict a theorem |
+| proved by | the statements (Proposition H or H′ or the Pólya certificate, Theorem PC with Lemmas M, S, N, Theorem T, Theorem A, and S2 for glued answers) in [RESEARCH_COMPLETE_3D.md](RESEARCH_COMPLETE_3D.md) that make the verdict a theorem |
 | code | git blob ids of the files that produced the answer (`git cat-file -p <id>` shows them) |
 
 Δ follows from ρ by Theorem A: Δ(s) = C s^{1/(1−q)} (1 + o(1)) with C = (1 − q) q^{q/(1−q)} B^{1/(1−q)} when

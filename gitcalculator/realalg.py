@@ -273,6 +273,8 @@ class RealAlg:
         return "%s%d.%s" % (s, ip, dig)
 
     def sign(self) -> int:
+        if self._exact is None and self.lo < 0 < self.hi and ev(self.p, Q(0)) == 0:
+            return 0          # 0 is a root in the interval, hence the isolated root
         if self._exact is not None:
             return (self._exact > 0) - (self._exact < 0)
         while self.lo < 0 < self.hi:

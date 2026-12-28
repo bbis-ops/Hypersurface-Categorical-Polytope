@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import itertools
 import random
+import time
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import List, Optional, Sequence, Tuple
@@ -101,13 +102,28 @@ def _ienc(coeffs: Sequence[Fraction], lo: Fraction, hi: Fraction) -> Tuple[Fract
     return L, U
 
 
+ROOT_PRECISIONS = (1100, 2200, 4400, 8800)   # bits for polrootsreal before the exact bisection
+BISECTION_MAX_COUNTS = 40000                  # caps of the exact bisection (then the step is UNDECIDED)
+BISECTION_MAX_SECONDS = 120
+
+
+class RootIsolationCap(ArithmeticError):
+    """The exact bisection reached its cap: a computation limit, never a verdict."""
+
+
 def _isolate_by_bisection(cs, lo: Fraction, hi: Fraction, seq) -> List[RealAlg]:
     """All roots of the squarefree polynomial cs in (lo, hi], isolated by exact Sturm bisection.
     Terminates because the roots are distinct (the depth is about log2 of width / separation)."""
     out = []
     stack = [(lo, hi)]
+    t0 = time.time()
+    counts = 0
     while stack:
         a, b = stack.pop()
+        counts += 1
+        if counts > BISECTION_MAX_COUNTS or time.time() - t0 > BISECTION_MAX_SECONDS:
+            raise RootIsolationCap("exact root isolation stopped at its cap (%d Sturm counts, %.0f s): roots "
+                                   "closer than 2^-%d" % (counts, time.time() - t0, ROOT_PRECISIONS[-1] - 200))
         n = count_roots(cs, a, b, seq)
         if n == 0:
             continue
@@ -143,14 +159,20 @@ def real_roots_certified(f, var) -> List[RealAlg]:
     total = count_roots(cs, -bound, bound, seq)
     if total == 0:
         return []
-    try:
-        approx = list(pari.polrootsreal(pari.subst(f, var, Xv), precision=1100))
-        out = [RealAlg.root_near(cs, _dec(r), radius=Fraction(1, 2**880)) for r in approx]
-        out.sort(key=lambda r: r.lo)
-        if len(out) == total and all(a.hi <= b.lo for a, b in zip(out, out[1:])):
-            return out
-    except (ValueError, ArithmeticError):
-        pass
+    # approximations at rising precision (polrootsreal isolates correctly at any precision; only their
+    # rounding limits how close two roots may be), each certified by Sturm counts
+    fx = pari.subst(f, var, Xv)
+    for bits in ROOT_PRECISIONS:
+        try:
+            approx = list(pari.polrootsreal(fx, precision=bits))
+            k = bits - 200
+            out = [RealAlg.root_near(cs, Fraction(int(pari.round(r * pari(2) ** k)), 2**k),
+                                     radius=Fraction(1, 2**(k - 20))) for r in approx]
+            out.sort(key=lambda r: r.lo)
+            if len(out) == total and all(a.hi <= b.lo for a, b in zip(out, out[1:])):
+                return out
+        except (ValueError, ArithmeticError, cypari2.PariError):
+            pass
     out = _isolate_by_bisection(cs, -bound, bound, seq)
     out.sort(key=lambda r: r.lo)
     if len(out) != total:
@@ -595,6 +617,42 @@ def _dot(u, v):
     return sum(a * b for a, b in zip(u, v))
 
 
+class HypothesisFails(ValueError):
+    """(H) is shown to fail by an exact certificate (D <= 0 along an arc of the cone): the germ is outside the
+    theorem.  Every other exception means that a step could not be computed."""
+
+
+def _proportional(u, v):
+    """u = c v with c > 0."""
+    if any(u[i] * v[j] != u[j] * v[i] for i in range(3) for j in range(3)):
+        return False
+    return sum(a * b for a, b in zip(u, v)) > 0
+
+
+def _check_distinct_rays(rays):
+    """A 3-dimensional cone needs at least three rays, none zero and no two positive multiples of each other
+    (a repeated ray gives a zero facet normal, which would make every interior arc look outside the cone)."""
+    if len(rays) < 2:
+        raise ValueError("a cone in three variables needs at least two rays")
+    for i, r in enumerate(rays):
+        if all(c == 0 for c in r):
+            raise ValueError("ray %d is zero" % i)
+        for j in range(i):
+            if _proportional(r, rays[j]):
+                raise ValueError("rays %d and %d are the same ray (positive multiples): list each ray once" % (j, i))
+
+
+def _check_pointed_rays(rays, normals):
+    """Every facet normal nonzero, and a linear form positive on every ray (the sum of the normals): otherwise
+    two neighbours are opposite or the rays span a cone containing a line."""
+    for i, nu in enumerate(normals):
+        if all(c == 0 for c in nu):
+            raise ValueError("rays %d and %d are proportional: the facet between them is degenerate" % (i, (i + 1) % len(rays)))
+    c = [sum(nu[k] for nu in normals) for k in range(3)]
+    if any(_dot(c, r) <= 0 for r in rays):
+        raise ValueError("the rays do not span a pointed cone (it contains a line, or is not 3-dimensional)")
+
+
 class Germ:
     def __init__(self, D, R, rays, seed=12345, name=""):
         self.D = P(D) if isinstance(D, str) else D
@@ -618,6 +676,7 @@ class Germ:
         self.normals = []
         if self.dim < 3:
             return
+        _check_distinct_rays(self.rays)
         for i in range(m):
             nu = _cross(self.rays[i], self.rays[(i + 1) % m])
             other = [self.rays[k] for k in range(m) if k not in (i, (i + 1) % m)]
@@ -628,6 +687,12 @@ class Germ:
             for r in self.rays:
                 if _dot(nu, r) < 0:
                     raise ValueError("rays not in cyclic order / cone not convex")
+        if m == 2:
+            # a 2-dimensional cone in space (used for the Polya fan and for faces): independent rays suffice
+            if all(c == 0 for c in _cross(self.rays[0], self.rays[1])):
+                raise ValueError("the two rays are proportional")
+        else:
+            _check_pointed_rays(self.rays, self.normals)
 
     # -- faces ---------------------------------------------------------------
 
@@ -639,7 +704,7 @@ class Germ:
             Rt = pari.substvec(self.R, [X1, X2, X3], sub)
             ld = lead(Dt, NF())
             if ld is None:
-                raise ValueError("D vanishes on ray %d" % i)
+                raise HypothesisFails("D vanishes on ray %d" % i)
             lr = lead(Rt, NF())
             out.append(ArcData("ray%d" % i, ld[0], ld[1], lr[0] if lr else None,
                                lr[1] if lr else None, NF(), 1, x=sub))
@@ -704,7 +769,7 @@ class Germ:
                     raise ValueError("D appears to vanish on a polar branch of %s" % face)
                 continue
             if K.sign(ld[1]) <= 0:
-                raise ValueError("D < 0 along a branch in %s: hypothesis D > 0 fails" % face)
+                raise HypothesisFails("D < 0 along a branch in %s: hypothesis D > 0 fails" % face)
             Rs = pari.substvec(RF, [AA, BB], ab)
             lr = lead(Rs, K)
             if lr is None:
@@ -870,6 +935,9 @@ class Germ:
     def _eval_space_arc(self, label, sg, br: Branch, A, s1p, s0p, hi, N):
         K, n = br.K, br.n
         while True:
+            if N > 4096:
+                # every doubling below ends mathematically (the proof of Theorem T); this caps them all
+                raise RuntimeError("precision guard on an interior arc (%s): more than 4096 terms" % label)
             y2 = br.series(N)
             y1 = sg * T**n + pari("O(t^%d)" % (N + n)) if sg else pari("O(t^%d)" % (N + n))
             s1s = pari.substvec(s1p, [P1, P2], [y1, y2])
@@ -923,7 +991,7 @@ class Germ:
                     raise ValueError("D appears to vanish on an interior arc")
                 continue
             if K.sign(ld[1]) <= 0:
-                raise ValueError("D < 0 along an interior arc: hypothesis D > 0 fails")
+                raise HypothesisFails("D < 0 along an interior arc: hypothesis D > 0 fails")
             Rs = pari.substvec(self.R, [X1, X2, X3], x)
             lr = lead(Rs, K)
             if lr is None:
@@ -950,14 +1018,15 @@ class Germ:
 
     def decide(self, Nstart=16, check=True) -> Result:
         """The law by Theorem PC.  With check=True the hypotheses are tested first: D(0) = R(0) = 0 and
-        (H) by check_H (ValueError if they fail)."""
+        (H) by check_H.  HypothesisFails (a ValueError) when (H) is shown to fail; any other exception from the
+        test of (H) is a failure to compute, not a verdict."""
         z = [pari(0)] * 3
         if pari.substvec(self.D, [X1, X2, X3], z) != 0 or pari.substvec(self.R, [X1, X2, X3], z) != 0:
             raise ValueError("D(0) = R(0) = 0 is required")
         if check:
             ok, _, why = check_H(str(self.D), self.rays_in, seed=self.seed)
             if not ok:
-                raise ValueError("hypothesis (H) fails: %s" % why)
+                raise HypothesisFails("hypothesis (H) fails: %s" % why)
         if self.R == 0:
             return Result("zero", None, None, None, [], ["R = 0: rho = 0"])
         arcs = self.ray_arcs() + self.facet_arcs(Nstart) + self.interior_arcs(Nstart)
@@ -1312,7 +1381,11 @@ def check_H(D, rays, seed=5, method="linear", polya=True):
     # No exception here is a finding about D: the engine's own checks speak of its first function, which
     # is l or |x|^2, positive on C minus 0.  A failure to compute propagates (germ3d: UNDECIDED); the
     # findings about D are the two tests below.
-    arcs = g.ray_arcs() + g.facet_arcs() + g.interior_arcs()
+    try:
+        arcs = g.ray_arcs() + g.facet_arcs() + g.interior_arcs()
+    except HypothesisFails as e:
+        # about the first function (l or |x|^2), which is > 0 on C minus 0: not a finding about D
+        raise RuntimeError("the test of (H) failed to compute: %s" % e) from e
     L = Fraction(0)
     for a in arcs:
         if a.beta is None:

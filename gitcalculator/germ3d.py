@@ -15,6 +15,7 @@ Proofs: docs/RESEARCH_COMPLETE_3D.md.  Guide: docs/GERM3D.md.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from fractions import Fraction
 from typing import Any, Dict, List, Optional, Sequence
@@ -126,13 +127,13 @@ def _law_fields(law) -> Dict[str, Any]:
     if law.is_zero():
         return {"rho": "0 near 0", "response": "zero", "Delta": "0 for small s"}
     out = {"q": str(law.q), "B": law.B.decimal(30), "B_polynomial": _poly_text(law.B.p),
-           "B_interval": [str(law.B.lo), str(law.B.hi)]}
+           "B_interval": [_big(law.B.lo), _big(law.B.hi)]}
     if law.zero_response():
         out.update(response="zero", Delta="0 for small s (q >= 1)", s_star=law.B.inverse().decimal(30) if law.q == 1 else None)
     else:
         C = law.C()
         out.update(response="power", gamma=str(law.gamma()), C=C.decimal(30), C_polynomial=_poly_text(C.p),
-                   C_exact=str(C.exact()) if C.exact() is not None else None)
+                   C_exact=_big(C.exact()) if C.exact() is not None else None)
     return out
 
 
@@ -147,6 +148,20 @@ def _dec(fr: str, direction: int, digits: int = 24) -> str:
     return "%s%d.%s" % (s, k // scale, str(k % scale).rjust(digits, "0"))
 
 
+def _big(x) -> str:
+    """str() of a number of any size: Python 3.11+ refuses to print integers over 4300 digits by default,
+    and an exact B can have coefficients far larger (the receipt must not fail on them)."""
+    get = getattr(sys, "get_int_max_str_digits", None)
+    if get is None:
+        return str(x)
+    old = get()
+    sys.set_int_max_str_digits(0)
+    try:
+        return str(x)
+    finally:
+        sys.set_int_max_str_digits(old)
+
+
 def _poly_text(p) -> str:
     terms = []
     for i in range(len(p) - 1, -1, -1):
@@ -154,7 +169,7 @@ def _poly_text(p) -> str:
         if c == 0:
             continue
         mono = "" if i == 0 else ("X" if i == 1 else "X^%d" % i)
-        coef = str(c) if (mono == "" or abs(c) != 1) else ("-" if c < 0 else "")
+        coef = _big(c) if (mono == "" or abs(c) != 1) else ("-" if c < 0 else "")
         terms.append(coef + ("*" if coef not in ("", "-") and mono else "") + mono)
     return " + ".join(terms).replace("+ -", "- ")
 

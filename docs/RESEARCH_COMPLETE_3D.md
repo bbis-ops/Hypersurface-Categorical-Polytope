@@ -21,7 +21,7 @@ with D(0) = R(0) = 0 and (H) D > 0 on C ∖ 0 near 0:
 | The maximizer lies on the polar set of its face (Lemma M); polar surfaces reduce to curves (Lemma S); degenerate faces need no curve (Lemma N) | proved; M and S reviewed, N proposed by the review and checked here, not reviewed by a second reader |
 | q = min and B = max of the offers of the polar half-branches (Theorem PC) | proved; reviewed |
 | The procedure stops on every input with (H) (Theorem T) | proved, corrected after the review |
-| (H) is decidable exactly, with the Łojasiewicz exponent L (Proposition H; Pólya shortcut) | proved; H reviewed |
+| (H) is decidable exactly, with the Łojasiewicz exponent L (Proposition H, Proposition H′ with a linear form; Pólya shortcut) | proved; H and H′ reviewed |
 | Analytic input: the jet of order ⌈L⌉ has the same response law (Proposition J and corollary) | proved; reviewed (corollary reworded) |
 | No finite search decides only where (H) fails | proved (corollary) |
 | The exact site: restriction lowers the law, gluing is an exact max, products, stalks need not be laws (S1–S4) | proved; not reviewed |
@@ -235,15 +235,22 @@ wrong answer:
 | Step | Cap |
 | :--- | :--- |
 | projections and equation pairs (step 3) | 3 pairs × 4 projections, then 12 draws from a small range and 48 from growing ranges |
-| series precision (steps 4–5) | doubled up to 4096 terms (512 for a lift that vanishes along a branch) |
+| series precision (steps 4–5) | doubled up to 4096 terms in every loop, including the inside test and the lift on an interior arc (512 for a lift that vanishes along a branch) |
 | a sign in a number field, a field element's real value (step 5) | 4000 rounds of 8 halvings of θ's interval (about 32 000 bits) |
 | which real root of an extension field restricts to θ (step 4) | 4000 rounds of 8 halvings of both intervals |
 | a comparison of two real algebraic numbers | 100 000 refinement steps |
 | an isolated power B^{1/v}, a sum or a product of real algebraic numbers | 2000 narrowings |
-| real roots of a rational polynomial | none: exact Sturm bisection, which ends for every squarefree polynomial |
+| real roots of a rational polynomial | approximations at 1100, 2200, 4400 and 8800 bits, each certified by Sturm counts; then exact Sturm bisection (which ends for every squarefree polynomial), capped at 40 000 counts or 120 s |
 
-The second review reached none of these caps on any input (signs were right down to |e| ≈ 10⁻⁶⁸⁹⁰). So the
-code is a faithful implementation with caps, not an unbounded search.
+The second review reached none of these caps on any input (signs were right down to |e| ≈ 10⁻⁶⁸⁹⁰). The third
+review found that the series loops of an interior arc and the bisection had no cap (they ended mathematically, not
+in bounded time); both are capped now. So the code is a faithful implementation with caps, not an unbounded search.
+
+**Inputs the engine refuses.** A 3-dimensional cone needs at least three rays, none zero, no two positive
+multiples of each other, no two neighbours proportional, and a linear form positive on every ray (no line in the
+cone); `Germ` and `cone_site.Cone` raise otherwise. Before the third review a repeated ray gave a zero facet
+normal, every interior arc was then judged outside the cone, and `germ3d` said PROVED with a wrong law. (H) shown
+to fail raises `HypothesisFails` (a `ValueError`); any other exception is a failure to compute.
 
 ### 3.4 Checking (H), and analytic input (proved)
 
@@ -266,7 +273,7 @@ falls back to the polar test when no certificate is found (always when D_d vanis
 CE1). On PR2's D = x1⁶ + x2⁶ + x3⁶ the certificate is found at N = 4 in milliseconds, where the polar test
 exhausts PARI's 3 GB stack.
 
-**Proposition H′ (the same test with a linear form; proved, not reviewed).** Let ℓ = c · x with c · r_i > 0 for
+**Proposition H′ (the same test with a linear form; proved; reviewed by the third review of PR 81).** Let ℓ = c · x with c · r_i > 0 for
 every ray (the sum of the inward facet normals does this: a ray lies on exactly two facets and every other
 normal is positive on it). Then C ∩ {ℓ = r} is compact for r > 0, and Proposition H holds with ℓ in place
 of N = |x|² and L = max over the half-branches of ord D / ord ℓ. *Proof.* The proof of Proposition H uses
@@ -279,7 +286,8 @@ critical point on C ∖ 0, and ℓ has none). ∎ The polar curves of (ℓ, D) a
 [c, ∇D], of degree deg D − 1, against degree deg D for [x, ∇D]: on SW1's D = x1²x2² + x1⁶ + x2⁶ + x3⁸ the
 test takes 0.2 s against 274–389 s with |x|², and on D = x1⁶ + x2⁶ + x3⁶ (where the |x|² test exhausted
 PARI's 3 GB stack: 13 polar lines) the polar set of (x3, D) is the axis alone. `check_H` uses ℓ; the |x|²
-version stays available as `method="sphere"` and agrees on every case tested (§5).
+version stays available as `method="sphere"`; the two give the same verdict and the same L on all 221 germs where both
+finished (third review; the list is in §5).
 
 `check_H(D, rays)` implements both (the polar test with the same code as §3.3). Checked: L = 6 for CE1 and CE2, L = 4 for
 x1² + x2² + x3⁴; it reports the failures of (x1² + x2² − x3²/4)² (D ≡ 0 on a polar arc) and of
@@ -402,6 +410,21 @@ out of cyclic order are refused before the Pólya test (it certified D = x3³ + 
 (0, −1, 1)). RealAlg.sign returns 0 for an isolated zero. The receipt marks an arc as carrying the law by exact
 comparison of B, not as doubles. Unchanged and right: exact signs down to |e| ≈ 10⁻⁶⁸⁹⁰, lifts of order 5, 7, 9,
 11, the degree-17 near-tie (3 ∓ ε)^{−1/17} at ε = 10⁻²⁰ and 10⁻³⁰⁰, and the S1–S4 checks against hand laws.
+
+**The third review** (`complete_3d/review_pr81_3/` in the project files; reviewed at 58c430a). Proposition H′,
+the bisection fallback's correctness, step 3's pairs, seed 231 and the eight fixes of the second review hold. The
+linear and the |x|² test of (H) give the same verdict and the same L on 221 germs (25 hand-made edge cases, 60
+random signed D, 77 near-boundary D, 60 family germs; 4 more did not finish with |x|² in 150–240 s), and ℓ gives
+L = the Pólya degree on all 24 family germs with a certificate. Pairs and random combinations in step 3 give the
+same law on all 35 of seeds 1–37 where both finished (380 s against 1234 s); of 158 arcs from pairs, 24 lay on
+extra components, none above the law. Seed 231 was proved by hand (q = 1/4, B = 2). Fixed after it: repeated
+or proportional rays (wrong PROVED verdicts: on the square with a ray listed twice, E1 gave q = 1/2, CE1 gave
+q = 1/4, B = 1.1547, and (x1² + x2² − x3²/4)² − x3⁶, where (H) fails, was PROVED; all are now refused), the cost
+and the cap of exact root isolation (T₈·((X − 1/7)² − 10⁻¹⁶⁰⁰), cluster 2·10⁻⁸⁰⁰: 21 s, did not finish in 600 s;
+T₂₀·((X − 1/7)² − 10⁻⁶⁰⁰), degree 22: 41 s, its Sturm sequence alone took 129 s; T₂₀·((X − 1/7)² − 10⁻¹⁶⁰⁰): 251 s,
+did not finish in 41 min), the receipt of a B with coefficients over 4300 digits (the second review's germ at
+δ = 10⁻⁶⁰⁰: now a receipt), a separate exception for "(H) fails", and PARI errors in the first pass of root
+isolation (now passed to the exact fallback).
 
 **Against the straight-cover calculator** (first 11 seeds; stopped because each took up to 900 s): 9 decided
 by a cover, all with the same q and B; 2 decided by no cover.

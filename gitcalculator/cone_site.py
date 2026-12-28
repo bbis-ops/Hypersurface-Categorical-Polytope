@@ -142,7 +142,16 @@ class Cone:
     def __post_init__(self):
         self.rays = [tuple(Q(c) for c in r) for r in self.rays]
         self.dim = len(self.rays[0])
-        if self.dim == 3 and len(self.rays) >= 3:
+        if self.dim == 3:
+            if len(self.rays) < 3:
+                raise ValueError("a cone in three variables needs at least three rays")
+            for i, r in enumerate(self.rays):
+                if all(c == 0 for c in r):
+                    raise ValueError("ray %d is zero" % i)
+                for j in range(i):
+                    u = self.rays[j]
+                    if all(r[a] * u[b] == r[b] * u[a] for a in range(3) for b in range(3)) and _dot(r, u) > 0:
+                        raise ValueError("rays %d and %d are the same ray (positive multiples): list each ray once" % (j, i))
             self.normals = []
             m = len(self.rays)
             for i in range(m):
@@ -153,8 +162,17 @@ class Cone:
                 self.normals.append(nu)
             if any(_dot(nu, r) < 0 for nu in self.normals for r in self.rays):
                 raise ValueError("rays must be given in cyclic order of a convex cone")
+            if any(all(c == 0 for c in nu) for nu in self.normals):
+                raise ValueError("two neighbouring rays are proportional: the facet between them is degenerate")
+            csum = tuple(sum(nu[k] for nu in self.normals) for k in range(3))
+            if any(_dot(csum, r) <= 0 for r in self.rays):
+                raise ValueError("the rays do not span a pointed cone (it contains a line, or is not 3-dimensional)")
         elif self.dim == 2:
+            if len(self.rays) != 2:
+                raise ValueError("a pointed cone in two variables is spanned by two rays")
             (a, b), (c, d) = self.rays
+            if a * d - b * c == 0:
+                raise ValueError("the two rays are proportional: not a 2-dimensional pointed cone")
             s = 1 if a * d - b * c > 0 else -1
             self.normals = [(s * -b, s * a), (s * d, s * -c)]   # x . n >= 0 on the cone
         else:

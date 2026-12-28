@@ -344,3 +344,84 @@ def test_rays_out_of_cyclic_order_are_refused_before_the_polya_test():
 def test_sign_of_an_isolated_zero():
     from gitcalculator.realalg import RealAlg
     assert RealAlg([F(0), F(-1), F(1)], F(-1, 3), F(1, 2)).sign() == 0
+
+
+# --- third review of PR 81 ----------------------------------------------------------------------
+
+@pytest.mark.parametrize("rays", [SQUARE + [SQUARE[0]], [SQUARE[0], SQUARE[1], SQUARE[1], SQUARE[2], SQUARE[3]],
+                                  SQUARE + [(2, 2, 2)]])
+def test_repeated_or_proportional_rays_are_refused(rays):
+    # a repeated ray gave a zero facet normal; every interior arc was then judged outside the cone and germ3d
+    # said PROVED with q = 1/2 for E1 (right: 1/4) and q = 1/4 for CE1 (right: 1/6)
+    from gitcalculator import polar3d
+    with pytest.raises(ValueError):
+        polar3d.Germ("x1^2+x2^2+x3^4", "x3", rays)
+    with pytest.raises(ValueError):
+        Cone(rays)
+    for D in ("x1^2+x2^2+x3^4", "(x1^2+x2^2-x3^2/4)^2+x3^6", "(x1^2+x2^2-x3^2/4)^2-x3^6"):
+        assert germ3d.decide(D, "x3", rays=rays)["verdict"] != "PROVED"
+
+
+def test_a_redundant_ray_on_a_facet_is_still_fine():
+    rays = [SQUARE[0], (0, 1, 1), SQUARE[1], SQUARE[2], SQUARE[3]]
+    rec = germ3d.decide("(x1^2+x2^2-x3^2/4)^2+x3^6", "x3", rays=rays)
+    assert rec["verdict"] == "PROVED" and rec["law"]["q"] == "1/6" and rec["law"]["B"] == "1"
+
+
+def test_a_cone_containing_a_line_is_refused():
+    from gitcalculator import polar3d
+    rays = [(1, 0, 0), (0, 1, 1), (-1, 0, 0), (0, -1, 1)]
+    with pytest.raises(ValueError):
+        polar3d.Germ("x1^2+x2^2+x3^4", "x3", rays).decide(check=False)
+    with pytest.raises(ValueError):
+        Cone(rays)
+
+
+def test_H_failure_has_its_own_exception():
+    from gitcalculator import polar3d
+    with pytest.raises(polar3d.HypothesisFails):
+        polar3d.Germ("(x1^2+x2^2-x3^2/4)^2-x3^6", "x3", SQUARE).decide()
+
+
+def test_sturm_sequence_is_normalized_and_counts_right():
+    from gitcalculator import realalg as ra
+    p = [F(-2, 3), F(0), F(5, 7), F(0), F(1, 11)]          # (1/11) X^4 + (5/7) X^2 - 2/3
+    seq = ra.sturm(p)
+    for s in seq:
+        assert all(c.denominator == 1 for c in s)
+    raw = [ra.trim(p), ra.deriv(p)]
+    while raw[-1]:
+        r = ra.pdivmod(raw[-2], raw[-1])[1]
+        if not r:
+            break
+        raw.append(ra.pscale(r, -1))
+    for x in (F(-3), F(-1, 2), F(0), F(1, 3), F(2)):
+        assert ra._changes(seq, x) == ra._changes(raw, x)
+    assert ra.count_roots(p, F(-10), F(10)) == 2
+
+
+def test_root_cluster_in_a_degree_10_polynomial():
+    # T8(X) ((X - 1/7)^2 - 10^-1000): two roots 2 10^-500 apart among ten; took minutes before normalizing
+    from gitcalculator import polar3d
+    X = polar3d.Xv
+    T8 = polar3d.pari.subst(polar3d.pari.polchebyshev(8), polar3d.pari("x"), X)
+    f = T8 * ((X - polar3d.pari("1/7")) ** 2 - polar3d.pari("1/10^1000"))
+    rs = polar3d.real_roots_certified(f, X)
+    assert len(rs) == 10 and all(a.hi <= b.lo for a, b in zip(rs, rs[1:]))
+
+
+def test_root_isolation_has_a_cap(monkeypatch):
+    from gitcalculator import polar3d
+    monkeypatch.setattr(polar3d, "ROOT_PRECISIONS", (1100,))
+    monkeypatch.setattr(polar3d, "BISECTION_MAX_COUNTS", 50)
+    X = polar3d.Xv
+    f = (X - 1) ** 2 - polar3d.pari("2/10^2000")
+    with pytest.raises(polar3d.RootIsolationCap):
+        polar3d.real_roots_certified(f, X)
+
+
+def test_receipt_prints_coefficients_over_4300_digits():
+    big = F(10 ** 5000 + 7)
+    txt = germ3d._poly_text([big, F(-3), F(1)])
+    assert txt.startswith("X^2 - 3*X + 1000") and len(txt) > 5000
+    assert germ3d._big(F(1, 10 ** 4400)).startswith("1/1000")

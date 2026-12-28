@@ -76,9 +76,10 @@ def pdivmod(p: Poly, q: Poly):
 
 
 def pgcd(p: Poly, q: Poly) -> Poly:
+    """Monic gcd; each remainder is scaled to integer coefficients with gcd 1 (no growth over Q)."""
     p, q = trim(p), trim(q)
     while q:
-        p, q = q, pdivmod(p, q)[1]
+        p, q = q, _positive_normal(pdivmod(p, q)[1])
     if not p:
         return []
     return pscale(p, 1 / p[-1])
@@ -88,12 +89,23 @@ def deriv(p: Poly) -> Poly:
     return trim([i * p[i] for i in range(1, len(p))])
 
 
+_SQF_CACHE: dict = {}
+
+
 def squarefree(p: Poly) -> Poly:
+    """The squarefree part, primitive (cached: RealAlg and root isolation ask for it repeatedly)."""
     p = trim(p)
+    key = tuple(p)
+    hit = _SQF_CACHE.get(key)
+    if hit is not None:
+        return list(hit)
     g = pgcd(p, deriv(p))
-    if deg(g) <= 0:
-        return primitive(p)
-    return primitive(pdivmod(p, g)[0])
+    out = primitive(p) if deg(g) <= 0 else primitive(pdivmod(p, g)[0])
+    if len(_SQF_CACHE) >= 64:
+        _SQF_CACHE.pop(next(iter(_SQF_CACHE)))
+    _SQF_CACHE[key] = tuple(out)
+    _SQF_CACHE.setdefault(tuple(out), tuple(out))
+    return out
 
 
 def primitive(p: Poly) -> Poly:
@@ -153,13 +165,43 @@ def taylor_shift_neg(q: Poly, x: Fraction) -> Poly:
     return out
 
 
+def _positive_normal(p: Poly) -> Poly:
+    """p times a positive rational: integer coefficients with gcd 1 (the sign is kept, so a Sturm sequence
+    stays one)."""
+    p = trim(p)
+    if not p:
+        return p
+    den = 1
+    for c in p:
+        den = den * c.denominator // math.gcd(den, c.denominator)
+    ints = [int(c * den) for c in p]
+    g = 0
+    for c in ints:
+        g = math.gcd(g, c)
+    return [Q(c // g) for c in ints]
+
+
+_STURM_CACHE: dict = {}
+_STURM_CACHE_SIZE = 64
+
+
 def sturm(p: Poly) -> List[Poly]:
-    seq = [trim(p), deriv(p)]
+    """The Sturm sequence of p, each member scaled by a positive constant to integer coefficients with gcd 1
+    (which keeps the sign changes, and keeps the coefficients from growing like raw remainders over Q).
+    Cached: isolating several roots of one polynomial builds its sequence once."""
+    key = tuple(trim(p))
+    hit = _STURM_CACHE.get(key)
+    if hit is not None:
+        return hit
+    seq = [_positive_normal(p), _positive_normal(deriv(p))]
     while seq[-1]:
         r = pdivmod(seq[-2], seq[-1])[1]
         if not r:
             break
-        seq.append(pscale(r, -1))
+        seq.append(_positive_normal(pscale(r, -1)))
+    if len(_STURM_CACHE) >= _STURM_CACHE_SIZE:
+        _STURM_CACHE.pop(next(iter(_STURM_CACHE)))
+    _STURM_CACHE[key] = seq
     return seq
 
 

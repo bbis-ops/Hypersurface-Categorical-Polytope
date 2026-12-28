@@ -101,6 +101,14 @@ def main(argv: list[str] | None = None) -> int:
     attack = sub.add_parser("attack", help="generate counterexamples to one answer")
     _inputs(attack)
 
+    g3 = sub.add_parser("germ3d", help="the exact law of a cornered germ in 1-3 variables, by polar curves (needs cypari2)")
+    g3.add_argument("--D", required=True, help="the loss D, a polynomial in x1, x2, x3 (PARI syntax)")
+    g3.add_argument("--R", required=True, help="the gain R, a polynomial in x1, x2, x3")
+    g3.add_argument("--cone", choices=("square", "kite", "orthant", "quadrant", "ray"), default="square")
+    g3.add_argument("--rays", help="rays of the cone in cyclic order, 'a,b,c;d,e,f;...' (overrides --cone)")
+    g3.add_argument("--interior", type=int, choices=(1, 2, 3), help="an interior point in R^n: cover by orthants and glue")
+    g3.add_argument("--json", action="store_true")
+
     sub.add_parser("presets", help="list the canonical calculations")
 
     counter = sub.add_parser("counter", help="list the counter-arguments and run their witnesses")
@@ -178,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\ntarget γ = {target['gamma']} is not reachable by any qualified face or V.22 channel here; "
                       f"nearest: {target['nearest_below']} below, {target['nearest_above']} above")
         return 0
+
+    if args.command == "germ3d":
+        from .germ3d import main as germ3d_main
+        return germ3d_main(args)
 
     if args.command == "conjecture":
         from . import conjecture as C

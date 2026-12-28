@@ -175,8 +175,13 @@ Two remarks that the algorithm uses:
 3. **Interior.** The 2 × 2 minors of [∇D, ∇R]. If all vanish, the interior contributes nothing (Lemma N (a)).
    Otherwise g = their gcd; the curve part is V(minors/g); for each irreducible factor g_i of g through 0,
    add V(g_i, det(∇g_i, ∇D, ∇ℓ)) for the first ℓ ∈ {x1, x2, x3} with g_i ∤ det (none: skip, Lemma S) and
-   V(g_i, ∇g_i). Each such curve V(e_1, …, e_r) is computed by: a rational change of coordinates x = Ay;
-   two combinations a, b of the e_j (gcd 1); the resultant h = Res_Z(a, b) ∈ Q[P1, P2]; for each irreducible
+   V(g_i, ∇g_i). Each such curve V(e_1, …, e_r) is computed as follows. First each e_j is replaced by the
+   product of its distinct irreducible factors that vanish at 0 (the others are units near 0 and do not
+   change the germ of the set at 0); an e_j left with no such factor makes the set empty near 0, and an
+   e_j that is a multiple of another e_i is dropped (V(e_i) ⊂ V(e_j)). Then: a rational change of coordinates
+   x = Ay; two equations a, b with gcd 1, taken first as a pair (e_i, e_j) of the equations themselves,
+   lowest degrees first, and only after that as random combinations of all of them (V(e_i, e_j) is a curve
+   containing the set, and extra components are allowed by the superset principle); the resultant h = Res_Z(a, b) ∈ Q[P1, P2]; for each irreducible
    factor h_i through 0, the lift Z = −s_{k,k−1}/(k s_{k,k}) from the first subresultant S_k of (a, b), of any
    order k, that does not vanish on V(h_i), accepted only when S_k is exactly s_{k,k}(Z − z)^k modulo h_i and
    a leading coefficient survives on V(h_i) (otherwise: the next projection); the real half-branches of h_i
@@ -186,8 +191,10 @@ Two remarks that the algorithm uses:
    an isolating interval of the real root θ), walk the Newton polygon; for each edge of slope μ = p/q factor
    the edge polynomial over K (`nffactor`); for an irreducible factor of degree ≥ 2, the real roots are the
    real roots ω of the absolute polynomial of K(c) (`rnfequation`, ω = c + kθ) whose image of θ is θ,
-   decided by isolating every real root of that rational polynomial (Sturm count plus intervals) and
-   enclosing the image of θ in θ's interval *(review: this replaces a test |Im z| < 10⁻²⁰⁰)*; substitute
+   decided by isolating every real root of that rational polynomial (Sturm count plus intervals; when the
+   1100-bit approximations cannot separate two roots, by exact Sturm bisection, which depends on no
+   precision) and enclosing the image of θ in θ's interval *(review: this replaces a test |Im z| < 10⁻²⁰⁰;
+   see §5 for an input where that test and the working precision went wrong)*; substitute
    t ↦ t^q, Y ↦ t^p(c + Y) exactly, and recurse until the root is simple; then the tail is a power series by
    the implicit function theorem, computed by Newton's iteration in K[[t]]. Every coefficient is exact.
 5. **Leading terms.** Along each arc, D, R and the facet forms are power series with exact coefficients in
@@ -245,6 +252,21 @@ iff every coefficient of (a + b + c)^N H is > 0 for some N. `check_H` tries N = 
 falls back to the polar test when no certificate is found (always when D_d vanishes somewhere in C, as for
 CE1). On PR2's D = x1⁶ + x2⁶ + x3⁶ the certificate is found at N = 4 in milliseconds, where the polar test
 exhausts PARI's 3 GB stack.
+
+**Proposition H′ (the same test with a linear form; proved, not reviewed).** Let ℓ = c · x with c · r_i > 0 for
+every ray (the sum of the inward facet normals does this: a ray lies on exactly two facets and every other
+normal is positive on it). Then C ∩ {ℓ = r} is compact for r > 0, and Proposition H holds with ℓ in place
+of N = |x|² and L = max over the half-branches of ord D / ord ℓ. *Proof.* The proof of Proposition H uses
+only that N is a constraint whose slices of C are compact and shrink to 0, that ∇_F N ≠ 0 on relint F (the
+constraint qualification), and that N is comparable to a power of |x| on C. For ℓ: the slices are compact
+because C is pointed; ∇_F ℓ is the projection of c to span F, which is nonzero because ℓ > 0 on F ∖ 0; and
+m|x| ≤ ℓ ≤ M|x| on C with m = min of ℓ on the unit sphere in C > 0. On faces where the rank condition holds
+identically, Lemma N applies with ℓ in place of D (its proof needs only that the constraint has no
+critical point on C ∖ 0, and ℓ has none). ∎ The polar curves of (ℓ, D) are cut out by the 2 × 2 minors of
+[c, ∇D], of degree deg D − 1, against degree deg D for [x, ∇D]: on SW1's D = x1²x2² + x1⁶ + x2⁶ + x3⁸ the
+test takes 0.2 s against 274–389 s with |x|², and on D = x1⁶ + x2⁶ + x3⁶ (where the |x|² test exhausted
+PARI's 3 GB stack: 13 polar lines) the polar set of (x3, D) is the axis alone. `check_H` uses ℓ; the |x|²
+version stays available as `method="sphere"` and agrees on every case tested (§5).
 
 `check_H(D, rays)` implements both (the polar test with the same code as §3.3). Checked: L = 6 for CE1 and CE2, L = 4 for
 x1² + x2² + x3⁴; it reports the failures of (x1² + x2² − x3²/4)² (D ≡ 0 on a polar arc) and of
@@ -315,17 +337,21 @@ T5: B = 10⁻³⁰⁰). They are regression tests.
 **300 random germs** (`families.py`: valleys, round zero cones, curved channels of R, the menus that make
 straight covers fail; square and kite cones).
 
-| | First pass (before the review) | Corrected engine |
-| :--- | ---: | ---: |
-| decided | 287 | 299 |
-| power law with q < 1 | 156 | 159 |
-| q ≥ 1 (zero response, exact q and B) | – | 100 |
-| ρ = 0 | – | 40 |
-| timeouts | 10 (600 s) | 1 (seed 231, 1200 s) |
-| errors | 3 | 0 |
+| | First pass (before the review) | After the review (Dec 27) | Present engine (Dec 28) |
+| :--- | ---: | ---: | ---: |
+| decided | 287 | 299 | 300 |
+| power law with q < 1 | 156 | 159 | 160 |
+| q ≥ 1 (zero response, exact q and B) | – | 100 | 100 |
+| ρ = 0 | – | 40 | 40 |
+| timeouts | 10 (600 s) | 1 (seed 231, 1200 s) | 0 (1200 s limit) |
+| errors | 3 | 0 | 0 |
+| total engine time | – | 19,087 s | 3,867 s |
 
-The two runs agree on q and on B's minimal polynomial for all 287 germs that both decided; 12 more are
-decided now. Exponents seen: 1/8 … 13/4 (26 values); B has degree up to 24 (seed 27).
+The present engine (pairs of the equations' factors through 0 in step 3, Proposition H′ for (H)) gives,
+on all 299 germs that the Dec 27 run decided, the same q, the same minimal polynomial of B and the same
+isolated root; seed 231 is new: q = 1/4, B = 2, attained along (x1, −x1²/2, x1), where D = x1⁴ + O(x1⁵) and
+R = 2x1 (direct maximization: 0.99599, 0.99912, 0.99981 at s = 10⁻⁴, 10⁻⁶, 10⁻⁸). The first two runs agree on q and on B's minimal polynomial for all 287 germs that both decided; the
+Dec 27 run decided 12 more. Exponents seen: 1/8 … 13/4 (26 values); B has degree up to 24 (seed 27).
 
 **Direct maximization against the laws.** First pass, at s = 10⁻⁴, 10⁻⁶, 10⁻⁸: median |direct/pred − 1| =
 1.9·10⁻⁵ on the power laws. 34 germs had a ratio outside [0.99, 1.01] at s = 10⁻⁸. For all 34, the exact
@@ -338,6 +364,19 @@ s = 10⁻¹², 10⁻¹⁶, 10⁻²⁰, 10⁻²⁴, 10⁻³⁰. No zero-response 
 10⁻⁶ (one apparent exception, seed 170, was a float point just outside the cone; the exact inside test
 removed it), including the 5 newly decided q ≥ 1 germs.
 
+**Exact real roots (an input where the old code went wrong).** Take the quadrant, D = (x1 + x2)⁸ and R built
+so that on each level of D the maximizers lie on the two lines x2 − x1 = ±s(x1 + x2)/(1 ∓ s),
+s = 10^{−350}/√2 (J's factor (x2 − x1)² − 2·10^{−700}x1², edge polynomial (c − 1)² − 2·10^{−700}; R carries a
+factor 10^{1400} so that B is of order 1). The two roots of the edge polynomial differ by 2.8·10^{−350},
+below the 1100-bit working precision. The code before the review returned the same embedding twice (one
+branch lost, the other duplicated) and its 300-digit B was 7·10^{−310} from the truth, while the two
+candidate maxima differ by 2.4·10^{−351}; turning that B into an exact constant then failed. The present
+code isolates the two roots by Sturm bisection, and its exact B is the larger value R(u₋), with R(u₊)
+outside its interval. Separately, the old test |Im z| < 10^{−200} counted 4 real roots for
+(X − 1)⁴ − 5·10^{−820}, which has 2 (the complex pair has imaginary part about 1.5·10^{−205}); in the old code
+this made duplicate branches rather than a wrong law. A scan of 128 near-multiple-root polynomials of this
+kind found no other mismatch. Both inputs are regression tests.
+
 **Against the straight-cover calculator** (first 11 seeds; stopped because each took up to 900 s): 9 decided
 by a cover, all with the same q and B; 2 decided by no cover.
 
@@ -345,12 +384,16 @@ by a cover, all with the same q and B; 2 decided by no cover.
 
 | | median | 90 % | max | under 10 s | under 60 s |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 300 random germs (degrees 4–8 in D, 1–6 in R) | 10.8 s | 160 s | 1094 s | 145 | 230 |
-| 21 named cases | 0.4 s | 33 s | 390 s | 15 | 19 |
+| 300 random germs (degrees 4–8 in D, 1–6 in R) | 1.8 s | 47 s | 198 s | 219 | 280 |
+| 21 named cases | 0.1 s | 2.6 s | 87 s (DR1) | 20 | 20 |
+
+(On Dec 27, before step 3 took pairs and (H) took a linear form: 10.8 s, 160 s, 1094 s on the random germs
+and 0.4 s, 33 s, 390 s on the named cases.)
 
 The cost is in exact elimination: the two subresultants and the resultant over Q[P1, P2] and its
-factorization take about 90 % of the engine's time; on SW1 and CE3 the polar test of (H) dominates (389 s
-and 33 s, against 0.2 s for the law). No pruning is needed for correctness or speed in these runs.
+factorization take about 90 % of the engine's time. Before Proposition H′, the polar test of (H) dominated on
+SW1 and CE3 (389 s and 33 s, against 0.2 s for the law); with a linear form it takes 0.2 s and 0.03 s. No
+pruning is needed for correctness or speed in these runs.
 
 ## 6. Relation to the literature, and what is new
 
@@ -456,30 +499,34 @@ B strictly decreasing.
 
 ## 8. What stays open
 
-- **Review.** Every proof here is by hand and has not been read by anyone else. The steps most worth a
-  second reader: Lemma S (polar surfaces replaced by level curves and the singular curve, including the
-  case where all minors vanish), the projection part of Theorem T (the claim that a fixed moment-curve
-  sequence of A avoids every bad Zariski closed set), and Proposition H's reduction of (H) to polar arcs
-  of (|x|², D).
-- **Deterministic projection.** Theorem T uses a fixed sequence of projections; the code draws them at
-  random and gives up after 12 failures. A failure is
-  reported as UNDECIDED, never as a law.
-- **Cost of the polar test of (H).** On D = x1⁶ + x2⁶ + x3⁶ the polar test overflows PARI's 3 GB stack (its
-  polar set of (|x|², D) is 13 lines through 0, and the resultant step handles many lines badly). The Pólya
-  certificate now settles every D whose lowest form is positive on the cone, which covers this one; a D
-  whose lowest form vanishes in the cone and whose polar set has many lines could still overflow, and
-  `germ3d` then says UNDECIDED.
-- **Cost on large inputs.** Time is dominated by the resultant and its factorization over Q in two
-  variables (degree about deg D · deg R squared in the worst case). Inputs of total degree 10 or more with
-  dense coefficients can take minutes; 7 of the random germs exceeded 600 s (§5).
-- **More than three variables.** Lemma M and Theorem PC hold in any dimension; Lemma S and the curve
-  computation of step 3 are written for n = 3. In n variables the polar set of each face can have
-  dimension up to n − 1, and Lemma S has to be iterated; that is open here.
+- **Review.** Theorem A, Lemma M, Lemma S, Theorem PC, Proposition H and Proposition J were checked by an
+  independent in-project review (with the errata applied). **Lemma N, Proposition H′, the Pólya test of
+  (H), the exactness code (isolating intervals, Sturm bisection), Theorem T as corrected, and the site
+  propositions S1–S4 have been read by no one but the author.**
+- **Deterministic projection.** Theorem T needs a sequence of projections that leaves every proper
+  Zariski closed set; the code tries pairs of equations with 4 random projections each, then 12 draws from
+  a small range and 48 from growing ranges, and reports UNDECIDED after that. It never returns an answer from
+  a failed projection.
+- **Cost of the polar test of (H).** No input tested so far exhausts memory with the linear form of
+  Proposition H′ (the cases that did with |x|² now take under 2 s). There is no bound on its cost beyond that
+  of a polar computation of degree deg D − 1, so a large enough D can still be slow.
+- **Cost on large inputs.** Time is dominated by resultants and subresultants over Q[P1, P2] and their
+  factorization. Seed 231 of the families (1200 s before) takes 14 s once the equations are reduced to their
+  factors through 0 and taken in pairs; the 300-germ timings are in §5.
+- **Four or more variables (open).** What carries over: Theorem A (semialgebraic), Lemma M and Lemma N
+  (their proofs never use n = 3; Lemma N (a) uses Jordan–Brouwer separation for a compact hypersurface),
+  Theorem PC's lower bound and its reduction of ρ to the polar sets P_F, and Propositions H, H′ and J. What
+  does not: Lemma S. For n ≥ 4 a polar set can have components of any dimension from 1 to n − 1, and on a
+  component of dimension k ≥ 2 the level sets of D have dimension k − 1 ≥ 1; the argument "R is constant on a
+  level component and its closure reaches a curve where ℓ is extremal" then gives a polar set of the pair
+  (D, ℓ) on that component, which can again have dimension ≥ 2. A proof needs an induction on the dimension
+  of the polar strata (a Whitney or Thom stratification would supply the finiteness) and a computation of the
+  half-branches of a space curve in n variables (the projection and lift of step 3 generalize). Neither is
+  written, and the code accepts at most three variables.
 - **Non-polyhedral cones and real-analytic input without jets.** Proposition J needs the Taylor jet up to
   order ⌈L⌉; an input given only by evaluation is outside the procedure.
 - **Browser.** The browser calculator has no PARI; porting the engine to the standard-library real
-  algebraic numbers of `realalg.py` (which already does the site's exact order and products) would need an
-  exact Newton–Puiseux over number fields there. Not attempted.
+  algebraic numbers of `realalg.py` would need an exact Newton–Puiseux over number fields there. Not attempted.
 
 ## Files
 

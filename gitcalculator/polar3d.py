@@ -101,20 +101,59 @@ def _ienc(coeffs: Sequence[Fraction], lo: Fraction, hi: Fraction) -> Tuple[Fract
     return L, U
 
 
+def _isolate_by_bisection(cs, lo: Fraction, hi: Fraction, seq) -> List[RealAlg]:
+    """All roots of the squarefree polynomial cs in (lo, hi], isolated by exact Sturm bisection.
+    Terminates because the roots are distinct (the depth is about log2 of width / separation)."""
+    out = []
+    stack = [(lo, hi)]
+    while stack:
+        a, b = stack.pop()
+        n = count_roots(cs, a, b, seq)
+        if n == 0:
+            continue
+        if n == 1 and _ev(cs, a) != 0 and _ev(cs, b) != 0:
+            out.append(RealAlg(cs, a, b))
+            continue
+        m = (a + b) / 2
+        if _ev(cs, m) == 0:
+            # an exact rational root: give it a small interval of its own
+            w = (b - a) / 4
+            while count_roots(cs, m - w, m + w, seq) != 1 or _ev(cs, m - w) == 0 or _ev(cs, m + w) == 0:
+                w /= 2
+            out.append(RealAlg(cs, m - w, m + w))
+            stack.append((a, m - w))
+            stack.append((m + w, b))
+            continue
+        stack.append((a, m))
+        stack.append((m, b))
+    return out
+
+
 def real_roots_certified(f, var) -> List[RealAlg]:
-    """All real roots of a squarefree polynomial with rational coefficients, each with an isolating
-    interval, exactly: PARI's polrootsreal gives approximations, a Sturm count on a Cauchy bound proves
-    that none is missing, and each interval is checked to hold exactly one root."""
+    """All real roots of a polynomial with rational coefficients (its squarefree part), each with an
+    isolating interval, exactly.  PARI's polrootsreal gives approximations; a Sturm count on a Cauchy
+    bound proves that none is missing and each interval holds exactly one root.  When the approximations
+    cannot separate the roots (roots closer than the working precision), the roots are isolated by exact
+    Sturm bisection instead, which never depends on a precision."""
     cs = _primitive(_sqfree(_pcoeffs(f, var)))
     if len(cs) <= 1:
         return []
     seq = _sturm(cs)
     bound = 1 + max(abs(c / cs[-1]) for c in cs[:-1])
     total = count_roots(cs, -bound, bound, seq)
-    approx = [] if total == 0 else list(pari.polrootsreal(pari.subst(f, var, Xv), precision=1100))
-    out = [RealAlg.root_near(cs, _dec(r), radius=Fraction(1, 2**880)) for r in approx]
+    if total == 0:
+        return []
+    try:
+        approx = list(pari.polrootsreal(pari.subst(f, var, Xv), precision=1100))
+        out = [RealAlg.root_near(cs, _dec(r), radius=Fraction(1, 2**880)) for r in approx]
+        out.sort(key=lambda r: r.lo)
+        if len(out) == total and all(a.hi <= b.lo for a, b in zip(out, out[1:])):
+            return out
+    except (ValueError, ArithmeticError):
+        pass
+    out = _isolate_by_bisection(cs, -bound, bound, seq)
     out.sort(key=lambda r: r.lo)
-    if len(out) != total or any(a.hi > b.lo for a, b in zip(out, out[1:])):
+    if len(out) != total:
         raise ArithmeticError("real root isolation did not certify")
     return out
 
@@ -727,8 +766,32 @@ class Germ:
         eqs = [e for e in eqs if e != 0]
         if any(ty(e) != "t_POL" for e in eqs):
             return []  # a nonzero constant among the equations: the set is empty
-        eqs = [_squarefree_part(e) for e in eqs]
+        # Only the germ at 0 matters: an irreducible factor that does not vanish at 0 is a unit near 0 and
+        # can be dropped; an equation with no factor through 0 makes the set empty near 0; an equation
+        # that is a multiple of another adds nothing (V(e_i) is inside V(e_j) when e_i divides e_j).
+        eqs = [_local_part(e) for e in eqs]
+        if any(ty(e) != "t_POL" for e in eqs):
+            return []
+        eqs = sorted(set(str(e) for e in eqs), key=len)
+        eqs = [pari(e) for e in eqs]
+        kept = []
+        for e in sorted(eqs, key=_total_degree):
+            if not any(_divides(k, e) for k in kept):
+                kept.append(e)
+        eqs = kept
+        # pairs of the equations themselves, lowest degrees first: V(e_i, e_j) is a curve containing the
+        # set when gcd(e_i, e_j) = 1 (extra components are allowed: superset principle), and its
+        # resultant has much lower degree than that of random combinations of all equations
+        pairs = [(i, j) for i in range(len(eqs)) for j in range(i + 1, len(eqs))]
+        pairs.sort(key=lambda ij: _total_degree(eqs[ij[0]]) * _total_degree(eqs[ij[1]]))
+        pairs = [ij for ij in pairs if _total_degree(pari.gcd(eqs[ij[0]], eqs[ij[1]])) == 0][:3]
         last_err = None
+        for (i, j) in pairs:
+            for _ in range(4):
+                try:
+                    return self._space_curve_arcs_once(label, eqs, N0, 3, pair=(i, j))
+                except _Retry as e:
+                    last_err = e
         # Every acceptance test below is exact, so any accepted projection is correct; Theorem T only
         # needs the sequence of draws to leave every proper Zariski closed set, which draws from growing
         # ranges do.  The code stops after tries + extra draws (then the caller reports no verdict).
@@ -742,7 +805,7 @@ class Germ:
                 continue
         raise RuntimeError("projection kept failing for %s after %d draws: %s" % (label, tries + extra, last_err))
 
-    def _space_curve_arcs_once(self, label, eqs, N0, width=3):
+    def _space_curve_arcs_once(self, label, eqs, N0, width=3, pair=None):
         rng = self.rng
         # random rational change x = A y
         while True:
@@ -760,8 +823,11 @@ class Germ:
             raise ValueError("a curve needs two equations")
         al = [pari(rng.randint(-width - 2, width + 2)) for _ in E]
         be = [pari(rng.randint(-width - 2, width + 2)) for _ in E]
-        a = sum((c * e for c, e in zip(al, E)), pari(0))
-        b = sum((c * e for c, e in zip(be, E)), pari(0))
+        if pair is not None:
+            a, b = E[pair[0]], E[pair[1]]
+        else:
+            a = sum((c * e for c, e in zip(al, E)), pari(0))
+            b = sum((c * e for c, e in zip(be, E)), pari(0))
         if a == 0 or b == 0:
             raise _Retry("zero combination")
         gab = pari.gcd(a, b)
@@ -944,6 +1010,18 @@ def _total_degree(f):
     vs = list(pari.variables(f))
     g = pari.substvec(f, vs, [v * L for v in vs])
     return int(pari.poldegree(g, L))
+
+
+def _local_part(h):
+    """The product of the distinct irreducible factors of h that vanish at 0 (h's germ at 0 up to a unit);
+    a nonzero constant when there is none."""
+    fac = pari.factor(h)
+    out = pari(1)
+    for r in range(int(pari.matsize(fac)[0])):
+        g = fac[r, 0]
+        if ty(g) == "t_POL" and pari.substvec(g, [X1, X2, X3], [0, 0, 0]) == 0:
+            out *= g
+    return out
 
 
 def _squarefree_part(h):
@@ -1171,19 +1249,60 @@ def lowest_form_positive(D, rays, Nmax=64):
     return d, Nmax_used
 
 
-def check_H(D, rays, seed=5):
+def positive_linear_form(rays) -> List[Fraction]:
+    """A linear form c . x with c . r > 0 for every ray r of the pointed cone (so c . x > 0 on C minus 0).
+
+    3 variables: the sum of the inward facet normals (a ray lies on exactly two facets, and every other
+    normal is > 0 on it).  2 variables: the sum of the two inward normals of the rays.  1 variable: the ray."""
+    R = [[Fraction(c) for c in r] + [Fraction(0)] * (3 - len(r)) for r in rays]
+    dim = len(rays[0])
+    if dim == 1 or len(R) == 1:
+        c = R[0]
+    elif dim == 2 or len(R) == 2:
+        (a1, b1, _), (a2, b2, _) = R[0], R[1]
+        n1 = [-b1, a1, Fraction(0)]
+        if n1[0] * a2 + n1[1] * b2 < 0:
+            n1 = [-x for x in n1]
+        n2 = [-b2, a2, Fraction(0)]
+        if n2[0] * a1 + n2[1] * b1 < 0:
+            n2 = [-x for x in n2]
+        c = [n1[k] + n2[k] for k in range(3)]
+    else:
+        m = len(R)
+        c = [Fraction(0)] * 3
+        for i in range(m):
+            nu = _cross(R[i], R[(i + 1) % m])
+            other = [R[k] for k in range(m) if k not in (i, (i + 1) % m)]
+            if _dot(nu, other[0]) < 0:
+                nu = [-x for x in nu]
+            c = [c[k] + nu[k] for k in range(3)]
+    if any(sum(c[k] * r[k] for k in range(3)) <= 0 for r in R):
+        raise ValueError("no positive linear form found: is the cone pointed?")
+    return c
+
+
+def check_H(D, rays, seed=5, method="linear", polya=True):
     """Exact test of (H): D > 0 on C minus 0 near 0, and the Lojasiewicz exponent L of D on C.
 
-    min{D : x in C, |x|^2 = r} is attained on the polar curves of (|x|^2, D) in the faces (Lemma M with
-    an equality constraint), so (H) holds iff D has a positive leading coefficient along every half-branch
-    of those curves, and then D >= c |x|^L on C near 0 with L = max over the half-branches of
-    2 ord D / ord |x|^2 (and no smaller L works).  Returns (holds, L as Fraction or None, reason).
+    First a Polya certificate that D's lowest form is > 0 on the cone.  Otherwise (Proposition H') take a
+    linear form l > 0 on C minus 0 (positive_linear_form): the slices C cap {l = r} are compact, and
+    min{D : x in C, l(x) = r} is attained on the polar curves of (l, D) in the faces (Lemma M with an
+    equality constraint; grad of l on a face never vanishes).  So (H) holds iff D has a positive leading
+    coefficient along every half-branch of those curves, and then D >= c |x|^L on C near 0 with
+    L = max over the half-branches of ord D / ord l (l is comparable to |x| on C), and no smaller L works.
+    method="sphere" uses |x|^2 in place of l (the original Proposition H; higher degrees, kept for checks).
+    Returns (holds, L as Fraction or None, reason).
     """
-    fast = lowest_form_positive(D, rays)
+    fast = lowest_form_positive(D, rays) if polya else None
     if fast is not None:
         d, Np = fast
         return True, Fraction(d), "the lowest form of D (degree %d) is > 0 on the cone (Polya certificate, N = %d)" % (d, Np)
-    N = "x1^2+x2^2+x3^2"
+    if method == "sphere":
+        N, scale, what = "x1^2+x2^2+x3^2", 2, "(|x|^2, D) (Proposition H)"
+    else:
+        c = positive_linear_form(rays)
+        N = "+".join("(%s)*%s" % (c[k], v) for k, v in enumerate(("x1", "x2", "x3")) if c[k] != 0)
+        scale, what = 1, "(l, D) with l = %s (Proposition H')" % N
     g = Germ(N, D, rays, seed=seed)
     try:
         arcs = g.ray_arcs() + g.facet_arcs() + g.interior_arcs()
@@ -1195,8 +1314,8 @@ def check_H(D, rays, seed=5):
             return False, None, "D vanishes identically on a polar arc in %s" % a.face
         if a.K.sign(a.b) <= 0:
             return False, None, "D < 0 along a polar arc in %s" % a.face
-        L = max(L, Fraction(2 * a.beta, a.alpha))
-    return True, L, "D > 0 along every polar arc of (|x|^2, D) (Proposition H)"
+        L = max(L, Fraction(scale * a.beta, a.alpha))
+    return True, L, "D > 0 along every polar arc of " + what
 
 
 def _main(argv):

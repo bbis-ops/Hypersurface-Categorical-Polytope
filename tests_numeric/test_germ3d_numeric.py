@@ -205,3 +205,78 @@ def test_decide_checks_its_hypotheses():
         polar3d.Germ("x3^2", "x3+1", SQUARE).decide()          # R(0) != 0
     with pytest.raises(ValueError):
         polar3d.Germ("(x1^2+x2^2-x3^2/4)^2", "x3", SQUARE).decide()   # (H) fails
+
+
+# ---------------------------------------------------------------- the linear test of (H) (Proposition H')
+
+@pytest.mark.parametrize("D,rays,holds,L", [
+    ("(x1^2+x2^2-x3^2/4)^2+x3^6", SQUARE, True, F(6)),
+    ("(x1-x3^2)^2+x2^2+x3^6", SQUARE, True, F(6)),
+    ("x1^2+x2^2+x3^4", SQUARE, True, F(4)),
+    ("x1^4+x2^2+x3^6", KITE, True, F(6)),
+    ("x1^4+x2^4+x3^4", OCT, True, F(4)),
+    ("(x1^2+x2^2-x3^2/4)^2", SQUARE, False, None),
+    ("x1^4+x2^4-x3^4/100+x3^6", SQUARE, False, None),
+])
+def test_linear_and_sphere_tests_of_H_agree(D, rays, holds, L):
+    from gitcalculator import polar3d
+    for method in ("linear", "sphere"):
+        ok, LL, _ = polar3d.check_H(D, rays, method=method, polya=False)
+        assert ok == holds and LL == L
+
+
+def test_linear_test_of_H_on_many_polar_lines():
+    # the sphere test needs minutes or runs out of memory on these; the linear one takes about a second
+    from gitcalculator import polar3d
+    assert polar3d.check_H("x1^2*x2^2+x1^6+x2^6+x3^8", SQUARE, polya=False)[:2] == (True, F(8))      # SW1
+    assert polar3d.check_H("(x1^2+x2^2-x3^2/4)^2+x1^6+x2^6+x3^6", SQUARE, polya=False)[:2] == (True, F(6))
+
+
+# ---------------------------------------------------------------- seed 231 and exact real roots
+
+def test_seed_231_is_decided():
+    # it timed out (1200 s) when the curve was cut out by random combinations of all three polar minors;
+    # pairs of the minors' factors through 0 give a resultant of much lower degree
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "complete_3d"))
+    import families as fam
+    from gitcalculator import polar3d
+    c = fam.random_case(231)
+    rays = [(u, v, 1) for (u, v) in fam.CONES[c["cone"]]]
+    r = polar3d.Germ(fam.to_pari_str(c["D"]), fam.to_pari_str(c["R"]), rays, seed=231).decide()
+    assert r.q == F(1, 4) and r.B_exact == RealAlg.rational(2)     # along (x1, -x1^2/2, x1): D ~ x1^4, R ~ 2 x1
+
+
+def test_real_roots_closer_than_the_working_precision():
+    from gitcalculator import polar3d
+    X = polar3d.Xv
+    # two real roots 1 +- sqrt(2) 10^-350, closer than the 1100-bit approximations: exact bisection
+    rs = polar3d.real_roots_certified(polar3d.pari("X^2-2*X+1-2*10^(-700)"), X)
+    assert len(rs) == 2 and rs[0].hi <= rs[1].lo
+    # (X-1)^4 - 5 10^-820: two real roots and two complex ones with imaginary part about 1.5 10^-205
+    # (a test |Im z| < 10^-200 counted 4 real roots)
+    assert len(polar3d.real_roots_certified(polar3d.pari("(X-1)^4-5*10^(-820)"), X)) == 2
+
+
+def test_maximizers_on_two_lines_closer_than_the_working_precision():
+    # quadrant, D = (x1+x2)^8; R is built so that the maximizers on each level lie on the two lines
+    # x2 - x1 = +-s (x1 + x2)/(1 -+ s), s = 10^-350/sqrt(2); the larger value is at the minus sign.
+    from gitcalculator import polar3d
+    pari = polar3d.pari
+    k = 350
+    pari("hh(u,v) = u^2 - 2*10^(-%d)*((v-u)/2)^2" % (2 * k))
+    Ruv = pari("-10^(%d)*subst(intformal(hh(w,v)*w, w), w, u)" % (4 * k))
+    R = pari.substvec(Ruv, [pari("u"), pari("v")], [pari("x2-x1"), pari("x1+x2")])
+    r = polar3d.Germ("(x1+x2)^8", str(R), [(1, 0), (0, 1)], seed=1).decide()
+    assert r.q == F(1, 2)
+    sq = pari("Mod(ss, ss^2 - 10^(-%d)/2)" % (2 * k))
+    val = lambda u: pari.substvec(Ruv, [pari("u"), pari("v")], [u, pari(1)])
+    bp, bm = val(sq / (1 + sq)), val(-sq / (1 - sq))
+    old = pari.default("realprecision")
+    pari.set_real_precision(3000)
+    emb = lambda e: pari.subst(pari.lift(e), pari("ss"), pari("sqrt(1/2)*10^(-%d)" % k))
+    tofr = lambda x: F(int(pari.round(x * pari(10) ** 2900)), 10 ** 2900)
+    P, M = tofr(emb(bp)), tofr(emb(bm))
+    pari.set_real_precision(int(old))
+    assert M > P
+    assert r.B_exact.lo < M < r.B_exact.hi and not (r.B_exact.lo < P < r.B_exact.hi)

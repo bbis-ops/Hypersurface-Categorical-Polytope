@@ -377,9 +377,13 @@ class RealAlg:
             self.refine()
 
         def bounds():
-            return _root_bounds(self.lo ** a, self.hi ** a, b)
+            lo_a, hi_a = self.lo ** a, self.hi ** a
+            w = hi_a - lo_a
+            # resolve the b-th roots finer than the current width, so the bounds keep shrinking
+            extra = max(0, w.denominator.bit_length() - w.numerator.bit_length()) // b + 8
+            return _root_bounds(lo_a, hi_a, b, extra)
         lo, hi = bounds()
-        return _isolate(py, lo, hi, lambda: (self.refine(2), bounds())[1])
+        return _isolate(py, lo, hi, lambda: (self.refine(8), bounds())[1])
 
 
 def as_alg(x) -> RealAlg:

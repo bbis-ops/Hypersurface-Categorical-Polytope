@@ -44,8 +44,9 @@ cone       cone(2,0,1; 0,1,1; -1,0,1; 0,-1,1)
 rho        rho(t) = B t^q (1 + o(1)),  q = 2/3,  B = 0.25000000000000000000
 exact      B is the root of 4*X - 1 in (0.249999…, 0.250000…)
            C is a root of 432*X - 1 (C = 1/432)
-check      (H) holds; D >= c|x|^6 on the cone, and no smaller exponent works
-           law rho ~ 0.25 t^2/3; Delta ~ 0.0023148 s^3   [12.8 s]
+check      (H) holds; D >= c|x|^6 on the cone, and no smaller exponent works: D > 0 along every polar arc
+           of (l, D) with l = (6)*x3 (Proposition H')
+           law rho ~ 0.25 t^2/3; Delta ~ 0.0023148 s^3   [1.4 s]
            carried by a half-branch in interior (polar curve): D ~ 0.148 tau^6, R ~ 0.0699 tau^4, field of degree 1
            12 half-branches examined
 proved by  Proposition H, Theorem PC with Lemmas M and S, Theorem T, Theorem A
@@ -97,13 +98,13 @@ One core, PARI 2.17 through cypari2 2.2.9:
 
 | Input | median | 90 % | max |
 | :--- | ---: | ---: | ---: |
-| 21 named cases of the notes | 0.4 s | 33 s | 390 s (SW1, almost all in the test of (H)) |
-| 300 random germs, D of degree 4–8, R of degree 1–6 | 10.8 s | 160 s | 1094 s |
+| 21 named cases of the notes | 0.1 s | 2.6 s | 87 s (DR1) |
+| 300 random germs, D of degree 4–8, R of degree 1–6 | 1.8 s | 47 s | 198 s |
 
-Half of the random germs take under 10 s and 77 % under a minute; one of 300 did not finish in 20
-minutes. The time goes to exact elimination (resultants and subresultants in two variables, and
-factoring them). When D's lowest form is positive on the cone, the test of (H) is a Pólya certificate
-and takes milliseconds; otherwise it is a second polar computation, which can be the slow part.
+73 % of the random germs take under 10 s and 93 % under a minute; all 300 finish under 200 s. The time goes
+to exact elimination (resultants and subresultants in two variables, and factoring them). When D's lowest form is positive on the cone, the test of (H) is a Pólya certificate
+and takes milliseconds; otherwise it is a polar computation for D and a linear form that is positive on the
+cone (Proposition H′), usually well under a second.
 
 ## Limits
 

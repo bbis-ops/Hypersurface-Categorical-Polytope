@@ -21,6 +21,8 @@ Q(P1)[P2]/(h_i)).  Requires cypari2.
 from __future__ import annotations
 
 import itertools
+
+import flint
 import math
 import random
 from fractions import Fraction
@@ -29,6 +31,7 @@ from typing import List, Optional, Sequence, Tuple
 from . import polar3d as P3
 from .realalg import RealAlg
 from . import gb4 as GB
+from . import gbmod as GM
 
 pari = P3.pari
 ty = P3.ty
@@ -45,6 +48,10 @@ _Retry = P3._Retry
 
 
 GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
+GB_MODULAR = True              # when its exact normal forms grow too large, the same projection modulo primes (gbmod)
+SPLIT_DEGREE = 40              # curves of higher degree are first split by the components through 0 of a
+                               # coordinate projection
+SPLIT_DEPTH = 3
 ELIMINATION_BUDGET = 3000      # Z1-degree x Z1-degree x total degree of the plane elimination; above it the
                                # projection is tried again, and then the step is UNDECIDED (a cost cap only)
 
@@ -222,6 +229,61 @@ def _local_part(h, vs):
         g = fac[r, 0]
         if ty(g) == "t_POL" and _vars_at_zero(g, vs) == 0:
             out *= g
+    return out
+
+
+def _common_field(Ks):
+    """A real field K containing the given real fields (each NF: Q, or Q(theta) with a chosen real
+    embedding), and for each a map (None = no change) sending its series into K, compatibly with the
+    embeddings (pari polcompositum: theta_K = beta + k alpha, with alpha, beta the given real roots)."""
+    K = P3.NF()
+    maps = []
+    for Ki in Ks:
+        if Ki.is_q():
+            maps.append(None)                # rational coefficients lie in every field
+            continue
+        if K.is_q():
+            K = Ki
+            maps.append(None)
+            continue
+        if Ki.mod == K.mod and abs(float(Ki.theta0 - K.theta0)) < 1e-30:
+            maps.append(None)
+            continue
+        best = None
+        for R, a, b, k in pari.polcompositum(K.mod, Ki.mod, 1):
+            g0 = Ki.theta0 + int(k) * K.theta0
+            val = abs(float(pari.subst(R, P3.W, g0)))
+            if best is None or val < best[0]:
+                best = (val, R, a, b, g0)
+        _, R, a, b, g0 = best
+        to_new = (lambda S, a=a: pari.subst(pari.lift(S), P3.W, a))
+        maps = [None if (m is None and Kj.is_q()) else _compose(m, to_new) for m, Kj in zip(maps, Ks)]
+        maps.append(lambda S, b=b: pari.subst(pari.lift(S), P3.W, b))
+        K = P3.NF(R, g0)
+    return K, maps
+
+
+def _compose(m, f):
+    """Apply m (None = identity into the previous field), then f (into the new field)."""
+    if m is None:
+        return f
+    return lambda S, m=m, f=f: f(m(S))
+
+
+_CTX_UV = flint.fmpz_mpoly_ctx.get(("u", "v"), "lex")
+
+
+def _factors_through_0_uv(hd, U, V):
+    """The distinct irreducible factors with no constant term of h(u, v) = sum c u^i v^j (a dict), by flint's
+    multivariate factorization (exact, over Z), as pari polynomials in U, V."""
+    den = _lcm_den(hd)
+    h = _CTX_UV.from_dict({(i, j): int(Fraction(c) * den) for (i, j), c in hd.items()})
+    _, fac = h.factor()
+    out = []
+    for f, _e in fac:
+        d = f.to_dict()
+        if f.total_degree() >= 1 and d.get((0, 0), 0) == 0:
+            out.append(sum((pari(int(c)) * U ** i * V ** j for (i, j), c in d.items()), pari(0)))
     return out
 
 
@@ -558,13 +620,22 @@ class Germ4:
         """The curve V(eqs) by the Groebner kernel (gitcalculator/gb4.py), or None when V(eqs) is not of
         dimension <= 1 (the caller then goes on with resultants and the surface steps)."""
         Gb = GB.basis([GB.from_pari(e, pari, XS) for e in eqs])
+        return self._curve_gb_basis(label, Gb, F, G, N0, tries=tries, depth=0)
+
+    def _curve_gb_basis(self, label, Gb, F, G, N0, tries=3, depth=0):
         dim = GB.dimension(Gb)
         if dim <= 0:
             return []            # finitely many points: near 0 at most the origin, which is no arc
         if dim >= 2:
             return None
-        rng = random.Random(self.seed + 991)
+        delta = GB.curve_degree(Gb)
         last = None
+        if delta > SPLIT_DEGREE:
+            try:
+                return self._curve_local(label, Gb, F, G, N0, delta)
+            except (GB.GBFail, _Retry) as e:
+                last = e
+        rng = random.Random(self.seed + 991 + depth)
         for _ in range(tries):
             while True:
                 M = [[rng.randint(-3, 3) for _ in range(4)] for _ in range(4)]
@@ -574,14 +645,201 @@ class Germ4:
                 return self._curve_gb_once(label, Gb, M, F, G, N0)
             except (GB.GBFail, _Retry) as e:
                 last = e
+                if not GB_MODULAR or not isinstance(e, GB.GBFail) or not any(
+                        w in str(e) for w in ("over its limits", "too large", "did not converge")):
+                    continue
+            # the exact normal forms grew too large: the same projection with modular normal forms
+            try:
+                return self._curve_gb_once(label, Gb, M, F, G, N0, modular=True)
+            except (GB.GBFail, _Retry) as e:
+                last = e
+        if delta <= SPLIT_DEGREE:
+            try:
+                return self._curve_local(label, Gb, F, G, N0, delta)
+            except (GB.GBFail, _Retry) as e:
+                last = e
         raise _Retry("Groebner kernel: %s" % last)
 
-    def _curve_gb_once(self, label, Gb, M, F, G, N0):
+    def _curve_local(self, label, Gb, F, G, N0, delta):
+        """The arcs at 0 of the curve V(Gb) from coordinate eliminants only, with no lift relations.
+
+        Take a coordinate x_a that vanishes identically on no arc of V(I) through 0 (V(I + (x_a)) is finite),
+        and for each other coordinate x_b an eliminant h_b(x_a, x_b) in I (certified: normal form 0).  Along
+        an arc of V(I) through 0, x_a = sigma tau^L and x_b is a real Puiseux root of h_b(x_a, X) = 0 going
+        to 0, i.e. one of the half-branches at 0 of the plane curve h_b with first coordinate of sign sigma.
+        So every arc of V(I) through 0 is among the combinations (one half-branch per b, one sigma), each
+        made into four series in a common parameter tau over a common real field.  Combinations that are
+        not arcs of V(I) are arcs of R^4 all the same: inside the open cone they only give valid lower
+        bounds (superset principle), outside it they are dropped.  Nothing here needs the global lift of the
+        curve, whose degree is what makes the other routes slow."""
+        last = None
+        for a in range(4):
+            try:
+                if GB.dimension(GB.basis(list(Gb) + [GB.X[a]])) > 0:
+                    continue
+            except GB.GBFail as e:
+                last = e
+                continue
+            others = [b for b in range(4) if b != a]
+            hs = []
+            try:
+                for b in others:
+                    rest = [k for k in range(4) if k not in (a, b)]
+                    M = [[1 if j == k else 0 for j in range(4)] for k in [a, b] + rest]
+                    P = GB.Projection(Gb, M)
+                    try:
+                        hd = GB.eliminant(P, dmax=min(delta, 80))
+                    except GB.GBFail:
+                        if not GB_MODULAR:
+                            raise
+                        hd = GM.eliminant(GM.ModProjection([g.to_dict() for g in Gb], M, 4),
+                                          dmax=min(delta, 80))
+                    den = _lcm_den(hd)
+                    hx = sum((int(Fraction(c) * den) * P.u ** i * P.v ** j for (i, j), c in hd.items()),
+                             GB.CTX.from_dict({}))
+                    if not GB.in_ideal(hx, Gb):
+                        raise GB.GBFail("eliminant not certified")
+                    hs.append(hd)
+            except GB.GBFail as e:
+                last = e
+                continue
+            out = []
+            for sg in (1, -1):
+                lists = []
+                for hd in hs:
+                    comps = [f for f in _factors_through_0_uv(hd, P1, P2) if f != P1 and f != -P1]
+                    brs = []
+                    for f in comps:
+                        brs += [br for (_, br) in P3.plane_half_branches(f, sigmas=(sg,))]
+                    lists.append(brs)
+                if any(not l for l in lists):
+                    continue
+                for combo in itertools.product(*lists):
+                    arc = self._eval_combo(label + " (coordinate branches)", a, others, sg, combo, F, G, N0)
+                    if arc is not None:
+                        out.append(arc)
+            return out
+        raise _Retry("no coordinate gives eliminants for every other coordinate (%s)" % last)
+
+    def _eval_combo(self, label, a, others, sg, combo, F, G, N0):
+        K, maps = _common_field([br.K for br in combo])
+        L = 1
+        for br in combo:
+            L = L * br.n // math.gcd(L, br.n)
+        N = N0
+        for _ in range(9):
+            x = [None] * 4
+            x[a] = sg * T ** L + pari("O(t^%d)" % (N + L))
+            for b, br, m in zip(others, combo, maps):
+                k = L // br.n
+                S = pari.subst(br.series(N // k + 2), T, T ** k)
+                if m is not None:
+                    S = m(S)
+                x[b] = S
+            for b in others:
+                lz = lead(x[b], K)
+                if lz is not None and lz[0] <= 0:
+                    return None
+            inside, redo = True, False
+            for nu in self.cone.normals:
+                Lf = sum((pari(str(nu[k])) * XS[k] for k in range(4)), pari(0))
+                ll = lead(pari.substvec(Lf, XS, x), K)
+                if ll is None:
+                    redo = True
+                    break
+                if K.sign(ll[1]) <= 0:
+                    inside = False
+                    break
+            if redo:
+                N *= 2
+                continue
+            if not inside:
+                return None
+            ld = lead(pari.substvec(F, XS, x), K)
+            if ld is None:
+                N *= 2
+                continue
+            if K.sign(ld[1]) <= 0:
+                return None        # F <= 0 here: by (H) this combination is not an arc of the cone's Gamma
+            lr = lead(pari.substvec(G, XS, x), K)
+            if lr is None:
+                N *= 2
+                continue
+            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, L, label, x=x)
+        raise Undecided("%s: series precision cap" % label)
+
+    def _curve_split(self, label, Gb, F, G, N0, delta, depth):
+        """Split the curve V(Gb) by the components through 0 of a coordinate projection.
+
+        For a pair of coordinates (x_a, x_b) with the projection finite near 0, an eliminant h(x_a, x_b) in I
+        (certified: its normal form is 0) has V(I) inside V(h); an arc of V(I) through 0 projects to an
+        irreducible germ through 0 of V(h), so it lies over V(h_i) for a factor h_i of h with h_i(0) = 0.
+        The arcs of V(I) through 0 are therefore those of the curves V(I + (h_i)), each of smaller degree,
+        which are computed the same way.  Coordinate projections keep h sparse; generic ones need not be
+        birational onto a component, which the pieces then are found by."""
+        last = None
+        for a, b in itertools.permutations(range(4), 2):
+            rest = [k for k in range(4) if k not in (a, b)]
+            M = [[1 if j == k else 0 for j in range(4)] for k in [a, b] + rest]
+            P = GB.Projection(Gb, M)
+            try:
+                if GB.dimension(GB.basis(list(Gb) + [P.u, P.v])) > 0:
+                    continue
+                try:
+                    hd = GB.eliminant(P, dmax=min(delta, 80))
+                except GB.GBFail as e:
+                    if not GB_MODULAR:
+                        raise
+                    hd = GM.eliminant(GM.ModProjection([g.to_dict() for g in Gb], M, 4), dmax=min(delta, 80))
+                den = _lcm_den(hd)
+                hx = sum((int(Fraction(c) * den) * P.u ** i * P.v ** j for (i, j), c in hd.items()),
+                         GB.CTX.from_dict({}))
+                if not GB.in_ideal(hx, Gb):
+                    raise GB.GBFail("eliminant not certified")
+            except GB.GBFail as e:
+                last = e
+                continue
+            comps = _factors_through_0_uv(hd, XS[a], XS[b])
+            if not comps:
+                return []
+            pieces = []
+            for hi in comps:
+                Gi = GB.basis(list(Gb) + [GB.from_pari(hi, pari, XS)])
+                di = GB.dimension(Gi)
+                if di <= 0:
+                    pieces.append((hi, Gi, 0))
+                    continue
+                dg = GB.curve_degree(Gi)
+                if dg >= delta:
+                    break           # this projection does not split the curve
+                pieces.append((hi, Gi, dg))
+            else:
+                out = []
+                for hi, Gi, dg in pieces:
+                    if dg == 0:
+                        continue
+                    res = self._curve_gb_basis(label + " (split)", Gi, F, G, N0, depth=depth + 1)
+                    if res is None:
+                        raise _Retry("a piece of the split curve is not a curve")
+                    out += res
+                return out
+            last = _Retry("the projection to (x%d, x%d) does not split the curve" % (a + 1, b + 1))
+        raise _Retry("no coordinate projection splits the curve (%s)" % last)
+
+    def _curve_gb_once(self, label, Gb, M, F, G, N0, modular=False):
         P = GB.Projection(Gb, M)
+        if modular:
+            MP = GM.ModProjection([g.to_dict() for g in Gb], M, 4)
+            find_h = lambda: GM.eliminant(MP)
+            find_rels = lambda which, emax: GM.lift_relations(MP, 2 if which == "w" else 3, emax=emax)
+            label = label + " (modular)"
+        else:
+            find_h = lambda: GB.eliminant(P)
+            find_rels = lambda which, emax: GB.lift_relations(P, which, emax=emax)
         # the projection (u, v) is finite near 0: the fibre over (0, 0) is finite
         if GB.dimension(GB.basis(list(Gb) + [P.u, P.v])) > 0:
             raise _Retry("the projection has a positive-dimensional fibre over 0")
-        hd = GB.eliminant(P)
+        hd = find_h()
         hpoly = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in hd.items()), pari(0))
         hx = sum((int(Fraction(c) * _lcm_den(hd)) * P.u ** i * P.v ** j for (i, j), c in hd.items()),
                  GB.CTX.from_dict({}))
@@ -595,7 +853,7 @@ class Germ4:
             need = {str(hi): hi for hi in comps}
             got = {}
             hdeg = max(i + j for (i, j) in hd)
-            for e, rels in GB.lift_relations(P, which, emax=hdeg + 2):
+            for e, rels in find_rels(which, hdeg + 2):
                 for (A, B) in rels:
                     Ap = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in A.items()), pari(0))
                     Bp = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in B.items()), pari(0))

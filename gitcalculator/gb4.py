@@ -30,6 +30,7 @@ CTX = flint.fmpz_mpoly_ctx.get(NAMES, "degrevlex")
 X = CTX.gens()[:4]
 TM = CTX.gens()[4]
 LIMITS = (400, 20000, 4096)        # basis length, polynomial length, coefficient bits
+LIMITS_WIDE = (4000, 200000, 20000)  # a second try when the first limits stop the basis
 NF_MAX_TERMS = 3000                # normal forms larger than this end the kernel's attempt (a cost cap)
 NF_MAX_BITS = 1500
 
@@ -89,7 +90,10 @@ def basis(polys: Sequence) -> "flint.fmpz_mpoly_vec":
     vec = flint.fmpz_mpoly_vec([p for p in polys if not p.is_zero()], CTX)
     if len(vec) == 0:
         raise GBFail("no equations")
-    G, ok = vec.buchberger_naive(limits=LIMITS)
+    for lim in (LIMITS, LIMITS_WIDE):
+        G, ok = vec.buchberger_naive(limits=lim)
+        if ok:
+            break
     if not ok:
         raise GBFail("Groebner basis over its limits")
     return G.autoreduction()
@@ -115,6 +119,26 @@ def dimension(G) -> int:
             if not any(all(m[k] == 0 or k in S for k in range(4)) for m in lms):
                 return r
     return best
+
+
+def curve_degree(G) -> int:
+    """For a basis G of an ideal with dim V(I) = 1: the number of standard monomials of each large degree D
+    (the leading coefficient of the Hilbert polynomial), i.e. the degree of V(I) counted with multiplicity,
+    components at infinity included.  An upper bound for the degree of a generic plane projection."""
+    lms = leading_monomials(G)
+    top = max((sum(m) for m in lms), default=0)
+    D = 4 * top + 8
+
+    def count(D):
+        n = 0
+        for a in range(D + 1):
+            for b in range(D + 1 - a):
+                for c in range(D + 1 - a - b):
+                    m = (a, b, c, D - a - b - c)
+                    if not any(all(m[k] >= l[k] for k in range(4)) for l in lms):
+                        n += 1
+        return n
+    return count(D)
 
 
 def normal_form(f, G) -> Dict[Tuple[int, ...], Fraction]:
@@ -264,6 +288,23 @@ def _kernel(vectors: List[Dict], ncap=4000, max_primes=24):
     raise GBFail("modular linear algebra did not converge")
 
 
+def _nullity_mod(vectors: List[Dict], p=PRIMES[0]) -> int:
+    """The number of independent dependencies among rational vectors, modulo one prime: a quick test (a bad
+    prime can only make it larger) before the full reconstruction of _kernel."""
+    cols = {}
+    for v in vectors:
+        for m in v:
+            if m not in cols:
+                cols[m] = len(cols)
+    n = len(vectors)
+    rows = max(len(cols), 1)
+    ent = [0] * (rows * n)
+    for jj, v in enumerate(vectors):
+        for m, c in v.items():
+            ent[cols[m] * n + jj] = c.numerator % p * pow(c.denominator % p, -1, p) % p
+    return n - flint.nmod_mat(rows, n, ent, p).rank()
+
+
 def monomials_uv(d):
     return [(i, e - i) for e in range(d + 1) for i in range(e, -1, -1)]
 
@@ -336,6 +377,8 @@ def eliminant(P: Projection, dmax=40):
     for d in range(1, dmax + 1):
         mons = monomials_uv(d)
         vecs = [P.nf_monomial(i, j) for (i, j) in mons]
+        if _nullity_mod(vecs) == 0:
+            continue
         ker = _kernel(vecs)
         if ker:
             # every kernel vector is an element of I; take the one of least degree support (first) and

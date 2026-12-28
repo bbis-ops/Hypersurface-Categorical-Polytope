@@ -15,7 +15,7 @@ from typing import Dict, List, Sequence, Tuple
 
 import flint
 
-from .gb4 import GBFail, LIMITS, NF_MAX_BITS, NF_MAX_TERMS, _kernel, monomials_uv
+from .gb4 import GBFail, LIMITS, LIMITS_WIDE, NF_MAX_BITS, NF_MAX_TERMS, _kernel, _nullity_mod, monomials_uv
 
 
 class Ring:
@@ -64,7 +64,10 @@ class Ring:
         vec = flint.fmpz_mpoly_vec([p for p in polys if not p.is_zero()], self.ctx)
         if len(vec) == 0:
             raise GBFail("no equations")
-        G, ok = vec.buchberger_naive(limits=LIMITS)
+        for lim in (LIMITS, LIMITS_WIDE):
+            G, ok = vec.buchberger_naive(limits=lim)
+            if ok:
+                break
         if not ok:
             raise GBFail("Groebner basis over its limits")
         return G.autoreduction()
@@ -151,7 +154,10 @@ class Projection:
 def eliminant(P: Projection, dmax=40):
     for d in range(1, dmax + 1):
         mons = monomials_uv(d)
-        ker = _kernel([P.nf_monomial(i, j) for (i, j) in mons])
+        vecs = [P.nf_monomial(i, j) for (i, j) in mons]
+        if _nullity_mod(vecs) == 0:
+            continue
+        ker = _kernel(vecs)
         if ker:
             vec = ker[0]
             return {mons[k]: vec[k] for k in range(len(mons)) if vec[k] != 0}

@@ -24,6 +24,9 @@ from . import polar3d as P3
 from . import polar4d as P4
 from . import gbn as GBN
 from .gb4 import GBFail
+from . import gbmod as GM
+
+_MODULAR_WORDS = ("over its limits", "too large", "did not converge")
 
 pari = P3.pari
 ty = P3.ty
@@ -36,6 +39,17 @@ Result = P3.Result
 Undecided = P4.Undecided
 HypothesisFails = P4.HypothesisFails
 RING = GBN.Ring(5)
+RING6 = GBN.Ring(6)
+RING7 = GBN.Ring(7)
+SV = pari('ss5 = varhigher("ss5"); ss5')     # the multiplier s of the critical equations grad D = s grad R
+TV = pari('tt5 = varhigher("tt5"); tt5')     # t with t * l(x) = 1: removes x = 0 (l > 0 on the cone minus 0)
+XS6 = XS5 + [SV]
+XS7 = XS5 + [SV, TV]
+
+
+def _to_ring7(g6):
+    """An element of RING6 (x1..x5, s, marker) as an element of RING7 (x1..x5, s, t, marker)."""
+    return RING7.ctx.from_dict({k[:6] + (0,) + k[6:]: int(c) for k, c in g6.to_dict().items()})
 
 
 def _det(M):
@@ -156,6 +170,19 @@ class Germ5:
     def interior_arcs(self, F=None, G=None, N0=16):
         F = self.D if F is None else F
         G = self.R if G is None else G
+        if G == 0 or all(pari.deriv(G, v) == 0 for v in XS5):
+            return []
+        try:
+            return self._critical_arcs(F, G, N0)
+        except Undecided as e:
+            self.notes.append("critical set: %s; the polar set instead" % e)
+            first = e
+        try:
+            return self._polar_arcs(F, G, N0)
+        except Undecided as e:
+            raise Undecided("%s; %s" % (first, e))
+
+    def _polar_arcs(self, F, G, N0):
         gF = [pari.deriv(F, v) for v in XS5]
         gG = [pari.deriv(G, v) for v in XS5]
         minors = [gF[i] * gG[j] - gF[j] * gG[i] for i, j in itertools.combinations(range(5), 2)]
@@ -174,7 +201,7 @@ class Germ5:
         if dim <= 0:
             return []
         if dim >= 2:
-            raise Undecided("5D polar set of dimension %d (only curves are coded in five variables)" % dim)
+            raise Undecided("5D polar set of dimension %d" % dim)
         rng = random.Random(self.seed + 5)
         last = None
         for _ in range(4):
@@ -182,17 +209,86 @@ class Germ5:
                 M = [[rng.randint(-3, 3) for _ in range(5)] for _ in range(5)]
                 if _det([[Fraction(c) for c in row] for row in M]) != 0:
                     break
-            try:
-                return self._curve(Gb, M, F, G, N0)
-            except (GBFail, P3._Retry) as e:
-                last = e
+            for modular in (False, True):
+                try:
+                    return self._curve(Gb, M, F, G, N0, modular=modular)
+                except (GBFail, P3._Retry) as e:
+                    last = e
+                    if not (isinstance(e, GBFail) and any(w in str(e) for w in _MODULAR_WORDS)):
+                        break
         raise Undecided("5D polar curve: %s" % last)
 
-    def _curve(self, Gb, M, F, G, N0):
+    def _critical_arcs(self, F, G, N0, pdim=None):
+        """The arcs of Gamma in the open cone from the critical set of s G - F.
+
+        Every arc of Gamma in the open cone either lies where grad G = 0, where G is constant, so G = G(0) = 0
+        along it and s G - F = -F < 0 (no contribution), or is the x-projection of an arc of
+
+            C = {(x, s) : grad F(x) = s grad G(x)}.
+
+        C always contains the line {0} x (s-axis).  When C is a curve (checked from its Groebner basis in six
+        variables), its x-projection is computed by the curve kernel with u, v and the lifts linear forms in x
+        only: an eliminant h(u, v) in the ideal of C (certified), and relations A(u, v) y - B(u, v) for the
+        other coordinates of x (certified).  The projection (u, v) must contract no arc of C with x not
+        identically 0: the set C + (u = v = 0) + (t l(x) = 1), with l the sum of the facet normals (l > 0 on
+        the cone minus 0, so this removes exactly x = 0), is checked to be finite.  Any extra arc only gives a
+        valid lower bound (superset principle)."""
+        gF = [pari.deriv(F, v) for v in XS5]
+        gG = [pari.deriv(G, v) for v in XS5]
+        ell = [sum(nu[i] for nu in self.cone.normals) for i in range(5)]
+        lx = RING7.linear_form(ell)
+        tl = RING7.X[6] * lx - RING7.ctx.from_dict({RING7.one_key: 1})
+        eqs = [gF[i] - SV * gG[i] for i in range(5)]
+        try:
+            Gb = RING6.basis([RING6.from_pari(e, pari, XS6) for e in eqs])
+            dim = RING6.dimension(Gb)
+        except GBFail as e:
+            raise Undecided("5D critical set: %s" % e)
+        if dim <= 0:
+            self.notes.append("5D critical set finite: no interior arc")
+            return []
+        if dim >= 2:
+            raise Undecided("5D critical set of s G - F has dimension %d" % dim)
+        rng = random.Random(self.seed + 7)
+        last = None
+        for _ in range(4):
+            while True:
+                M5 = [[rng.randint(-3, 3) for _ in range(5)] for _ in range(5)]
+                if _det([[Fraction(c) for c in row] for row in M5]) != 0:
+                    break
+            M = [row + [0] for row in M5] + [[0] * 5 + [1]]
+
+            def fibre_finite(P):
+                G7 = [_to_ring7(g) for g in Gb] + [_to_ring7(P.u), _to_ring7(P.v), tl]
+                return RING7.dimension(RING7.basis(G7)) <= 0
+
+            for modular in (False, True):
+                try:
+                    return self._curve(Gb, M, F, G, N0, ring=RING6, M5=M5, label="5D critical curve",
+                                       fibre_finite=fibre_finite, modular=modular)
+                except (GBFail, P3._Retry) as e:
+                    last = e
+                    if not (isinstance(e, GBFail) and any(w in str(e) for w in _MODULAR_WORDS)):
+                        break
+        raise Undecided("5D critical curve: %s" % last)
+
+    def _curve(self, Gb, M, F, G, N0, ring=RING, M5=None, label="5D polar curve", fibre_finite=None,
+               modular=False):
+        RING = ring
         P = GBN.Projection(RING, Gb, M)
-        if RING.dimension(RING.basis(list(Gb) + [P.u, P.v])) > 0:
+        if modular:
+            MP = GM.ModProjection([g.to_dict() for g in Gb], M, RING.n)
+            find_h = lambda: GM.eliminant(MP)
+            find_rels = lambda k, emax: GM.lift_relations(MP, k, emax=emax)
+            label = label + " (modular)"
+        else:
+            find_h = lambda: GBN.eliminant(P)
+            find_rels = lambda k, emax: GBN.lift_relations(P, k, emax=emax)
+        if fibre_finite is None:
+            fibre_finite = lambda P: RING.dimension(RING.basis(list(Gb) + [P.u, P.v])) <= 0
+        if not fibre_finite(P):
             raise P3._Retry("the projection has a positive-dimensional fibre over 0")
-        hd = GBN.eliminant(P)
+        hd = find_h()
         hx, _ = P.poly_uv(hd)
         if not RING.in_ideal(hx, Gb):
             raise GBFail("eliminant not certified")
@@ -204,7 +300,7 @@ class Germ5:
         lifts = {}
         for k in (2, 3, 4):
             got = {}
-            for e, rels in GBN.lift_relations(P, k, emax=hdeg + 2):
+            for e, rels in find_rels(k, hdeg + 2):
                 for (A, B) in rels:
                     Ap = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in A.items()), pari(0))
                     Bp = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in B.items()), pari(0))
@@ -223,7 +319,8 @@ class Germ5:
             if len(got) != len(comps):
                 raise P3._Retry("no single-valued lift of y%d over a component" % (k + 1))
             lifts[k] = got
-        Mi = pari.matrix(5, 5, [pari(M[i][j]) for i in range(5) for j in range(5)]) ** -1
+        M5 = M if M5 is None else M5
+        Mi = pari.matrix(5, 5, [pari(M5[i][j]) for i in range(5) for j in range(5)]) ** -1
         Minv = [[Mi[i, j] for j in range(5)] for i in range(5)]
         out = []
         for hi in comps:
@@ -233,12 +330,12 @@ class Germ5:
             else:
                 halves = P3.plane_half_branches(hi)
             for (sg, br) in halves:
-                a = self._eval_arc(sg, br, Minv, point, hi, F, G, N0)
+                a = self._eval_arc(sg, br, Minv, point, hi, F, G, N0, label=label)
                 if a is not None:
                     out.append(a)
         return out
 
-    def _eval_arc(self, sg, br, Minv, point, hi, F, G, N0):
+    def _eval_arc(self, sg, br, Minv, point, hi, F, G, N0, label="5D polar curve"):
         K, n = br.K, br.n
         N = N0
 
@@ -284,10 +381,10 @@ class Germ5:
             lr = lead(pari.substvec(G, XS5, x), K)
             if lr is None:
                 if exact(G):
-                    return ArcData("interior", ld[0], ld[1], None, None, K, n, "5D polar curve", x=x)
+                    return ArcData("interior", ld[0], ld[1], None, None, K, n, label, x=x)
                 N *= 2
                 continue
-            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, n, "5D polar curve", x=x)
+            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, n, label, x=x)
         raise Undecided("5D polar curve: series precision cap")
 
     def decide(self, check=True) -> Result:

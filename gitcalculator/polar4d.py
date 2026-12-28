@@ -1,0 +1,953 @@
+"""Exact law of a cornered germ in 4 variables by the recursion of docs/RESEARCH_COMPLETE_ND.md.
+
+Faces of the cone of dimension <= 3 go to the 3-variable engine (gitcalculator.polar3d) in coordinates of
+their span.  The open cone is handled by the recursion of Theorem PC_n where every set it meets is a curve, a
+hypersurface or empty:
+
+* the polar set of (F, G) (F = D, G = R for the law; F = l, G = D for the test of (H)) is the zero set of the
+  six 2 x 2 minors of [grad F; grad G].  All minors zero: Lemma N, nothing.  Their gcd g gives hypersurface
+  components V(g_i); the rest V(minors / g) must be a curve.
+* on V(g_i) (dimension 3): Lemma S_n with a linear form l: the relative polar set
+  V(g_i, 3 x 3 minors of [grad g_i; grad F; grad l]) must be a curve once the factors on which F vanishes are
+  removed (Lemma G and (F2)); Sing V(g_i) = V(g_i, grad g_i) must be a curve or the origin.
+
+Whenever a set that must be a curve cannot be certified as one, the engine raises Undecided (germ4d: no
+verdict).  Every curve is computed exactly: a random linear change of coordinates x = A y,
+y = (P1, P2, Z1, Z2), two eliminations by resultants down to a plane curve h(P1, P2), and lifts of Z1 and Z2 by
+subresultants, accepted only when they are unique over each component of h (checked exactly in
+Q(P1)[P2]/(h_i)).  Requires cypari2.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+import random
+from fractions import Fraction
+from typing import List, Optional, Sequence, Tuple
+
+from . import polar3d as P3
+from .realalg import RealAlg
+
+pari = P3.pari
+ty = P3.ty
+T, P1, P2, Zv = P3.T, P3.P1, P3.P2, P3.Zv
+X1, X2, X3 = P3.X1, P3.X2, P3.X3
+X4 = pari('x4 = varhigher("x4"); x4')
+Z2 = pari('zz2 = varhigher("zz2"); zz2')
+XS = [X1, X2, X3, X4]
+WW = pari('ww4 = varhigher("ww4"); ww4')     # above every other variable: polynomials over Q(...)[...]/(h)
+lead = P3.lead
+ArcData = P3.ArcData
+Result = P3.Result
+_Retry = P3._Retry
+
+
+class Undecided(Exception):
+    """A set that the recursion needs as a curve could not be certified as one (no verdict)."""
+
+
+class HypothesisFails(ValueError):
+    """(H) is shown to fail (as polar3d.HypothesisFails)."""
+
+
+class _Surface(Exception):
+    """The polar set is V(e1, e2) with gcd(e1, e2) = 1: pure of dimension 2."""
+
+    def __init__(self, eqs):
+        super().__init__("surface")
+        self.eqs = eqs
+
+
+# ---------------------------------------------------------------------------------- cones
+
+def _det(M):
+    M = [list(r) for r in M]
+    n = len(M)
+    det = Fraction(1)
+    for c in range(n):
+        p = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if p is None:
+            return Fraction(0)
+        if p != c:
+            M[c], M[p] = M[p], M[c]
+            det = -det
+        det *= M[c][c]
+        for r in range(c + 1, n):
+            f = M[r][c] / M[c][c]
+            for k in range(c, n):
+                M[r][k] -= f * M[c][k]
+    return det
+
+
+def _cross4(a, b, c):
+    """The vector n with n . x = det(a, b, c, x)."""
+    out = []
+    for i in range(4):
+        minor = [[v[j] for j in range(4) if j != i] for v in (a, b, c)]
+        out.append((-1) ** (i + 3) * _det(minor))
+    return out
+
+
+def _dot(u, v):
+    return sum(Fraction(a) * Fraction(b) for a, b in zip(u, v))
+
+
+def _solve_coords(basis, r):
+    """r = sum c_k basis_k exactly (basis: 3 independent vectors in Q^4, r in their span)."""
+    # normal equations are not needed: pick 3 coordinates where the basis is independent
+    for rows in itertools.combinations(range(4), 3):
+        M = [[basis[k][i] for k in range(3)] for i in rows]
+        d = _det(M)
+        if d != 0:
+            sol = []
+            for k in range(3):
+                Mk = [row[:] for row in M]
+                for idx, i in enumerate(rows):
+                    Mk[idx][k] = Fraction(r[i])
+                sol.append(_det(Mk) / d)
+            back = [sum(sol[k] * basis[k][i] for k in range(3)) for i in range(4)]
+            if back != [Fraction(x) for x in r]:
+                raise ValueError("ray not in the span of the facet")
+            return sol
+    raise ValueError("degenerate facet basis")
+
+
+class Cone4:
+    """A pointed full-dimensional polyhedral cone in R^4 given by its rays (any order)."""
+
+    def __init__(self, rays):
+        self.rays = [tuple(Fraction(c) for c in r) for r in rays]
+        if any(len(r) != 4 for r in self.rays):
+            raise ValueError("rays need 4 coordinates")
+        m = len(self.rays)
+        facets = {}
+        for i, j, k in itertools.combinations(range(m), 3):
+            nu = _cross4(self.rays[i], self.rays[j], self.rays[k])
+            if all(c == 0 for c in nu):
+                continue
+            s = [_dot(nu, r) for r in self.rays]
+            if all(v >= 0 for v in s) or all(v <= 0 for v in s):
+                if all(v <= 0 for v in s):
+                    nu = [-c for c in nu]
+                on = frozenset(l for l in range(m) if _dot(nu, self.rays[l]) == 0)
+                if on not in facets:
+                    facets[on] = nu
+        if len(facets) < 4:
+            raise ValueError("the rays do not span a pointed 4-dimensional cone")
+        self.facets = [(sorted(on), nu) for on, nu in facets.items()]
+        self.normals = [nu for _, nu in self.facets]
+        c = [sum(nu[i] for nu in self.normals) for i in range(4)]
+        if any(_dot(c, r) <= 0 for r in self.rays):
+            raise ValueError("the cone is not pointed (no linear form is positive on every ray)")
+        for r in self.rays:
+            if sum(1 for _, nu in self.facets if _dot(nu, r) == 0) < 3:
+                raise ValueError("a listed ray is not an extreme ray of the cone")
+        self.positive_form = c
+
+    def facet_frame(self, idx):
+        """(basis of the facet's span: 3 rays, the facet's rays in that basis in cyclic order)."""
+        on, nu = self.facets[idx]
+        rs = [self.rays[l] for l in on]
+        basis = None
+        for trip in itertools.combinations(rs, 3):
+            if any(c != 0 for c in _cross4(*trip)):
+                basis = [list(v) for v in trip]
+                break
+        coords = [_solve_coords(basis, r) for r in rs]
+        # cyclic order: section by the cone's positive form, angles around the centroid in the section
+        # (in skew coordinates of the section plane, which preserve the cyclic order)
+        c4 = self.positive_form
+        phi = [sum(c4[i] * basis[k][i] for i in range(4)) for k in range(3)]
+        pts = []
+        for co in coords:
+            val = sum(phi[k] * co[k] for k in range(3))
+            pts.append([float(co[k] / val) for k in range(3)])
+        m = [sum(p[k] for p in pts) / len(pts) for k in range(3)]
+        dif = [[p[k] - m[k] for k in range(3)] for p in pts]
+        u = max(dif, key=lambda d: sum(x * x for x in d))
+        def crossf(a, b):
+            return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        w = max(dif, key=lambda d: sum(x * x for x in crossf(u, d)))
+        nrm = crossf(u, w)
+        vv = crossf(nrm, u)
+        ang = [math.atan2(sum(a * b for a, b in zip(d, vv)), sum(a * b for a, b in zip(d, u))) for d in dif]
+        order = sorted(range(len(coords)), key=lambda i: ang[i])
+        return basis, [tuple(coords[i]) for i in order]
+
+
+def facet_polys(F, basis):
+    """F restricted to the facet's span, as a polynomial in x1, x2, x3 (the facet coordinates)."""
+    sub = [sum((pari(str(basis[k][i])) * (X1, X2, X3)[k] for k in range(3)), pari(0)) for i in range(4)]
+    return pari.substvec(F, XS, sub)
+
+
+def _to_4d(xs3, basis):
+    """A facet arc (three series in facet coordinates) as four series in x."""
+    return [sum((pari(str(basis[k][i])) * xs3[k] for k in range(3)), pari(0)) for i in range(4)]
+
+
+# ---------------------------------------------------------------------------------- algebra helpers
+
+def _vars_at_zero(f, vs):
+    return pari.substvec(f, vs, [pari(0)] * len(vs))
+
+
+def _local_part(h, vs):
+    """Product of the distinct irreducible factors of h through 0 (a nonzero constant if none)."""
+    if h == 0:
+        return h
+    if ty(h) != "t_POL":
+        return pari(1)
+    fac = pari.factor(h)
+    out = pari(1)
+    for r in range(int(pari.matsize(fac)[0])):
+        g = fac[r, 0]
+        if ty(g) == "t_POL" and _vars_at_zero(g, vs) == 0:
+            out *= g
+    return out
+
+
+def _factors(h):
+    if ty(h) != "t_POL":
+        return []
+    fac = pari.factor(h)
+    return [fac[r, 0] for r in range(int(pari.matsize(fac)[0])) if ty(fac[r, 0]) == "t_POL"]
+
+
+def _is_const(f):
+    """A nonzero constant (0 is not: its zero set is everything)."""
+    if f == 0:
+        return False
+    return ty(f) != "t_POL" or P3._total_degree(f) == 0
+
+
+def _deg(f, v):
+    return int(pari.poldegree(f, v)) if f != 0 else -1
+
+
+def _lc(f, v):
+    return pari.polcoef(f, _deg(f, v), v)
+
+
+def _modh(F, h):
+    return pari.Mod(F, h)
+
+
+def _is_zero_mod(F, h):
+    return pari.Mod(F, h) == 0
+
+
+def _subres_coeffs(a, b, k, v):
+    return P3._subres(a, b, k, v)
+
+
+def _unique_root(a, b, v, h, subst=None):
+    """The common root in v of a, b over the component V(h) of the plane (P1, P2), as (num, den) with
+    v = -num/den, accepted only when the first subresultant S_k not vanishing on V(h) is s_kk (v - z)^k there.
+    subst: list of (variable, rational function) substituted into the coefficients first (for Z1)."""
+    m = min(_deg(a, v), _deg(b, v))
+
+    def red(c):
+        if subst:
+            for (var, val) in subst:
+                c = pari.subst(c, var, val)
+        return c
+
+    for k in range(1, m + 1):
+        s = _subres_coeffs(a, b, k, v)
+        s = [red(c) for c in s]
+        if not _is_zero_mod(s[k], h):
+            skk, skm = s[k], s[k - 1]
+            for j in range(k - 1):
+                lhs = s[j] * (k * skk) ** (k - j)
+                rhs = skk * pari.binomial(k, j) * skm ** (k - j)
+                if not _is_zero_mod(lhs - rhs, h):
+                    raise _Retry("two lifts over one plane component")
+            return skm, k * skk
+    raise _Retry("no subresultant is nonzero on a component")
+
+
+def _common_root(a, b, v, h, subst=None):
+    """The common root in v of a and b over the generic point of the component V(h) (h irreducible), exactly,
+    by subresultants: no common root when Res_v(a, b) is not 0 on V(h); a unique one, -s10/s11, when the first
+    subresultant S_1 = s11 v + s10 is not 0 on V(h) (then the gcd over the function field has degree <= 1);
+    _Retry otherwise.  The higher-degree polynomial must keep its degree on V(h), so that subresultants
+    specialize."""
+    def prep(f):
+        if subst:
+            for (var, val) in subst:
+                f = pari.subst(f, var, val)
+        f = pari.simplify(f)
+        if ty(f) == "t_RFRAC":
+            f = pari.numerator(f)
+        return f
+    a, b = prep(a), prep(b)
+    if a == 0 or b == 0 or _is_zero_mod(a, h) or _is_zero_mod(b, h):
+        raise _Retry("an equation vanishes on a component")
+    if _deg(a, v) < _deg(b, v):
+        a, b = b, a
+    if _deg(b, v) <= 0:
+        return None
+    if _is_zero_mod(_lc(a, v), h):
+        raise _Retry("a leading coefficient vanishes on a component")
+    if not _is_zero_mod(pari.polresultant(a, b, v), h):
+        return None
+    sres = P3._subres(a, b, 1, v)
+    s10, s11 = sres[0], sres[1]
+    if _is_zero_mod(s11, h):
+        raise _Retry("two or more common roots over one component")
+    return -s10 / s11
+
+
+# ---------------------------------------------------------------------------------- the engine
+
+class Germ4:
+    def __init__(self, D, R, rays, seed=12345):
+        self.D = pari(D) if isinstance(D, str) else D
+        self.R = pari(R) if isinstance(R, str) else R
+        self.cone = Cone4(rays)
+        self.rays = self.cone.rays
+        self.seed = seed
+        self.rng = random.Random(seed)
+        self.notes = []
+        self._budget = 400          # how many branches the splitting of reducible equations may open
+
+    # -- faces ------------------------------------------------------------------------
+    def facet_results(self, F=None, G=None):
+        """The 3-variable engine's arcs on every closed facet (rays and 2-faces included)."""
+        F = self.D if F is None else F
+        G = self.R if G is None else G
+        out = []
+        for idx in range(len(self.cone.facets)):
+            basis, rays3 = self.cone.facet_frame(idx)
+            g3 = P3.Germ(facet_polys(F, basis), facet_polys(G, basis), list(rays3), seed=self.seed)
+            arcs = g3.ray_arcs() + g3.facet_arcs() + g3.interior_arcs()
+            for a in arcs:
+                a.face = "facet%d/%s" % (idx, a.face)
+                if a.x is not None:
+                    a.x = _to_4d(a.x, basis)
+            out.extend(arcs)
+        return out
+
+    # -- the open cone ----------------------------------------------------------------
+    def interior_arcs(self, F=None, G=None, N0=16):
+        F = self.D if F is None else F
+        G = self.R if G is None else G
+        gF = [pari.deriv(F, v) for v in XS]
+        gG = [pari.deriv(G, v) for v in XS]
+        minors = [gF[i] * gG[j] - gF[j] * gG[i] for i, j in itertools.combinations(range(4), 2)]
+        if all(m == 0 for m in minors):
+            self.notes.append("interior: all minors vanish (Lemma N)")
+            return []
+        g = pari(0)
+        for m in minors:
+            g = pari.gcd(g, m)
+        out = []
+        if _is_const(g):
+            out += self._polar_part("polar curve", minors, gF, F, G, N0)
+            return out
+        rest = [pari.simplify(m / g) for m in minors]
+        out += self._polar_part("polar curve (hypersurfaces removed)", rest, gF, F, G, N0)
+        for gi in _factors(g):
+            if _vars_at_zero(gi, XS) != 0:
+                continue
+            if P3._divides(gi, F):
+                continue          # F = 0 on V(g_i): (F2)
+            gg = [pari.deriv(gi, v) for v in XS]
+            if P3._total_degree(gi) > 1:
+                out += self.curve_arcs("polar hypersurface: singular locus", [gi] + gg, F, G, N0, allow_point=True)
+            out += self.level_arcs(gi, gg, gF, F, G, N0)
+        return out
+
+    def _polar_part(self, label, eqs, gF, F, G, N0):
+        return self.curve_arcs(label, eqs, F, G, N0, polar=gF)
+
+    def surface_arcs(self, e1, e2, gF, F, G, N0):
+        """Lemma S_n on a polar set of dimension 2 contained in W = V(e1, e2) (gcd 1, so pure of dimension 2),
+        one piece V(f1, f2) at a time for f1 | e1, f2 | e2 irreducible through 0 (each piece is a union of
+        components of W, and Lemma S_n holds on each polar component by itself)."""
+        out = []
+        for f1 in _factors(_local_part(e1, XS)):
+            if _vars_at_zero(f1, XS) != 0:
+                continue
+            for f2 in _factors(_local_part(e2, XS)):
+                if _vars_at_zero(f2, XS) != 0:
+                    continue
+                out += self._surface_piece(f1, f2, gF, F, G, N0)
+        return out
+
+    def _surface_piece(self, e1, e2, gF, F, G, N0):
+        """Lemma S_n on a polar set of dimension 2, W = V(e1, e2) (complete intersection, so pure of dimension
+        2 and every component polar): level curves V(e1, e2, det[grad e1; grad e2; grad F; l]) for the first l
+        that gives a curve, and Sing W within V(e1, e2, 2 x 2 minors of [grad e1; grad e2])."""
+        red = _reduce_linear([_local_part(e1, XS), _local_part(e2, XS)])
+        if any(_is_const(e) for e in red):
+            return []
+        red = [e for e in red if e != 0]
+        if len(red) != 2:
+            raise Undecided("polar surface: equations dependent after reduction")
+        e1, e2 = red
+        if not _is_const(pari.gcd(e1, e2)):
+            raise Undecided("polar surface: equations share a factor")
+        if not _meets_cone_interior_possible(e1, e2, self.cone):
+            return []
+        g1 = [pari.deriv(e1, v) for v in XS]
+        g2 = [pari.deriv(e2, v) for v in XS]
+        sing = [g1[i] * g2[j] - g1[j] * g2[i] for i, j in itertools.combinations(range(4), 2)]
+        out = self.curve_arcs("polar surface: singular locus", [e1, e2] + sing, F, G, N0, allow_point=True)
+        last = None
+        for ell in self._ells():
+            det = _det4([g1, g2, gF, [pari(c) for c in ell]])
+            if det == 0:
+                continue
+            det = self._drop_factors_of(det, F)
+            try:
+                return out + self.curve_arcs("polar surface: level curves (l = %s)" % ell, [e1, e2, det], F, G, N0)
+            except Undecided as e:
+                last = e
+        raise Undecided("the level sets on a polar surface were not cut to a curve: %s" % last)
+
+    def _ells(self):
+        ells = [[1 if k == j else 0 for k in range(4)] for j in range(4)]
+        rng = random.Random(self.seed + 17)
+        ells += [[rng.randint(-3, 3) for _ in range(4)] for _ in range(6)]
+        return [e for e in ells if any(c != 0 for c in e)]
+
+    @staticmethod
+    def _drop_factors_of(e, F):
+        """Remove from e the irreducible factors dividing F: there F = 0, and F > 0 on the cone minus 0, so
+        such a factor's zero set meets the cone only at 0 and carries nothing."""
+        out = pari(1)
+        for f in _factors(e):
+            if not P3._divides(f, F):
+                out *= f
+        return out
+
+    def level_arcs(self, gi, gg, gF, F, G, N0):
+        """Lemma S_n on V(g_i): the relative polar curve of (F, l) for the first l that gives a curve."""
+        last = None
+        for ell in self._ells():
+            rows = [gg, gF, [pari(c) for c in ell]]
+            mins = []
+            for cols in itertools.combinations(range(4), 3):
+                M = [[rows[r][c] for c in cols] for r in range(3)]
+                mins.append(P3._det3(M))
+            eqs = [gi] + [self._prune(m, gi, F) for m in mins]
+            try:
+                return self.curve_arcs("polar hypersurface: level curves (l = %s)" % ell, eqs, F, G, N0)
+            except Undecided as e:
+                last = e
+        raise Undecided("the level sets on a polar hypersurface were not cut to a curve: %s" % last)
+
+    def _prune(self, e, gi, F):
+        """Drop the factors f of e with F = 0 on V(g_i, f) (they carry nothing near 0, by (F2)).
+        Sufficient test: f divides a pseudo-remainder of F by g_i in a variable where g_i's leading
+        coefficient is a nonzero constant."""
+        if e == 0:
+            return e
+        rems = []
+        for v in XS:
+            if _deg(gi, v) > 0 and _is_const(_lc(gi, v)):
+                rems.append(_pseudo_rem(F, gi, v))
+        out = pari(1)
+        for f in _factors(e):
+            if any(r == 0 or P3._divides(f, r) for r in rems) or P3._divides(f, F):
+                continue
+            out *= f
+        return out
+
+    # -- curves in C^4 ----------------------------------------------------------------
+    def curve_arcs(self, label, eqs, F, G, N0, allow_point=False, surface_ok=False, polar=None, depth=0):
+        """The arcs into the open cone of the curve V(eqs) (near 0).  polar = grad F when V(eqs) is the polar
+        set of (F, G): then surface components found on the way go to the surface step (Lemma S_n)."""
+        eqs = [e for e in eqs if e != 0]
+        if not eqs:
+            raise Undecided("%s: no equations" % label)
+        eqs = [_local_part(e, XS) for e in eqs]
+        if any(_is_const(e) for e in eqs):
+            return []
+        eqs = _reduce_linear(eqs)
+        if any(_is_const(e) for e in eqs):
+            return []
+        eqs = [e for e in eqs if e != 0]
+        if any(not _meets_cone_interior_possible(e, e, self.cone) for e in eqs):
+            return []          # inside a hyperplane that meets the cone only at 0
+        uniq = {}
+        for e in eqs:
+            uniq[str(e)] = e
+        eqs = sorted(uniq.values(), key=P3._total_degree)
+        kept = []
+        for e in eqs:
+            if not any(P3._divides(k, e) for k in kept):
+                kept.append(e)
+        eqs = kept
+        # split on a reducible equation: V(f g, rest) = V(f, rest) u V(g, rest), exactly
+        if self._budget > 0:
+            red = [(len(_factors(e)), idx) for idx, e in enumerate(eqs)]
+            nf, idx = max(red)
+            if nf >= 2:
+                self._budget -= nf
+                out = []
+                rest = eqs[:idx] + eqs[idx + 1:]
+                for f in _factors(eqs[idx]):
+                    out += self.curve_arcs(label, [f] + rest, F, G, N0, allow_point=allow_point,
+                                           surface_ok=surface_ok, polar=polar, depth=depth)
+                return out
+        if len(eqs) == 2 and polar is not None:
+            return self.surface_arcs(eqs[0], eqs[1], polar, F, G, N0)
+        if len(eqs) < 3:
+            raise Undecided("%s: fewer than three independent equations (not a curve)" % label)
+        triples = list(itertools.combinations(range(len(eqs)), 3))
+        triples.sort(key=lambda t: sum(P3._total_degree(eqs[i]) for i in t))
+        last = None
+        attempts = [("triple", t) for t in triples[:6] for _ in range(3)] + [("random", None)] * 8
+        for kind, t in attempts:
+            try:
+                return self._curve_once(label, eqs, t, F, G, N0, polar=polar, depth=depth)
+            except _Retry as e:
+                last = e
+        raise Undecided("%s: not certified as a curve (%s)" % (label, last))
+
+    def _curve_once(self, label, eqs, triple, F, G, N0, polar=None, depth=0):
+        rng = self.rng
+        while True:
+            A = [[rng.randint(-3, 3) for _ in range(4)] for _ in range(4)]
+            for col in (2, 3):
+                vals = [rng.choice([1, -1]) * v for v in rng.sample(range(1, 14), 4)]
+                for k in range(4):
+                    A[k][col] = vals[k]
+            if _det([[Fraction(c) for c in row] for row in A]) != 0:
+                break
+        sub = [A[k][0] * P1 + A[k][1] * P2 + A[k][2] * Zv + A[k][3] * Z2 for k in range(4)]
+        E = [pari.substvec(e, XS, sub) for e in eqs]
+        if triple is not None:
+            a, b, c = (E[i] for i in triple)
+        else:
+            co = [[rng.randint(-4, 4) for _ in E] for _ in range(3)]
+            a, b, c = (sum((pari(cc) * e for cc, e in zip(row, E)), pari(0)) for row in co)
+        for f in (a, b, c):
+            if f == 0 or _deg(f, Z2) <= 0 or not _is_const(_lc(f, Z2)):
+                raise _Retry("an equation without a constant leading coefficient in Z2")
+        if not _is_const(pari.gcd(a, b)) or not _is_const(pari.gcd(a, c)):
+            raise _Retry("equations share a factor")
+        da, db, dc = (P3._total_degree(f) for f in (a, b, c))
+        if da * db * da * dc > 4096:
+            raise _Retry("elimination too large (degrees %d, %d, %d)" % (da, db, dc))
+        r1 = pari.polresultant(a, b, Z2)
+        r2 = pari.polresultant(a, c, Z2)
+        if r1 == 0 or r2 == 0:
+            raise _Retry("zero resultant")
+        out = []
+        sg = pari.gcd(r1, r2)
+        if not _is_const(sg):
+            # pi(V(eqs)) has surface part inside V(sg).  For each factor s_j through 0: if every equation lies
+            # in the ideal (a, s_j), then S_j = V(a, s_j) is inside V(eqs) (so it is polar) and goes to the
+            # surface step; a curve of V(eqs) projecting into V(s_j) lies in V(a, s_j) = S_j and is covered.
+            # Otherwise the part of V(eqs) over V(s_j) is computed again with s_j as an extra equation.
+            if polar is None:
+                raise _Retry("the first eliminations share a surface")
+            Ainv = _inverse(A)
+            back = [sum((Ainv[k][i] * XS[i] for i in range(4)), pari(0)) for k in range(4)]   # y = A^-1 x
+            for sj in _factors(sg):
+                r1 = _strip(r1, sj)
+                r2 = _strip(r2, sj)
+                if _vars_at_zero(sj, [P1, P2, Zv]) != 0:
+                    continue
+                if _deg(sj, Zv) <= 0:
+                    raise _Retry("a surface factor without Z1")
+                sx = pari.substvec(sj, [P1, P2, Zv], back[:3])
+                lifted = None
+                try:
+                    z2 = _common_root(a, b, Z2, sj)
+                    if z2 is not None and all(_is_zero_mod(pari.subst(e, Z2, z2), sj) for e in E):
+                        z2 = pari.simplify(z2)
+                        lifted = (-pari.numerator(z2), pari.denominator(z2))
+                except _Retry:
+                    pass
+                if lifted is not None:
+                    # W_j = closure of {s_j = 0, d Z2 + n = 0} lies in V(eqs): polar.  V(s_j, d Z2 + n) adds only
+                    # V(s_j, d, n) x (Z2-line); every curve of V(eqs) over V(s_j) lies in W_j or over V(s_j, d).
+                    n2, d2 = lifted
+                    lx = pari.substvec(d2 * Z2 + n2, [P1, P2, Zv, Z2], back)
+                    out += self.surface_arcs(sx, lx, polar, F, G, N0)
+                    if not _is_const(d2):
+                        dx = pari.substvec(d2, [P1, P2, Zv], back[:3])
+                        out += self.curve_arcs(label + " (over a surface's exceptional curve)", eqs + [sx, dx],
+                                               F, G, N0, depth=depth + 1)
+                else:
+                    if depth >= 1:
+                        raise _Retry("a surface factor not identified, twice")
+                    out += self.curve_arcs(label + " (over a surface factor)", eqs + [sx], F, G, N0,
+                                           polar=polar, depth=depth + 1)
+        r1 = _local_part(r1, [P1, P2, Zv]) if P3._total_degree(r1) <= 12 else r1
+        r2 = _local_part(r2, [P1, P2, Zv]) if P3._total_degree(r2) <= 12 else r2
+        if _is_const(r1) or _is_const(r2) or _vars_at_zero(r1, [P1, P2, Zv]) != 0 \
+                or _vars_at_zero(r2, [P1, P2, Zv]) != 0:
+            return out          # no curve through 0 left
+        if _deg(r1, Zv) <= 0 or _deg(r2, Zv) <= 0 or not (_is_const(_lc(r1, Zv)) or _is_const(_lc(r2, Zv))):
+            raise _Retry("no constant leading coefficient in Z1")
+        if not _is_const(_lc(r1, Zv)):
+            r1, r2 = r2, r1
+        h = pari.polresultant(r1, r2, Zv)
+        if h == 0:
+            raise _Retry("zero resultant in the plane")
+        # a second elimination through (b, c): pi(V(a, b, c)) lies in both plane curves, so in their gcd, which
+        # drops most of the spurious part of the first one (pairs of different roots of a)
+        r3 = pari.polresultant(b, c, Z2)
+        if r3 != 0:
+            for sj in _factors(sg) if not _is_const(sg) else []:
+                r3 = _strip(r3, sj)
+            if _deg(r3, Zv) > 0:
+                h3 = pari.polresultant(r1, r3, Zv)
+                if h3 != 0:
+                    h = pari.gcd(h, h3)
+        h = _local_part(h, [P1, P2])
+        if _is_const(h):
+            return out
+        for hi in _factors(h):
+            if _vars_at_zero(hi, [P1, P2]) != 0:
+                continue
+            z1 = _common_root(r1, r2, Zv, hi)
+            if z1 is None:
+                continue
+            z2 = _common_root(a, b, Z2, hi, subst=[(Zv, z1)])
+            if z2 is None:
+                continue
+            point = [P1, P2, z1, z2]
+            # the component is part of V(eqs) only if every equation vanishes there (exact); otherwise
+            # it is an extra component of the eliminations: skip it
+            if any(not _is_zero_mod(pari.substvec(e, [P1, P2, Zv, Z2], point), hi) for e in E):
+                continue
+            if pari.poldegree(hi, P2) == 0:
+                halves = [(0, P3.Branch(P3.NF(), 1, [(1, 1, pari(sg))], None)) for sg in (1, -1)]
+            else:
+                halves = P3.plane_half_branches(hi)
+            for (sg, br) in halves:
+                arc = self._eval_arc(label, sg, br, A, point, hi, F, G, N0)
+                if arc is not None:
+                    out.append(arc)
+        return out
+
+    def _eval_arc(self, label, sg, br, A, point, hi, F, G, N0):
+        """The arc of the component V(h_i) along one half-branch: series of x, its side of every facet, and
+        the leading terms of F and G.  Identically zero series are confirmed exactly on V(h_i) (lazily)."""
+        K, n = br.K, br.n
+        N = N0
+
+        def exact(expr_of_x):
+            xs = [sum((A[k][j] * point[j] for j in range(4)), pari(0)) for k in range(4)]
+            return _is_zero_mod(pari.numerator(pari.simplify(pari.substvec(expr_of_x, XS, xs))), hi)
+
+        for _ in range(9):
+            y2 = br.series(N)
+            y1 = sg * T ** n + pari("O(t^%d)" % (N + n)) if sg else pari("O(t^%d)" % (N + n))
+
+            def at(expr):
+                return pari.substvec(expr, [P1, P2], [y1, y2])
+
+            z = [at(point[2]), at(point[3])]
+            ok = True
+            for zz in z:
+                lz = lead(zz, K)
+                if lz is not None and lz[0] <= 0:
+                    return None            # the lift does not go to 0
+                if lz is None:
+                    ok = False
+            if not ok:
+                N *= 2
+                continue
+            ys = [y1, y2, z[0], z[1]]
+            x = [sum((A[k][j] * ys[j] for j in range(4)), pari(0)) for k in range(4)]
+            inside, redo = True, False
+            for nu in self.cone.normals:
+                Lf = sum((pari(str(nu[k])) * XS[k] for k in range(4)), pari(0))
+                ll = lead(pari.substvec(Lf, XS, x), K)
+                if ll is None:
+                    if exact(Lf):
+                        inside = False
+                        break
+                    redo = True
+                    break
+                if K.sign(ll[1]) <= 0:
+                    inside = False
+                    break
+            if redo:
+                N *= 2
+                continue
+            if not inside:
+                return None
+            ld = lead(pari.substvec(F, XS, x), K)
+            if ld is None:
+                if exact(F):
+                    return None            # F = 0 on this component: (F2)
+                N *= 2
+                continue
+            if K.sign(ld[1]) <= 0:
+                raise ValueError("first function < 0 along an interior arc: hypothesis fails")
+            lr = lead(pari.substvec(G, XS, x), K)
+            if lr is None:
+                if exact(G):
+                    return ArcData("interior", ld[0], ld[1], None, None, K, n, label, x=x)
+                N *= 2
+                continue
+            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, n, label, x=x)
+        raise Undecided("%s: series precision cap" % label)
+
+    # -- the law ----------------------------------------------------------------------
+    def decide(self, check=True) -> Result:
+        z = [pari(0)] * 4
+        if pari.substvec(self.D, XS, z) != 0 or pari.substvec(self.R, XS, z) != 0:
+            raise ValueError("D(0) = R(0) = 0 is required")
+        red = reduce_to_3d(self.D, self.R, self.cone)
+        if red is not None:
+            # D and R do not involve x_j: the law on C is the law on the projection of C along e_j
+            D3, R3, rays3, j = red
+            if check:
+                ok, _, why = P3.check_H(str(D3), rays3, seed=self.seed)
+                if not ok:
+                    raise HypothesisFails("hypothesis (H) fails (on the projection along x%d): %s" % (j + 1, why))
+            res = P3.Germ(D3, R3, rays3, seed=self.seed).decide(check=False)
+            res.notes = list(res.notes) + ["D and R do not involve x%d: decided on the projected 3D cone %s"
+                                           % (j + 1, rays3)]
+            return res
+        if check:
+            ok, _, why = check_H4(self.D, self.rays, seed=self.seed)
+            if not ok:
+                raise HypothesisFails("hypothesis (H) fails: %s" % why)
+        if self.R == 0:
+            return Result("zero", None, None, None, [], ["R = 0"])
+        arcs = self.facet_results() + self.interior_arcs()
+        return _best(arcs)
+
+
+def project_cone(cone, j):
+    """The projection of the 4D cone along e_j: its extreme rays in R^3 (coordinates other than j), in cyclic
+    order.  Requires C cap span(e_j) = {0} (else ValueError: then D(t e_j) = D(0) and (H) fails)."""
+    for sgn in (1, -1):
+        e = [Fraction(sgn if k == j else 0) for k in range(4)]
+        if all(_dot(nu, e) >= 0 for nu in cone.normals):
+            raise HypothesisFails("the cone contains the axis direction %s e%d, along which D and R are constant"
+                                  % ("+" if sgn > 0 else "-", j + 1))
+    pts = []
+    for r in cone.rays:
+        q = tuple(r[k] for k in range(4) if k != j)
+        if not any(P3._proportional(q, p) for p in pts):
+            pts.append(q)
+
+    def cross(u, v):
+        return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+
+    def dot(u, v):
+        return sum(a * b for a, b in zip(u, v))
+
+    normals = []
+    for a, b in itertools.combinations(pts, 2):
+        n = cross(a, b)
+        if all(c == 0 for c in n):
+            continue
+        vals = [dot(n, p) for p in pts]
+        if all(v >= 0 for v in vals) or all(v <= 0 for v in vals):
+            normals.append(n if all(v >= 0 for v in vals) else tuple(-c for c in n))
+    phi = tuple(sum(n[k] for n in normals) for k in range(3))
+    if any(dot(phi, p) <= 0 for p in pts):
+        raise ValueError("the projected cone is not pointed")
+    sec = [tuple(c / dot(phi, p) for c in p) for p in pts]          # points of the plane phi = 1
+
+    def orient(a, b, c):
+        u = tuple(b[k] - a[k] for k in range(3))
+        v = tuple(c[k] - a[k] for k in range(3))
+        return dot(cross(u, v), phi)
+
+    # exact convex hull in the plane (gift wrapping), counterclockwise around phi
+    start = min(range(len(sec)), key=lambda i: sec[i])
+    hull = [start]
+    while True:
+        cur = hull[-1]
+        nxt = None
+        for i in range(len(sec)):
+            if i == cur:
+                continue
+            if nxt is None:
+                nxt = i
+                continue
+            o = orient(sec[cur], sec[nxt], sec[i])
+            if o < 0 or (o == 0 and dot(tuple(sec[i][k] - sec[cur][k] for k in range(3)),
+                                        tuple(sec[i][k] - sec[cur][k] for k in range(3))) >
+                         dot(tuple(sec[nxt][k] - sec[cur][k] for k in range(3)),
+                             tuple(sec[nxt][k] - sec[cur][k] for k in range(3)))):
+                nxt = i
+        if nxt == start:
+            break
+        hull.append(nxt)
+        if len(hull) > len(sec):
+            raise ValueError("convex hull did not close")
+    return [pts[i] for i in hull]
+
+
+def reduce_to_3d(D, R, cone):
+    """(D3, R3, rays3, j) when D and R do not involve the variable x_j, else None.  The law of (D, R) on C is
+    the law of (D, R) on the projection of C along e_j (D and R factor through it), and (H) on C is (H) on
+    the projection, with the same exponent (C cap span(e_j) = {0}, so |x| <= K |pi(x)| on C)."""
+    for j in range(4):
+        if _deg(D, XS[j]) <= 0 and _deg(R, XS[j]) <= 0:
+            rays3 = project_cone(cone, j)
+            others = [XS[k] for k in range(4) if k != j]
+            D3 = pari.substvec(D, others, [X1, X2, X3]) if others != [X1, X2, X3] else D
+            R3 = pari.substvec(R, others, [X1, X2, X3]) if others != [X1, X2, X3] else R
+            # substvec is simultaneous, so (x2, x3, x4) -> (x1, x2, x3) is safe
+            return D3, R3, rays3, j
+    return None
+
+
+def _pseudo_rem(F, g, v):
+    """Remainder of F on division by g in the variable v, for g with constant leading coefficient in v:
+    F = q g + r, so F = r on V(g)."""
+    r = F
+    dg = _deg(g, v)
+    lg = _lc(g, v)
+    while r != 0 and _deg(r, v) >= dg:
+        dr = _deg(r, v)
+        r = r - _lc(r, v) / lg * v ** (dr - dg) * g
+        r = pari.simplify(r)
+    return r
+
+
+def _reduce_linear(eqs):
+    """Equations with the same zero set near 0, simpler: while some equation is c v + r with c a nonzero
+    constant and r free of v, substitute v = -r/c into the others and replace each by the product of its
+    distinct irreducible factors through 0 (exact: V(c v + r, e) = V(c v + r, e(v = -r/c)))."""
+    eqs = list(eqs)
+    used = set()
+    while True:
+        pick = None
+        for idx, e in enumerate(eqs):
+            if idx in used or e == 0 or _is_const(e):
+                continue
+            for v in XS:
+                if _deg(e, v) == 1 and _is_const(pari.polcoef(e, 1, v)) and \
+                        all(_deg(pari.polcoef(e, 0, v), w) <= 0 for w in [v]):
+                    if pick is None or P3._total_degree(e) < P3._total_degree(eqs[pick[0]]):
+                        pick = (idx, v)
+                    break
+        if pick is None:
+            return eqs
+        idx, v = pick
+        used.add(idx)
+        e = eqs[idx]
+        val = -pari.polcoef(e, 0, v) / pari.polcoef(e, 1, v)
+        for k in range(len(eqs)):
+            if k != idx and eqs[k] != 0:
+                eqs[k] = _local_part(pari.subst(eqs[k], v, val), XS)
+
+
+def _meets_cone_interior_possible(e1, e2, cone):
+    """False only when V(e1, e2) provably meets the cone in 0 alone: one equation is a positive multiple of a
+    power of... here simply a linear form that is > 0 or < 0 on every ray (then its zero set meets the cone at 0
+    only)."""
+    for e in (e1, e2):
+        if P3._total_degree(e) == 1 and _vars_at_zero(e, XS) == 0:
+            co = [pari.polcoef(e, 1, v) if _deg(e, v) == 1 else pari(0) for v in XS]
+            co = [Fraction(str(c)) for c in co]
+            vals = [_dot(co, r) for r in cone.rays]
+            if all(x > 0 for x in vals) or all(x < 0 for x in vals):
+                return False
+    return True
+
+
+def _inverse(A):
+    """Exact inverse of an integer 4 x 4 matrix, as PARI rationals."""
+    M = pari.matrix(4, 4, [pari(A[i][j]) for i in range(4) for j in range(4)])
+    Mi = M ** -1
+    return [[Mi[i, j] for j in range(4)] for i in range(4)]
+
+
+def _strip(r, f):
+    """r with every power of the factor f removed (exact division)."""
+    while r != 0 and P3._divides(f, r):
+        r = pari.simplify(r / f)
+    return r
+
+
+def _in_ideal(e, a, sj):
+    """Sufficient exact test for e in the ideal (a, s_j): the remainder of e by a in Z2 (constant leading
+    coefficient) has every coefficient divisible by s_j."""
+    r = _pseudo_rem(e, a, Z2)
+    if r == 0:
+        return True
+    for k in range(_deg(r, Z2) + 1):
+        c = pari.polcoef(r, k, Z2)
+        if c != 0 and not (ty(c) == "t_POL" and P3._divides(sj, c)):
+            return False
+    return True
+
+
+def _det4(rows):
+    out = pari(0)
+    for j in range(4):
+        minor = [[rows[r][c] for c in range(4) if c != j] for r in range(1, 4)]
+        out += (-1) ** j * rows[0][j] * P3._det3(minor)
+    return out
+
+
+def _best(arcs) -> Result:
+    best_q, best = None, []
+    for arc in arcs:
+        off = arc.offers()
+        if off is None:
+            continue
+        q, _ = off
+        if best_q is None or q < best_q:
+            best_q, best = q, [arc]
+        elif q == best_q:
+            best.append(arc)
+    if best_q is None:
+        return Result("zero", None, None, None, arcs, ["no arc with R > 0: rho = 0"])
+    Bs = [(a.B_exact(), a) for a in best]
+    for (b, a) in Bs:
+        a.B_exact_value = b
+    Bx, arc = Bs[0]
+    for (b, a) in Bs[1:]:
+        if b > Bx:
+            Bx, arc = b, a
+    res = Result("power", best_q, arc.offers()[1], P3._minpoly_of(Bx), arcs)
+    res.B_exact = Bx
+    return res
+
+
+def check_H4(D, rays, seed=5):
+    """(H) on a 4-dimensional cone: on every closed facet by the 3-variable test, and in the open cone by
+    Proposition H' (the recursion with a linear form l > 0 on the cone and D).  Returns (holds, L, reason)."""
+    D = pari(D) if isinstance(D, str) else D
+    g = Germ4("x1+x2+x3+x4", D, rays, seed=seed)       # only for the cone
+    L = Fraction(0)
+    for idx in range(len(g.cone.facets)):
+        basis, rays3 = g.cone.facet_frame(idx)
+        ok, Lf, why = P3.check_H(str(facet_polys(D, basis)), list(rays3), seed=seed)
+        if not ok:
+            return False, None, "on facet %d: %s" % (idx, why)
+        L = max(L, Lf)
+    c = g.cone.positive_form
+    rng = random.Random(seed + 101)
+    forms = [c]
+    while len(forms) < 6:
+        cand = [c[k] + Fraction(rng.randint(-4, 4), 8) * max(abs(x) for x in c) for k in range(4)]
+        if all(_dot(cand, r) > 0 for r in g.rays):
+            forms.append(cand)
+    last = None
+    for cf in forms:
+        ell = sum((pari(str(cf[k])) * XS[k] for k in range(4)), pari(0))
+        try:
+            arcs = g.interior_arcs(F=ell, G=D)
+        except Undecided as e:
+            last = e
+            continue
+        Li = L
+        for a in arcs:
+            if a.beta is None:
+                return False, None, "D vanishes identically on an interior polar arc of (l, D)"
+            if a.K.sign(a.b) <= 0:
+                return False, None, "D < 0 along an interior polar arc of (l, D)"
+            Li = max(Li, Fraction(a.beta, a.alpha))
+        return True, Li, "facets by the 3-variable test; open cone by Proposition H' with l = %s" % ell
+    raise Undecided("(H) in the open cone: %s" % last)

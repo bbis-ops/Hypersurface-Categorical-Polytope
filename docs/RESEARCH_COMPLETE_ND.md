@@ -12,7 +12,8 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise (§5) | implemented; checked: 7 named cases, 63 of 100 random germs decided, each law checked against direct maximization and an exact lower bound along its arc (§6) |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 7 named cases, 75 of 100 random germs decided, each law checked against direct maximization and an exact lower bound along its arc, and 17 of 17 overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 2 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -205,8 +206,28 @@ the same exact signs and real algebraic numbers as the 3D engine).
   - *Polar hypersurfaces* V(g_i), g_i ∤ D: Sing = V(g_i, ∇g_i) as a curve; level curves V(g_i, 3 × 3 minors of
     [∇g_i; ∇D; ℓ]) for the first ℓ that gives a curve, with factors f removed when f divides D or a remainder of
     D by g_i (D = 0 on V(g_i, f): (F2)).
+- **The Gröbner kernel** ([`gitcalculator/gb4.py`](../gitcalculator/gb4.py)), tried first for every set that must
+  be a curve. A degree-reverse-lexicographic basis of the equations in the original coordinates (python-flint's
+  Buchberger, with limits on its length and coefficient size; in the original coordinates these sparse systems
+  take milliseconds, after a dense change of coordinates they do not finish) gives the dimension of the set from
+  its leading monomials: at most 0 means nothing near 0 but the origin; 2 or more goes to the surface steps. For a
+  curve, take a random change y = M x = (u, v, w, z):
+  - the projection (u, v) is finite near 0: the basis of I + (u, v) has dimension 0, so no component through 0
+    lies in a fibre;
+  - an eliminant h(u, v) ∈ I: the least d with a linear dependency among the normal forms of u^i v^j, i + j ≤ d;
+  - relations A(u, v) w − B(u, v) ∈ I and A′(u, v) z − B′(u, v) ∈ I with A, A′ not zero on a component V(h_i); then
+    every point of V(I) over a generic point of V(h_i) has w = B/A and z = B′/A′, so the curve over V(h_i) is that
+    lift, and its half-branches are those of h_i (exact Newton–Puiseux), lifted as series.
+  - Normal forms are exact over Q: flint's reduction of m + t, for a marker variable t in no leading monomial,
+    gives c (NF(m) + t), and the coefficient of t returns c; each NF(u m) is reduced from u · NF(m). The linear
+    algebra runs modulo 62-bit primes with Chinese remaindering and rational reconstruction, and every vector it
+    returns is checked over Q; every h and every relation is then certified by reducing it to 0 modulo the basis.
+  - Caps: basis length 400, polynomial length 20 000, coefficient size 4096 bits; normal forms of at most 3000
+    terms and 1500-bit coefficients; eliminants of degree ≤ 40; relations of degree ≤ deg h + 2; three
+    projections. Past a cap the kernel hands the set to the resultant route below.
 - **(H).** On every closed facet by the 3D `check_H`; in the open cone by Proposition H′, the same recursion with
-  (ℓ, D) for ℓ the sum of the facet normals or one of five positive perturbations of it.
+  (ℓ, D) for ℓ the sum of the facet normals or one of five positive perturbations of it. On the positive orthant,
+  when every coefficient of D is ≥ 0 and D has a pure power of every coordinate, by monomials (§6).
 - **Caps (each raises `Undecided`; none can give a wrong law).** 18 projections from pairs of the three
   lowest-degree equations and 8 random combinations per curve; a cost cap on the plane elimination
   (Z1-degree × Z1-degree × total degree ≤ 3000; four times over it ends the curve); a surface factor of degree
@@ -236,22 +257,30 @@ that D ignores; the 4D test of (H) gives L = 4 for x1² + x2² + x3² + x4⁴ an
 
 **100 random germs on the cube cone** (`experiments/complete_4d/families4d.py`: sums of squares of hyperplanes
 through the cone, valleys x_i − a x4², round cones x_i² + x_j² − r²x4², products x_i x_j, plus x4^{2m} and
-sometimes x_i⁴; R a short signed sum; 240 s per germ):
+sometimes x_i⁴; R a short signed sum; 240 s per germ). Two runs: without the Gröbner kernel (resultants only)
+and with it.
 
-| | germs |
-| :--- | ---: |
-| decided | 63 |
-| power law with q < 1 | 43 |
-| q ≥ 1 (zero response, exact q and B) | 4 |
-| ρ = 0 | 16 |
-| UNDECIDED (a cost cap of the elimination, 7; level curves of a polar surface not cut to a curve, 1) | 8 |
-| over 240 s | 29 |
-| wrong | 0 seen (below) |
+| | resultants only | with the kernel |
+| :--- | ---: | ---: |
+| decided | 63 | 75 |
+| power law with q < 1 | 43 | 54 |
+| q ≥ 1 (zero response, exact q and B) | 4 | 4 |
+| ρ = 0 | 16 | 17 |
+| UNDECIDED (a cost cap of the elimination; level curves of a polar surface not cut to a curve) | 8 (7, 1) | 10 (9, 1) |
+| over 240 s | 29 | 15 |
+| wrong | 0 seen | 0 seen |
 
-Exponents seen: 1/6 (8), 1/4 (19), 1/3 (7), 1/2 (3), 2/3 (2), 3/4 (4), and q ≥ 1: 1, 5/4 (2), 2. Of the 41 power laws
-checked along their arcs, 15 are carried by an arc of the open cone (the 4D recursion), the rest by the interior
-or boundary of a facet (the 3D engine in a facet's frame). Median time of a decided germ 0.75 s, 55 of 63 under
-10 s, the slowest 174 s.
+The 63 germs that both runs decide get the same q, the same B and the same verdict; none decided by the first run
+is lost. The kernel decides 12 more: seeds 12 (q = 1/4, B = 1/4), 17 (1/6, B = 0.890898…), 24 (3/4, 0.310201…),
+26 (1/2, 0.555005…), 34 (1/2, 0.249516…), 40 (1/4, 0.834452…), 55 (1/4, 0.810580…), 64 (1/2, 0.586961…), 71 (1/4,
+1), 76 (1/4, 1.681792…), 93 (1/2, 1/2) and 79 (ρ = 0). Two of the 29 germs over the time limit became UNDECIDED at a
+stated cap instead.
+
+Exponents seen (with the kernel): 1/6 (9), 1/4 (24), 1/3 (7), 1/2 (7), 2/3 (2), 3/4 (5), and q ≥ 1: 1, 5/4 (2), 2. Of the
+41 power laws of the first run checked along their arcs, 15 are carried by an arc of the open cone (the 4D
+recursion), the rest by the interior or boundary of a facet (the 3D engine in a facet's frame); of the 11 new
+ones, 5 are carried by a curve that only the kernel computed. Median time of a decided germ 1.1 s, 59 of 75 under
+10 s, the slowest 222 s.
 
 **Against direct maximization** (`direct4d.py`, which knows nothing about polar curves; its value is s R − D at a
 rational point of the cone, evaluated exactly, so it is a lower bound for Δ(s)):
@@ -263,37 +292,57 @@ rational point of the cone, evaluated exactly, so it is a lower bound for Δ(s))
   for the random search, which returns 0 (the arc below gives ratios → 1).
 - **Exact lower bound along the carrying arc** (`arc_lower4d.py`: the engine's carrying half-branch truncated,
   rounded to rationals, tested exactly to lie in the cone, s R − D maximized over the arc and evaluated exactly):
-  on all 41 power laws checked, the ratio at s = 10⁻⁸ lies in [0.979, 1.053] and moves toward 1 from s = 10⁻²
-  (for example seed 2: 0.70, 0.93, 0.983, 0.996; seed 21: 1.16, 1.015, 1.0015, 1.00015).
+  on all 41 power laws of the first run, the ratio at s = 10⁻⁸ lies in [0.979, 1.053] and moves toward 1 from
+  s = 10⁻² (for example seed 2: 0.70, 0.93, 0.983, 0.996; seed 21: 1.16, 1.015, 1.0015, 1.00015). On the 11 new
+  power laws: ten lie in [0.9967, 1.0000] at s = 10⁻⁸ (seed 24, carried by a kernel curve: 0.75, 0.94, 0.986, 0.997);
+  seed 55 rises slowly (0.003, 0.014, 0.067, 0.31 at s = 10⁻² … 10⁻⁸) and reaches 0.99993, 0.999997 and 0.99999999
+  at s = 10⁻¹², 10⁻¹⁶, 10⁻²⁴.
 
 Together: the arc shows the law is attained (ρ is at least B t^q (1 + o(1))), and direct search, which does not
 use the answer, finds nothing above it beyond a correction that shrinks. Neither replaces the proof; they are
 the checks a wrong q or B would fail.
 
-**20 random germs on the positive orthant** (`random_orthant_case`: a pure even power of every coordinate, a few
-positive mixed monomials, sometimes the square of a binomial x_i − c x_j^k; R one to three signed monomials;
-150 s per germ). These are the inputs of PR 73's exact (N1)/(N2) test. (H) there is certified by monomials
-when every coefficient of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power
-along an axis shows that L = max k_i is exact); otherwise by Proposition H′. Decided 8: q = 1/4 (B = 1 and 1/2),
-1/2 (B = 0.288675… = 1/(2√3)), 2/3 (B = 0.343682…, root of 16384X⁶ − 27), and zero response with q = 1, 1, 3/2,
-and ρ = 0. UNDECIDED 3 (two at the elimination cap inside the test of (H), one before a fix of the lift, now
-decided as q = 3/2). Over 150 s: 9; the binomial squares and mixed monomials make the polar curves of high
-degree. The comparison with PR 73's (N1)/(N2) verdicts on these germs is not done (it needs sympy).
+**Against PR 73's exact Theorem 3 test** (`compare_pr73.py`; PR 73's `experiments/exact_theorem3.py` loaded
+from its branch, sympy 1.14.0). 40 random germs on the positive orthant (`random_orthant_case`: a pure even power
+of every coordinate, a few positive mixed monomials, sometimes the square of a binomial x_i − c x_j^k; R one to
+three signed monomials; 150 s per germ for polar4d). (H) there is certified by monomials when every coefficient
+of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power along an axis shows that
+L = max k_i is exact); otherwise by Proposition H′.
 
+| | polar4d | PR 73 (Theorem 3) |
+| :--- | ---: | ---: |
+| law with q < 1 | 9 | 18 |
+| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 17 |
+| undecided ("base": (N1) fails, for PR 73) | 4 | 5 |
+| over 150 s | 17 | 0 (all under 0.5 s) |
 
+Both decide 17 germs and **agree on all 17**: q = 1/4 (twice), 2/3, 1/2 (four germs), 1/6, 1/3, and zero response with
+q = 1 (twice), 3/2 (five germs) and ρ = 0. polar4d also decides two germs where Theorem 3 does not apply ((N1)
+fails): seed 18 (ρ = 0; R = −x3²x4 ≤ 0) and seed 31 (zero response, q = 3/2; random sampling of sR − D on the
+orthant finds nothing positive at s = 10⁻², 10⁻⁴, 10⁻⁶). Theorem 3 is much faster where it applies, and polar4d
+is slow on these germs because their polar curves have high degree.
+
+**Five variables** ([`gitcalculator/polar5d.py`](../gitcalculator/polar5d.py), with the kernel in any number of
+variables, [`gitcalculator/gbn.py`](../gitcalculator/gbn.py)). Facets go to the 4D engine in a frame of four of
+their rays; the open cone is coded only for polar sets of dimension ≤ 1 (the curve kernel above with three
+lifts); larger polar sets give UNDECIDED. Named germs, all right: x1² + … + x5² with R = x1 + … + x5 on the
+orthant (q = 1/2, B = √5); x1² + x2² + x3² + x4² + x5⁴ with R = x5 on the orthant and on the cone over the
+4-cube (q = 1/4, B = 1); x1² + x2² + x3⁴ + x4⁴ + x5⁶ with R = x1x5 + x3 on the orthant (q = 1/4, B = 1). 10 random
+orthant germs: 2 decided (q = 1/6, B = 1 and q = 1/4, B = 2), both agreeing with PR 73; 5 UNDECIDED (polar
+sets of dimension 3, twice; the basis or the elimination over its limits, three times); 3 over 120 s. PR 73
+decides all 10 (6 zero response, 4 laws).
 
 ## 7. What stays open
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
-  engine finds them only when they are curves, surfaces given by two equations, hypersurfaces, or sets that
-  can be split by factoring the equations; and it computes curves by resultants, whose degrees multiply: a
-  polar curve cut out by sextics in four variables needs a plane elimination of degree in the hundreds. That
-  is why 37 of the 100 random germs end with no verdict (8 at a stated cap, 29 over the time limit). A
-  Gröbner-basis or triangular-decomposition kernel (not in PARI; python-flint's naive Buchberger finished on one such
-  system in its own coordinates in milliseconds, but not in 120 s after a generic change of coordinates) would remove both
-  limits. No germ was found where the recursion itself fails.
-- **Five or more variables.** Theorem PCₙ is proved for every n; the code stops at n = 4.
-- **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, and the 4D engine have not been reviewed by anyone else.
-- **The comparison with PR 73's exact (N1)/(N2) test** on orthant germs where Theorem 3 applies needs sympy,
-  which is not installed here.
+  engine finds them when they are curves (now mostly by the Gröbner kernel), surfaces given by two equations,
+  hypersurfaces, or sets split by factoring the equations. 25 of the 100 random cube germs still end with no
+  verdict (10 at a stated cap, 15 over 240 s): their curves need eliminants or normal forms past the kernel's
+  caps, or a surface whose level curves were not cut out. The basis itself is never the problem in the original
+  coordinates; the cost is in the linear algebra of high-degree eliminants. A faster linear-algebra back end
+  (F4-style, or a sparse modular solver) is the next step; a decomposition of surfaces of any shape is the other.
+- **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 only where the polar set of
+  the open cone is a curve (2 of 10 random germs decided).
+- **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
+  reviewed by anyone else.
 

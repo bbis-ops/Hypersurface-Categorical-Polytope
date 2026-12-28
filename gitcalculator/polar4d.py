@@ -28,6 +28,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from . import polar3d as P3
 from .realalg import RealAlg
+from . import gb4 as GB
 
 pari = P3.pari
 ty = P3.ty
@@ -43,6 +44,7 @@ Result = P3.Result
 _Retry = P3._Retry
 
 
+GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
 ELIMINATION_BUDGET = 3000      # Z1-degree x Z1-degree x total degree of the plane elimination; above it the
                                # projection is tried again, and then the step is UNDECIDED (a cost cap only)
 
@@ -529,6 +531,13 @@ class Germ4:
             return self.surface_arcs(eqs[0], eqs[1], polar, F, G, N0)
         if len(eqs) < 3:
             raise Undecided("%s: fewer than three independent equations (not a curve)" % label)
+        if GB_KERNEL:
+            try:
+                res = self._curve_gb(label, eqs, F, G, N0)
+                if res is not None:
+                    return res
+            except (GB.GBFail, _Retry) as e:
+                self.notes.append("%s: Groebner kernel gave up (%s); resultants instead" % (label, e))
         triples = list(itertools.combinations(range(len(eqs)), 3))
         triples.sort(key=lambda t: sum(P3._total_degree(eqs[i]) for i in t))
         last = None
@@ -544,6 +553,85 @@ class Germ4:
                     if too_large >= 4:
                         break          # a cost cap, four times: other projections will not be smaller
         raise Undecided("%s: not certified as a curve (%s)" % (label, last))
+
+    def _curve_gb(self, label, eqs, F, G, N0, tries=3):
+        """The curve V(eqs) by the Groebner kernel (gitcalculator/gb4.py), or None when V(eqs) is not of
+        dimension <= 1 (the caller then goes on with resultants and the surface steps)."""
+        Gb = GB.basis([GB.from_pari(e, pari, XS) for e in eqs])
+        dim = GB.dimension(Gb)
+        if dim <= 0:
+            return []            # finitely many points: near 0 at most the origin, which is no arc
+        if dim >= 2:
+            return None
+        rng = random.Random(self.seed + 991)
+        last = None
+        for _ in range(tries):
+            while True:
+                M = [[rng.randint(-3, 3) for _ in range(4)] for _ in range(4)]
+                if _det([[Fraction(c) for c in row] for row in M]) != 0:
+                    break
+            try:
+                return self._curve_gb_once(label, Gb, M, F, G, N0)
+            except (GB.GBFail, _Retry) as e:
+                last = e
+        raise _Retry("Groebner kernel: %s" % last)
+
+    def _curve_gb_once(self, label, Gb, M, F, G, N0):
+        P = GB.Projection(Gb, M)
+        # the projection (u, v) is finite near 0: the fibre over (0, 0) is finite
+        if GB.dimension(GB.basis(list(Gb) + [P.u, P.v])) > 0:
+            raise _Retry("the projection has a positive-dimensional fibre over 0")
+        hd = GB.eliminant(P)
+        hpoly = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in hd.items()), pari(0))
+        hx = sum((int(Fraction(c) * _lcm_den(hd)) * P.u ** i * P.v ** j for (i, j), c in hd.items()),
+                 GB.CTX.from_dict({}))
+        if not GB.in_ideal(hx, Gb):
+            raise GB.GBFail("eliminant not certified")
+        comps = [hi for hi in _factors(_local_part(hpoly, [P1, P2])) if _vars_at_zero(hi, [P1, P2]) == 0]
+        if not comps:
+            return []
+        lifts = {}
+        for which in ("w", "z"):
+            need = {str(hi): hi for hi in comps}
+            got = {}
+            hdeg = max(i + j for (i, j) in hd)
+            for e, rels in GB.lift_relations(P, which, emax=hdeg + 2):
+                for (A, B) in rels:
+                    Ap = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in A.items()), pari(0))
+                    Bp = sum((pari(str(c)) * P1 ** i * P2 ** j for (i, j), c in B.items()), pari(0))
+                    pending = [k for k in need if k not in got and _nonzero_on(Ap, need[k])]
+                    if not pending:
+                        continue
+                    den = _lcm_den(A) * _lcm_den(B) // 1
+                    rel = (sum((int(Fraction(c) * den) * P.u ** i * P.v ** j for (i, j), c in A.items()),
+                               GB.CTX.from_dict({})) * (P.w if which == "w" else P.z)
+                           - sum((int(Fraction(c) * den) * P.u ** i * P.v ** j for (i, j), c in B.items()),
+                                 GB.CTX.from_dict({})))
+                    if not GB.in_ideal(rel, Gb):
+                        raise GB.GBFail("lift relation not certified")
+                    for k in pending:
+                        got[k] = (Ap, Bp)
+                if len(got) == len(need):
+                    break
+            if len(got) != len(need):
+                raise _Retry("no single-valued lift of %s over a component" % which)
+            lifts[which] = got
+        Minv = _inverse(M)
+        Ainv = [[Minv[i][j] for j in range(4)] for i in range(4)]
+        out = []
+        for hi in comps:
+            Aw, Bw = lifts["w"][str(hi)]
+            Az, Bz = lifts["z"][str(hi)]
+            point = [P1, P2, Bw / Aw, (-Bz, Az)]
+            if pari.poldegree(hi, P2) == 0:
+                halves = [(0, P3.Branch(P3.NF(), 1, [(1, 1, pari(sg))], None)) for sg in (1, -1)]
+            else:
+                halves = P3.plane_half_branches(hi)
+            for (sg, br) in halves:
+                arc = self._eval_arc(label + " (Groebner kernel)", sg, br, Ainv, point, hi, F, G, N0)
+                if arc is not None:
+                    out.append(arc)
+        return out
 
     def _curve_once(self, label, eqs, triple, F, G, N0, polar=None, depth=0):
         rng = self.rng
@@ -905,6 +993,15 @@ def _meets_cone_interior_possible(e1, e2, cone):
             if all(x > 0 for x in vals) or all(x < 0 for x in vals):
                 return False
     return True
+
+
+def _lcm_den(d):
+    import math
+    out = 1
+    for c in d.values():
+        q = Fraction(c).denominator
+        out = out * q // math.gcd(out, q)
+    return out
 
 
 def _inverse(A):

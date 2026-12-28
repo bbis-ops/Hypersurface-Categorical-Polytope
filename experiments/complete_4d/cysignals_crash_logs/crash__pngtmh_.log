@@ -1,0 +1,154 @@
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word".
+[New LWP 15629]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007f094b110553 in __GI___wait4 (pid=15631, stat_loc=0x0, options=0, 
+    usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+
+Stack backtrace
+---------------
+    usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+        sc_ret = -512
+        sc_cancel_oldtype = 0
+        sc_ret = <optimized out>
+#1  0x00007f094a4b37ad in sigdie ()
+   from /usr/local/lib/python3.13/dist-packages/cysignals/signals.cpython-313-x86_64-linux-gnu.so
+No symbol table info available.
+#2  0x00007f094a4b3ae1 in cysigs_signal_handler ()
+   from /usr/local/lib/python3.13/dist-packages/cysignals/signals.cpython-313-x86_64-linux-gnu.so
+No symbol table info available.
+#3  <signal handler called>
+No locals.
+#4  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>)
+    at ./nptl/pthread_kill.c:44
+        tid = <optimized out>
+        ret = 0
+        pd = <optimized out>
+        old_mask = {__val = {0}}
+        ret = <optimized out>
+        pd = <optimized out>
+        old_mask = <optimized out>
+        ret = <optimized out>
+        tid = <optimized out>
+        ret = <optimized out>
+        resultvar = <optimized out>
+        resultvar = <optimized out>
+        __arg3 = <optimized out>
+        __arg2 = <optimized out>
+        __arg1 = <optimized out>
+        _a3 = <optimized out>
+        _a2 = <optimized out>
+        _a1 = <optimized out>
+        __futex = <optimized out>
+        resultvar = <optimized out>
+        __arg3 = <optimized out>
+        __arg2 = <optimized out>
+        __arg1 = <optimized out>
+        _a3 = <optimized out>
+        _a2 = <optimized out>
+        _a1 = <optimized out>
+        __futex = <optimized out>
+        __private = <optimized out>
+        __oldval = <optimized out>
+#5  __pthread_kill_internal (signo=6, threadid=<optimized out>)
+    at ./nptl/pthread_kill.c:78
+No locals.
+#6  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6)
+    at ./nptl/pthread_kill.c:89
+No locals.
+#7  0x00007f094b04527e in __GI_raise (sig=sig@entry=6)
+    at ../sysdeps/posix/raise.c:26
+        ret = <optimized out>
+#8  0x00007f094b0288ff in __GI_abort () at ./stdlib/abort.c:79
+        save_stage = 1
+        act = {__sigaction_handler = {sa_handler = 0x20, sa_sigaction = 0x20}, 
+          sa_mask = {__val = {139677758908390, 10223616, 140725936323152, 0, 
+              140725936323464, 140725936323344, 139677768060176, 
+              140725936323372, 0, 139677891839424, 206158430240, 
+              140725936323840, 140725936323648, 139677878920800, 365335032, 
+              139677891839200}}, sa_flags = 1260396592, 
+          sa_restorer = 0x7ffd4f71fbe0}
+#9  0x00007f0943334bab in flint_abort ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#10 0x00007f0943334c04 in __flint_throw ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#11 0x00007f0943334d2b in flint_throw ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#12 0x00007f09433db3c7 in nmod_mat_lu_classical ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#13 0x00007f09433e40b8 in nmod_mat_lu_with_pivots ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#14 0x00007f09433f2726 in _nmod_mat_rref ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#15 0x00007f09433f362c in nmod_mat_rref ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#16 0x00007f09433e5248 in nmod_mat_nullspace ()
+   from /usr/local/lib/python3.13/dist-packages/flint/flint_base/../../python_flint.libs/libflint-6839011d.so.24.0.0
+No symbol table info available.
+#17 0x00007f0942fed004 in __pyx_pw_5flint_5types_8nmod_mat_8nmod_mat_59nullspace ()
+   from /usr/local/lib/python3.13/dist-packages/flint/types/nmod_mat.cpython-313-x86_64-linux-gnu.so
+No symbol table info available.
+#18 0x000000000056d793 in PyObject_Vectorcall ()
+No symbol table info available.
+#19 0x0000000000445c01 in ?? ()
+No symbol table info available.
+#20 0x000000000064d46a in PyEval_EvalCode ()
+No symbol table info available.
+#21 0x0000000000689cd2 in ?? ()
+No symbol table info available.
+#22 0x0000000000686f3e in ?? ()
+No symbol table info available.
+#23 0x000000000068389b in ?? ()
+No symbol table info available.
+#24 0x0000000000682d64 in ?? ()
+No symbol table info available.
+#25 0x0000000000682b55 in ?? ()
+No symbol table info available.
+#26 0x00000000006812ec in Py_RunMain ()
+No symbol table info available.
+#27 0x000000000063c6bd in Py_BytesMain ()
+No symbol table info available.
+#28 0x00007f094b02a1ca in __libc_start_call_main (main=main@entry=0x63c600, 
+    argc=argc@entry=3, argv=argv@entry=0x7ffd4f720648)
+    at ../sysdeps/nptl/libc_start_call_main.h:58
+        self = <optimized out>
+        result = <optimized out>
+        unwind_buf = {cancel_jmp_buf = {{jmp_buf = {140725936326216, 
+                -7535936510327132065, 3, 0, 10141136, 139677894672384, 
+                -7535936510295674785, -7601247918559858593}, 
+              mask_was_saved = 0}}, priv = {pad = {0x0, 0x0, 0x63bcfb, 
+              0x9abdc8}, data = {prev = 0x0, cleanup = 0x0, 
+              canceltype = 6536443}}}
+        not_first_call = <optimized out>
+#29 0x00007f094b02a28b in __libc_start_main_impl (main=0x63c600, argc=3, 
+    argv=0x7ffd4f720648, init=<optimized out>, fini=<optimized out>, 
+    rtld_fini=<optimized out>, stack_end=0x7ffd4f720638)
+    at ../csu/libc-start.c:360
+No locals.
+#30 0x000000000063bb55 in _start ()
+No symbol table info available.
+[Inferior 1 (process 15628) detached]
+warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+Python Exception <class 'ModuleNotFoundError'>: No module named 'Cython'
+Error occurred in Python: No module named 'Cython'

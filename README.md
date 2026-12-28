@@ -96,6 +96,24 @@ coefficients require the corresponding reduced analysis.
 
 [Full theorem and proof →](docs/FORMAL_FACE_SELECTION.md) · [Sharp orthant constants →](docs/FORMAL_NEWTON_TROPICAL.md)
 
+### The law, proved more than one way
+
+The exponent law above does not rest on one argument. Each route below proves
+it on the inputs it covers, by a different method.
+
+| Route | What it proves about the law | Where | Review |
+| :--- | :--- | :--- | :--- |
+| [Polyhedral theorem](docs/FORMAL_FACE_SELECTION.md) | The law as stated, by comparison on the cone faces | `main` | Audited in the project, which corrected the signed case ([audit](docs/MATHEMATICAL_AUDIT.md)) |
+| [Theorem 3, feasible-germ law](docs/RESEARCH_FEASIBLE_GERM_LAW.md#theorem-3) | By curve selection over all weights. With nonnegative coefficients it gives the same $q_st$ in any number of variables; with signs it replaces the envelope by checkable conditions (N1), (N2), and decides curved channels no coordinate face carries, such as the audit's example | `main` | Not independently reviewed |
+| [Criterion N](docs/CRITERION_N.md) | At a vertex with two edges, the exponent input by input, from AM-GM weights and an exact monomial curve; it uses neither Theorem 3 nor the diagonal principal part | `main` | Reviewed by a separate session; its fixes are merged |
+| Proposition K ([#67](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/67)) | The leading constant $C$ in $\Delta(s)\sim Cs^\gamma$ from the same Newton data, in any number of variables, under Theorem 3's conditions | Open pull request | Read step by step by a separate session, which found it correct |
+| Proposition A ([#42](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/42), [#46](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/46)) | In two variables, the exponent and constant from the cornered polar set, with no sign conditions; it reproduces V.22's constant $3125/46656$ ([#56](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/56)) | Open pull requests | Not independently reviewed |
+| Theorem PC and `germ3d` ([#81](https://github.com/bbis-ops/Hypersurface-Categorical-Polytope/pull/81)) | In three variables, the exact exponent and constant for every polynomial pair on a pointed cone with $D\gt0$ near the apex; it answers undecided where a step cannot run | Draft pull request, after #67 to #79 | Theorem PC holds in an in-project review; the decision procedure holds with that review's fixes; parts added since are reviewed only by their author |
+
+Where two routes decide the same input, they agree: on the calculator's tape,
+and on the test sets each note reports. A route in an open pull request joins
+this table's `main` rows when it merges.
+
 ## Navigate the repository
 
 | If you want to… | Start with | Then follow |
@@ -253,7 +271,13 @@ $`\displaystyle q_j(\theta)=a_j+b_j\theta,\qquad c_j(\theta)=u_j+v_j\theta,`$
 
 the possible walls are
 
-$`\displaystyle q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0.`$
+$`\displaystyle q_i=q_j,\qquad q_i=0,\qquad q_i=1,\qquad c_i=0,`$
+
+and V.17 and V.18 prove that no others occur for the supplied mechanisms.
+The calculator's [sweep](docs/GITCALCULATOR.md#sweep-the-phase-fan-compiled)
+goes further: at a vertex with two edges it also finds, exactly, the walls
+where an initial form with several signed terms changes sign although no
+coefficient vanishes.
 
 Winning identities stay fixed between these walls; the value of
 $\gamma(\theta)=1/(1-q_\ast(\theta))$ can still vary inside a chamber.
@@ -370,8 +394,10 @@ perturbation for each), **Sweep** (the exact phase walls of a family $G_t$),
 cell), **Attack** (counterexamples generated for the input), **History** (what
 every commit of the backend answered), and **Conjecture** (whether a candidate
 law survives every theorem and certified bound the calculator knows; recorded
-conjectures in [`conjectures/`](conjectures/) are rechecked by CI). Each mode runs in Python and in an independent
-exact JavaScript engine, and a regression test requires them to agree.
+conjectures in [`conjectures/`](conjectures/) are rechecked by CI). Solve,
+Design, Sweep, Map and Attack run in Python and in an independent exact
+JavaScript engine, and regression tests require the two to agree. History and
+Conjecture run the repository's own Python, also in the browser.
 
 The first command proves $\Delta(s)=\Theta(s^{4/3})$ for the tilted simplex in
 exact arithmetic, and its certified bounds contradict the ambient-axis exponent
@@ -658,7 +684,7 @@ The repository at a glance.
 ```text
 .
 ├── README.md              this page
-├── docs/                  46 notes: theorems, proofs, contracts, audits, research notes
+├── docs/                  48 notes: theorems, proofs, contracts, audits, research notes
 │   └── assets/            cover images
 ├── categorical_polytope/  the Python package: face selection, transport, phases, curved channels
 │   └── adjudication/      the public backend and its domain adjudicators

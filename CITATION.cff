@@ -14,27 +14,42 @@ abstract: >-
   Software and formal results for Newton-tropical face selection at simple
   polyhedral vertices. The central law turns local geometry, weighted
   polynomial order, and active constraints into a finite prediction of the
-  winning face and the response exponent, converting a weighted degree q into
-  a gap exponent by q -> 1/(1-q). The series covers exact vertex localization
-  on a bounded box (V.1-V.14), where the interaction-strength threshold is
-  exactly zero and displacement, objective-gap, directional, and saturation
-  laws are given in closed form; the orthant Newton-tropical law (V.15);
-  qualified face selection with tangent-cone localization and non-circular
-  admissibility (V.16); an exact ambient-to-face compiler that transports
-  polynomials in rational arithmetic with auditable cancellation and lineage
-  (V.20); a universality phase fan whose exact affine walls locate every
-  change of winning mechanism over a parameter domain (V.17), together with
-  the discovery engine that partitions finite perturbation families into
-  exponent and mechanism classes (V.21); and certified quadratic elimination
-  of curved channels,
+  winning faces and the response exponent, converting a weighted degree q
+  into a gap exponent by q -> 1/(1-q). The repository proves this exponent
+  law by two independent arguments: the face-selection comparison argument,
+  and curve selection over all weights in the feasible-germ law (Theorem 3),
+  which recovers it for nonnegative coefficients in any number of variables
+  and, under checkable sign conditions, decides signed and curved channels
+  that no coordinate face carries. At vertices with two edges, Criterion N
+  gives a third, input-by-input certificate (AM-GM weights and an exact
+  monomial curve) that uses neither Theorem 3 nor the diagonal principal part.
+  The series covers an exact analysis of vertex localization on a bounded box
+  (V.1-V.14), where the interaction-strength threshold of the default
+  objective is exactly zero and displacement, objective-gap, directional, and
+  saturation laws are given in closed form; the orthant Newton-tropical law,
+  with its sharp single-axis constant (V.15) and selection by the lowest
+  weighted layer (V.16); qualified face selection with tangent-cone
+  localization and non-circular admissibility, and its coefficient strata
+  (V.18); an exact ambient-to-face compiler that transports polynomials in
+  rational arithmetic with auditable cancellation and lineage (V.20); a
+  universality phase fan whose exact affine walls locate every change of
+  winning mechanism among the supplied mechanisms (V.17), together with the
+  discovery engine that partitions finite perturbation families into exponent
+  and mechanism classes (V.21); and certified quadratic elimination of curved
+  channels in a supported two-variable family, with sharp constants,
   resolving signed perturbations that first-layer coordinate-face selection
-  cannot decide (V.22). All structural computation is exact rational
-  arithmetic. Model-proposed candidates are treated as untrusted data,
+  cannot decide (V.22). The face
+  algebra, chart transport, phase walls, and the calculator's certificates
+  use exact rational arithmetic; the general selector's analytic admission
+  uses numerical hypothesis probes, and each backend response states the
+  evidence it used. Model-proposed candidates are treated as untrusted data,
   screened under a syntax-tree whitelist and adjudicated locally, so results
-  do not depend on which model produced them; the backend fails closed,
-  declining to license a theorem whose hypotheses are unverified. The
-  categorical work on coexponentials and Fisher-controlled factorization is
-  the historical origin of the project.
+  do not depend on which model produced them. The polyhedral theorem was
+  audited within the project, which corrected its signed case; Criterion N
+  was reviewed by a separate session; Theorem 3 has not been independently
+  reviewed; no result has been refereed outside the project. The categorical
+  work on coexponentials and Fisher-controlled factorization is the
+  historical origin of the project.
 keywords:
   - Newton polytope
   - tropical geometry

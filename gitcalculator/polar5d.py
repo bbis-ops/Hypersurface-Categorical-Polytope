@@ -16,6 +16,7 @@ Everything is exact; where a step cannot be certified the engine raises Undecide
 from __future__ import annotations
 
 import itertools
+import math
 import random
 from fractions import Fraction
 from typing import List
@@ -26,6 +27,7 @@ from . import gbn as GBN
 from .gb4 import GBFail
 from . import gbmod as GM
 
+_ZERO_BRANCH = P4._ZERO_BRANCH
 _MODULAR_WORDS = ("over its limits", "too large", "did not converge")
 
 pari = P3.pari
@@ -270,7 +272,133 @@ class Germ5:
                     last = e
                     if not (isinstance(e, GBFail) and any(w in str(e) for w in _MODULAR_WORDS)):
                         break
+        try:
+            minors = [gF[i] * gG[j] - gF[j] * gG[i] for i, j in itertools.combinations(range(5), 2)]
+            self._ball_tests = [{m[:5]: int(c) for m, c in RING.from_pari(mm, pari, XS5).to_dict().items()}
+                                for mm in minors if mm != 0]
+            return self._curve_local(Gb, RING6, F, G, N0, "5D critical curve",
+                                     lambda extra: RING7.dimension(RING7.basis(
+                                         [_to_ring7(g) for g in Gb] + [_to_ring7(e) for e in extra] + [tl])) <= 0,
+                                     tests=[m for m in minors if m != 0])
+        except (GBFail, P3._Retry) as e:
+            last = e
         raise Undecided("5D critical curve: %s" % last)
+
+    def _curve_local(self, Gb, ring, F, G, N0, label, finite_with, zeros=(), depth=0, tests=()):
+        """As polar4d.Germ4._curve_local: the arcs at 0 of the curve V(Gb) (in x, or in (x, s)) from
+        coordinate eliminants h_b(x_a, x_b) in the ideal, b over the other coordinates of x, with no lift.
+        finite_with(extra) checks that V(Gb + extra) has no arc with x not identically 0.  The arcs on which
+        x_a vanishes identically are those of V(Gb + (x_a)), found the same way with x_a = 0 (zeros)."""
+        n = ring.n
+        free = [k for k in range(5) if k not in zeros]
+        if not free or depth > 5:
+            if not free:
+                return []
+            raise P3._Retry("too many vanishing coordinates")
+        try:
+            if finite_with([ring.X[k] for k in zeros]):
+                return []
+        except GBFail:
+            pass
+        last = None
+        for a in free:
+            others = [b for b in free if b != a]
+            hs = []
+            try:
+                for b in others:
+                    rest = [k for k in range(n) if k not in (a, b)]
+                    M = [[1 if j == k else 0 for j in range(n)] for k in [a, b] + rest]
+                    P = GBN.Projection(ring, Gb, M)
+                    try:
+                        hd = GBN.eliminant(P, dmax=80)
+                    except GBFail:
+                        hd = GM.eliminant(GM.ModProjection([g.to_dict() for g in Gb], M, n), dmax=80)
+                    hx, _ = P.poly_uv(hd)
+                    if not ring.in_ideal(hx, Gb):
+                        raise GBFail("eliminant not certified")
+                    hs.append(hd)
+            except GBFail as e:
+                last = e
+                continue
+            out = []
+            for sg in (1, -1):
+                lists = []
+                for hd in hs:
+                    comps = [f for f in P4._factors_through_0_uv(hd, P1, P2) if f != P1 and f != -P1]
+                    brs = []
+                    for f in comps:
+                        if f == P2 or f == -P2:
+                            brs.append(_ZERO_BRANCH)      # x_b = 0 exactly
+                            continue
+                        brs += [br for (_, br) in P3.plane_half_branches(f, sigmas=(sg,))]
+                    lists.append(brs)
+                if any(not l for l in lists):
+                    continue
+                for combo in itertools.product(*lists):
+                    arc = self._eval_combo(label + " (coordinate branches)", a, others, sg, combo, F, G, N0,
+                                           tests=tests)
+                    if arc is not None:
+                        out.append(arc)
+            # the arcs with x_a = 0 identically
+            Ga = ring.basis(list(Gb) + [ring.X[a]])
+            out += self._curve_local(Ga, ring, F, G, N0, label, finite_with, tuple(zeros) + (a,), depth + 1,
+                                     tests=tests)
+            return out
+        raise P3._Retry("no coordinate gives eliminants for every other coordinate (%s)" % last)
+
+    def _eval_combo(self, label, a, others, sg, combo, F, G, N0, tests=()):
+        if P4.Germ4._combo_off(self, a, others, sg, combo, getattr(self, "_ball_tests", None), N0, 5):
+            return None
+        K, maps = P4._common_field([br.K for br in combo])
+        L = 1
+        for br in combo:
+            L = L * br.n // math.gcd(L, br.n)
+        N = N0
+        for _ in range(9):
+            x = [pari(0)] * 5
+            x[a] = sg * T ** L + pari("O(t^%d)" % (N + L))
+            for b, br, m in zip(others, combo, maps):
+                k = L // br.n
+                S = pari(0) if br is _ZERO_BRANCH else pari.subst(br.series(N // k + 2), T, T ** k)
+                x[b] = m(S) if (m is not None and S != 0) else S
+            for b in others:
+                lz = lead(x[b], K)
+                if lz is not None and lz[0] <= 0:
+                    return None
+            for g in tests:
+                if lead(pari.substvec(g, XS5, x), K) is not None:
+                    return None            # not an arc of the curve
+            inside, redo = True, False
+            for nu in self.cone.normals:
+                Lf = sum((pari(str(nu[k])) * XS5[k] for k in range(5)), pari(0))
+                lv = pari.substvec(Lf, XS5, x)
+                if lv == 0 and P3.ty(lv) != "t_SER":
+                    inside = False          # exactly 0: the combination lies in this facet's hyperplane
+                    break
+                ll = lead(lv, K)
+                if ll is None:
+                    redo = True
+                    break
+                if K.sign(ll[1]) <= 0:
+                    inside = False
+                    break
+            if redo:
+                N *= 2
+                continue
+            if not inside:
+                return None
+            ld = lead(pari.substvec(F, XS5, x), K)
+            if ld is None:
+                N *= 2
+                continue
+            if K.sign(ld[1]) <= 0:
+                return None
+            lr = lead(pari.substvec(G, XS5, x), K)
+            if lr is None:
+                N *= 2
+                continue
+            return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, L, label, x=x)
+        raise Undecided("%s: series precision cap" % label)
 
     def _curve(self, Gb, M, F, G, N0, ring=RING, M5=None, label="5D polar curve", fibre_finite=None,
                modular=False):

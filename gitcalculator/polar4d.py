@@ -232,6 +232,15 @@ def _local_part(h, vs):
     return out
 
 
+class _ZeroBranch:
+    """The half-branch x_b = 0 (the factor x_b of an eliminant), kept exact."""
+    K = P3.NF()
+    n = 1
+
+
+_ZERO_BRANCH = _ZeroBranch()
+
+
 def _common_field(Ks):
     """A real field K containing the given real fields (each NF: Q, or Q(theta) with a chosen real
     embedding), and for each a map (None = no change) sending its series into K, compatibly with the
@@ -268,6 +277,70 @@ def _compose(m, f):
     if m is None:
         return f
     return lambda S, m=m, f=f: f(m(S))
+
+
+# ---------------------------------------------------------------- ball arithmetic: certified nonzero terms
+
+_BALL_PREC = 1200
+
+
+def _ball_of(c, K, cache):
+    """An arb ball containing the real value of the field element c under K's embedding."""
+    if c == 0:
+        return flint.arb(0)
+    if P3.ty(c) == "t_POLMOD":
+        c = pari.lift(c)
+    if P3.ty(c) != "t_POL":
+        q = Fraction(str(c)) if P3.ty(c) != "t_INT" else Fraction(int(c))
+        return flint.arb(flint.fmpq(q.numerator, q.denominator))
+    key = id(K)
+    if key not in cache:
+        ra = K.ra()
+        m, r = (ra.lo + ra.hi) / 2, (ra.hi - ra.lo) / 2
+        cache[key] = flint.arb(flint.fmpq(m.numerator, m.denominator), flint.arb(flint.fmpq(r.numerator, r.denominator)))
+    th = cache[key]
+    acc = flint.arb(0)
+    for cc in reversed(P3._pcoeffs(c, P3.W)):
+        acc = acc * th + flint.arb(flint.fmpq(cc.numerator, cc.denominator))
+    return acc
+
+
+def _series_balls(S, K, N, cache):
+    """The coefficients of t^0 .. t^(N-1) of a series (exact below its precision) as arb balls."""
+    out = []
+    for k in range(N):
+        out.append(_ball_of(pari.polcoef(S, k, T), K, cache))
+    return out
+
+
+def _certainly_off(tests, xs_balls, N):
+    """True when some polynomial (dict exponent -> integer) has a coefficient, below t^N, whose ball
+    excludes 0 along the series xs_balls (lists of arb coefficients): it is then exactly nonzero."""
+    old = flint.ctx.prec
+    flint.ctx.prec = _BALL_PREC
+    try:
+        xs = [flint.arb_series(b, prec=N) for b in xs_balls]
+        pw = [{0: flint.arb_series([1], prec=N)} for _ in xs]
+        for g in tests:
+            tot = flint.arb_series([0], prec=N)
+            for mon, c in g.items():
+                term = flint.arb_series([int(c)], prec=N)
+                for k, e in enumerate(mon[:len(xs)]):
+                    if e:
+                        if e not in pw[k]:
+                            m = max(pw[k])
+                            acc = pw[k][m]
+                            for _ in range(e - m):
+                                acc = acc * xs[k]
+                            pw[k][e] = acc
+                        term = term * pw[k][e]
+                tot = tot + term
+            for c in tot.coeffs()[:N]:
+                if not c.contains(0):
+                    return True
+        return False
+    finally:
+        flint.ctx.prec = old
 
 
 _CTX_UV = flint.fmpz_mpoly_ctx.get(("u", "v"), "lex")
@@ -703,6 +776,8 @@ class Germ4:
             except GB.GBFail as e:
                 last = e
                 continue
+            tests = [GB.to_pari(g, pari, XS) for g in Gb]
+            self._ball_tests = [{m[:4]: int(c) for m, c in g.to_dict().items()} for g in Gb]
             out = []
             for sg in (1, -1):
                 lists = []
@@ -710,18 +785,59 @@ class Germ4:
                     comps = [f for f in _factors_through_0_uv(hd, P1, P2) if f != P1 and f != -P1]
                     brs = []
                     for f in comps:
+                        if f == P2 or f == -P2:
+                            brs.append(_ZERO_BRANCH)      # x_b = 0 exactly
+                            continue
                         brs += [br for (_, br) in P3.plane_half_branches(f, sigmas=(sg,))]
                     lists.append(brs)
                 if any(not l for l in lists):
                     continue
                 for combo in itertools.product(*lists):
-                    arc = self._eval_combo(label + " (coordinate branches)", a, others, sg, combo, F, G, N0)
+                    arc = self._eval_combo(label + " (coordinate branches)", a, others, sg, combo, F, G, N0,
+                                           tests=tests)
                     if arc is not None:
                         out.append(arc)
             return out
         raise _Retry("no coordinate gives eliminants for every other coordinate (%s)" % last)
 
-    def _eval_combo(self, label, a, others, sg, combo, F, G, N0):
+    def _combo_off(self, a, others, sg, combo, tests, N, nx):
+        """Certified (by ball arithmetic) that the combination is not an arc of V(I): some equation of I
+        has a nonzero term along it.  Cheap: no common field, no exact series arithmetic."""
+        if not tests:
+            return False
+        cache = getattr(self, "_ball_cache", None)
+        if cache is None:
+            cache = self._ball_cache = {}
+        L = 1
+        for br in combo:
+            L = L * br.n // math.gcd(L, br.n)
+        xs = [[flint.arb(0)] * N for _ in range(nx)]
+        xa = [flint.arb(0)] * N
+        if L < N:
+            xa[L] = flint.arb(sg)
+        xs[a] = xa
+        for b, br in zip(others, combo):
+            if br is _ZERO_BRANCH:
+                continue
+            k = L // br.n
+            key = ("ser", id(br), N // k + 2)
+            if key not in cache:
+                cache[key] = (br.series(N // k + 2), br.K)
+            S, K = cache[key]
+            co = _series_balls(S, K, N // k + 2, cache)
+            row = [flint.arb(0)] * N
+            for j, c in enumerate(co):
+                if j * k < N:
+                    row[j * k] = c
+            xs[b] = row
+        return _certainly_off(tests, xs, N)
+
+    def _eval_combo(self, label, a, others, sg, combo, F, G, N0, tests=()):
+        """One combination of half-branches as an arc; None when it is not an arc of V(I) (an equation of
+        I has a nonzero term along it, computed exactly below the series precision), leaves the open cone,
+        or does not go to 0."""
+        if self._combo_off(a, others, sg, combo, getattr(self, "_ball_tests", None), N0, 4):
+            return None
         K, maps = _common_field([br.K for br in combo])
         L = 1
         for br in combo:
@@ -732,18 +848,25 @@ class Germ4:
             x[a] = sg * T ** L + pari("O(t^%d)" % (N + L))
             for b, br, m in zip(others, combo, maps):
                 k = L // br.n
-                S = pari.subst(br.series(N // k + 2), T, T ** k)
-                if m is not None:
+                S = pari(0) if br is _ZERO_BRANCH else pari.subst(br.series(N // k + 2), T, T ** k)
+                if m is not None and S != 0:
                     S = m(S)
                 x[b] = S
             for b in others:
                 lz = lead(x[b], K)
                 if lz is not None and lz[0] <= 0:
                     return None
+            for g in tests:
+                if lead(pari.substvec(g, XS, x), K) is not None:
+                    return None            # not an arc of V(I)
             inside, redo = True, False
             for nu in self.cone.normals:
                 Lf = sum((pari(str(nu[k])) * XS[k] for k in range(4)), pari(0))
-                ll = lead(pari.substvec(Lf, XS, x), K)
+                lv = pari.substvec(Lf, XS, x)
+                if lv == 0 and P3.ty(lv) != "t_SER":
+                    inside = False          # exactly 0: the combination lies in this facet's hyperplane
+                    break
+                ll = lead(lv, K)
                 if ll is None:
                     redo = True
                     break

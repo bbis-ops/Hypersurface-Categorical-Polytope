@@ -12,7 +12,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a hypersurface or empty, and says UNDECIDED otherwise (§5) | implemented; checked (§6) |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise (§5) | implemented; checked: 7 named cases, 63 of 100 random germs decided, each law checked against direct maximization and an exact lower bound along its arc (§6) |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -216,8 +216,84 @@ the same exact signs and real algebraic numbers as the 3D engine).
 
 ## 6. Checks
 
-__CHECKS__
+All numbers from the engine at the head of this branch, on one core per germ.
+
+**Named cases** (`tests_numeric/test_polar4d_numeric.py`, laws by hand), all right:
+
+| Germ | Cone | What it exercises | q | B |
+| :--- | :--- | :--- | :--- | :--- |
+| E1₄: D = x1² + x2² + x3² + x4⁴, R = x4 | cube \|x_i\| ≤ x4 | facets and rays | 1/4 | 1 |
+| E2₄: same D, R = x1 | cube | a facet carries the law | 1/2 | 1 |
+| CE1₄: D = (x1² + x2² + x3² − x4²/4)² + x4⁶, R = x4 | cube | a polar hypersurface (the round cone) and its level curves | 1/6 | 1 |
+| S1₄: D = (x1² + x2² − x4²/4)² + x3² + x4⁶, R = x4 | cube | a polar surface (two equations) | 1/6 | 1 |
+| S2₄: same D, R = x4 + x1 | cube | R not constant on the level circles of the surface | 1/6 | 3/2 |
+| x1² + x2² + x3² + x4², R = x1 + x2 + x3 + x4 | orthant | the simplest interior maximizer | 1/2 | 2 |
+| (x2 − x4²/2)² + x3² + x4⁴, R = x4 | cube | D and R miss x1: decided on the projected cone | 1/4 | 1 |
+
+Also tested: R = −2x3² gives ρ = 0; a repeated ray and a cone with a line are refused; (H) fails along an axis
+that D ignores; the 4D test of (H) gives L = 4 for x1² + x2² + x3² + x4⁴ and fails for
+(x1² + x2² + x3² − x4²/4)² − x4⁶.
+
+**100 random germs on the cube cone** (`experiments/complete_4d/families4d.py`: sums of squares of hyperplanes
+through the cone, valleys x_i − a x4², round cones x_i² + x_j² − r²x4², products x_i x_j, plus x4^{2m} and
+sometimes x_i⁴; R a short signed sum; 240 s per germ):
+
+| | germs |
+| :--- | ---: |
+| decided | 63 |
+| power law with q < 1 | 43 |
+| q ≥ 1 (zero response, exact q and B) | 4 |
+| ρ = 0 | 16 |
+| UNDECIDED (a cost cap of the elimination, 7; level curves of a polar surface not cut to a curve, 1) | 8 |
+| over 240 s | 29 |
+| wrong | 0 seen (below) |
+
+Exponents seen: 1/6 (8), 1/4 (19), 1/3 (7), 1/2 (3), 2/3 (2), 3/4 (4), and q ≥ 1: 1, 5/4 (2), 2. Of the 41 power laws
+checked along their arcs, 15 are carried by an arc of the open cone (the 4D recursion), the rest by the interior
+or boundary of a facet (the 3D engine in a facet's frame). Median time of a decided germ 0.75 s, 55 of 63 under
+10 s, the slowest 174 s.
+
+**Against direct maximization** (`direct4d.py`, which knows nothing about polar curves; its value is s R − D at a
+rational point of the cone, evaluated exactly, so it is a lower bound for Δ(s)):
+- All 20 zero-response germs (ρ = 0 or q ≥ 1): direct value 0 at s = 10⁻², 10⁻³, 10⁻⁴.
+- The 43 power laws at s = 10⁻⁴: median ratio to C s^{1/(1−q)} 1.000, 21 within 1 %. No ratio grows as s shrinks.
+  Twelve are above 1 at s = 10⁻² and come down: seed 56 (q = 1/6, B = 1/4) 1.79, 1.20, 1.05, 1.016 at s = 10⁻⁴ …
+  10⁻¹⁰; seed 53 (q = 1/3, B = 1/2) 1.13, 1.014, 1.0015, 1.00015; seed 0 (q = 1/3, B = 2/3) 1.44, 1.11, 1.03, 0.98.
+  So the o(1) term is positive there, as the arc shows. Three (36, 85, 87) have maximizers in channels too thin
+  for the random search, which returns 0 (the arc below gives ratios → 1).
+- **Exact lower bound along the carrying arc** (`arc_lower4d.py`: the engine's carrying half-branch truncated,
+  rounded to rationals, tested exactly to lie in the cone, s R − D maximized over the arc and evaluated exactly):
+  on all 41 power laws checked, the ratio at s = 10⁻⁸ lies in [0.979, 1.053] and moves toward 1 from s = 10⁻²
+  (for example seed 2: 0.70, 0.93, 0.983, 0.996; seed 21: 1.16, 1.015, 1.0015, 1.00015).
+
+Together: the arc shows the law is attained (ρ is at least B t^q (1 + o(1))), and direct search, which does not
+use the answer, finds nothing above it beyond a correction that shrinks. Neither replaces the proof; they are
+the checks a wrong q or B would fail.
+
+**20 random germs on the positive orthant** (`random_orthant_case`: a pure even power of every coordinate, a few
+positive mixed monomials, sometimes the square of a binomial x_i − c x_j^k; R one to three signed monomials;
+150 s per germ). These are the inputs of PR 73's exact (N1)/(N2) test. (H) there is certified by monomials
+when every coefficient of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power
+along an axis shows that L = max k_i is exact); otherwise by Proposition H′. Decided 8: q = 1/4 (B = 1 and 1/2),
+1/2 (B = 0.288675… = 1/(2√3)), 2/3 (B = 0.343682…, root of 16384X⁶ − 27), and zero response with q = 1, 1, 3/2,
+and ρ = 0. UNDECIDED 3 (two at the elimination cap inside the test of (H), one before a fix of the lift, now
+decided as q = 3/2). Over 150 s: 9; the binomial squares and mixed monomials make the polar curves of high
+degree. The comparison with PR 73's (N1)/(N2) verdicts on these germs is not done (it needs sympy).
+
+
 
 ## 7. What stays open
 
-__OPEN__
+- **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
+  engine finds them only when they are curves, surfaces given by two equations, hypersurfaces, or sets that
+  can be split by factoring the equations; and it computes curves by resultants, whose degrees multiply: a
+  polar curve cut out by sextics in four variables needs a plane elimination of degree in the hundreds. That
+  is why 37 of the 100 random germs end with no verdict (8 at a stated cap, 29 over the time limit). A
+  Gröbner-basis or triangular-decomposition kernel (not in PARI; python-flint's naive Buchberger finished on one such
+  system in its own coordinates in milliseconds, but not in 120 s after a generic change of coordinates) would remove both
+  limits. No germ was found where the recursion itself fails.
+- **Five or more variables.** Theorem PCₙ is proved for every n; the code stops at n = 4.
+- **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, and the 4D engine have not been reviewed by anyone else.
+- **The comparison with PR 73's exact (N1)/(N2) test** on orthant germs where Theorem 3 applies needs sympy,
+  which is not installed here.
+

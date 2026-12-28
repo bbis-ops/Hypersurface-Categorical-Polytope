@@ -704,16 +704,11 @@ class Germ4:
                 N *= 2
                 continue
             z = [z1s, -pari.substvec(n2, [P1, P2, Zv], [y1, y2, z1s]) / d2s]
-            ok = True
             for zz in z:
                 lz = lead(zz, K)
                 if lz is not None and lz[0] <= 0:
                     return None            # the lift does not go to 0
-                if lz is None:
-                    ok = False
-            if not ok:
-                N *= 2
-                continue
+                # lz None: every term below the precision is 0, so the lift has positive order: it goes to 0
             ys = [y1, y2, z[0], z[1]]
             x = [sum((A[k][j] * ys[j] for j in range(4)), pari(0)) for k in range(4)]
             inside, redo = True, False
@@ -972,11 +967,59 @@ def _best(arcs) -> Result:
     return res
 
 
+def _monomials(f, vs, exps=()):
+    """{exponent tuple: coefficient} of a polynomial in the variables vs."""
+    if not vs:
+        return {tuple(exps): f} if f != 0 else {}
+    out = {}
+    v = vs[0]
+    f = pari.simplify(f)
+    d = int(pari.poldegree(f, v)) if f != 0 and ty(f) == "t_POL" else 0
+    for k in range(d + 1):
+        c = pari.polcoef(f, k, v) if ty(f) == "t_POL" else (f if k == 0 else 0)
+        if c != 0:
+            out.update(_monomials(c, vs[1:], tuple(exps) + (k,)))
+    return out
+
+
+def _orthant_certificate(D, cone):
+    """L when the cone is the positive orthant (rays positive multiples of e1..e4), every coefficient of D is
+    >= 0 and D has a pure power of every coordinate: then every monomial is >= 0 on the cone, D >= sum_i
+    c_i x_i^{k_i} >= c |x|^L with L = max_i k_i (k_i the least pure power of x_i), and along the axis of the
+    largest k_i, D = c x_i^{k_i} exactly, so no smaller exponent works.  Otherwise None."""
+    if len(cone.rays) != 4:
+        return None
+    axes = set()
+    for r in cone.rays:
+        nz = [k for k in range(4) if r[k] != 0]
+        if len(nz) != 1 or r[nz[0]] <= 0:
+            return None
+        axes.add(nz[0])
+    if len(axes) != 4:
+        return None
+    mons = _monomials(D, XS)
+    if not mons or any(Fraction(str(c)) < 0 for c in mons.values()):
+        return None
+    ks = []
+    for i in range(4):
+        pure = [e[i] for e in mons if e[i] > 0 and sum(e) == e[i]]
+        if not pure:
+            return None
+        ks.append(min(pure))
+    # along the axis e_i the only monomials left are pure powers of x_i, so D ~ c x_i^{k_i} there
+    return Fraction(max(ks))
+
+
 def check_H4(D, rays, seed=5):
     """(H) on a 4-dimensional cone: on every closed facet by the 3-variable test, and in the open cone by
     Proposition H' (the recursion with a linear form l > 0 on the cone and D).  Returns (holds, L, reason)."""
     D = pari(D) if isinstance(D, str) else D
     g = Germ4("x1+x2+x3+x4", D, rays, seed=seed)       # only for the cone
+    cert = _orthant_certificate(D, g.cone)
+    if cert is not None:
+        return True, cert, ("the cone is the positive orthant, every coefficient of D is >= 0 and D has a pure power "
+                            "of every coordinate: D >= c |x|^%s, and the pure power along an axis shows that no "
+                            "smaller exponent works" % cert)
     L = Fraction(0)
     for idx in range(len(g.cone.facets)):
         basis, rays3 = g.cone.facet_frame(idx)

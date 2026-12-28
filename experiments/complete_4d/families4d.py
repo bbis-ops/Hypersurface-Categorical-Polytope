@@ -97,3 +97,38 @@ def to_pari_str(p):
     for (i, j, k, l), c in sorted(p.items()):
         terms.append("(%s)*x1^%d*x2^%d*x3^%d*x4^%d" % (c, i, j, k, l))
     return "+".join(terms) if terms else "0"
+
+
+ORTHANT = [(1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)]
+
+
+def random_orthant_case(seed):
+    """A germ on the closed positive orthant of R^4 of the kind PR 73's exact (N1)/(N2) test reads: D has a
+    pure even power of every coordinate (so (H) holds), plus positive mixed monomials and sometimes the square
+    of a binomial x_i - x_j^k (a zero curve of a face part, which breaks (N1)); R is 1-3 signed monomials."""
+    rng = random.Random(10_000 + seed)
+    D = {}
+    for i in range(4):
+        e = [0, 0, 0, 0]
+        e[i] = rng.choice([2, 2, 4, 4, 6])
+        D = padd(D, mono(*e))
+    for _ in range(rng.choice([0, 1, 2])):
+        e = [rng.choice([0, 1, 2]) for _ in range(4)]
+        if sum(e) >= 2:
+            D = padd(D, mono(*e, F(rng.choice([1, 2, 3]))))
+    kinds = []
+    if rng.random() < 0.5:
+        i, j = rng.sample(range(4), 2)
+        k = rng.choice([1, 2])
+        b = padd(X[i], pscale(mono(*[k if t == j else 0 for t in range(4)]), -rng.choice([1, 2])))
+        D = padd(D, pmul(b, b))
+        kinds.append("binomial square x%d - c x%d^%d" % (i + 1, j + 1, k))
+    R = {}
+    for _ in range(rng.choice([1, 2, 3])):
+        e = [rng.choice([0, 0, 1, 2]) for _ in range(4)]
+        if sum(e) == 0:
+            e[rng.randrange(4)] = 1
+        R = padd(R, mono(*e, rng.choice([1, 1, 2, -1, F(1, 2)])))
+    if not R:
+        R = mono(1, 0, 0, 0)
+    return {"seed": seed, "cone": "orthant", "D": D, "R": R, "D_pieces": kinds, "R_pieces": []}

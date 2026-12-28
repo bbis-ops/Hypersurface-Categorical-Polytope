@@ -43,6 +43,13 @@ Result = P3.Result
 _Retry = P3._Retry
 
 
+ELIMINATION_BUDGET = 3000      # Z1-degree x Z1-degree x total degree of the plane elimination; above it the
+                               # projection is tried again, and then the step is UNDECIDED (a cost cap only)
+
+
+_COST_LOG = None
+
+
 class Undecided(Exception):
     """A set that the recursion needs as a curve could not be certified as one (no verdict)."""
 
@@ -120,6 +127,13 @@ class Cone4:
         self.rays = [tuple(Fraction(c) for c in r) for r in rays]
         if any(len(r) != 4 for r in self.rays):
             raise ValueError("rays need 4 coordinates")
+        for i, r in enumerate(self.rays):
+            if all(c == 0 for c in r):
+                raise ValueError("ray %d is zero" % i)
+            for j in range(i):
+                u = self.rays[j]
+                if all(r[a] * u[b] == r[b] * u[a] for a in range(4) for b in range(4)) and _dot(r, u) > 0:
+                    raise ValueError("rays %d and %d are the same ray (positive multiples): list each ray once" % (j, i))
         m = len(self.rays)
         facets = {}
         for i, j, k in itertools.combinations(range(m), 3):
@@ -197,6 +211,7 @@ def _local_part(h, vs):
     """Product of the distinct irreducible factors of h through 0 (a nonzero constant if none)."""
     if h == 0:
         return h
+    h = pari.simplify(h)      # a constant left as a polynomial in some variable can crash factor()
     if ty(h) != "t_POL":
         return pari(1)
     fac = pari.factor(h)
@@ -209,6 +224,7 @@ def _local_part(h, vs):
 
 
 def _factors(h):
+    h = pari.simplify(h)
     if ty(h) != "t_POL":
         return []
     fac = pari.factor(h)
@@ -266,6 +282,21 @@ def _unique_root(a, b, v, h, subst=None):
                     raise _Retry("two lifts over one plane component")
             return skm, k * skk
     raise _Retry("no subresultant is nonzero on a component")
+
+
+def _nonzero_on(F, h):
+    """Is F not identically 0 on V(h) (h irreducible)?  Exact: first a cheap certificate (h | F implies
+    h(p, .) | F(p, .) at every rational p), then the full reduction."""
+    if F == 0:
+        return False
+    if ty(F) != "t_POL" or _is_const(F):
+        return True
+    if _deg(h, P2) > 0:
+        for p0 in (pari("3/7"), pari("-5/11"), pari("2/13")):
+            h0 = pari.subst(h, P1, p0)
+            if _deg(h0, P2) > 0 and pari.Mod(pari.subst(F, P1, p0), h0) != 0:
+                return True
+    return not _is_zero_mod(F, h)
 
 
 def _common_root(a, b, v, h, subst=None):
@@ -502,11 +533,16 @@ class Germ4:
         triples.sort(key=lambda t: sum(P3._total_degree(eqs[i]) for i in t))
         last = None
         attempts = [("triple", t) for t in triples[:6] for _ in range(3)] + [("random", None)] * 8
+        too_large = 0
         for kind, t in attempts:
             try:
                 return self._curve_once(label, eqs, t, F, G, N0, polar=polar, depth=depth)
             except _Retry as e:
                 last = e
+                if "too large" in str(e):
+                    too_large += 1
+                    if too_large >= 4:
+                        break          # a cost cap, four times: other projections will not be smaller
         raise Undecided("%s: not certified as a curve (%s)" % (label, last))
 
     def _curve_once(self, label, eqs, triple, F, G, N0, polar=None, depth=0):
@@ -547,6 +583,8 @@ class Germ4:
             # Otherwise the part of V(eqs) over V(s_j) is computed again with s_j as an extra equation.
             if polar is None:
                 raise _Retry("the first eliminations share a surface")
+            if P3._total_degree(sg) > 24:
+                raise _Retry("surface part of the elimination too large (degree %d)" % P3._total_degree(sg))
             Ainv = _inverse(A)
             back = [sum((Ainv[k][i] * XS[i] for i in range(4)), pari(0)) for k in range(4)]   # y = A^-1 x
             for sj in _factors(sg):
@@ -589,6 +627,11 @@ class Germ4:
             raise _Retry("no constant leading coefficient in Z1")
         if not _is_const(_lc(r1, Zv)):
             r1, r2 = r2, r1
+        cost = _deg(r1, Zv) * _deg(r2, Zv) * max(P3._total_degree(r1), P3._total_degree(r2))
+        if _COST_LOG is not None:
+            _COST_LOG.append(cost)
+        if cost > ELIMINATION_BUDGET:
+            raise _Retry("elimination too large (Z1-degrees %d and %d)" % (_deg(r1, Zv), _deg(r2, Zv)))
         h = pari.polresultant(r1, r2, Zv)
         if h == 0:
             raise _Retry("zero resultant in the plane")
@@ -605,20 +648,23 @@ class Germ4:
         h = _local_part(h, [P1, P2])
         if _is_const(h):
             return out
+        # the lifts, once for the whole curve: Z1 = -s10/s11 from the first subresultant of (r1, r2) in Z1, and
+        # Z2 = -t10/t11 from that of (a, b) in Z2 (t in Q[P1, P2, Z1]).  Over a component V(h_i) on which the
+        # leading coefficient and s11 do not vanish, (r1, r2) have at most one common root there, and it is
+        # -s10/s11; likewise for Z2 along the arc.  A component that is not part of V(eqs) only adds an arc of
+        # the cone, which never raises the law (superset principle), so no membership test is needed.
+        hi_r = r1 if _deg(r1, Zv) >= _deg(r2, Zv) else r2
+        s1 = P3._subres(r1, r2, 1, Zv)
+        n1, d1 = s1[0], s1[1]
+        t1 = P3._subres(a, b, 1, Z2)
+        n2, d2 = t1[0], t1[1]
         for hi in _factors(h):
             if _vars_at_zero(hi, [P1, P2]) != 0:
                 continue
-            z1 = _common_root(r1, r2, Zv, hi)
-            if z1 is None:
-                continue
-            z2 = _common_root(a, b, Z2, hi, subst=[(Zv, z1)])
-            if z2 is None:
-                continue
-            point = [P1, P2, z1, z2]
-            # the component is part of V(eqs) only if every equation vanishes there (exact); otherwise
-            # it is an extra component of the eliminations: skip it
-            if any(not _is_zero_mod(pari.substvec(e, [P1, P2, Zv, Z2], point), hi) for e in E):
-                continue
+            if not _nonzero_on(_lc(hi_r, Zv), hi) or not _nonzero_on(d1, hi):
+                raise _Retry("a lift is not unique over a plane component")
+            z1 = -n1 / d1
+            point = [P1, P2, z1, (n2, d2)]
             if pari.poldegree(hi, P2) == 0:
                 halves = [(0, P3.Branch(P3.NF(), 1, [(1, 1, pari(sg))], None)) for sg in (1, -1)]
             else:
@@ -635,8 +681,12 @@ class Germ4:
         K, n = br.K, br.n
         N = N0
 
+        n2, d2 = point[3]
+
         def exact(expr_of_x):
-            xs = [sum((A[k][j] * point[j] for j in range(4)), pari(0)) for k in range(4)]
+            z2 = pari.subst(-n2 / d2, Zv, point[2])
+            pt = [P1, P2, point[2], z2]
+            xs = [sum((A[k][j] * pt[j] for j in range(4)), pari(0)) for k in range(4)]
             return _is_zero_mod(pari.numerator(pari.simplify(pari.substvec(expr_of_x, XS, xs))), hi)
 
         for _ in range(9):
@@ -646,7 +696,14 @@ class Germ4:
             def at(expr):
                 return pari.substvec(expr, [P1, P2], [y1, y2])
 
-            z = [at(point[2]), at(point[3])]
+            z1s = at(point[2])
+            d2s = pari.substvec(d2, [P1, P2, Zv], [y1, y2, z1s])
+            if lead(d2s, K) is None:
+                if _is_zero_mod(pari.numerator(pari.simplify(pari.subst(d2, Zv, point[2]))), hi):
+                    raise _Retry("the Z2 lift is not unique along a component")
+                N *= 2
+                continue
+            z = [z1s, -pari.substvec(n2, [P1, P2, Zv], [y1, y2, z1s]) / d2s]
             ok = True
             for zz in z:
                 lz = lead(zz, K)

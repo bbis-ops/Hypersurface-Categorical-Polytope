@@ -1,6 +1,6 @@
 # Polar curves in any number of variables: the induction that replaces Lemma S
 
-28 December 2026. Local branch `claude/complete-nd-decision`, stacked on PR 81 (head 58c430a). Builds on
+28 December 2026. Local branch `claude/complete-nd-decision`, stacked on PR 81 (head 33c1126). Builds on
 [RESEARCH_COMPLETE_3D.md](RESEARCH_COMPLETE_3D.md) (cited as "the 3D note"). Labels as there: **proved** (by
 hand, not reviewed by anyone), **checked**, **open**.
 
@@ -166,7 +166,53 @@ fails.
 
 ## 5. Four variables in the code
 
-__ENGINE__
+[`gitcalculator/polar4d.py`](../gitcalculator/polar4d.py) computes Γ for n = 4 whenever every set the recursion
+meets can be certified as a curve, a surface given by two equations, a hypersurface, or a set that meets the cone
+only at 0. Otherwise it raises `Undecided` and gives no law. Everything is exact (PARI over Q and number fields;
+the same exact signs and real algebraic numbers as the 3D engine).
+
+- **Cone.** `Cone4` finds the facets (triples of rays with a supporting hyperplane, checked exactly against every
+  ray), refuses rays that are not extreme and cones that are not pointed, and gives each facet a frame: three of
+  its rays as a basis and its rays in cyclic order (by a section of the cone's positive form).
+- **Faces.** Every closed facet goes to the 3D engine in the coordinates of its frame, with D and R restricted;
+  that covers the 2-faces and the rays as well.
+- **A missing variable.** If D and R do not involve x_j, the law on C is the law on the projection of C along
+  e_j (D and R factor through it; C ∩ span e_j = {0}, else (H) fails along e_j), and (H) and its exponent are the
+  same there. The projected cone's extreme rays are found exactly (an exact convex hull of a section) and the
+  3D engine decides it.
+- **The open cone.** The polar set is V(six 2 × 2 minors of [∇D; ∇R]). All minors zero: Lemma N, nothing. Their
+  gcd g gives hypersurface components V(g_i); the rest must be a curve or a surface.
+  - *Equations.* Each is replaced by its factors through 0; an equation c·v + r with c constant is used to
+    eliminate v from the others (`_reduce_linear`, exact); a reducible equation splits the set into the union of
+    the sets of its factors; an equation that is a linear form of one sign on the rays makes the set meet C only
+    at 0.
+  - *Curves.* A random rational change of coordinates y = (P1, P2, Z1, Z2) with constant leading coefficients in
+    Z1 and Z2; r1 = Res_Z2(a, b), r2 = Res_Z2(a, c); the plane curve h = gcd(Res_Z1(r1, r2), Res_Z1(r1, Res_Z2(b, c)))
+    contains the projection. The lifts Z1 = −s10/s11 and Z2 = −t10/t11 come from first subresultants, computed once
+    per curve; on a component V(h_i) the lift is accepted only where the leading coefficient and s11 (along the
+    arc: t11) are not zero on V(h_i), which makes the common root unique there. A component that is not part of
+    the set only adds an arc of the cone, which never raises the law (superset principle), so no membership test
+    is needed. Each real half-branch of h_i (exact Newton–Puiseux) is lifted as a series, tested exactly to be
+    inside the open cone, and read for the leading terms of D and R.
+  - *Surfaces hidden in a larger system.* When r1 and r2 share a factor s_j through 0, the common Z2-root of
+    a, b over V(s_j) is lifted the same way and checked exactly to satisfy every equation; then W_j = V(s_j, d·Z2 + n)
+    is a polar surface and goes to the surface step, and the curves of the set over V(s_j) lie in W_j or over
+    V(s_j, d), which is computed as a curve. Otherwise the part over V(s_j) is computed again with s_j added.
+  - *Polar surfaces* V(e1, e2) (gcd 1, so pure of dimension 2; every component polar): taken piece by piece,
+    V(f1, f2) for factors f1 | e1, f2 | e2; Sing within V(f1, f2, 2 × 2 minors of [∇f1; ∇f2]) as a curve; level
+    curves V(f1, f2, det[∇f1; ∇f2; ∇D; ℓ]) for the first ℓ of ten (the coordinates, then random) that gives a
+    curve, with the factors of the determinant that divide D removed (they meet C only at 0).
+  - *Polar hypersurfaces* V(g_i), g_i ∤ D: Sing = V(g_i, ∇g_i) as a curve; level curves V(g_i, 3 × 3 minors of
+    [∇g_i; ∇D; ℓ]) for the first ℓ that gives a curve, with factors f removed when f divides D or a remainder of
+    D by g_i (D = 0 on V(g_i, f): (F2)).
+- **(H).** On every closed facet by the 3D `check_H`; in the open cone by Proposition H′, the same recursion with
+  (ℓ, D) for ℓ the sum of the facet normals or one of five positive perturbations of it.
+- **Caps (each raises `Undecided`; none can give a wrong law).** 18 projections from pairs of the three
+  lowest-degree equations and 8 random combinations per curve; a cost cap on the plane elimination
+  (Z1-degree × Z1-degree × total degree ≤ 3000; four times over it ends the curve); a surface factor of degree
+  over 24; at most 400 branches from splitting reducible equations; series precision doubled 9 times from 16
+  terms; the 3D engine's own caps on facets.
+
 
 ## 6. Checks
 

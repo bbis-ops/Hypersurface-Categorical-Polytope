@@ -293,8 +293,9 @@ def _ball_of(c, K, cache):
     if P3.ty(c) != "t_POL":
         q = Fraction(str(c)) if P3.ty(c) != "t_INT" else Fraction(int(c))
         return flint.arb(flint.fmpq(q.numerator, q.denominator))
-    key = id(K)
+    key = ("theta", id(K))
     if key not in cache:
+        cache.setdefault("keep", []).append(K)
         ra = K.ra()
         m, r = (ra.lo + ra.hi) / 2, (ra.hi - ra.lo) / 2
         cache[key] = flint.arb(flint.fmpq(m.numerator, m.denominator), flint.arb(flint.fmpq(r.numerator, r.denominator)))
@@ -328,7 +329,7 @@ def _certainly_off(tests, xs_balls, N):
                 for k, e in enumerate(mon[:len(xs)]):
                     if e:
                         if e not in pw[k]:
-                            m = max(pw[k])
+                            m = max(d for d in pw[k] if d < e)
                             acc = pw[k][m]
                             for _ in range(e - m):
                                 acc = acc * xs[k]
@@ -778,6 +779,7 @@ class Germ4:
                 continue
             tests = [GB.to_pari(g, pari, XS) for g in Gb]
             self._ball_tests = [{m[:4]: int(c) for m, c in g.to_dict().items()} for g in Gb]
+            self._ball_cache = {"keep": []}
             out = []
             for sg in (1, -1):
                 lists = []
@@ -805,9 +807,9 @@ class Germ4:
         has a nonzero term along it.  Cheap: no common field, no exact series arithmetic."""
         if not tests:
             return False
-        cache = getattr(self, "_ball_cache", None)
-        if cache is None:
-            cache = self._ball_cache = {}
+        # one cache per curve (set by the caller), keyed by objects that it keeps alive: ids of freed
+        # objects can be reused, so a cache that outlives the curve could return another branch's series
+        cache = self._ball_cache
         L = 1
         for br in combo:
             L = L * br.n // math.gcd(L, br.n)
@@ -823,6 +825,7 @@ class Germ4:
             key = ("ser", id(br), N // k + 2)
             if key not in cache:
                 cache[key] = (br.series(N // k + 2), br.K)
+                cache["keep"].append(br)
             S, K = cache[key]
             co = _series_balls(S, K, N // k + 2, cache)
             row = [flint.arb(0)] * N

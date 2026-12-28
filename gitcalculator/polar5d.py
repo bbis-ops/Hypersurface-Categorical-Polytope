@@ -276,6 +276,7 @@ class Germ5:
             minors = [gF[i] * gG[j] - gF[j] * gG[i] for i, j in itertools.combinations(range(5), 2)]
             self._ball_tests = [{m[:5]: int(c) for m, c in RING.from_pari(mm, pari, XS5).to_dict().items()}
                                 for mm in minors if mm != 0]
+            self._ball_cache = {"keep": []}
             return self._curve_local(Gb, RING6, F, G, N0, "5D critical curve",
                                      lambda extra: RING7.dimension(RING7.basis(
                                          [_to_ring7(g) for g in Gb] + [_to_ring7(e) for e in extra] + [tl])) <= 0,

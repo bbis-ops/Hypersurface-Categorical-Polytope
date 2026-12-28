@@ -86,3 +86,77 @@ def test_5d_zero_response_when_R_is_negative():
 def test_cone5_refuses_repeated_rays():
     with pytest.raises(ValueError):
         P5.Cone5(ORTH5 + [ORTH5[0]])
+
+
+# ---- the modular normal forms, ball filter, common field and coordinate-branch route
+
+from gitcalculator import gbmod as GM  # noqa: E402
+from gitcalculator import polar4d as P4  # noqa: E402
+from gitcalculator import polar3d as P3  # noqa: E402
+
+
+def test_modular_eliminant_matches_exact():
+    G = gb4.basis([X2 - X1**2, X3 - X1**3, X4])
+    M = [[1, 2, 0, 1], [0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+    P = gb4.Projection(G, M)
+    he = gb4.eliminant(P)
+    hm = GM.eliminant(GM.ModProjection([g.to_dict() for g in G], M, 4))
+    # same polynomial up to a scalar
+    k = next(iter(he))
+    r = hm[k] / he[k]
+    assert set(he) == set(hm) and all(hm[m] == r * he[m] for m in he)
+    e, rels = next(GM.lift_relations(GM.ModProjection([g.to_dict() for g in G], M, 4), 2))
+    assert rels and all(A for A, _ in rels)
+
+
+def test_common_field_embeddings():
+    W = P3.W
+    K1 = P3.NF(W**2 - 2, P3.pari("sqrt(2)"))
+    K2 = P3.NF(W**2 - 3, P3.pari("-sqrt(3)"))
+    K, maps = P4._common_field([K1, P3.NF(), K2])
+    a = maps[0](P3.pari.Mod(W, W**2 - 2))
+    b = maps[2](P3.pari.Mod(W, W**2 - 3))
+    assert abs(float(K.real(a)) - 2 ** 0.5) < 1e-12
+    assert abs(float(K.real(b)) + 3 ** 0.5) < 1e-12
+    assert K.sign(a) == 1 and K.sign(b) == -1
+
+
+def test_ball_filter_certifies_a_nonzero_term():
+    import flint
+    one, zero = flint.arb(1), flint.arb(0)
+    # x = t, y = t^2: y - x^2 vanishes, y - x^2 - x^3 does not
+    xs = [[zero, one, zero, zero, zero], [zero, zero, one, zero, zero]]
+    assert not P4._certainly_off([{(0, 1): 1, (2, 0): -1}], xs, 5)
+    assert P4._certainly_off([{(0, 1): 1, (2, 0): -1, (3, 0): -1}], xs, 5)
+
+
+def test_coordinate_branch_route_on_a_named_germ():
+    # force the coordinate-branch route for every curve: the laws stay those of the named germs
+    old = P4.SPLIT_DEGREE
+    P4.SPLIT_DEGREE = 0
+    try:
+        CUBE = [(a, b, c, 1) for a in (1, -1) for b in (1, -1) for c in (1, -1)]
+        r = P4.Germ4("(x1^2+x2^2+x3^2-x4^2/4)^2+x4^6", "x4", CUBE, seed=1).decide()
+        assert str(r.q) == "1/6" and r.B_exact.decimal(12).startswith("1")
+        r = P4.Germ4("x1^2+x2^2+x3^2+x4^4", "x4", CUBE, seed=1).decide()
+        assert str(r.q) == "1/4" and r.B_exact.decimal(12).startswith("1")
+    finally:
+        P4.SPLIT_DEGREE = old
+
+
+def test_5d_polar_set_of_dimension_3_by_the_critical_set():
+    # R does not involve x1, x4, x5 and grad R = 0 on {x2 = x3 = 0}: the polar set has dimension 3;
+    # PR 73's Theorem 3 gives zero response with q = 3/2
+    D = "x1^4+x2^2+x3^4+x4^2+x5^2+x1^2*x2^2"
+    R = "x2*x5^2-x3^2"
+    r = P5.Germ5(D, R, ORTH5, seed=1).decide()
+    assert str(r.q) == "3/2"
+
+
+def test_ball_filter_powers_in_any_order():
+    import flint
+    one, zero = flint.arb(1), flint.arb(0)
+    xs = [[zero, one] + [zero] * 6, [zero, zero, one] + [zero] * 5]     # x = t, y = t^2
+    # x^3 is met before x^1 (the cache of powers must not reuse x^3 for x)
+    assert not P4._certainly_off([{(3, 0): 1, (1, 1): -1}], xs, 8)
+    assert P4._certainly_off([{(3, 0): 1, (1, 0): 1}], xs, 8)

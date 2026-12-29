@@ -18,7 +18,7 @@ the linear algebra mod p faster). Labels as in [RESEARCH_COMPLETE_ND.md](RESEARC
 | Implementation: `local_length`, `local_curve_equations`, `polar_local_curve`, `with_first_coordinate` | checked: 14 tests (both elimination back-ends), and the cube germs of §5 |
 | Seed 4: μ = 18 for x₁, 9 for x₄ (polar ideal = 3 minors with column 4) | checked, exact; equals PR 83's flint numbers 18 and 9 |
 | Seed 11: on the curve piece of the polar ideal (every monomial factor of the minors removed) dim O/(I, x₁) = dim O/(I, x₃) = 17 | checked, exact; equals PR 83's flint number 17 |
-| Pieces from the engine's own factor splitting (pari) for grad R(0) = 0 | open: here only an emulation that splits monomial factors (§5) |
+| The engine's own curve pieces (10 seeds, dumped by the PR 83 thread) | checked, all exact; equal to the emulation except seed 63 (27, engine piece from another branch) (§5) |
 
 ## 1. What step 1 hands to steps 2–4
 
@@ -203,6 +203,28 @@ the sizes a power-series method works at, against global curve degrees up to 75.
 engine's: pari also splits non-monomial factors, so the engine's pieces are finer and their μ can only be smaller
 or equal on each component; the numbers above are for checking step 1, not a substitute for the engine's split.
 
+**On the engine's own pieces.** The PR 83 thread dumped the generators that reach `_curve_local` (head 2188457,
+240 s per seed; power_series/step1/engine_pieces.jsonl). `local_curve_equations` on them (exact throughout;
+outputs/engine_pieces_mu.jsonl):
+
+| seed | engine curve degree | gens | μ_I for x₁, x₂, x₃, x₄, ℓ | μ_g (3 equations) | time |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 4 | 63 | 6 | 18, –, –, 9, 9 | same | 1.9 s |
+| 11 | 75 | 12 | 17, 31, 17, 21, 15 | 24, 38, 24, 28, 22 | 8.2 s |
+| 22 | 42 | 4 | 10, 6, 14, 5, 5 | 12, 8, 16, 6, 6 | 2.2 s |
+| 48 | 75 | 8 | –, –, –, 9, 9 | same | 4.3 s |
+| 63 | 27 | 10 | 27, 27, 27, –, 27 | same | 7.8 s |
+| 81 | 66 | 7 | 4, 4, 8, 4, 4 | same | 12.4 s |
+| 83 | 75 | 6 | –, –, –, 17, 13 | –, –, –, 20, 16 | 5.3 s |
+| 94 | 72 | 5 | 12, 9, 6, 9, 6 | same | 2.7 s |
+| 96 | 101 | 7 | 5, 3, 6, 3, 3 | same | 21.4 s |
+| 99 | 63 | 13 | 9, 9, 9, 9, 9 | same | 28.3 s |
+
+Every value equals the emulation's main piece and the polar-ideal numbers above, except seed 63, whose engine
+piece (from the Gröbner-failure branch) is not the emulated one: 27 against 24. Seeds 51 and 92 did not reach
+`_curve_local` in 240 s. The PR 83 thread's flint numbers (18 and 9 for seed 4, 17 for seed 11) were taken on
+these same pieces, uncertified; here they are exact.
+
 ## 6. Hook for the integration (PR 83 thread)
 
 In polar4d, where a curve piece goes to `_curve_local` (degree > SPLIT_DEGREE), convert the piece's generators
@@ -219,8 +241,7 @@ set with its extra variables: pass all variables, the curve is then in C^{n+k}).
 
 ## 7. Open
 
-- The pieces of the engine's own factor splitting for grad R(0) = 0 (asked from the PR 83 thread: the generators
-  that reach `_curve_local`); §5 uses a monomial-factor emulation.
+- Seeds 51 and 92: their pieces did not reach `_curve_local` in the PR 83 thread's 240 s dump.
 - Fewer residual branches when no entry is a unit: smarter combinations (e.g. a column w with w·∇R(0) ≠ 0 does
   not exist then; other generating sets), or using μ_I for step 4 (§1).
 - Non-reduced polar schemes (seed 51): μ counts lengths, so step 4's D = e needs m_β known (Lemma R of step 4

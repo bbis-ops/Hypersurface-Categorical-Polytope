@@ -29,3 +29,4 @@ experiments/*.v*.backup.json
 # behind only if the process dies mid-write (categorical_polytope/atomic_write.py).
 experiments/*.log
 *.tmp
+cysignals_crash_logs/

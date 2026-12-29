@@ -547,6 +547,24 @@ class Germ4:
                 out += self._surface_piece(f1, f2, gF, F, G, N0)
         return out
 
+    def _polar_points_off_l0(self, eqs, F, G, N0):
+        from . import gbn as GBN
+        R5 = GBN.Ring(5)
+        Tt = pari('tt4 = varhigher("tt4"); tt4')
+        ell = [sum(nu[i] for nu in self.cone.normals) for i in range(4)]
+        lx = sum((pari(str(ell[i])) * XS[i] for i in range(4)), pari(0))
+        X5 = XS + [Tt]
+        Gb = R5.basis([R5.from_pari(e, pari, X5) for e in eqs] + [R5.from_pari(Tt * lx - 1, pari, X5)])
+        dim = R5.dimension(Gb)
+        if dim <= 0:
+            return []
+        if dim >= 2:
+            raise Undecided("polar surface piece: its polar points off l = 0 have dimension %d" % dim)
+        tl = R5.from_pari(Tt * lx - 1, pari, X5)
+        ball = [{m[:4]: int(c) for m, c in R5.from_pari(e, pari, X5).to_dict().items()} for e in eqs]
+        return local_arcs_ring(self, Gb, R5, 4, XS, F, G, N0, "polar surface piece: polar points",
+                               lambda extra: R5.dimension(R5.basis(list(Gb) + list(extra) + [tl])) <= 0, ball)
+
     def _surface_piece(self, e1, e2, gF, F, G, N0):
         """Lemma S_n on a polar set of dimension 2, W = V(e1, e2) (complete intersection, so pure of dimension
         2 and every component polar): level curves V(e1, e2, det[grad e1; grad e2; grad F; l]) for the first l
@@ -566,6 +584,24 @@ class Germ4:
         g2 = [pari.deriv(e2, v) for v in XS]
         sing = [g1[i] * g2[j] - g1[j] * g2[i] for i, j in itertools.combinations(range(4), 2)]
         out = self.curve_arcs("polar surface: singular locus", [e1, e2] + sing, F, G, N0, allow_point=True)
+        # a piece on which some 2 x 2 minor of [grad F; grad G] does not vanish identically is not polar: its
+        # polar points lie in V(e1, e2, minors), of dimension <= 1 when no component of the piece is polar
+        gG = [pari.deriv(G, v) for v in XS]
+        mins = [gF[i] * gG[j] - gF[j] * gG[i] for i, j in itertools.combinations(range(4), 2)]
+        mins = [m for m in mins if m != 0]
+        try:
+            Gp = GB.basis([GB.from_pari(e, pari, XS) for e in (e1, e2)])
+            off = [m for m in mins if not any(GB.in_ideal(GB.from_pari(m, pari, XS) ** k, Gp) for k in (1, 2))]
+            if off:
+                G3 = GB.basis(list(Gp) + [GB.from_pari(m, pari, XS) for m in mins])
+                if GB.dimension(G3) <= 1:
+                    return out + self.curve_arcs("polar surface piece: polar points", [e1, e2] + mins, F, G, N0,
+                                                 allow_point=True)
+                # complex components inside {l = 0} (l > 0 on the cone minus 0) can keep the dimension at 2;
+                # with t l(x) = 1 they are removed, and what is left near the cone is a curve or nothing
+                return out + self._polar_points_off_l0([e1, e2] + mins, F, G, N0)
+        except GB.GBFail:
+            pass
         last = None
         for ell in self._ells():
             det = _det4([g1, g2, gF, [pari(c) for c in ell]])
@@ -1533,3 +1569,122 @@ def check_H4(D, rays, seed=5):
             Li = max(Li, Fraction(a.beta, a.alpha))
         return True, Li, "facets by the 3-variable test; open cone by Proposition H' with l = %s" % ell
     raise Undecided("(H) in the open cone: %s" % last)
+
+
+# ------------------------------------------------- the coordinate-branch route in any ring (n coordinates of x)
+
+def local_arcs_ring(eng, Gb, ring, nx, XSn, F, G, N0, label, finite_with, ball_tests, zeros=(), depth=0):
+    """The coordinate-branch route (Germ4._curve_local) for a curve V(Gb) in a gbn.Ring whose first nx
+    variables are x (the others, like a multiplier s or a t with t l(x) = 1, are never parameters).
+    finite_with(extra) checks that V(Gb + extra) has no arc with x not identically 0; the arcs on which a
+    coordinate vanishes identically are found the same way on V(Gb + (x_a)).  eng supplies the cone (normals)."""
+    from . import gbn as GBN
+    n = ring.n
+    free = [k for k in range(nx) if k not in zeros]
+    if not free:
+        return []
+    if depth > nx:
+        raise _Retry("too many vanishing coordinates")
+    try:
+        if finite_with([ring.X[k] for k in zeros]):
+            return []
+    except GB.GBFail:
+        pass
+    last = None
+    for a in free:
+        others = [b for b in free if b != a]
+        hs = []
+        try:
+            for b in others:
+                rest = [k for k in range(n) if k not in (a, b)]
+                M = [[1 if j == k else 0 for j in range(n)] for k in [a, b] + rest]
+                P = GBN.Projection(ring, Gb, M)
+                try:
+                    hd = GBN.eliminant(P, dmax=80)
+                except GB.GBFail:
+                    hd = GM.eliminant(GM.ModProjection([g.to_dict() for g in Gb], M, n), dmax=80)
+                hx, _ = P.poly_uv(hd)
+                if not ring.in_ideal(hx, Gb):
+                    raise GB.GBFail("eliminant not certified")
+                hs.append(hd)
+        except GB.GBFail as e:
+            last = e
+            continue
+        eng._ball_tests = ball_tests
+        eng._ball_cache = {"keep": []}
+        out = []
+        for sg in (1, -1):
+            lists = []
+            for hd in hs:
+                comps = [f for f in _factors_through_0_uv(hd, P1, P2) if f != P1 and f != -P1]
+                brs = []
+                for f in comps:
+                    if f == P2 or f == -P2:
+                        brs.append(_ZERO_BRANCH)
+                        continue
+                    brs += [br for (_, br) in P3.plane_half_branches(f, sigmas=(sg,))]
+                lists.append(brs)
+            if any(not l for l in lists):
+                continue
+            for combo in itertools.product(*lists):
+                arc = eval_combo_n(eng, label + " (coordinate branches)", a, others, sg, combo, F, G, N0, nx, XSn)
+                if arc is not None:
+                    out.append(arc)
+        Ga = ring.basis(list(Gb) + [ring.X[a]])
+        out += local_arcs_ring(eng, Ga, ring, nx, XSn, F, G, N0, label, finite_with, ball_tests,
+                               tuple(zeros) + (a,), depth + 1)
+        return out
+    raise _Retry("no coordinate gives eliminants for every other coordinate (%s)" % last)
+
+
+def eval_combo_n(eng, label, a, others, sg, combo, F, G, N0, nx, XSn):
+    """Germ4._eval_combo for nx coordinates (polynomials F, G in XSn)."""
+    if Germ4._combo_off(eng, a, others, sg, combo, getattr(eng, "_ball_tests", None), N0, nx):
+        return None
+    K, maps = _common_field([br.K for br in combo])
+    L = 1
+    for br in combo:
+        L = L * br.n // math.gcd(L, br.n)
+    N = N0
+    for _ in range(9):
+        x = [pari(0)] * nx
+        x[a] = sg * T ** L + pari("O(t^%d)" % (N + L))
+        for b, br, m in zip(others, combo, maps):
+            k = L // br.n
+            S = pari(0) if br is _ZERO_BRANCH else pari.subst(br.series(N // k + 2), T, T ** k)
+            x[b] = m(S) if (m is not None and S != 0) else S
+        for b in others:
+            lz = lead(x[b], K)
+            if lz is not None and lz[0] <= 0:
+                return None
+        inside, redo = True, False
+        for nu in eng.cone.normals:
+            Lf = sum((pari(str(nu[k])) * XSn[k] for k in range(nx)), pari(0))
+            lv = pari.substvec(Lf, XSn, x)
+            if lv == 0 and P3.ty(lv) != "t_SER":
+                inside = False
+                break
+            ll = lead(lv, K)
+            if ll is None:
+                redo = True
+                break
+            if K.sign(ll[1]) <= 0:
+                inside = False
+                break
+        if redo:
+            N *= 2
+            continue
+        if not inside:
+            return None
+        ld = lead(pari.substvec(F, XSn, x), K)
+        if ld is None:
+            N *= 2
+            continue
+        if K.sign(ld[1]) <= 0:
+            return None
+        lr = lead(pari.substvec(G, XSn, x), K)
+        if lr is None:
+            N *= 2
+            continue
+        return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, L, label, x=x)
+    raise Undecided("%s: series precision cap" % label)

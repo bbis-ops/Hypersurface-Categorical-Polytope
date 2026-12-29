@@ -225,6 +225,28 @@ the same exact signs and real algebraic numbers as the 3D engine).
   - Caps: basis length 400, polynomial length 20 000, coefficient size 4096 bits; normal forms of at most 3000
     terms and 1500-bit coefficients; eliminants of degree ≤ 40; relations of degree ≤ deg h + 2; three
     projections. Past a cap the kernel hands the set to the resultant route below.
+  - *Modular normal forms* ([`gitcalculator/gbmod.py`](../gitcalculator/gbmod.py)): when the exact normal forms
+    pass their caps, the same projection is redone with G reduced modulo 62-bit primes (flint's division by one
+    basis element at a time, no coefficient growth), the echelon kernels of several primes combined by Chinese
+    remaindering and rational reconstruction, and every result certified over Q as before.
+- **Curves of high degree: branches at 0 from coordinate eliminants** (`Germ4._curve_local`, first for every curve
+  whose Hilbert degree is over 40, last for the others). The polar curves that the kernel could not finish have
+  degree up to 63, mostly far from 0, and their global lifts are large (Singular's modular `std` in a block order
+  did not finish one in 10 minutes). Only the arcs at 0 matter, and they need no global lift:
+  - take a coordinate x_a with V(I + (x_a)) finite (so x_a vanishes identically on no arc through 0), and for each
+    other coordinate x_b an eliminant h_b(x_a, x_b) ∈ I (a coordinate projection keeps it sparse; certified by
+    reduction to 0);
+  - along an arc of V(I) through 0, x_a = σ τ^L and x_b is a real Puiseux root of h_b(x_a, X) = 0 going to 0, so
+    the arc is among the combinations of one real half-branch at 0 of each plane curve h_b (exact Newton–Puiseux,
+    a factor x_b giving x_b = 0 exactly), put in one parameter τ and one real field (`_common_field`: PARI's
+    `polcompositum`, the embedding fixed by θ_K = β + kα);
+  - a combination along which some element of G has a nonzero term is not an arc of V(I) and is dropped. That
+    test is certified twice: first by ball arithmetic (flint arb, 1200 bits, the field generators as balls
+    around their isolating intervals: a coefficient whose ball excludes 0 is nonzero), then exactly in the
+    common field for the combinations that survive;
+  - every other combination is an arc of R⁴; in the open cone it gives a valid lower bound (superset principle),
+    so the law is the maximum over all of them, as for any set of arcs containing those of Γ.
+  A combination whose facet forms, F or G stay zero to the series cap gives UNDECIDED, never a law.
 - **(H).** On every closed facet by the 3D `check_H`; in the open cone by Proposition H′, the same recursion with
   (ℓ, D) for ℓ the sum of the facet normals or one of five positive perturbations of it. On the positive orthant,
   when every coefficient of D is ≥ 0 and D has a pure power of every coordinate, by monomials (§6).
@@ -257,18 +279,33 @@ that D ignores; the 4D test of (H) gives L = 4 for x1² + x2² + x3² + x4⁴ an
 
 **100 random germs on the cube cone** (`experiments/complete_4d/families4d.py`: sums of squares of hyperplanes
 through the cone, valleys x_i − a x4², round cones x_i² + x_j² − r²x4², products x_i x_j, plus x4^{2m} and
-sometimes x_i⁴; R a short signed sum; 240 s per germ). Two runs: without the Gröbner kernel (resultants only)
-and with it.
+sometimes x_i⁴; R a short signed sum). Three runs: resultants only (240 s per germ), with the Gröbner kernel
+(240 s), and with the kernel, modular normal forms and the coordinate-branch route (400 s, then 900 s for
+those left).
 
-| | resultants only | with the kernel |
-| :--- | ---: | ---: |
-| decided | 63 | 75 |
-| power law with q < 1 | 43 | 54 |
-| q ≥ 1 (zero response, exact q and B) | 4 | 4 |
-| ρ = 0 | 16 | 17 |
-| UNDECIDED (a cost cap of the elimination; level curves of a polar surface not cut to a curve) | 8 (7, 1) | 10 (9, 1) |
-| over 240 s | 29 | 15 |
-| wrong | 0 seen | 0 seen |
+| | resultants only | with the kernel | with the branch route, 400 s | … and 900 s |
+| :--- | ---: | ---: | ---: | ---: |
+| decided | 63 | 75 | 85 | 88 |
+| power law with q < 1 | 43 | 54 | 63 | 65 |
+| q ≥ 1 (zero response, exact q and B) | 4 | 4 | 4 | 5 |
+| ρ = 0 | 16 | 17 | 18 | 18 |
+| UNDECIDED | 8 | 10 | 1 | 1 |
+| over the time limit | 29 | 15 | 14 | 11 |
+| wrong | 0 seen | 0 seen | 0 seen | 0 seen |
+
+The branch-route run decides 11 germs that no earlier run decided: seeds 4 (q = 1/4, B = 1.984673…), 18 (1/4,
+0.624659…), 25 (3/4, 0.249270…), 32 (3/4, 0.184446…), 38 (1/4, 0.988086…), 68 (3/4, 1.870494…), 78 (3/4,
+10.277841…), 80 (1/2, 8.506854…), 88 (1/4, 3.939832…), 90 (1/4, 0.622543…) and 69 (ρ = 0); with 900 s also seeds 7
+(q = 1, B = 1.207106… = (1 + √2)/2, zero response) and 75 (q = 1/2, B = 1/2). The 74 germs that it and the kernel
+run both decide in 400 s get the same q, B and verdict; seed 17 (q = 1/6, B = 0.890898…, 215 s before) needs 574 s
+on this route and gets the same law. The one UNDECIDED (seed 31) is a polar surface whose level sets were not
+cut to a curve; the 11 over 900 s are seeds 11, 22, 48, 51, 63, 81, 83, 92, 94, 96, 99. Times of the 85 decided in
+400 s: median 1.25 s, 59 under 10 s, slowest 384 s.
+
+One bug was found and fixed on the way: the power cache of the ball-arithmetic filter could reuse x³ for x, so
+it called a true arc of seed 4 off the curve and gave B = 1.675287… instead of 1.984673…. Direct maximization had
+already shown 1.9847 (below), the exact test with the filter off gave it too, and a regression test now checks
+powers met in any order. Every number in this section is from runs after the fix.
 
 The 63 germs that both runs decide get the same q, the same B and the same verdict; none decided by the first run
 is lost. The kernel decides 12 more: seeds 12 (q = 1/4, B = 1/4), 17 (1/6, B = 0.890898…), 24 (3/4, 0.310201…),
@@ -297,6 +334,13 @@ rational point of the cone, evaluated exactly, so it is a lower bound for Δ(s))
   power laws: ten lie in [0.9967, 1.0000] at s = 10⁻⁸ (seed 24, carried by a kernel curve: 0.75, 0.94, 0.986, 0.997);
   seed 55 rises slowly (0.003, 0.014, 0.067, 0.31 at s = 10⁻² … 10⁻⁸) and reaches 0.99993, 0.999997 and 0.99999999
   at s = 10⁻¹², 10⁻¹⁶, 10⁻²⁴.
+- **The 13 laws of the branch route.** Direct maximization at s = 10⁻³, 10⁻⁴, 10⁻⁵: seed 4 1.00049, 1.00011,
+  1.00002; seed 18 1.0036, 1.0008, 1.00016; seed 38 0.9985, 0.9996, 0.9998; seed 90 1.00015, 1.00003, 1.00001;
+  seed 75 1.215, 1.052 (then 0: channel too thin); seed 80 0.32, 0.63, 0.91; seeds 7 and 69 (zero response) 0.
+  Seeds 25, 68, 78 are too thin for the random search (0), and 32 and 88 stay below the law (0.84; 0.66, 0.42,
+  0.13). The exact arc bound settles those: at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸ seed 25 gives 1.0019, 1.00002, 1.0, 1.0;
+  32 gives 0.9916, 0.99992, 1.0, 1.0; 68 gives 0.9868, 1.0, 1.0, 1.0; 78 gives 0.351, 0.9997, 1.0, 1.0; 88 gives
+  0.209, 0.737, 0.947, 0.99947. No ratio is above 1 beyond a correction that shrinks.
 
 Together: the arc shows the law is attained (ρ is at least B t^q (1 + o(1))), and direct search, which does not
 use the answer, finds nothing above it beyond a correction that shrinks. Neither replaces the proof; they are
@@ -305,44 +349,56 @@ the checks a wrong q or B would fail.
 **Against PR 73's exact Theorem 3 test** (`compare_pr73.py`; PR 73's `experiments/exact_theorem3.py` loaded
 from its branch, sympy 1.14.0). 40 random germs on the positive orthant (`random_orthant_case`: a pure even power
 of every coordinate, a few positive mixed monomials, sometimes the square of a binomial x_i − c x_j^k; R one to
-three signed monomials; 150 s per germ for polar4d). (H) there is certified by monomials when every coefficient
+three signed monomials; 150 s per germ for polar4d). Two runs of polar4d: with the kernel, and with the
+kernel and the branch route. (H) there is certified by monomials when every coefficient
 of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power along an axis shows that
 L = max k_i is exact); otherwise by Proposition H′.
 
-| | polar4d | PR 73 (Theorem 3) |
-| :--- | ---: | ---: |
-| law with q < 1 | 9 | 18 |
-| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 17 |
-| undecided ("base": (N1) fails, for PR 73) | 4 | 5 |
-| over 150 s | 17 | 0 (all under 0.5 s) |
+| | polar4d, kernel | polar4d, branch route | PR 73 (Theorem 3) |
+| :--- | ---: | ---: | ---: |
+| law with q < 1 | 9 | 14 | 18 |
+| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 12 (8 and 4) | 17 |
+| undecided ("base": (N1) fails, for PR 73) | 4 | 0 | 5 |
+| over 150 s | 17 | 14 | 0 (all under 0.5 s) |
 
-Both decide 17 germs and **agree on all 17**: q = 1/4 (twice), 2/3, 1/2 (four germs), 1/6, 1/3, and zero response with
-q = 1 (twice), 3/2 (five germs) and ρ = 0. polar4d also decides two germs where Theorem 3 does not apply ((N1)
+With the branch route, both decide 24 germs and **agree on all 24**: q = 1/2 (five germs), 1/3 (three), 1/4 (two),
+2/3 (two), 3/4, 1/6, and zero response with q = 3/2 (five), q = 1 (two) and ρ = 0 (three). It decides 7 germs that
+the kernel run did not (seeds 4: q = 2/3; 13: 3/4; 17: 1/3; 23: 1/2; 33: 1/3; 5 and 30: zero response), each as
+Theorem 3 says; two germs that were UNDECIDED before (21, 36) now run over 150 s. With the kernel only, both
+decided 17 germs and agreed on all 17. polar4d also decides two germs where Theorem 3 does not apply ((N1)
 fails): seed 18 (ρ = 0; R = −x3²x4 ≤ 0) and seed 31 (zero response, q = 3/2; random sampling of sR − D on the
 orthant finds nothing positive at s = 10⁻², 10⁻⁴, 10⁻⁶). Theorem 3 is much faster where it applies, and polar4d
 is slow on these germs because their polar curves have high degree.
 
 **Five variables** ([`gitcalculator/polar5d.py`](../gitcalculator/polar5d.py), with the kernel in any number of
 variables, [`gitcalculator/gbn.py`](../gitcalculator/gbn.py)). Facets go to the 4D engine in a frame of four of
-their rays; the open cone is coded only for polar sets of dimension ≤ 1 (the curve kernel above with three
-lifts); larger polar sets give UNDECIDED. Named germs, all right: x1² + … + x5² with R = x1 + … + x5 on the
+their rays. In the open cone, the polar curve first (the curve kernel above with three lifts, with modular
+normal forms past the caps); when the polar set has dimension ≥ 2, or its curve is out of reach, the critical
+set C = {(x, s) : ∇D = s ∇R} in six variables: every arc of Γ in the open cone lies where ∇R = 0 (then R ≡ R(0) = 0
+along it and sR − D < 0: no contribution) or is the x-projection of an arc of C. C always holds the line
+{0} × (s-axis); the fibre checks add t·ℓ(x) = 1 (ℓ the sum of the facet normals, > 0 on the cone minus 0), which
+removes exactly x = 0. When C is a curve its x-arcs come from the coordinate-branch route of §5, with the 2 × 2
+minors of [∇D; ∇R] as the test equations, and with recursion on the coordinates that vanish identically on a
+piece (the arcs with x_a ≡ 0 are those of C + (x_a)). Named germs, all right: x1² + … + x5² with R = x1 + … + x5 on the
 orthant (q = 1/2, B = √5); x1² + x2² + x3² + x4² + x5⁴ with R = x5 on the orthant and on the cone over the
 4-cube (q = 1/4, B = 1); x1² + x2² + x3⁴ + x4⁴ + x5⁶ with R = x1x5 + x3 on the orthant (q = 1/4, B = 1). 10 random
-orthant germs: 2 decided (q = 1/6, B = 1 and q = 1/4, B = 2), both agreeing with PR 73; 5 UNDECIDED (polar
-sets of dimension 3, twice; the basis or the elimination over its limits, three times); 3 over 120 s. PR 73
-decides all 10 (6 zero response, 4 laws).
+orthant germs, 600 s each: 3 decided, all agreeing with PR 73 (seed 4: q = 1/6, B = 1; seed 9: q = 1/4, B = 2;
+seed 8, whose polar set has dimension 3: q = 3/2, B = 0.384900…, zero response, which Theorem 3 also gives); the
+other 7 run over 600 s. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
+limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 ## 7. What stays open
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
-  engine finds them when they are curves (now mostly by the Gröbner kernel), surfaces given by two equations,
-  hypersurfaces, or sets split by factoring the equations. 25 of the 100 random cube germs still end with no
-  verdict (10 at a stated cap, 15 over 240 s): their curves need eliminants or normal forms past the kernel's
-  caps, or a surface whose level curves were not cut out. The basis itself is never the problem in the original
-  coordinates; the cost is in the linear algebra of high-degree eliminants. A faster linear-algebra back end
-  (F4-style, or a sparse modular solver) is the next step; a decomposition of surfaces of any shape is the other.
-- **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 only where the polar set of
-  the open cone is a curve (2 of 10 random germs decided).
+  engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
+  given by two equations, hypersurfaces, or sets split by factoring the equations. 12 of the 100 random cube
+  germs still end with no verdict within 900 s (11 over the limit, 1 a polar surface whose level sets were not cut
+  to a curve). The time now goes to the coordinate eliminants (exact normal forms of degree up to ~60) and to the
+  number of branch combinations; a faster modular eliminant, or a local (standard-basis) elimination at 0, is the
+  next step, and a decomposition of surfaces of any shape is the other.
+- **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
+  critical set of sR − D in the open cone is a curve (3 of 10 random germs decided; the critical sets of the
+  others are curves too, and the time goes to their coordinate eliminants in six variables).
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

@@ -15,7 +15,7 @@ from typing import Dict, List, Sequence, Tuple
 
 import flint
 
-from .gb4 import GBFail, LIMITS, LIMITS_WIDE, NF_MAX_BITS, NF_MAX_TERMS, _kernel, _nullity_mod, monomials_uv
+from .gb4 import GBFail, LIMITS, LIMITS_WIDE, NF_MAX_BITS, NF_MAX_TERMS, _kernel, _nullity_mod, _nullity_at, least_eliminant_degree, monomials_uv
 
 
 class Ring:
@@ -152,10 +152,13 @@ class Projection:
 
 
 def eliminant(P: Projection, dmax=40):
-    for d in range(1, dmax + 1):
+    start = least_eliminant_degree(P, dmax)
+    if start is None:
+        raise GBFail("no eliminant up to degree %d" % dmax)
+    for d in range(start, dmax + 1):
         mons = monomials_uv(d)
         vecs = [P.nf_monomial(i, j) for (i, j) in mons]
-        if _nullity_mod(vecs) == 0:
+        if d > start and _nullity_at(P, d) == 0:
             continue
         ker = _kernel(vecs)
         if ker:

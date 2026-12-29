@@ -305,6 +305,55 @@ def _nullity_mod(vectors: List[Dict], p=PRIMES[0]) -> int:
     return n - flint.nmod_mat(rows, n, ent, p).rank()
 
 
+def _residues(P, key, p):
+    """NF(u^i v^j [y]) of the projection P modulo p, as {monomial: residue}, cached on P."""
+    cache = P.__dict__.setdefault("_res", {})
+    k = (key, p)
+    if k not in cache:
+        v = P.nf_monomial(*key)
+        cache[k] = {m: c.numerator % p * pow(c.denominator % p, -1, p) % p for m, c in v.items()}
+    return cache[k]
+
+
+def _nullity_at(P, d, p=None):
+    """The number of dependencies modulo p among NF(u^i v^j), i + j <= d (a bad p can only enlarge it)."""
+    p = PRIMES[0] if p is None else p
+    rows = [_residues(P, (i, j), p) for (i, j) in monomials_uv(d)]
+    cols = {}
+    for v in rows:
+        for m in v:
+            if m not in cols:
+                cols[m] = len(cols)
+    n = len(rows)
+    nr = max(len(cols), 1)
+    ent = [0] * (nr * n)
+    for jj, v in enumerate(rows):
+        for m, c in v.items():
+            ent[cols[m] * n + jj] = c
+    return n - flint.nmod_mat(nr, n, ent, p).rank()
+
+
+def least_eliminant_degree(P, dmax, step=None):
+    """The least d <= dmax with a dependency modulo a prime among NF(u^i v^j), i + j <= d, or None: the
+    degrees are tried in steps of about dmax / 8, then bisected (a dependency at d persists at every larger
+    degree), so the normal forms are computed at most one step past the answer."""
+    if step is None:
+        step = max(1, dmax // 8)
+    lo, d = 0, min(step, dmax)
+    while _nullity_at(P, d) == 0:
+        if d >= dmax:
+            return None
+        lo, d = d, min(d + step, dmax)
+    hi = d
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if _nullity_at(P, mid) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
 def monomials_uv(d):
     return [(i, e - i) for e in range(d + 1) for i in range(e, -1, -1)]
 
@@ -374,10 +423,13 @@ class Projection:
 
 def eliminant(P: Projection, dmax=40):
     """A nonzero h(u, v) in I of least degree (as {(i, j): coefficient}), or GBFail."""
-    for d in range(1, dmax + 1):
+    start = least_eliminant_degree(P, dmax)
+    if start is None:
+        raise GBFail("no eliminant up to degree %d" % dmax)
+    for d in range(start, dmax + 1):
         mons = monomials_uv(d)
         vecs = [P.nf_monomial(i, j) for (i, j) in mons]
-        if _nullity_mod(vecs) == 0:
+        if d > start and _nullity_at(P, d) == 0:
             continue
         ker = _kernel(vecs)
         if ker:

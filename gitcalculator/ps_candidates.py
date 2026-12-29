@@ -55,8 +55,24 @@ Method
      exactly one root agreeing with phi on K fr - v terms and that the truncation merged no branches; K is
      raised until every root passes (seed 4 at K = 16, where the rational branch and the complex pair merge
      into one cycle of degree 3, fails it: K fr - v = 10, d_max = 10);
-   * enough terms for step 3 (hensel_orders, with step 1's equations): (m, e) of step 3's Hensel condition
-     predicted modulo primes; K is raised until m > e (a Newton step improves), or m >= 2e + 1 (strict).
+   * enough terms for step 3 (hensel_simulate, with step 1's equations): step 3's certification loop (its
+     uncertified Newton steps, then (T) m >= 2e + 1) run modulo two primes with the same limits; K is raised
+     until every candidate passes (hensel="reachable", m > e by hensel_orders, missed seed 4's rational branch
+     at K = 28; "strict" asks m >= 2e + 1 of the candidate itself).
+
+6. What is certified, and what W contributes.  W and the g_b are reconstructed (discovery): no a priori bound on
+   their heights is known without an exact standard basis over Q, so no prime count proves them; the last
+   batch of primes, not used by the reconstruction that predicted it, is the self-check (data["self_check"]).
+   Step 3 certifies each candidate on its own (Hensel's lemma on step 1's equations), whatever W was.  What
+   only W gave is completeness, and completeness_check certifies it without W: dim F_p[[x]]/(I + y) (= mu, at
+   every prime used) bounds dim_Q O/(I + y), which bounds the sum of ord_y over the branches; certified
+   distinct branches reaching that sum are all of them.  So a wrong W can only cost a candidate (step 3 then
+   fails to certify it, and the count falls short); it cannot add a false branch or hide a missing one.
+
+7. Cost.  The normal forms of the local algebra use the product basis x_a^k m_j (NF(x_a^t u) = s^t NF(u)), so
+   only x_a-free monomials are reduced, level by level with numpy (nf_monomials_free); the Newton route shares
+   the powers of each root between W_Y and every g_b (rational rows times powers), doubles its precision, and
+   gets y < 0 from y > 0 by s -> -s.  Seed 11 (nonlinear piece): 2204 s before, 94 s now.
 
 Everything that matters is checked downstream: a wrong candidate is rejected or not certified by step 3.
 """
@@ -184,6 +200,185 @@ class LocalNF:
                     f[mm] = (old - c * cg) % p
         return out
 
+    def nf_monomials(self, targets, idx: Dict[tuple, int]) -> Dict[tuple, "np.ndarray"]:
+        """Normal forms of single monomials, as vectors over the standard monomials idx (monomial -> position),
+        all at once: NF(m) = m for a standard m, NF(m) = -sum_{m' != lm} c' NF(q m') for m = q lm(g) (terms
+        below the highest corner dropped).  Every monomial met is reduced once and its normal form reused, so
+        the cost is the number of distinct monomials met times the length of g, with numpy vectors; the result
+        is the same as nf() (the normal form is unique)."""
+        p, N = self.p, len(idx)
+        t0 = time.time()
+        need, todo = {}, [m for m in targets if not self.below(m)]
+        while todo:
+            m = todo.pop()
+            if m in need:
+                continue
+            if m in idx:
+                need[m] = None
+                continue
+            d = self.divisor(m)
+            if d is None:
+                raise ArithmeticError("standard monomial outside the basis: %s" % (m,))
+            lm, g = d
+            q = tuple(a - b for a, b in zip(m, lm))
+            terms = []
+            for mg, cg in g.items():
+                mm = tuple(a + b for a, b in zip(q, mg))
+                if mm == m or self.below(mm):
+                    continue
+                terms.append((mm, (-cg) % p))
+                if mm not in need:
+                    todo.append(mm)
+            need[m] = terms
+        # every term q m' is smaller than m, so sorting smallest first puts each monomial after the ones its
+        # normal form uses; the monomials are then done level by level (level = longest chain of reductions
+        # below it), each level as one vectorized gather-and-sum
+        t1 = time.time()
+        order = sorted(need, key=ds_key, reverse=True)
+        pos = {m: i for i, m in enumerate(order)}
+        V = np.zeros((len(order), N), dtype=np.int64)
+        level = np.zeros(len(order), dtype=np.int64)
+        rows_by_level: Dict[int, list] = {}
+        for i, m in enumerate(order):
+            terms = need[m]
+            if terms is None:
+                V[i, idx[m]] = 1
+                continue
+            lv = 1 + max((level[pos[mm]] for mm, _ in terms), default=0)
+            level[i] = lv
+            rows_by_level.setdefault(int(lv), []).append(i)
+        chunk = max(1, 4_000_000 // max(N, 1))
+        for lv in sorted(rows_by_level):
+            rows = rows_by_level[lv]
+            r_, c_, k_ = [], [], []
+            for i in rows:
+                for mm, c in need[order[i]]:
+                    r_.append(i)
+                    c_.append(pos[mm])
+                    k_.append(c)
+            r_ = np.array(r_, dtype=np.int64)
+            c_ = np.array(c_, dtype=np.int64)
+            k_ = np.array(k_, dtype=np.int64)
+            for s0 in range(0, len(r_), chunk):
+                s1 = s0 + chunk
+                while s1 < len(r_) and r_[s1] == r_[s1 - 1]:
+                    s1 += 1                                 # keep the terms of one monomial together
+                rr, cc, kk = r_[s0:s1], c_[s0:s1], k_[s0:s1]
+                prod = (kk[:, None] * V[cc]) % p
+                starts = np.flatnonzero(np.r_[True, rr[1:] != rr[:-1]])
+                V[rr[starts]] = np.add.reduceat(prod, starts, axis=0) % p
+        self.last_stats = {"monomials": len(order), "levels": len(rows_by_level),
+                           "terms": sum(len(t) for t in need.values() if t), "closure_s": t1 - t0,
+                           "solve_s": time.time() - t1}
+        zero = np.zeros(N, dtype=np.int64)
+        return {m: (V[pos[m]] if m in pos else zero) for m in targets}
+
+    def nf_monomials_free(self, targets, idx: Dict[tuple, int], a: int, B0, K: int) -> Dict[tuple, "np.ndarray"]:
+        """nf_monomials when the standard monomials are x_a^k m_j (k < K, m_j in B0; the product basis), so that
+        NF(x_a^t u) = s^t NF(u) (A_K is a module over F_p[x_a] = F_p[s]/s^K).  Only the x_a-free monomials u are
+        reduced, with NF(u) kept as a K x mu array (one row per power of s): NF(u) = -sum c' s^t' NF(u'), where
+        q m' = x_a^t' u'.  The terms with t' = 0 are smaller than u, so each power of s is solved by one sweep in
+        increasing order, using the lower powers for t' > 0.  About K times less work than nf_monomials."""
+        p, mu = self.p, len(B0)
+        t0 = time.time()
+        b0pos = {m: j for j, m in enumerate(B0)}
+
+        def split(m):
+            t = m[a]
+            if not t:
+                return m, 0
+            u = list(m)
+            u[a] = 0
+            return tuple(u), t
+
+        need = {}
+        todo = []
+        for m in targets:
+            if not self.below(m):
+                u, t = split(m)
+                if t < K:
+                    todo.append(u)
+        while todo:
+            u = todo.pop()
+            if u in need:
+                continue
+            if u in b0pos:
+                need[u] = None
+                continue
+            d = self.divisor(u)
+            if d is None:
+                raise ArithmeticError("standard monomial outside the product basis: %s" % (u,))
+            lm, g = d
+            q = tuple(x - y for x, y in zip(u, lm))
+            terms = []
+            for mg, cg in g.items():
+                mm = tuple(x + y for x, y in zip(q, mg))
+                if mm == u or self.below(mm):
+                    continue
+                v, t = split(mm)
+                if t >= K:
+                    continue
+                terms.append((v, t, (-cg) % p))
+                if v not in need:
+                    todo.append(v)
+            need[u] = terms
+        t1 = time.time()
+        order = sorted(need, key=ds_key, reverse=True)
+        pos = {m: i for i, m in enumerate(order)}
+        for u in order:                     # a t' = 0 term must come earlier (it is a smaller monomial)
+            for v, t, _ in need[u] or ():
+                if t == 0 and pos[v] >= pos[u]:
+                    raise ArithmeticError("reduction does not decrease the monomial")
+        V = np.zeros((len(order), K, mu), dtype=np.int64)
+        level = np.zeros(len(order), dtype=np.int64)
+        rows_by_level: Dict[int, list] = {}
+        for i, u in enumerate(order):
+            terms = need[u]
+            if terms is None:
+                V[i, 0, b0pos[u]] = 1
+                continue
+            lv = 1 + max((level[pos[v]] for v, t, _ in terms if t == 0), default=0)
+            level[i] = lv
+            rows_by_level.setdefault(int(lv), []).append(i)
+        packed = []
+        for lv in sorted(rows_by_level):
+            r_, c_, t_, k_ = [], [], [], []
+            for i in rows_by_level[lv]:
+                for v, t, c in need[order[i]]:
+                    r_.append(i)
+                    c_.append(pos[v])
+                    t_.append(t)
+                    k_.append(c)
+            packed.append(tuple(np.array(x, dtype=np.int64) for x in (r_, c_, t_, k_)))
+        for k in range(K):
+            for rr, cc, tt, kk in packed:
+                ok = tt <= k
+                if not ok.all():
+                    rr, cc, tt, kk = rr[ok], cc[ok], tt[ok], kk[ok]
+                if not len(rr):
+                    continue
+                prod = (kk[:, None] * V[cc, k - tt]) % p
+                starts = np.flatnonzero(np.r_[True, rr[1:] != rr[:-1]])
+                V[rr[starts], k] = np.add.reduceat(prod, starts, axis=0) % p
+        self.last_stats = {"monomials": len(order), "levels": len(rows_by_level),
+                           "terms": sum(len(t) for t in need.values() if t), "closure_s": t1 - t0,
+                           "solve_s": time.time() - t1, "route": "x_a-free"}
+        N = len(idx)
+        col = np.zeros((K, mu), dtype=np.int64)
+        for j, m in enumerate(B0):
+            for k in range(K):
+                e = list(m)
+                e[a] += k
+                col[k, j] = idx[tuple(e)]
+        out = {}
+        for m in targets:
+            vec = np.zeros(N, dtype=np.int64)
+            if not self.below(m):
+                u, t = split(m)
+                if t < K:
+                    vec[col[t:].ravel()] = V[pos[u], :K - t].ravel()
+            out[m] = vec
+        return out
 
 # ------------------------------------------------------------------- linear algebra over F_p[s]/(s^K)
 
@@ -311,11 +506,15 @@ def local_matrices(gens: str, a: int, K: int, p: int, n: int = 4, lam=None, time
 
     t0 = time.time()
     product = all(shift(m, a, k) in idx for m in B0 for k in range(K))
+    targets = [shift(m, b) for m in B0 for b in others]
+    if not product:
+        targets += [shift(e, a) for e in B]
+    NF = L.nf_monomials_free(targets, idx, a, B0, K) if product else L.nf_monomials(targets, idx)
     Tinv = None
     if not product:
         S = np.zeros((N, N), dtype=np.int64)
         for i, e in enumerate(B):
-            S[:, i] = vec(L.nf({shift(e, a): 1}))
+            S[:, i] = NF[shift(e, a)]
         T = np.zeros((N, N), dtype=np.int64)
         for j, m in enumerate(B0):
             v = np.zeros(N, dtype=np.int64)
@@ -328,7 +527,7 @@ def local_matrices(gens: str, a: int, K: int, p: int, n: int = 4, lam=None, time
     for b in others:
         V = np.zeros((N, mu), dtype=np.int64)
         for j, m in enumerate(B0):
-            V[:, j] = vec(L.nf({shift(m, b): 1}))
+            V[:, j] = NF[shift(m, b)]
         if Tinv is None:
             Mb = np.zeros((mu, mu, K), dtype=np.int64)
             for j, m in enumerate(B0):
@@ -429,7 +628,7 @@ def weierstrass_data(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
     parallel).  scale = (D, m, n): reconstruct coefficient (j, k) times D^(m k + n j - n mu) (then undone)."""
     from multiprocessing import Pool
     P = primes_below(1 << 28, max_primes)
-    acc, mod, prev, B0, bs, done = None, 1, None, None, None, 0
+    acc, mod, prev, B0, bs, done, skipped = None, 1, None, None, None, 0, 0
     t0 = time.time()
     with Pool(procs) as pool:
         for start in range(0, len(P), procs):
@@ -438,6 +637,7 @@ def weierstrass_data(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
                 if B0 is None:
                     B0, bs = B0p, bsp
                 elif B0p != B0:
+                    skipped += 1
                     continue                       # another fibre basis modulo this prime: skipped
                 if acc is None:
                     acc, mod = flat, p
@@ -466,8 +666,14 @@ def weierstrass_data(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
                 for b in bs:
                     g[b] = [rec[off + i * K: off + (i + 1) * K] for i in range(mu)]
                     off += mu * K
+                # self-checks (discovery, not proofs): the reconstruction from the earlier primes already gave
+                # these values, so it agrees with W and g modulo the last batch's primes, which it did not use;
+                # and dim F_p[[x]]/(I + y) = mu at every prime used, each an upper bound for the dimension over
+                # Q, hence for the number of branches counted by their order of y (completeness_check)
                 return {"a": a, "K": K, "ell": ell, "lam": lam, "W": W, "g": g, "B0": B0, "mu": mu,
-                        "primes": done, "seconds": time.time() - t0}
+                        "primes": done, "seconds": time.time() - t0,
+                        "self_check": {"fresh_primes_agreeing": len(batch), "local_degree_bound": mu,
+                                       "primes_with_that_degree": done, "primes_skipped": skipped}}
             prev = rec if ok else None
     raise ArithmeticError("no stable reconstruction with %d primes" % len(P))
 
@@ -701,6 +907,21 @@ class _Ser:
                     out[i + j] = K.add(out[i + j], K.mul(x, y))
         return out
 
+    def mul_q(self, r, b):
+        """r * b for a series r with rational coefficients: d times cheaper than mul."""
+        K, P = self.K, self.P
+        d = K.d
+        acc = [[Fraction(0)] * d for _ in range(P)]
+        for i, x in enumerate(r[:P]):
+            if not x:
+                continue
+            for j, y in enumerate(b[:P - i]):
+                row = acc[i + j]
+                for t, c in enumerate(y):
+                    if c:
+                        row[t] += x * c
+        return [tuple(row) for row in acc]
+
     def inv(self, a):
         K, P = self.K, self.P
         a0 = K.inv(a[0])
@@ -713,6 +934,23 @@ class _Ser:
                     acc = K.add(acc, K.mul(a[k], out[n - k]))
             out[n] = K.neg(K.mul(acc, a0))
         return out
+
+    def powers(self, a, m):
+        """[1, a, a^2, ..., a^m]."""
+        out = [[self.K.one] + [self.K.zero] * (self.P - 1)]
+        for _ in range(m):
+            out.append(self.mul(out[-1], a))
+        return out
+
+    def poly_at(self, rows, pw):
+        """sum_j rows[j](s) * a^j with rational series rows[j], from pw = powers(a, len(rows) - 1)."""
+        K, P = self.K, self.P
+        acc = [K.zero] * P
+        for r, p in zip(rows, pw):
+            if any(r[:P]):
+                t = self.mul_q(r, p)
+                acc = [K.add(u, w) for u, w in zip(acc, t)]
+        return acc
 
     def compose(self, f, t):
         out = [self.K.zero] * self.P
@@ -852,7 +1090,7 @@ def candidates_from_series(F: NumberField, mp, fr: int, sigma: int, xs: Dict[int
 
 # ------------------------------------------------------------------- is the truncation order high enough?
 
-def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int) -> dict:
+def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int, pw=None) -> dict:
     """Certify, relative to W mod s^K, that the root phi of W_K(sigma tau^fr, Y) (phi: its coefficients in F,
     tau^0 .. tau^(P-1), an exact truncation of a root of the polynomial W_K) belongs to one root of the true
     W and is separated from every other root.
@@ -865,7 +1103,11 @@ def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int) -
     and these terms separate alpha from all other roots.  When this holds for every root, the roots of W_K and
     of W correspond one to one and no two branches of W have been merged by the truncation (two true roots that
     W_K merges into one cycle would both sit within d_max of phi).  The orders are exact (field arithmetic);
-    they are reliable below P (checked: v and the orders used must be < P)."""
+    they are reliable below P (checked: v and the orders used must be < P).
+
+    Only orders are needed, so each c_j is computed coefficient by coefficient up to its first nonzero one, and
+    for j >= 2 only below v (an order >= v does not enter d_max; it is recorded as ">= v").  pw: the powers
+    phi^0 .. phi^mu if the caller has them (to any precision >= P)."""
     mu = len(W) - 1
     P = len(phi)
     S = _Ser(F, P)
@@ -878,27 +1120,38 @@ def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int) -
             if e < P and c:
                 r[e] = c * (sigma ** k)
         rows.append(r)
-    pw = [[F.one] + [F.zero] * (P - 1)]
-    for _ in range(mu):
-        pw.append(S.mul(pw[-1], phi))
-    orders = {}
-    for j in range(1, mu + 1):
-        acc = [F.zero] * P
+    if pw is None:
+        pw = S.powers(list(phi), mu)
+    else:
+        pw = [list(x[:P]) + [F.zero] * max(0, P - len(x)) for x in pw]
+    d = F.d
+
+    def coeff(j, k):
+        # coefficient of tau^k in c_j = sum_i binom(i, j) rows[i] phi^(i - j)
+        acc = [Fraction(0)] * d
         for i in range(j, mu + 1):
-            bc = Fraction(math.comb(i, j))
             r = rows[i]
-            if not any(r):
-                continue
-            # (rational series r) * (field series pw[i - j])
             t = pw[i - j]
-            for a_, ca in enumerate(r):
+            bc = math.comb(i, j)
+            for a_ in range(k + 1):
+                ca = r[a_]
                 if ca:
-                    f = bc * ca
-                    for b_ in range(P - a_):
-                        if not F.is_zero(t[b_]):
-                            acc[a_ + b_] = F.add(acc[a_ + b_], F.scal(f, t[b_]))
-        orders[j] = next((k for k, x in enumerate(acc) if not F.is_zero(x)), None)
+                    y = t[k - a_]
+                    if any(y):
+                        f = bc * ca
+                        for u, cu in enumerate(y):
+                            if cu:
+                                acc[u] += f * cu
+        return any(acc)
+
+    def order(j, limit):
+        return next((k for k in range(limit) if coeff(j, k)), None)
+
+    orders = {1: order(1, P)}
     v = orders[1]
+    for j in range(2, mu + 1):
+        o = order(j, v if v is not None else P)
+        orders[j] = o if o is not None else (">= %d" % v if v is not None else None)
     out = {"K": K, "fr": fr, "precision": P, "v": v, "orders": orders}
     if v is None or v >= P:
         out.update(ok=False, reason="W_Y vanishes to the computed precision along the root (repeated root, or "
@@ -907,7 +1160,7 @@ def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int) -
     dmax = Fraction(0)
     for j in range(2, mu + 1):
         o = orders[j]
-        if o is not None and o < v:
+        if isinstance(o, int) and o < v:
             dmax = max(dmax, Fraction(v - o, j - 1))
     out["d_max"] = str(dmax)
     out["exact_terms_of_l"] = K * fr - v
@@ -950,17 +1203,36 @@ def _factor_q(coeffs, timeout=600):
     return res
 
 
-def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
+def _flip_sign(recs, sigma):
+    """The branches of W(-s, Y) from those of W(s, Y): the roots of W(-s, Y) are the phi(-s), so every series
+    in s changes the sign of its odd coefficients; field, minimal polynomial and every order stay."""
+    out = []
+    for r in recs:
+        F = r["field"]
+        coords = {}
+        for b, c in r["coords"].items():
+            if c is None:
+                coords[b] = None
+                continue
+            coords[b] = dict(c, ser=[x if k % 2 == 0 else F.neg(x) for k, x in enumerate(c["ser"])])
+        out.append(dict(r, sigma=sigma, coords=coords, isolation=dict(r["isolation"])))
+    return out
+
+
+def newton_branches(data: dict, sigma: int = 1, base: Optional[List[dict]] = None) -> List[dict]:
     """Branches of W(sigma s, Y) at 0 when every edge of its Newton polygon (Y-degree against s-order) has an
     integer slope q and a squarefree edge polynomial: each root c of an irreducible edge factor lifts to the
     unique Y = s^q Z(s), Z(0) = c, by Newton's method in Q(c)[[s]] (W(s, s^q Z) / s^v0 has c as a simple root
     at s = 0).  Then x_b = g_b / W_Y along it.  No field extension beyond Q(c) and no ramification (fr = 1).
-    Raises NeedsPuiseux otherwise.  Coefficients of s^0 .. s^(K - v - 2) are kept (v = order of W_Y)."""
+    Raises NeedsPuiseux otherwise.  Coefficients of s^0 .. s^(K - v - 2) are kept (v = order of W_Y).
+
+    sigma = -1 is obtained from the branches for sigma = +1 (base, computed if not given) by s -> -s.
+    Newton's method doubles its precision at each step, and the powers of each root are computed once and
+    shared by W_Y and every g_b (rational coefficients times powers: mul_q)."""
+    if sigma == -1:
+        return _flip_sign(base if base is not None else newton_branches(data, 1), -1)
     W, g, K = data["W"], data["g"], data["K"]
     mu = len(W) - 1
-    if sigma == -1:
-        W = [[c * (-1) ** k for k, c in enumerate(r)] for r in W]
-        g = {b: [[c * (-1) ** k for k, c in enumerate(r)] for r in v] for b, v in g.items()}
     pts = [(j, next(k for k, c in enumerate(r) if c)) for j, r in enumerate(W) if any(r)]
     if pts[0][0] != 0:
         raise NeedsPuiseux("W(s, 0) vanishes to the truncation order")
@@ -981,54 +1253,50 @@ def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
                 F, mp = NumberField(fac), fac
                 c0 = F.elt({1: Fraction(1)})
             P = K + 4 - q            # Z is an exact root of the polynomial W_K: any precision is available
-            S = _Ser(F, P)
-            Wh = []
+            Wq = []                  # W(s, s^q Z) / s^v0 = sum_j Wq[j](s) Z^j (rational rows)
             for j in range(mu + 1):
-                row = [F.zero] * P
+                row = [Fraction(0)] * P
                 for k, c in enumerate(W[j]):
                     e = k + q * j - v0
                     if 0 <= e < P and c:
-                        row[e] = F.add(row[e], F.scal(c, F.one))
-                Wh.append(row)
-
-            def ev(Z, rows):
-                acc = [F.zero] * P
-                for r in reversed(rows):
-                    acc = S.mul(acc, Z)
-                    acc = [F.add(a, b) for a, b in zip(acc, r)]
-                return acc
-
-            dWh = [[F.scal(Fraction(j), x) for x in Wh[j]] for j in range(1, mu + 1)]
-            Z = [c0] + [F.zero] * (P - 1)
-            for _ in range(max(2, P.bit_length() + 1)):
-                Z = [F.sub(a, b) for a, b in zip(Z, S.mul(ev(Z, Wh), S.inv(ev(Z, dWh))))]
-            Pf = K + 40
-            S2 = _Ser(F, Pf)
-            phi = [F.zero] * Pf
-            for k, z in enumerate(Z):
-                if k + q < Pf:
-                    phi[k + q] = z
-
-            def evp(rows):
-                acc = [F.zero] * Pf
-                for r in reversed(rows):
-                    acc = S2.mul(acc, phi)
-                    rr = [F.scal(c, F.one) for c in r] + [F.zero] * (Pf - len(r))
-                    acc = [F.add(a, b) for a, b in zip(acc, rr)]
-                return acc
-
-            WY = evp([[Fraction(j) * c for c in W[j]] for j in range(1, mu + 1)])
-            v = next(k for k, x in enumerate(WY) if not F.is_zero(x))
+                        row[e] += c
+                Wq.append(row)
+            dWq = [[Fraction(j) * x for x in Wq[j]] for j in range(1, mu + 1)]
+            Z = [c0]
+            prec = 1
+            while prec < P:
+                prec = min(P, 2 * prec)
+                S = _Ser(F, prec)
+                Zp = Z + [F.zero] * (prec - len(Z))
+                pw = S.powers(Zp, mu)
+                f0 = S.poly_at(Wq, pw)
+                f1 = S.poly_at(dWq, pw)
+                Z = [F.sub(a, b) for a, b in zip(Zp, S.mul(f0, S.inv(f1)))]
+            Pf = K + mu + 4
+            while True:
+                S2 = _Ser(F, Pf)
+                phi = [F.zero] * Pf
+                for k, z in enumerate(Z):
+                    if k + q < Pf:
+                        phi[k + q] = z
+                pw = S2.powers(phi, mu)
+                WY = S2.poly_at([[Fraction(j) * c for c in W[j]] for j in range(1, mu + 1)], pw)
+                v = next((k for k, x in enumerate(WY) if not F.is_zero(x)), None)
+                if v is not None and v + K <= Pf:
+                    break
+                Pf = (v if v is not None else Pf) + K + 4
+                if Pf > 8 * (K + mu + 4):
+                    raise ArithmeticError("W_Y vanishes along a root to order %d" % Pf)
             coords = {}
             Sx = _Ser(F, K)
             for b, gb in g.items():
-                G = evp(gb)
+                G = S2.poly_at(gb, pw)
                 vg = next((k for k, x in enumerate(G) if not F.is_zero(x)), Pf)
                 if vg < v:
                     coords[b] = None
                     continue
                 coords[b] = {"v": v, "ser": Sx.mul(G[v:v + K], Sx.inv(WY[v:v + K]))}
-            iso = isolation_check(W, F, phi[:K + 4], 1, 1, K)
+            iso = isolation_check(W, F, phi[:K + 4], 1, 1, K, pw=pw)
             recs.append({"fr": 1, "sigma": sigma, "slope": q, "minpoly": mp, "field": F, "coords": coords,
                          "field_degree": len(fac) - 1, "keep": K - v - 1, "isolation": iso})
     return recs
@@ -1063,17 +1331,23 @@ def _forms(idx: Sequence[int], n: int, rng_seed: int = 7, extra: int = 12):
 def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: float = 600) -> dict:
     """A linear parameter y = sum lam_i x_i that is transversal to C at 0: dim O/(I + y) equals the
     multiplicity e of O/I (Hilbert-Samuel, from a local standard basis).  Forms are tried sparsest first (a
-    sparse y keeps the normal forms cheap) and the first transversal one is kept; dim O/(I + y^2) = 2 mu is
-    checked too (no embedded point at 0).  Modulo one large prime (discovery: local_matrices re-checks the
+    sparse y keeps the normal forms cheap) and the first transversal one is kept (the search stops there; std(I)
+    is computed once and each form is added to it); dim O/(I + y^2) = 2 mu is checked too (no embedded point
+    at 0).  Modulo one large prime (discovery: local_matrices re-checks the
     rank mu K over every prime used, and step 4 counts against the local degree)."""
     p = p or primes_below(1 << 28, 1)[0]
     xs = ["x%d" % (i + 1) for i in range(n)]
     forms = _forms(list(range(n)), n)
-    sc = "ring r=%d,(%s),ds; ideal I=%s; ideal J=std(I); print(\"E \"+string(dim(J))+\" \"+string(mult(J))); poly y;\n" % (
+    # one Singular run: std(I) once, then each form against that standard basis, stopping at the first
+    # transversal one (the forms come sparsest first)
+    sc = "ring r=%d,(%s),ds; ideal I=%s; ideal J=std(I); int e=mult(J); print(\"E \"+string(dim(J))+\" \"+string(e)); poly y; int m1; int m2; int k;\n" % (
         p, ",".join(xs), gens)
+    sc += "list Y;\n"
     for k, v in enumerate(forms):
         y = "+".join("(%d)*%s" % (c, xs[i]) for i, c in enumerate(v) if c)
-        sc += 'y=%s; print("F %d "+string(vdim(std(I+y)))+" "+string(vdim(std(I+y^2))));\n' % (y, k)
+        sc += "Y[%d]=%s;\n" % (k + 1, y)
+    sc += ('for(k=1;k<=size(Y);k++){ y=Y[k]; m1=vdim(std(J+y)); m2=-1; if(m1==e){ m2=vdim(std(J+y^2)); } '
+           'print("F "+string(k-1)+" "+string(m1)+" "+string(m2)); if(m1==e && m2==2*m1){ break; } }\n')
     out = run_singular(sc, timeout)
     e, table = None, []
     for ln in out.split("\n"):
@@ -1363,6 +1637,242 @@ def hensel_orders(eqs, cand: dict, p_list=None):
     return bestm, best
 
 
+def _cand_mod_p(cand: dict, p: int, r):
+    """The candidate's x_a coefficient and series modulo p, with the field generator sent to the root r of its
+    minimal polynomial mod p (r = 0 for Q).  Raises ZeroDivisionError at a prime dividing a denominator."""
+    def red(x):
+        if isinstance(x, list):
+            acc = 0
+            for i, c in enumerate(x):
+                c = Fraction(c)
+                if c.denominator % p == 0:
+                    raise ZeroDivisionError
+                acc += c.numerator * pow(c.denominator, -1, p) * pow(r, i, p)
+            return acc % p
+        c = Fraction(x)
+        if c.denominator % p == 0:
+            raise ZeroDivisionError
+        return c.numerator * pow(c.denominator, -1, p) % p
+    ca = red(cand["c"])
+    ser = {int(b): [red(x) for x in v] for b, v in cand["series"].items()}
+    return ca, ser, red
+
+
+def _split_primes(cand: dict, count: int = 2, p_list=None):
+    """Primes (below 2^28) at which the candidate's minimal polynomial has a root, with that root."""
+    mp = [Fraction(x) for x in cand["minpoly"]] if cand.get("minpoly") else None
+    out = []
+    for p in p_list or primes_below(1 << 28, 24):
+        r = 0 if mp is None else _root_mod_p(mp, p)
+        if r is None:
+            continue
+        out.append((p, r))
+        if len(out) >= count:
+            break
+    return out
+
+
+def hensel_simulate(eqs, cand: dict, p_list=None, max_unc: int = 8, min_prec: int = 8,
+                    max_prec: int = 512) -> dict:
+    """Run step 3's certification loop (ps_lift._lift: evaluate F and J, uncertified Newton steps while
+    e < m < 2e + 1, then the Hensel condition (T) m >= 2e + 1) on the candidate modulo two primes at which its
+    field has a root, with the same precisions and limits.  ok: (T) was reached at both primes, so step 3 is
+    expected to certify the candidate as it stands; otherwise m, e and the reason at the first failure.  A
+    prediction (orders can only rise modulo p), which replaces the rule m > e of hensel_orders: that rule
+    missed seed 4's rational branch at order 28 ((m, e) = (14, 11): Newton's steps do not converge there)."""
+    n, a, L = cand["n"], cand["a"], cand["L"]
+    others = [b for b in range(n) if b != a]
+    P0 = max(len(v) for v in cand["series"].values())
+    res = []
+    for p, r in _split_primes(cand, 2, p_list):
+        try:
+            ca, ser, red = _cand_mod_p(cand, p, r)
+            F = [{e: red(c) for e, c in f.items()} for f in eqs]
+            DF = [[{e: red(c) for e, c in _poly_deriv(f, b).items()} for b in others] for f in eqs]
+        except ZeroDivisionError:
+            continue
+        y = {b: list(ser[str(b)] if str(b) in ser else ser.get(b, [])) for b in others}
+
+        def mul(u, w, P):
+            return _pmul(u[:P], w[:P], p, P) + [0] * max(0, P - len(u) - len(w) + 1)
+
+        def evaluate(y, P, PJ=None):
+            X = {a: [0] * P}
+            if L < P:
+                X[a][L] = ca
+            for b in others:
+                X[b] = (y[b] + [0] * P)[:P]
+            pw = {i: [[1] + [0] * (P - 1)] for i in range(n)}
+
+            def power(i, k):
+                while len(pw[i]) <= k:
+                    pw[i].append(mul(pw[i][-1], X[i], P)[:P])
+                return pw[i][k]
+
+            def ev(f, Q):
+                acc = [0] * Q
+                for e, c in f.items():
+                    if not c:
+                        continue
+                    t = [c] + [0] * (Q - 1)
+                    for i, k in enumerate(e):
+                        if k:
+                            t = mul(t, power(i, k)[:Q], Q)[:Q]
+                    acc = [(u + w) % p for u, w in zip(acc, t)]
+                return acc
+            fv = [ev(f, P) for f in F]
+            Q = P if PJ is None else PJ
+            J = [[ev(d, Q) for d in row] for row in DF]
+            return fv, J
+
+        def det(M, Q):
+            if len(M) == 1:
+                return M[0][0][:Q]
+            acc = [0] * Q
+            for j in range(len(M)):
+                minor = [row[:j] + row[j + 1:] for row in M[1:]]
+                t = mul(M[0][j], det(minor, Q), Q)[:Q]
+                acc = [(u + (w if j % 2 == 0 else -w)) % p for u, w in zip(acc, t)]
+            return acc
+
+        def order(x):
+            return next((k for k, c in enumerate(x) if c), None)
+
+        def sinv(u, Q):
+            return _series_div_unit([1] + [0] * (Q - 1), u, p, Q)
+
+        prec = max(2 * P0, min_prec)
+        unc = 0
+        out = None
+        while out is None:
+            fv, J = evaluate(y, prec)
+            m = min((order(x) if order(x) is not None else prec) for x in fv)
+            d = det(J, prec)
+            e = order(d)
+            if e is None:
+                if prec >= max_prec:
+                    out = {"ok": False, "m": m, "e": None, "reason": "det J vanishes to the precision"}
+                    break
+                prec = min(2 * prec, max_prec)
+                continue
+            if m >= 2 * e + 1:
+                out = {"ok": True, "m": m, "e": e, "steps": unc}
+                break
+            if m == prec and prec < max_prec:
+                prec = min(max(2 * prec, 2 * e + 2), max_prec)
+                continue
+            if m <= e or unc >= max_unc or m == prec:
+                out = {"ok": False, "m": m, "e": e, "steps": unc,
+                       "reason": "order of F %d, order of det J %d, need %d" % (m, e, 2 * e + 1)}
+                break
+            if prec < 4 * (m - e) + e:
+                prec = 4 * (m - e) + e
+                continue
+            # step 3's uncertified Newton step y - adj(J) F / det J, correct to t = prec - e terms
+            t = prec - e
+            rr = t - (m - e)
+            if rr > 0:
+                Jr = [[x[:rr + e] for x in row] for row in J]
+                dd = det(Jr, rr + e)
+                if order(dd) != e:
+                    out = {"ok": False, "m": m, "e": e, "steps": unc, "reason": "det J order changed"}
+                    break
+                u = sinv(dd[e:e + rr] + [0] * max(0, rr - len(dd[e:e + rr])), rr)
+                fs = [(x[m:m + rr] + [0] * rr)[:rr] for x in fv]
+                k = len(others)
+                Ja = [[x[:rr] for x in row] for row in Jr]
+                num = []
+                for j in range(k):           # (adj J) F' : j-th entry = sum_i cofactor(i, j) F'_i
+                    acc = [0] * rr
+                    for i in range(k):
+                        minor = [row[:j] + row[j + 1:] for ii, row in enumerate(Ja) if ii != i]
+                        cof = det(minor, rr) if minor else [1] + [0] * (rr - 1)
+                        sg = 1 if (i + j) % 2 == 0 else -1
+                        t2 = mul(cof, fs[i], rr)[:rr]
+                        acc = [(x + sg * w) % p for x, w in zip(acc, t2)]
+                    num.append(acc)
+                for j, b in enumerate(others):
+                    dl = mul(num[j], u, rr)[:rr]
+                    delta = [0] * (m - e) + dl
+                    yb = (y[b] + [0] * t)[:t]
+                    y[b] = [(x - w) % p for x, w in zip(yb, (delta + [0] * t)[:t])]
+            else:
+                for b in others:
+                    y[b] = (y[b] + [0] * t)[:t]
+            unc += 1
+            prec = max(prec, 2 * e + 2)
+        out["prime"] = p
+        res.append(out)
+    if not res:
+        return {"ok": False, "reason": "no usable prime", "m": None, "e": None}
+    bad = [r for r in res if not r["ok"]]
+    return dict(bad[0] if bad else res[0], primes=len(res))
+
+
+def completeness_check(branches, lam, bound: int, same_branch=None, N: Optional[int] = None) -> dict:
+    """Certify that a list of certified branches (step 3's LiftedBranch objects, or anything with the same
+    attributes: n, a, L, c, K with is_zero/add/scal/mod/embedding/d, label, exact and series(N)) holds every
+    branch of C at 0, without using W.
+
+    The count.  y = sum lam_i x_i is a parameter of C at 0 (choose_parameter).  For distinct branches B_1..B_r
+    of C at 0 over C, sum ord_y(B_i) <= e(y; O_C) <= dim_Q O/(I + y) (multiplicity of a one-dimensional local
+    ring: each branch counts its order of y once, times the length of O_C at its prime; and e(y; M) =
+    dim M/yM - dim (0 :_M y)).  And for a prime p that divides no denominator of I and lam,
+    dim_Q O/(I + y) <= dim_{F_p} F_p[[x]]/(I + y): Z_p[[x]]/(I + y) is generated over Z_p by that many
+    elements (Nakayama), and the local algebra at 0 over Q_p is a quotient of a direct factor of its tensor
+    with Q_p.  So `bound` = dim_{F_p} at any such prime (mu: every prime used by weierstrass_data finds it) is
+    an upper bound, and branches with sum ord_y = bound are all of them (and then C is reduced and
+    Cohen-Macaulay at 0, and y is transversal).
+
+    Counting.  Each complex branch is counted once: candidates of one field and one embedding (the two
+    half-branches tau > 0 and tau < 0 of a real branch) are one branch.  same_branch (step 3's
+    ps_lift.same_branch, if given) checks that the representatives kept are pairwise distinct; without it the
+    caller must know that they are (a branch over a smaller field than K, e.g. x = t^2, y = sqrt(2) t^3, is one
+    branch for two embeddings: step 4's normal_form), since counting one branch twice could hide a missing
+    one.  ord_y is read from the exact terms (N, default each branch's own exact count).
+
+    Returns {"sum", "bound", "complete", "orders", ...}; complete is True only when the sum equals the bound,
+    every order was found within the exact terms and (with same_branch) no two representatives coincide.
+    sum > bound means two entries are one branch (or the bound's prime is bad)."""
+    groups = {}
+    for br in branches:
+        K = br.K
+        emb = K.embedding if getattr(K, "embedding", None) is not None else None
+        key = (tuple(str(x) for x in K.mod) if getattr(K, "d", 1) > 1 else None,
+               tuple(str(x) for x in emb) if emb is not None else None)
+        groups.setdefault(key, br)
+    reps = list(groups.values())
+    dup = []
+    if same_branch is not None:
+        for i in range(len(reps)):
+            for j in range(i + 1, len(reps)):
+                if same_branch(reps[i], reps[j]):
+                    dup.append((reps[i].label, reps[j].label))
+    orders = []
+    undetermined = []
+    for br in reps:
+        K = br.K
+        M = N or br.exact
+        S = br.series(M)
+        found = None
+        for k in range(M):
+            acc = K.zero
+            for i, c in enumerate(lam):
+                if c:
+                    acc = K.add(acc, K.scal(Fraction(c), S[i][k]))
+            if not K.is_zero(acc):
+                found = k
+                break
+        if found is None:
+            undetermined.append(br.label)
+        orders.append({"label": br.label, "y_order": found})
+    total = sum(o["y_order"] or 0 for o in orders)
+    complete = not undetermined and not dup and total == bound
+    return {"sum": total, "bound": bound, "complete": complete, "branches_counted": len(reps),
+            "entries": len(branches), "orders": orders, "undetermined": undetermined, "same": dup,
+            "overcount": total > bound}
+
+
 class TruncationTooLow(ArithmeticError):
     """Some root of W_K could not be isolated (root isolation check) up to K_max."""
 
@@ -1377,9 +1887,12 @@ def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
     K = data["K"]
     cands, exps_all, isos = [], [], []
     mu = len(data["W"]) - 1
+    base = None
     for sigma in (1, -1):
         try:
-            recs = newton_branches(data, sigma)
+            recs = newton_branches(data, sigma, base=base)
+            if sigma == 1:
+                base = recs
         except NeedsPuiseux:
             recs = None
         if recs is not None:
@@ -1418,7 +1931,7 @@ def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
 def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                ell: Optional[Dict[int, int]] = None, a_out: int = 0, lam=None, n: int = 4,
                scale="auto", procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None,
-               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "reachable"):
+               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "simulate"):
     """The whole of step 2.  Every choice can be given or left to the checks below (None / "auto"):
 
     * the parameter y = sum lam_i x_i (lam, a_par): choose_parameter (transversal: dim O/(I + y) = e);
@@ -1426,17 +1939,23 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
     * the rescaling (scale="auto"): detect_scale on order-8 data, kept only if it lowers the heights;
     * the truncation order K: starts at max(K, ceil(disc order / mu) + min_terms + 1) and is raised until every
       root passes isolation_check (no merged branches) and keeps >= min_terms terms (auto_K; K_max caps it).
+    * with eqs (step 1's n - 1 equations): K is also raised until hensel_simulate predicts that step 3
+      certifies every candidate (hensel="simulate"; "reachable" and "strict" are the older rules).
 
     Returns (candidates, branch records, data); data["checks"] records every choice and check.  Raises
     TruncationTooLow when some root is still not isolated at K_max (or at K, with auto_K False)."""
-    checks = {"K_history": []}
+    checks = {"K_history": [], "seconds": {}}
+    sec = checks["seconds"]
+    tstart = time.time()
     if data is not None:
         lam = lam if lam is not None else data.get("lam")
         a_par = a_par if a_par is not None else data["a"]
         ell = ell or data["ell"]
         K = K or data["K"]
     if lam is None and a_par is None:
+        t0 = time.time()
         par = choose_parameter(gens, n=n)
+        sec["parameter"] = time.time() - t0
         checks["parameter"] = par
         lam, a_par = par["lam"], par["a"]
         if log:
@@ -1445,6 +1964,7 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
         a_par = max(i for i, c in enumerate(lam) if c == 1)
     disc = None
     if ell is None:
+        t0 = time.time()
         Kc = max(K or 16, 16)
         while True:
             ch = choose_linear_form(gens, a_par, Kc, lam, n=n)
@@ -1455,6 +1975,7 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
         if ch["ell"] is None:
             raise ArithmeticError("no separating linear form found up to order %d" % Kc)
         ell, disc = ch["ell"], ch["disc_order"]
+        sec["linear_form"] = time.time() - t0
         if log:
             log("linear form: l = %s (discriminant order %d, seen at order %d)" % (ell, disc, Kc))
     if K is None:
@@ -1463,14 +1984,22 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
     while True:
         if data is None or data["K"] != K:
             if scale == "auto":
+                t0 = time.time()
                 d8 = weierstrass_data(gens, a_par, 8, ell, lam=lam, n=n, procs=procs)
                 sc = detect_scale(d8)
                 checks["scale"] = sc
                 scale = sc["scale"]
+                sec["scale"] = time.time() - t0
                 if log:
                     log("rescaling: %s" % {k: v for k, v in sc.items() if k != "primes"})
+            t0 = time.time()
             data = weierstrass_data(gens, a_par, K, ell, lam=lam, n=n, procs=procs, scale=scale, log=log)
+            sec["weierstrass_K%d" % K] = time.time() - t0
+            checks["self_check"] = data.get("self_check")
+        t0 = time.time()
         cands, exps_all, isos = _branches_at(data, lam, a_par, a_out, n, maxdeg)
+        sec["branches_K%d" % K] = time.time() - t0
+        t0 = time.time()
         bad = [i for i in isos if not i.get("ok")]
         short = [i for i in isos if i.get("ok") and i["K"] * i["fr"] - i["v"] - 1 < min_terms]
         jac_short = []
@@ -1481,13 +2010,24 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                 if key in seen:
                     continue
                 seen.add(key)
-                m, e = hensel_orders(eqs, cd)
                 terms = min(len(v) for v in cd["series"].values())
+                if hensel == "simulate":
+                    sim = hensel_simulate(eqs, cd)
+                    if not sim["ok"]:
+                        m, e = sim.get("m"), sim.get("e")
+                        # one more term of the candidate raises m by about one, and each Newton step at
+                        # most doubles m - e: a quarter of the shortfall, at least 2 (one more round if short)
+                        miss = None if e is None or m is None else max(2, (2 * e + 1 - m) // 4 + 1)
+                        jac_short.append({"label": cd["label"], "m": m, "e": e, "terms": terms,
+                                          "missing": miss, "reason": sim.get("reason")})
+                    continue
+                m, e = hensel_orders(eqs, cd)
                 target = None if e is None else (2 * e + 1 if hensel == "strict" else e + 1)
                 if e is None or m is None or m < target:
                     jac_short.append({"label": cd["label"], "m": m, "e": e, "terms": terms,
                                       "missing": None if e is None or m is None else target - m})
             checks.setdefault("jacobian", []).append({"K": K, "short": jac_short})
+        sec["hensel_K%d" % K] = time.time() - t0
         checks["K_history"].append({"K": K, "primes": data.get("primes"), "not_isolated": len(bad),
                                     "too_few_terms": len(short), "roots_checked": len(isos),
                                     "too_few_for_hensel": len(jac_short)})
@@ -1515,6 +2055,7 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
         K = min(K_max, max(need, K + 1, (5 * K + 3) // 4 if bad else 0))
     checks["isolation"] = isos
     checks["all_isolated"] = all(i.get("ok") for i in isos)
+    sec["total"] = time.time() - tstart
     data["checks"] = checks
     return cands, exps_all, data
 

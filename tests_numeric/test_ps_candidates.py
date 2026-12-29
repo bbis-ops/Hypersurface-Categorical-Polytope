@@ -145,3 +145,167 @@ def test_seed4_fully_automatic():
     ch = data["checks"]
     assert ch["all_isolated"] and data["K"] >= 25 and len(cands) == 18
     assert sorted({c["L"] for c in cands}) == [2]
+
+
+@needs_singular
+def test_free_normal_forms_match_the_general_ones():
+    # seed 4, y = x4, K = 10: the x_a-free route (product basis), the all-monomial route and LocalNF.nf agree
+    gens = _seed4_gens()
+    p = PC.primes_below(1 << 28, 1)[0]
+    mats, B0, info = PC.local_matrices(gens, 3, 10, p)
+    assert info["product_basis"]
+    import numpy as np
+    out = PC.run_singular(PC._DUMP + "ring r=%d,(x1,x2,x3,x4),ds; ideal I=%s; ideal J=std(I+x4^10); "
+                          "poly HC=highcorner(J); print(\"HC \"+string(leadexp(HC))); int i; "
+                          "for(i=1;i<=size(J);i++){ print(\"G \"+dumppoly(J[i])); } ideal B=kbase(J); "
+                          "for(i=1;i<=size(B);i++){ print(\"B \"+string(leadexp(B[i]))); }" % (p, gens), 600)
+    G, B, hc = [], [], None
+    for ln in out.split("\n"):
+        if ln.startswith("HC "):
+            hc = tuple(int(x) for x in ln[3:].split(","))
+        elif ln.startswith("G "):
+            d = {}
+            for tt in ln[2:].split(";"):
+                if tt:
+                    c, e = tt.split(":")
+                    d[tuple(int(x) for x in e.split(","))] = int(c) % p
+            G.append(d)
+        elif ln.startswith("B "):
+            B.append(tuple(int(x) for x in ln[2:].split(",")))
+    L = PC.LocalNF(G, hc, p)
+    idx = {e: i for i, e in enumerate(B)}
+    targets = [tuple(m[:b] + (m[b] + 1,) + m[b + 1:]) for m in B0 for b in range(3)]
+    A = L.nf_monomials(targets, idx)
+    Bf = L.nf_monomials_free(targets, idx, 3, B0, 10)
+    for t in targets:
+        v = np.zeros(len(B), dtype=np.int64)
+        for e, c in L.nf({t: 1}).items():
+            v[idx[e]] = c
+        assert np.array_equal(A[t], v) and np.array_equal(Bf[t], v)
+
+
+def test_series_rational_times_field_and_powers():
+    F = PC.NumberField([Fraction(-2), Fraction(0), Fraction(1)])     # Q(sqrt 2)
+    S = PC._Ser(F, 6)
+    a = [F.zero, F.elt({1: Fraction(1)}), F.elt({0: Fraction(1, 3)})] + [F.zero] * 3
+    r = [Fraction(0), Fraction(2), Fraction(-1, 5)] + [Fraction(0)] * 3
+    assert S.mul_q(r, a) == S.mul([F.scal(c, F.one) for c in r], a)
+    pw = S.powers(a, 3)
+    assert pw[3] == S.mul(S.mul(a, a), a)
+    rows = [[Fraction(1)] + [Fraction(0)] * 5, r, [Fraction(0), Fraction(7)] + [Fraction(0)] * 4]
+    want = [F.add(x, y) for x, y in zip(S.mul_q(rows[0], pw[0]), S.mul_q(r, a))]
+    want = [F.add(x, y) for x, y in zip(want, S.mul_q(rows[2], pw[2]))]
+    assert S.poly_at(rows, pw) == want
+
+
+def test_flip_sign_gives_the_roots_of_W_at_minus_s():
+    # W = (Y - s - s^2)(Y^2 - 2 s^2): the roots of W(-s, Y) are phi(-s); the flipped records must be roots of
+    # W(-s, Y) (isolation check with the same v and contact) and carry the series of x_b at -s
+    K = 10
+    W = [[Fraction(0)] * K for _ in range(4)]
+    # expand (Y - s - s^2)(Y^2 - 2 s^2) = Y^3 - (s + s^2) Y^2 - 2 s^2 Y + 2 s^3 + 2 s^4
+    W[3][0] = Fraction(1)
+    W[2][1] = W[2][2] = Fraction(-1)
+    W[1][2] = Fraction(-2)
+    W[0][3] = W[0][4] = Fraction(2)
+    g = {1: [[Fraction(0)] * K, [Fraction(0)] * K, [Fraction(1)] + [Fraction(0)] * (K - 1)]}   # x_1 = Y^2 / W_Y
+    data = {"W": W, "g": g, "K": K}
+    plus = PC.newton_branches(data, 1)
+    minus = PC.newton_branches(data, -1)
+    Wm = [[c * (-1) ** k for k, c in enumerate(r)] for r in W]
+    gm = {1: [[c * (-1) ** k for k, c in enumerate(r)] for r in g[1]]}
+    direct = PC.newton_branches({"W": Wm, "g": gm, "K": K}, 1)
+    assert sorted((r["slope"], r["field_degree"]) for r in minus) == sorted((r["slope"], r["field_degree"])
+                                                                         for r in direct)
+    for r, rp in zip(minus, plus):
+        assert r["sigma"] == -1 and r["isolation"]["v"] == rp["isolation"]["v"]
+        ser_p, ser_m = rp["coords"][1]["ser"], r["coords"][1]["ser"]
+        F = r["field"]
+        assert all(x == (y if k % 2 == 0 else F.neg(y)) for k, (x, y) in enumerate(zip(ser_m, ser_p)))
+    # the rational root Y = s + s^2 of W becomes Y = -s + s^2 of W(-s, Y): compare with the direct record
+    q_minus = next(r for r in minus if r["field_degree"] == 1)
+    q_direct = next(r for r in direct if r["field_degree"] == 1)
+    assert q_minus["coords"][1]["ser"] == q_direct["coords"][1]["ser"]
+
+
+class _FakeField:
+    def __init__(self, d, mod, emb):
+        self.d, self.mod, self.embedding = d, mod, emb
+        self.zero = Fraction(0)
+
+    def add(self, x, y):
+        return x + y
+
+    def scal(self, q, x):
+        return q * x
+
+    def is_zero(self, x):
+        return x == 0
+
+
+class _FakeBranch:
+    def __init__(self, label, K, y_order, n=3):
+        self.label, self.K, self.exact, self.n = label, K, 6, n
+        self._yo = y_order
+
+    def series(self, N):
+        s = {0: [Fraction(0)] * N, 1: [Fraction(0)] * N, 2: [Fraction(0)] * N}
+        s[0][self._yo] = Fraction(1)
+        return s
+
+
+def test_completeness_check_counts_each_complex_branch_once():
+    Q = _FakeField(1, None, None)
+    Kr = _FakeField(2, [-2, 0, 1], ("real", "1", "2"))
+    br = [_FakeBranch("a", Q, 1), _FakeBranch("a tau<0", Q, 1),        # one real branch, two halves
+          _FakeBranch("b", Kr, 2)]
+    r = PC.completeness_check(br, [1, 0, 0], 3)
+    assert r["complete"] and r["sum"] == 3 and r["branches_counted"] == 2
+    r = PC.completeness_check(br, [1, 0, 0], 4)
+    assert not r["complete"] and not r["overcount"]
+    r = PC.completeness_check(br + [_FakeBranch("c", _FakeField(2, [-3, 0, 1], ("real", "1", "2")), 1)],
+                              [1, 0, 0], 3)
+    assert not r["complete"] and r["overcount"]
+
+
+@needs_singular
+def test_hensel_simulation_matches_step3_on_seed4():
+    # at order 28 step 3 leaves the rational branch and its complex pair uncertified ((m, e) = (14, 11) after
+    # 8 Newton steps); the simulation says so, and the automatic run raises the order until it passes
+    import families4d as F4
+    from ps_candidates_seeds import polar_minors
+    case = F4.random_case(4)
+    mins = polar_minors(case["D"], case["R"])
+    eqs = [mins[2], mins[4], mins[5]]
+    cands, _, data = PC.candidates(_seed4_gens(), a_out=0, K=28, auto_K=False, procs=2, lam=[0, 0, 0, 1],
+                                   ell={1: 1, 2: 1}, scale=[2, 1, 0])
+    sims = [PC.hensel_simulate(eqs, c) for c in cands]
+    bad = [s for s in sims if not s["ok"]]
+    assert len(bad) == 6 and all((s["m"], s["e"]) == (14, 11) for s in bad)
+    cands, _, data = PC.candidates(_seed4_gens(), a_out=0, procs=2, eqs=eqs)
+    assert all(PC.hensel_simulate(eqs, c)["ok"] for c in cands) and data["K"] >= 29
+
+
+def _ci5():
+    def P(d):
+        return {tuple(k): Fraction(v) for k, v in d}
+    return [
+        P([((0, 3, 0, 0, 0), 1), ((3, 0, 0, 0, 0), -2), ((2, 0, 1, 0, 0), 1)]),
+        P([((0, 0, 1, 0, 0), 1), ((2, 0, 0, 0, 0), -1), ((0, 2, 0, 0, 0), -1)]),
+        P([((0, 0, 0, 1, 0), 1), ((1, 1, 0, 0, 0), -1), ((0, 0, 2, 0, 0), -1)]),
+        P([((0, 0, 0, 0, 2), 1), ((2, 0, 0, 0, 0), -1), ((0, 0, 0, 3, 0), -1), ((0, 1, 0, 0, 2), -1)]),
+    ]
+
+
+@needs_singular
+def test_five_variables_complete_intersection():
+    # a curve in C^5 cut out by 4 equations: x2^3 = 2 x1^3 - x1^2 x3, x3 = x1^2 + x2^2, x4 = x1 x2 + x3^2,
+    # x5^2 = x1^2 + x4^3 + x2 x5^2: six smooth branches, in two Galois orbits of degree 3
+    eqs = _ci5()
+    gens = ",".join(PC.poly_to_singular(f) for f in eqs)
+    cands, exps, data = PC.candidates(gens, n=5, eqs=eqs, procs=2)
+    ch = data["checks"]
+    assert data["mu"] == 6 and ch["all_isolated"] and len(cands) == 12
+    assert sorted(e["isolation"]["field_degree"] for e in exps) == [3, 3, 3, 3]
+    assert all(c["n"] == 5 and len(c["series"]) == 4 for c in cands)
+    assert all(PC.hensel_simulate(eqs, c)["ok"] for c in cands)

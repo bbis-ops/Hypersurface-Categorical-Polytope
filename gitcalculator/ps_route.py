@@ -162,23 +162,28 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
         return None
     gstr = _gens_singular(eqs)
     tried = []
-    for e, a in coords[:2]:
-        for K in (Ks or (max(16, 2 * e + 2), max(32, 4 * e + 4))):
-            for ell in (ells or ({b: c for b, c in zip([x for x in range(n) if x != a], (1, 2, -3, 5))},
-                                 {b: c for b, c in zip([x for x in range(n) if x != a], (1, -1, 2, 3))})):
+    # step 2 chooses its parameter, linear form, rescaling and truncation order itself (and raises the order
+    # until every root is isolated and step 3's Hensel orders are in reach); the candidates are written with
+    # x_a = c t^L for the coordinate a with the least certified e, which vanishes on no branch (e finite)
+    for e, a in coords[:1]:
+        for K in (Ks or (None,)):
+            for ell in (ells or (None,)):
                 if deadline is not None and time.time() > deadline:
                     say("deadline")
                     return None
                 rec = {"a": a, "e": e, "K": K, "ell": ell}
                 tried.append(rec)
                 try:
-                    cands, exps, data = PC.candidates(gstr, a, K, ell, a, n=n, procs=procs)
+                    if K is None and ell is None:
+                        cands, exps, data = PC.candidates(gstr, a_out=a, n=n, procs=procs, eqs=eqs)
+                    else:
+                        cands, exps, data = PC.candidates(gstr, a, K, ell, a, n=n, procs=procs, eqs=eqs)
                 except Exception as ex:
                     rec["step2"] = "%s: %s" % (type(ex).__name__, str(ex)[:200])
-                    say("step 2 (x%d, K %d): %s" % (a + 1, K, rec["step2"]))
+                    say("step 2 (x%d): %s" % (a + 1, rec["step2"]))
                     continue
-                say("step 2 (x%d, K %d): %d candidates" % (a + 1, K, len(cands)))
-                if data.get("mu") != e:
+                say("step 2 (x%d, order %s): %d candidates" % (a + 1, data.get("K"), len(cands)))
+                if data.get("a") == a and data.get("lam") is None and data.get("mu") != e:
                     rec["step2"] = "mu %s != e %d" % (data.get("mu"), e)
                     say("step 2: " + rec["step2"])
                     continue
@@ -238,7 +243,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
                 rec["left_out_as_repeats"] = dropped
                 if comp is None or not comp.complete:
                     rec["step4"] = rec.get("step4") or (comp.reason[:200] if comp else "")
-                    say("step 4 (x%d, K %d): %s" % (a + 1, K, rec["step4"]))
+                    say("step 4 (x%d, order %s): %s" % (a + 1, data.get("K"), rec["step4"]))
                     if unc:
                         break           # candidates not certified at this truncation: a larger K, not another l
                     continue

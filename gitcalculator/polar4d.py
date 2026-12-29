@@ -49,6 +49,7 @@ _Retry = P3._Retry
 
 GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
 GB_MODULAR = True              # when its exact normal forms grow too large, the same projection modulo primes (gbmod)
+PS_ROUTE = True                # curves above SPLIT_DEGREE: the certified power-series route first (ps_route.py; needs Singular)
 SPLIT_DEGREE = 40              # curves of higher degree are first split by the components through 0 of a
                                # coordinate projection
 SPLIT_DEPTH = 3
@@ -472,6 +473,83 @@ def _common_root(a, b, v, h, subst=None):
 
 # ---------------------------------------------------------------------------------- the engine
 
+
+def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0):
+    """The arcs of the certified power-series route (ps_route.certified_branches) for the curve V(Gb) in n
+    variables xs (flint polynomials whose extra variables, if any, do not occur), as ArcData; None when
+    the route is not available or certifies nothing."""
+    from . import ps_route as PR
+    if not PR.available():
+        return None
+    gens = []
+    for g in Gb:
+        d = {}
+        for m, c in g.to_dict().items():
+            if any(m[n:]):
+                return None
+            d[tuple(m[:n])] = Fraction(int(c))
+        gens.append(d)
+    res = PR.certified_branches(gens, n)
+    if res is None:
+        return None
+    out = []
+    for h in res.halves:
+        arc = _ps_arc(label + " (power series)", h, n, xs, normals, F, G, N0)
+        if arc is not None:
+            out.append(arc)
+    return out
+
+
+def _ps_arc(label, h, n, xs, normals, F, G, N0):
+    """One certified real half-branch (ps_route.RealHalfBranch) as an arc of the open cone; None when it
+    leaves the open cone, or F <= 0 along it (then, by (H), it is not an arc of the cone's Gamma)."""
+    Kf = h.field
+    if Kf.d == 1:
+        K = P3.NF()
+
+        def el(x):
+            return pari(str(x[0]))
+    else:
+        mod = list(Kf.mod)
+        M = sum((pari(str(c)) * P3.W ** i for i, c in enumerate(mod)), pari(0))
+        ra = RealAlg(mod, h.root.lo, h.root.hi)
+        K = P3.NF(M, _to_real((ra.lo + ra.hi) / 2), ra)
+
+        def el(x):
+            return pari.Mod(sum((pari(str(c)) * P3.W ** i for i, c in enumerate(x)), pari(0)), M)
+    N = max(N0, 2 * h.L + 8)
+    for _ in range(9):
+        S = h.series(N)
+        x = [sum((el(c) * T ** k for k, c in enumerate(S[b]) if any(c)), pari(0)) + pari("O(t^%d)" % N)
+             for b in range(n)]
+        inside, redo = True, False
+        for nu in normals:
+            Lf = sum((pari(str(nu[k])) * xs[k] for k in range(n)), pari(0))
+            ll = lead(pari.substvec(Lf, xs, x), K)
+            if ll is None:
+                redo = True
+                break
+            if K.sign(ll[1]) <= 0:
+                inside = False
+                break
+        if redo:
+            N *= 2
+            continue
+        if not inside:
+            return None
+        ld = lead(pari.substvec(F, xs, x), K)
+        if ld is None:
+            N *= 2
+            continue
+        if K.sign(ld[1]) <= 0:
+            return None
+        lr = lead(pari.substvec(G, xs, x), K)
+        if lr is None:
+            N *= 2
+            continue
+        return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, h.L, h.label + "; " + label, x=x)
+    raise Undecided("%s: series precision cap" % label)
+
 class Germ4:
     def __init__(self, D, R, rays, seed=12345):
         self.D = pari(D) if isinstance(D, str) else D
@@ -741,6 +819,10 @@ class Germ4:
             return None
         delta = GB.curve_degree(Gb)
         last = None
+        if delta > SPLIT_DEGREE and PS_ROUTE:
+            arcs = self._ps_route(label, Gb, F, G, N0)
+            if arcs is not None:
+                return arcs
         if delta > SPLIT_DEGREE:
             try:
                 return self._curve_local(label, Gb, F, G, N0, delta)
@@ -770,6 +852,13 @@ class Germ4:
             except (GB.GBFail, _Retry) as e:
                 last = e
         raise _Retry("Groebner kernel: %s" % last)
+
+    def _ps_route(self, label, Gb, F, G, N0):
+        """Every real half-branch at 0 of a curve germ V(g) containing V(Gb), with step 4's proof that none is
+        missing (gitcalculator/ps_route.py); None when that route is not available or certifies nothing.
+        Arcs of V(g) off V(Gb) are arcs of R^4 all the same: in the open cone they only give valid lower
+        bounds (superset principle), so the best offer over the list is the law's."""
+        return ps_route_arcs(label, Gb, 4, XS, self.cone.normals, F, G, N0)
 
     def _curve_local(self, label, Gb, F, G, N0, delta):
         """The arcs at 0 of the curve V(Gb) from coordinate eliminants only, with no lift relations.

@@ -220,6 +220,11 @@ class Germ5:
                     last = e
                     if not (isinstance(e, GBFail) and any(w in str(e) for w in _MODULAR_WORDS)):
                         break
+        if P4.PS_ROUTE:
+            # the certified power-series route (gitcalculator/ps_route.py) when the kernel did not finish
+            arcs = P4.ps_route_arcs("5D polar curve", Gb, 5, XS5, self.cone.normals, F, G, N0)
+            if arcs is not None:
+                return arcs
         raise Undecided("5D polar curve: %s" % last)
 
     def _critical_arcs(self, F, G, N0, pdim=None):

@@ -245,27 +245,46 @@ class _FakeField:
 
 
 class _FakeBranch:
-    def __init__(self, label, K, y_order, n=3):
-        self.label, self.K, self.exact, self.n = label, K, 6, n
-        self._yo = y_order
+    """x_2 = c tau^L, x_0 = tau^y_order (y = x_0), x_1 = k tau^2: elements of Q given as 1-tuples."""
+
+    def __init__(self, label, K, y_order, L=1, c=1, k=0, sign=1):
+        self.label, self.K, self.exact, self.n, self.a, self.L = label, K, 6, 3, 2, L
+        self.c = (Fraction(c),)
+        self._yo, self._k, self._sg = y_order, Fraction(k), sign
 
     def series(self, N):
-        s = {0: [Fraction(0)] * N, 1: [Fraction(0)] * N, 2: [Fraction(0)] * N}
-        s[0][self._yo] = Fraction(1)
+        s = {b: [(Fraction(0),)] * N for b in range(3)}
+        s[0] = list(s[0])
+        s[0][self._yo] = (Fraction(self._sg ** self._yo),)
+        s[1] = list(s[1])
+        s[1][2] = (self._k,)
+        s[2] = list(s[2])
+        s[2][self.L] = self.c
         return s
 
 
+class _FakeQ(_FakeField):
+    def add(self, x, y):
+        return (x[0] + y[0],)
+
+    def scal(self, q, x):
+        return (q * x[0],)
+
+    def is_zero(self, x):
+        return x[0] == 0
+
+
 def test_completeness_check_counts_each_complex_branch_once():
-    Q = _FakeField(1, None, None)
-    Kr = _FakeField(2, [-2, 0, 1], ("real", "1", "2"))
-    br = [_FakeBranch("a", Q, 1), _FakeBranch("a tau<0", Q, 1),        # one real branch, two halves
-          _FakeBranch("b", Kr, 2)]
+    Q = _FakeQ(1, None, None)
+    Q.zero = (Fraction(0),)
+    # one real branch given twice (tau -> -tau with L = 2 keeps x_a = tau^2: the two halves), one other branch
+    br = [_FakeBranch("a", Q, 1, L=2, k=1), _FakeBranch("a tau<0", Q, 1, L=2, k=1, sign=-1),
+          _FakeBranch("b", Q, 2, L=2, k=5)]
     r = PC.completeness_check(br, [1, 0, 0], 3)
     assert r["complete"] and r["sum"] == 3 and r["branches_counted"] == 2
     r = PC.completeness_check(br, [1, 0, 0], 4)
     assert not r["complete"] and not r["overcount"]
-    r = PC.completeness_check(br + [_FakeBranch("c", _FakeField(2, [-3, 0, 1], ("real", "1", "2")), 1)],
-                              [1, 0, 0], 3)
+    r = PC.completeness_check(br + [_FakeBranch("c", Q, 1, L=2, k=7)], [1, 0, 0], 3)
     assert not r["complete"] and r["overcount"]
 
 
@@ -310,3 +329,89 @@ def test_five_variables_complete_intersection():
     assert sorted(e["isolation"]["field_degree"] for e in exps) == [3, 3, 3, 3]
     assert all(c["n"] == 5 and len(c["series"]) == 4 for c in cands)
     assert all(PC.hensel_simulate(eqs, c)["ok"] for c in cands)
+
+
+def _singular_polys(gens: str, n: int):
+    xs = ",".join("x%d" % (i + 1) for i in range(n))
+    out = PC.run_singular(PC._DUMP + "ring r=0,(%s),dp; ideal S=%s; int i; for(i=1;i<=size(S);i++){ "
+                          "print(\"G \"+dumppoly(S[i])); }" % (xs, gens), 120)
+    G = []
+    for ln in out.split("\n"):
+        if ln.startswith("G "):
+            p = {}
+            for t in ln[2:].split(";"):
+                if t:
+                    c, e = t.split(":")
+                    p[tuple(int(x) for x in e.split(","))] = Fraction(c)
+            G.append(p)
+    return G
+
+
+@needs_singular
+def test_five_variables_ramified_cycle_run5d_case17():
+    # run5d's case 17: the 10 polar minors, saturated by x1...x5 (the curve in the open cone, multiplicity 12):
+    # one Galois orbit of Puiseux cycles with y = tau^3 (field of degree 12, 4 branches).  The coordinates
+    # along it used to be lost (the precision was counted in s, not tau, and W_Y has order 70 in tau)
+    import random
+    import run5d
+    D, R = run5d.case(17)
+
+    def deriv(p, i):
+        out = {}
+        for m, c in p.items():
+            if m[i]:
+                mm = list(m)
+                mm[i] -= 1
+                out[tuple(mm)] = out.get(tuple(mm), 0) + c * m[i]
+        return out
+
+    def pmul(p, q):
+        out = {}
+        for a, c in p.items():
+            for b, d in q.items():
+                e = tuple(x + y for x, y in zip(a, b))
+                out[e] = out.get(e, 0) + c * d
+        return out
+    gD, gR = [deriv(D, i) for i in range(5)], [deriv(R, i) for i in range(5)]
+    mins = []
+    for i in range(5):
+        for j in range(i + 1, 5):
+            m = pmul(gD[i], gR[j])
+            for k, v in pmul(gD[j], gR[i]).items():
+                m[k] = m.get(k, 0) - v
+            m = {k: v for k, v in m.items() if v}
+            if m:
+                mins.append(m)
+    gens = ",".join(PC.poly_to_singular(m) for m in mins)
+    out = PC.run_singular('LIB "elim.lib"; ring r0=0,(x1,x2,x3,x4,x5),dp; ideal I=%s; def SS=sat(I, x1*x2*x3*x4*x5); '
+                          'ideal S; if(typeof(SS)=="list"){ S=SS[1]; } else { S=SS; } S=simplify(S,2); int i; '
+                          'for(i=1;i<=size(S);i++){ print(S[i]); print("@"); }' % gens, 300)
+    sat = [x.strip() for x in out.split("@") if x.strip()]
+    G = _singular_polys(",".join(sat), 5)
+    rng = random.Random(3)
+    eqs = []
+    for _ in range(4):                  # four generic combinations of the saturated generators
+        cs = [rng.randint(-3, 3) for _ in G]
+        e = {}
+        for a, g in zip(cs, G):
+            for m, v in g.items():
+                e[m] = e.get(m, 0) + a * v
+        eqs.append({m: v for m, v in e.items() if v})
+    cands, exps, data = PC.candidates(",".join(sat), n=5, eqs=eqs, procs=2)
+    assert data["mu"] == 12 and data["checks"]["all_isolated"] and len(cands) == 18
+    assert {e["fr"] for e in exps} == {3}
+    assert all(PC.hensel_simulate(eqs, c)["ok"] for c in cands)
+
+
+@needs_singular
+def test_parameter_without_a_standard_basis_of_I_seed99():
+    # seed 99's nonlinear piece: a local standard basis of I runs past 10 minutes; the parameter search uses
+    # only I + y and I + y^2 and takes well under a second
+    import time
+    import families4d as F4
+    from ps_candidates_seeds import polar_minors, nonlinear_piece
+    case = F4.random_case(99)
+    gens = ",".join(nonlinear_piece(polar_minors(case["D"], case["R"])))
+    t = time.time()
+    par = PC.choose_parameter(gens)
+    assert par["mu"] == 9 and time.time() - t < 30

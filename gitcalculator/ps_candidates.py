@@ -44,8 +44,10 @@ Method
    branch) are left to step 3's same_branch and step 4's orbit count.
 
 5. Automatic choices and checks (candidates(), when they are not given):
-   * parameter (choose_parameter): the sparsest linear form y with dim O/(I + y) = e, the multiplicity of O/I
-     (transversal), and dim O/(I + y^2) = 2 mu (no embedded point);
+   * parameter (choose_parameter): the sparsest linear form y with dim O/(I + y) = e, the generic value (a
+     dense random form; the multiplicity of O/I when it is Cohen-Macaulay), and dim O/(I + y^2) = 2 mu (no
+     embedded point).  Only zero-dimensional local standard bases are computed (I + y, I + y^2, I + y^K):
+     one of I itself has no highest corner and ran past 10 minutes on seed 99;
    * linear form l (choose_linear_form): separates the fibre, disc W != 0, by the order of det of the Hermite
      matrix tr(l^(i+j)) over F_p[s]/(s^K) (exact elimination in the DVR); least discriminant order kept;
    * rescaling (detect_scale): D = product of the primes in the denominators of order-8 data, (m, n) by least
@@ -72,7 +74,12 @@ Method
 7. Cost.  The normal forms of the local algebra use the product basis x_a^k m_j (NF(x_a^t u) = s^t NF(u)), so
    only x_a-free monomials are reduced, level by level with numpy (nf_monomials_free); the Newton route shares
    the powers of each root between W_Y and every g_b (rational rows times powers), doubles its precision, and
-   gets y < 0 from y > 0 by s -> -s.  Seed 11 (nonlinear piece): 2204 s before, 94 s now.
+   gets y < 0 from y > 0 by s -> -s.  Seed 11 (nonlinear piece): 2204 s before, 107 s now; seed 99: 37 s.
+
+8. Ramified cycles (Singular route).  Precisions are counted in tau (y = tau^fr): W is known mod s^K =
+   tau^(K fr), and the coordinates x_b = g_b(phi) / W_Y(phi) need W_Y's order v < K fr (run5d's case 17 in five
+   variables: fr = 3, v = 70, which a precision of K = 32 in s had cut off).  Several embeddings of one
+   field can be one branch (tau -> zeta tau): completeness_check merges them.
 
 Everything that matters is checked downstream: a wrong candidate is rejected or not certified by step 3.
 """
@@ -704,8 +711,10 @@ proc sdiv(poly G, poly D, int N)
 }
 proc dumpser(poly f)
 { int k; string s=""; matrix C=coeffs(f,x); for(k=1;k<=nrows(C);k++){ if(C[k,1]!=0){ s=s+string(k-1)+"="+string(C[k,1])+";"; } } return(s); }
-proc doexp(poly phi, int fr, int N, list gs, poly W)
+proc doexp(poly phi, int fr, int K, list gs, poly W)
 {
+  // orders and precisions in tau (x = tau^fr): W is known mod s^K = tau^(K fr)
+  int N=K*fr;
   poly Wy=diff(W,y); poly D=jet(subst(subst(Wy,x,x^fr),y,phi),N+80);
   poly Wv=subst(subst(W,x,x^fr),y,phi);
   int vw=0; while(jet(Wv,vw)==0 && vw<=N+200){ vw++; }
@@ -1340,8 +1349,16 @@ def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: fl
     forms = _forms(list(range(n)), n)
     # one Singular run: std(I) once, then each form against that standard basis, stopping at the first
     # transversal one (the forms come sparsest first)
-    sc = "ring r=%d,(%s),ds; ideal I=%s; ideal J=std(I); int e=mult(J); print(\"E \"+string(dim(J))+\" \"+string(e)); poly y; int m1; int m2; int k;\n" % (
-        p, ",".join(xs), gens)
+    # e = dim O/(I + y) for a dense random y: the generic local degree (= the multiplicity e(O/I) when O/I is
+    # Cohen-Macaulay, which the checks below need anyway).  A local standard basis of I itself is avoided: it
+    # has no highest corner (I is one-dimensional) and can run for hours (seed 99: past 10 minutes), while
+    # every ideal used here, I + y and I + y^2, is zero-dimensional at 0 and quick.
+    import random
+    rng = random.Random(11)
+    yr = "+".join("(%d)*%s" % (rng.choice([c for c in range(-7, 8) if c]), x) for x in xs)
+    sc = ("ring r=%d,(%s),ds; ideal I=%s; ideal J=I; int e=vdim(std(I+(%s))); int e2=vdim(std(I+(%s)^2)); "
+          "int d=1; if(e<0 || e2!=2*e){ d=-1; } print(\"E \"+string(d)+\" \"+string(e)); "
+          "poly y; int m1; int m2; int k;\n" % (p, ",".join(xs), gens, yr, yr))
     sc += "list Y;\n"
     for k, v in enumerate(forms):
         y = "+".join("(%d)*%s" % (c, xs[i]) for i, c in enumerate(v) if c)
@@ -1354,7 +1371,8 @@ def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: fl
         if ln.startswith("E "):
             d, e = map(int, ln.split()[1:3])
             if d != 1:
-                raise ValueError("V(I) is not a curve at 0 (local dimension %d)" % d)
+                raise ValueError("V(I) is not a curve at 0 with a free fibre: dim O/(I + y) = %d for a random "
+                                 "linear y, and dim O/(I + y^2) is not twice that" % e)
         elif ln.startswith("F "):
             k, m1, m2 = map(int, ln.split()[1:4])
             table.append((k, m1, m2))
@@ -1809,6 +1827,59 @@ def hensel_simulate(eqs, cand: dict, p_list=None, max_unc: int = 8, min_prec: in
     return dict(bad[0] if bad else res[0], primes=len(res))
 
 
+def _embedded_root(K):
+    """The complex number that K's embedding picks among the roots of its modulus (double precision)."""
+    if getattr(K, "d", 1) == 1:
+        return 0j
+    mod = [float(Fraction(c)) for c in K.mod]
+    roots = np.roots(list(reversed(mod)))
+    emb = K.embedding
+    if emb is None:
+        return complex(roots[0])
+    if emb[0] == "real":
+        z = (float(Fraction(emb[1])) + float(Fraction(emb[2]))) / 2
+    else:
+        z = complex(float(Fraction(emb[1])), float(Fraction(emb[2])))
+    return complex(min(roots, key=lambda r: abs(r - z)))
+
+
+def _numeric(K, x, w):
+    cs = list(x)
+    acc = 0j
+    for c in reversed(cs):
+        acc = acc * w + float(Fraction(c))
+    return acc
+
+
+def _same_up_to_rotation(A, B, terms: int = 10, tol: float = 1e-7) -> bool:
+    """Numerically: is B(tau) = A(zeta tau) for some zeta with zeta^L = c_B / c_A (the reparametrizations
+    that keep x_a = c tau^L)?  Used only to merge entries (a wrong merge can only lower the count)."""
+    if (A["a"], A["L"]) != (B["a"], B["L"]):
+        return False
+    L = A["L"]
+    if abs(A["c"]) == 0 or abs(B["c"]) == 0:
+        return False
+    r = (B["c"] / A["c"]) ** (1.0 / L)
+    for k in range(L):
+        z = r * np.exp(2j * np.pi * k / L)
+        ok = True
+        for b in A["series"]:
+            sa, sb = A["series"][b], B["series"].get(b)
+            if sb is None:
+                ok = False
+                break
+            scale = max([abs(x) for x in sa[:terms]] + [abs(x) for x in sb[:terms]] + [1.0])
+            for j in range(min(terms, len(sa), len(sb))):
+                if abs(sb[j] - sa[j] * z ** j) > tol * scale * max(1.0, abs(z) ** j):
+                    ok = False
+                    break
+            if not ok:
+                break
+        if ok:
+            return True
+    return False
+
+
 def completeness_check(branches, lam, bound: int, same_branch=None, N: Optional[int] = None) -> dict:
     """Certify that a list of certified branches (step 3's LiftedBranch objects, or anything with the same
     attributes: n, a, L, c, K with is_zero/add/scal/mod/embedding/d, label, exact and series(N)) holds every
@@ -1824,36 +1895,51 @@ def completeness_check(branches, lam, bound: int, same_branch=None, N: Optional[
     an upper bound, and branches with sum ord_y = bound are all of them (and then C is reduced and
     Cohen-Macaulay at 0, and y is transversal).
 
-    Counting.  Each complex branch is counted once: candidates of one field and one embedding (the two
-    half-branches tau > 0 and tau < 0 of a real branch) are one branch.  same_branch (step 3's
-    ps_lift.same_branch, if given) checks that the representatives kept are pairwise distinct; without it the
-    caller must know that they are (a branch over a smaller field than K, e.g. x = t^2, y = sqrt(2) t^3, is one
-    branch for two embeddings: step 4's normal_form), since counting one branch twice could hide a missing
-    one.  ord_y is read from the exact terms (N, default each branch's own exact count).
+    Counting each complex branch once.  An entry is one embedding of its field; two entries are one branch
+    when one parametrization is the other after tau -> zeta tau with zeta^L = c'/c (the only changes of
+    parameter that keep x_a = c tau^L): the two halves tau > 0, tau < 0 of a real branch, and the L
+    conjugates of a ramified Puiseux cycle (case 17 of run5d: a field of degree 12 whose 12 embeddings are
+    4 branches with ord_y = 3).  This is tested numerically on the first exact terms (double precision); a
+    wrong merge can only lower the sum (then complete is False), a missed one raises it above the bound
+    (overcount), so neither can give a false "complete".  same_branch (step 3's ps_lift.same_branch, if
+    given) is checked on top: two representatives it calls equal are reported in "same".  ord_y is read from
+    the exact terms (N, default each branch's own exact count).
 
     Returns {"sum", "bound", "complete", "orders", ...}; complete is True only when the sum equals the bound,
-    every order was found within the exact terms and (with same_branch) no two representatives coincide.
-    sum > bound means two entries are one branch (or the bound's prime is bad)."""
-    groups = {}
+    every order was found within the exact terms and no two representatives coincide.  sum > bound means two
+    entries are one branch (or the bound's prime is bad)."""
+    num = []
     for br in branches:
         K = br.K
-        emb = K.embedding if getattr(K, "embedding", None) is not None else None
-        key = (tuple(str(x) for x in K.mod) if getattr(K, "d", 1) > 1 else None,
-               tuple(str(x) for x in emb) if emb is not None else None)
-        groups.setdefault(key, br)
-    reps = list(groups.values())
+        M = N or br.exact
+        S = br.series(M)
+        w = _embedded_root(K)
+        ent = {"a": br.a, "L": br.L, "c": _numeric(K, br.c, w), "br": br, "S": S, "M": M,
+               "series": {b: [_numeric(K, x, w) for x in S[b][:12]] for b in S if b != br.a}}
+        num.append(ent)
+    rep = list(range(len(num)))
+
+    def find(i):
+        while rep[i] != i:
+            rep[i] = rep[rep[i]]
+            i = rep[i]
+        return i
+    for i in range(len(num)):
+        for j in range(i):
+            if find(i) != find(j) and _same_up_to_rotation(num[find(j)], num[i]):
+                rep[find(i)] = find(j)
+    reps = [num[i] for i in range(len(num)) if find(i) == i]
     dup = []
     if same_branch is not None:
         for i in range(len(reps)):
             for j in range(i + 1, len(reps)):
-                if same_branch(reps[i], reps[j]):
-                    dup.append((reps[i].label, reps[j].label))
+                if same_branch(reps[i]["br"], reps[j]["br"]):
+                    dup.append((reps[i]["br"].label, reps[j]["br"].label))
     orders = []
     undetermined = []
-    for br in reps:
+    for ent in reps:
+        br, S, M = ent["br"], ent["S"], ent["M"]
         K = br.K
-        M = N or br.exact
-        S = br.series(M)
         found = None
         for k in range(M):
             acc = K.zero
@@ -1865,7 +1951,8 @@ def completeness_check(branches, lam, bound: int, same_branch=None, N: Optional[
                 break
         if found is None:
             undetermined.append(br.label)
-        orders.append({"label": br.label, "y_order": found})
+        orders.append({"label": br.label, "y_order": found,
+                       "entries": sum(1 for i in range(len(num)) if find(i) == num.index(ent))})
     total = sum(o["y_order"] or 0 for o in orders)
     complete = not undetermined and not dup and total == bound
     return {"sum": total, "bound": bound, "complete": complete, "branches_counted": len(reps),

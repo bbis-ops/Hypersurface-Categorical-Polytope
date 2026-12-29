@@ -64,7 +64,8 @@ def main():
     ap.add_argument("--lam", default=None, help="parameter y = sum lam_i x_i, e.g. 0,0,1,1 (lam[param] = 1)")
     ap.add_argument("--ell", default=None, help="linear form l for W and the RUR, b:c,... (default: chosen)")
     ap.add_argument("--scale", default="auto", help="D,m,n, 'none' or 'auto' (default)")
-    ap.add_argument("--eqs", default=None, help="step 1's equations (JSON) or minors4")
+    ap.add_argument("--eqs", default=None, help="step 1's equations (JSON), minors4, or minors:c (the minors "
+                    "(i, c), c 0-based)")
     ap.add_argument("--hensel", default="simulate", choices=["simulate", "reachable", "strict"])
     ap.add_argument("--K-max", type=int, default=96)
     ap.add_argument("--out-coord", type=int, default=0, help="coordinate a of the candidates (x_a = c tau^L)")
@@ -82,6 +83,10 @@ def main():
     eqs = None
     if a.eqs == "minors4":
         eqs = [mins[2], mins[4], mins[5]]          # minors (1,4), (2,4), (3,4)
+    elif a.eqs and a.eqs.startswith("minors:"):
+        col = int(a.eqs.split(":")[1])             # the three minors (i, col), 0-based column
+        pairs = [(i, j) for i in range(4) for j in range(i + 1, 4)]
+        eqs = [mins[k] for k, (i, j) in enumerate(pairs) if col in (i, j)]
     elif a.eqs:
         from fractions import Fraction
         eqs = [{tuple(int(x) for x in k.split(",")): Fraction(v) for k, v in p.items()} for p in json.load(open(a.eqs))]

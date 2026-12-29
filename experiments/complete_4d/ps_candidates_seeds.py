@@ -1,8 +1,13 @@
 """Step 2 of the power-series route on cube germs: candidate branches at 0, real and complex.
 
-    python3 experiments/complete_4d/ps_candidates_seeds.py --seed 4 --K 48 --param 3 --out-coord 0 --out c4.json
-    python3 experiments/complete_4d/ps_candidates_seeds.py --seed 11 --piece nonlinear --K 24 \
-        --param 3 --lam 0,0,1,1 --ell 0:1,1:1 --scale 37206319102,2,2 --out-coord 0 --out c11.json
+    python3 experiments/complete_4d/ps_candidates_seeds.py --seed 4 --eqs minors4 --out-coord 0 --out c4.json
+    python3 experiments/complete_4d/ps_candidates_seeds.py --seed 11 --piece nonlinear --eqs ci11.json \
+        --out-coord 0 --out c11.json
+
+Everything not given is chosen and checked automatically (parameter, linear form, rescaling, truncation
+order): see gitcalculator/ps_candidates.candidates.  --eqs gives step 1's equations (a JSON list of
+{"i,j,k,l": "coefficient"} dicts, or "minors4" for the polar minors (i, 4)), so that the truncation order is
+also raised until step 3's Newton steps can start (hensel_orders).
 
 The curve is the interior polar set: the six 2 x 2 minors of [grad D; grad R].  --piece nonlinear keeps,
 of each minor, only its factors that are not coordinate monomials (the piece of the factor split that has no
@@ -53,11 +58,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--piece", default="all", choices=["all", "nonlinear"])
-    ap.add_argument("--K", type=int, default=24)
-    ap.add_argument("--param", type=int, default=3, help="index a of the parameter coordinate (0-based)")
+    ap.add_argument("--K", type=int, default=None, help="start (or, with --fixed-K, the) truncation order")
+    ap.add_argument("--fixed-K", action="store_true", help="do not raise K: fail with TruncationTooLow")
+    ap.add_argument("--param", type=int, default=None, help="index a of the parameter coordinate (0-based)")
     ap.add_argument("--lam", default=None, help="parameter y = sum lam_i x_i, e.g. 0,0,1,1 (lam[param] = 1)")
-    ap.add_argument("--ell", default="0:1,1:2,2:-3", help="linear form l for W and the RUR, b:c,...")
-    ap.add_argument("--scale", default=None, help="D,m,n: rescaling before rational reconstruction")
+    ap.add_argument("--ell", default=None, help="linear form l for W and the RUR, b:c,... (default: chosen)")
+    ap.add_argument("--scale", default="auto", help="D,m,n, 'none' or 'auto' (default)")
+    ap.add_argument("--eqs", default=None, help="step 1's equations (JSON) or minors4")
+    ap.add_argument("--hensel", default="reachable", choices=["reachable", "strict"])
+    ap.add_argument("--K-max", type=int, default=96)
     ap.add_argument("--out-coord", type=int, default=0, help="coordinate a of the candidates (x_a = c tau^L)")
     ap.add_argument("--maxdeg", type=int, default=None)
     ap.add_argument("--procs", type=int, default=4)
@@ -68,18 +77,25 @@ def main():
     mins = polar_minors(case["D"], case["R"])
     gens = nonlinear_piece(mins) if a.piece == "nonlinear" else [PC.poly_to_singular(m) for m in mins]
     lam = [int(x) for x in a.lam.split(",")] if a.lam else None
-    ell = {int(k): int(v) for k, v in (kv.split(":") for kv in a.ell.split(","))}
-    scale = [int(x) for x in a.scale.split(",")] if a.scale else None
+    ell = {int(k): int(v) for k, v in (kv.split(":") for kv in a.ell.split(","))} if a.ell else None
+    scale = None if a.scale == "none" else ("auto" if a.scale == "auto" else [int(x) for x in a.scale.split(",")])
+    eqs = None
+    if a.eqs == "minors4":
+        eqs = [mins[2], mins[4], mins[5]]          # minors (1,4), (2,4), (3,4)
+    elif a.eqs:
+        from fractions import Fraction
+        eqs = [{tuple(int(x) for x in k.split(",")): Fraction(v) for k, v in p.items()} for p in json.load(open(a.eqs))]
     t0 = time.time()
     data = PC.data_from_json(json.load(open(a.data))) if a.data else None
     cands, exps, data = PC.candidates(",".join(gens), a.param, a.K, ell, a.out_coord, lam=lam, scale=scale,
                                       procs=a.procs, log=lambda s: print(s, flush=True), data=data,
-                                      maxdeg=a.maxdeg)
-    meta = {"seed": a.seed, "piece": a.piece, "generators": gens, "K": a.K, "param": a.param, "lam": lam,
-            "ell": ell, "mu": data["mu"], "primes": data.get("primes"), "out_coord": a.out_coord,
-            "branches": exps,
-            "seconds": time.time() - t0, "candidates": cands}
-    json.dump(meta, open(a.out, "w"), indent=1)
+                                      maxdeg=a.maxdeg, auto_K=not a.fixed_K, K_max=a.K_max, eqs=eqs,
+                                      hensel=a.hensel)
+    meta = {"seed": a.seed, "piece": a.piece, "generators": gens, "K": data["K"], "param": data["a"],
+            "lam": data["lam"], "ell": {str(k): v for k, v in data["ell"].items()}, "mu": data["mu"],
+            "primes": data.get("primes"), "out_coord": a.out_coord, "checks": data.get("checks"),
+            "branches": exps, "seconds": time.time() - t0, "candidates": cands}
+    json.dump(meta, open(a.out, "w"), indent=1, default=str)
     if not a.data:
         json.dump(PC.data_to_json(data), open(a.out + ".weierstrass.json", "w"))
     print("%d expansions, %d candidates, %.0fs" % (len(exps), len(cands), time.time() - t0))

@@ -43,6 +43,21 @@ Method
    over C (c in Q(a)).  Duplicates (conjugates that are rotations of one branch, the y < 0 expansions of a real
    branch) are left to step 3's same_branch and step 4's orbit count.
 
+5. Automatic choices and checks (candidates(), when they are not given):
+   * parameter (choose_parameter): the sparsest linear form y with dim O/(I + y) = e, the multiplicity of O/I
+     (transversal), and dim O/(I + y^2) = 2 mu (no embedded point);
+   * linear form l (choose_linear_form): separates the fibre, disc W != 0, by the order of det of the Hermite
+     matrix tr(l^(i+j)) over F_p[s]/(s^K) (exact elimination in the DVR); least discriminant order kept;
+   * rescaling (detect_scale): D = product of the primes in the denominators of order-8 data, (m, n) by least
+     height, kept only if heights drop by 10 percent;
+   * truncation order K, per branch (isolation_check): with v = ord W_Y and d_max the largest contact with
+     another root of W_K (Newton polygon of W_K(phi + Y)), K fr - v > d_max proves that W (not only W_K) has
+     exactly one root agreeing with phi on K fr - v terms and that the truncation merged no branches; K is
+     raised until every root passes (seed 4 at K = 16, where the rational branch and the complex pair merge
+     into one cycle of degree 3, fails it: K fr - v = 10, d_max = 10);
+   * enough terms for step 3 (hensel_orders, with step 1's equations): (m, e) of step 3's Hensel condition
+     predicted modulo primes; K is raised until m > e (a Newton step improves), or m >= 2e + 1 (strict).
+
 Everything that matters is checked downstream: a wrong candidate is rejected or not certified by step 3.
 """
 
@@ -526,7 +541,7 @@ def puiseux_branches(data: dict, sigma: int = 1, maxdeg: Optional[int] = None, t
         if ln.startswith("EXP "):
             d = dict(kv.split("=", 1) for kv in ln[4:].split(" "))
             cur = {"fr": int(d["fr"]), "resid_order": int(d["resid_order"]), "minpoly": d["minpoly"],
-                   "sigma": sigma, "coords": {}}
+                   "sigma": sigma, "coords": {}, "maxdeg": maxdeg}
             res.append(cur)
         elif ln.startswith("PHI "):
             cur["phi"] = _parse_ser(ln[4:])
@@ -747,6 +762,18 @@ def embeddings(mp):
     return out
 
 
+def isolation_of_expansion(e: dict, W, K: int) -> dict:
+    """isolation_check for a puiseux_branches record (Singular route)."""
+    sigma, fr = e["sigma"], e["fr"]
+    mp = minpoly_list(e["minpoly"])
+    F = NumberField(mp)
+    # Singular develops the expansion up to s^maxdeg: the coefficients of tau^0 .. tau^(maxdeg fr) are those
+    # of the root of W_K (an expansion that stops earlier, as l = 0, is exact)
+    P = max(max(list(e["phi"]) + [0]) + 1, e.get("maxdeg", K) * fr + 1)
+    phi = [F.elt(parse_nf(e["phi"].get(k, "0"))) for k in range(P)]
+    return isolation_check(W, F, phi, fr, sigma, K)
+
+
 def candidates_from_expansions(exps, K_trunc: int, lam, a_par: int, a_out: int, n: int = 4,
                                complex_ok: bool = True, label: str = "") -> List[dict]:
     """Step-3 plain-data candidates (ps_lift.Candidate.from_dict) from puiseux_branches records."""
@@ -823,6 +850,74 @@ def candidates_from_series(F: NumberField, mp, fr: int, sigma: int, xs: Dict[int
 
 
 
+# ------------------------------------------------------------------- is the truncation order high enough?
+
+def isolation_check(W, F: NumberField, phi: list, fr: int, sigma: int, K: int) -> dict:
+    """Certify, relative to W mod s^K, that the root phi of W_K(sigma tau^fr, Y) (phi: its coefficients in F,
+    tau^0 .. tau^(P-1), an exact truncation of a root of the polynomial W_K) belongs to one root of the true
+    W and is separated from every other root.
+
+    With c_j = (1/j!) d^j W_K / dY^j at phi, v = ord c_1 and d_max = max_{j >= 2} (v - ord c_j) / (j - 1) (the
+    largest contact of phi with another root of W_K, from the Newton polygon of W_K(phi + Y)), the true W
+    differs from W_K by O(s^K) = O(tau^(K fr)), so the Newton polygon of W(phi + Y) has the extra edge from
+    (0, >= K fr) to (1, v) and is otherwise unchanged.  If K fr - v > d_max, W has exactly one root alpha with
+    ord(alpha - phi) > d_max, and ord(alpha - phi) >= K fr - v: alpha and phi agree on tau^0 .. tau^(K fr - v - 1),
+    and these terms separate alpha from all other roots.  When this holds for every root, the roots of W_K and
+    of W correspond one to one and no two branches of W have been merged by the truncation (two true roots that
+    W_K merges into one cycle would both sit within d_max of phi).  The orders are exact (field arithmetic);
+    they are reliable below P (checked: v and the orders used must be < P)."""
+    mu = len(W) - 1
+    P = len(phi)
+    S = _Ser(F, P)
+    # rows of W(sigma tau^fr, Y) in tau
+    rows = []
+    for j in range(mu + 1):
+        r = [Fraction(0)] * P
+        for k, c in enumerate(W[j]):
+            e = k * fr
+            if e < P and c:
+                r[e] = c * (sigma ** k)
+        rows.append(r)
+    pw = [[F.one] + [F.zero] * (P - 1)]
+    for _ in range(mu):
+        pw.append(S.mul(pw[-1], phi))
+    orders = {}
+    for j in range(1, mu + 1):
+        acc = [F.zero] * P
+        for i in range(j, mu + 1):
+            bc = Fraction(math.comb(i, j))
+            r = rows[i]
+            if not any(r):
+                continue
+            # (rational series r) * (field series pw[i - j])
+            t = pw[i - j]
+            for a_, ca in enumerate(r):
+                if ca:
+                    f = bc * ca
+                    for b_ in range(P - a_):
+                        if not F.is_zero(t[b_]):
+                            acc[a_ + b_] = F.add(acc[a_ + b_], F.scal(f, t[b_]))
+        orders[j] = next((k for k, x in enumerate(acc) if not F.is_zero(x)), None)
+    v = orders[1]
+    out = {"K": K, "fr": fr, "precision": P, "v": v, "orders": orders}
+    if v is None or v >= P:
+        out.update(ok=False, reason="W_Y vanishes to the computed precision along the root (repeated root, or "
+                                    "too few terms of the root)")
+        return out
+    dmax = Fraction(0)
+    for j in range(2, mu + 1):
+        o = orders[j]
+        if o is not None and o < v:
+            dmax = max(dmax, Fraction(v - o, j - 1))
+    out["d_max"] = str(dmax)
+    out["exact_terms_of_l"] = K * fr - v
+    out["ok"] = (K * fr - v > dmax)
+    if not out["ok"]:
+        out["reason"] = ("K fr - v = %d is not above the contact %s with another root of W_K: the truncation "
+                         "order may merge branches" % (K * fr - v, dmax))
+    return out
+
+
 # ------------------------------------------------------------------- Newton route (simple edge roots)
 
 class NeedsPuiseux(Exception):
@@ -885,7 +980,7 @@ def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
             else:
                 F, mp = NumberField(fac), fac
                 c0 = F.elt({1: Fraction(1)})
-            P = K - v0 + 2
+            P = K + 4 - q            # Z is an exact root of the polynomial W_K: any precision is available
             S = _Ser(F, P)
             Wh = []
             for j in range(mu + 1):
@@ -911,7 +1006,7 @@ def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
             S2 = _Ser(F, Pf)
             phi = [F.zero] * Pf
             for k, z in enumerate(Z):
-                if k + q < K:
+                if k + q < Pf:
                     phi[k + q] = z
 
             def evp(rows):
@@ -933,25 +1028,373 @@ def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
                     coords[b] = None
                     continue
                 coords[b] = {"v": v, "ser": Sx.mul(G[v:v + K], Sx.inv(WY[v:v + K]))}
+            iso = isolation_check(W, F, phi[:K + 4], 1, 1, K)
             recs.append({"fr": 1, "sigma": sigma, "slope": q, "minpoly": mp, "field": F, "coords": coords,
-                         "field_degree": len(fac) - 1, "keep": K - v - 1})
+                         "field_degree": len(fac) - 1, "keep": K - v - 1, "isolation": iso})
     return recs
 
 
-def candidates(gens: str, a_par: int, K: int, ell: Dict[int, int], a_out: int, lam=None, n: int = 4,
-               scale=None, procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None):
-    """The whole of step 2: Weierstrass data, Puiseux expansions for y = +-tau^e, candidates (complex ones
-    from y > 0 only; real half-branches from both signs)."""
-    if data is None:
-        data = weierstrass_data(gens, a_par, K, ell, lam=lam, n=n, procs=procs, scale=scale, log=log)
-    cands, exps_all = [], []
+# ------------------------------------------------------------------- automatic choices
+
+def _forms(idx: Sequence[int], n: int, rng_seed: int = 7, extra: int = 12):
+    """Linear forms on the coordinates idx, sparsest first: single coordinates, sums and differences of two,
+    of three, all of them with signs, then a few random ones with entries in -3..3."""
+    import itertools
+    import random
+    out = []
+    for r in range(1, len(idx) + 1):
+        for sub in itertools.combinations(idx, r):
+            for signs in itertools.product((1, -1), repeat=r - 1):
+                v = [0] * n
+                v[sub[0]] = 1
+                for i, sg in zip(sub[1:], signs):
+                    v[i] = sg
+                out.append(v)
+    rng = random.Random(rng_seed)
+    for _ in range(extra):
+        v = [0] * n
+        for i in idx:
+            v[i] = rng.randint(-3, 3)
+        if any(v):
+            out.append(v)
+    return out
+
+
+def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: float = 600) -> dict:
+    """A linear parameter y = sum lam_i x_i that is transversal to C at 0: dim O/(I + y) equals the
+    multiplicity e of O/I (Hilbert-Samuel, from a local standard basis).  Forms are tried sparsest first (a
+    sparse y keeps the normal forms cheap) and the first transversal one is kept; dim O/(I + y^2) = 2 mu is
+    checked too (no embedded point at 0).  Modulo one large prime (discovery: local_matrices re-checks the
+    rank mu K over every prime used, and step 4 counts against the local degree)."""
+    p = p or primes_below(1 << 28, 1)[0]
+    xs = ["x%d" % (i + 1) for i in range(n)]
+    forms = _forms(list(range(n)), n)
+    sc = "ring r=%d,(%s),ds; ideal I=%s; ideal J=std(I); print(\"E \"+string(dim(J))+\" \"+string(mult(J))); poly y;\n" % (
+        p, ",".join(xs), gens)
+    for k, v in enumerate(forms):
+        y = "+".join("(%d)*%s" % (c, xs[i]) for i, c in enumerate(v) if c)
+        sc += 'y=%s; print("F %d "+string(vdim(std(I+y)))+" "+string(vdim(std(I+y^2))));\n' % (y, k)
+    out = run_singular(sc, timeout)
+    e, table = None, []
+    for ln in out.split("\n"):
+        if ln.startswith("E "):
+            d, e = map(int, ln.split()[1:3])
+            if d != 1:
+                raise ValueError("V(I) is not a curve at 0 (local dimension %d)" % d)
+        elif ln.startswith("F "):
+            k, m1, m2 = map(int, ln.split()[1:4])
+            table.append((k, m1, m2))
+    good = [(sum(1 for c in forms[k] if c), k, m1) for k, m1, m2 in table if m1 == e and m2 == 2 * m1]
+    if not good:
+        raise ValueError("no transversal linear parameter among %d forms (multiplicity %s)" % (len(forms), e))
+    _, k, mu = min(good)
+    lam = list(forms[k])
+    a = next(i for i, c in enumerate(lam) if c)
+    if lam[a] == -1:
+        lam = [-c for c in lam]
+    a = max(i for i, c in enumerate(lam) if c == 1)
+    return {"lam": lam, "a": a, "mu": mu, "multiplicity": e, "forms_tried": len(table), "prime": p}
+
+
+def _series_div_unit(a, u, p, prec):
+    """a / u mod (p, s^prec), u a unit (u[0] != 0)."""
+    inv = [0] * prec
+    u0 = pow(int(u[0]), -1, p)
+    inv[0] = u0
+    for k in range(1, prec):
+        acc = 0
+        for i in range(1, k + 1):
+            if i < len(u) and u[i]:
+                acc += int(u[i]) * inv[k - i]
+        inv[k] = (-acc * u0) % p
+    return _pmul(a, inv, p, prec)
+
+
+def discriminant_order(mats, ell: Dict[int, int], p: int) -> Optional[int]:
+    """Order in s of disc(W), W = det(Y - M_l), from the Hermite matrix H_ij = tr(l^(i+j)) (det H = disc W),
+    over F_p[s]/(s^K) by elimination with pivots of least order (exact in the DVR: every pivot row has all its
+    entries of order >= the pivot's, so the precision K is kept).  None: det H = 0 mod s^K (l does not separate
+    the fibre, or K is too small to see it)."""
+    b0 = next(iter(mats))
+    mu, _, K = mats[b0].shape
+    Ml = np.zeros_like(mats[b0])
+    for b, c in ell.items():
+        Ml = (Ml + int(c) % p * mats[b]) % p
+    P = np.zeros_like(Ml)
+    for i in range(mu):
+        P[i, i, 0] = 1
+    tr = []
+    for k in range(2 * mu - 1):
+        tr.append([int(x) for x in np.trace(P, axis1=0, axis2=1) % p])
+        if k < 2 * mu - 2:
+            P = matmul_trunc(P, Ml, p)
+    H = [[list(tr[i + j]) for j in range(mu)] for i in range(mu)]
+
+    def order(x):
+        return next((k for k, c in enumerate(x) if c), None)
+
+    total = 0
+    rows = list(range(mu))
+    cols = list(range(mu))
+    while rows:
+        best = None
+        for i in rows:
+            for j in cols:
+                o = order(H[i][j])
+                if o is not None and (best is None or o < best[0]):
+                    best = (o, i, j)
+        if best is None:
+            return None
+        o, r, c = best
+        total += o
+        piv = H[r][c][o:] + [0] * o
+        for i in rows:
+            if i == r:
+                continue
+            x = H[i][c]
+            if order(x) is None:
+                continue
+            f = _series_div_unit(x[o:] + [0] * o, piv, p, K - o)
+            f = f + [0] * (K - len(f))
+            for j in cols:
+                t = _pmul(f, H[r][j], p, K)
+                H[i][j] = [(u - w) % p for u, w in zip(H[i][j], t)]
+        rows.remove(r)
+        cols.remove(c)
+    return total
+
+
+def choose_linear_form(gens: str, a: int, K: int, lam, n: int = 4, p: Optional[int] = None,
+                       candidates=None, tries: int = 6) -> dict:
+    """A linear form l in the coordinates other than x_a that separates the points of the generic fibre
+    (disc W != 0, checked modulo a prime at order K by discriminant_order).  Among the first separating
+    sparse forms (up to `tries` of them) the one of least discriminant order is kept: the order of W_Y along
+    each root, which the truncation order must exceed, adds up to it."""
+    p = p or primes_below(1 << 28, 1)[0]
+    mats, B0, _ = local_matrices(gens, a, K, p, n=n, lam=lam)
+    others = [b for b in range(n) if b != a]
+    forms = candidates or [{b: v[b] for b in others if v[b]} for v in _forms(others, n)]
+    found = []
+    tried = []
+    for ell in forms:
+        d = discriminant_order(mats, ell, p)
+        tried.append((ell, d))
+        if d is not None:
+            found.append((d, len(ell), ell))
+            if len(found) >= tries:
+                break
+    if not found:
+        return {"ell": None, "disc_order": None, "K": K, "tried": len(tried)}
+    d, _, ell = min(found, key=lambda t: (t[0], t[1]))
+    return {"ell": ell, "disc_order": d, "K": K, "mu": len(B0), "tried": len(tried)}
+
+
+def _small_prime_factors(n: int, bound: int = 10 ** 6):
+    out = []
+    d = 2
+    while d * d <= n and d <= bound:
+        if n % d == 0:
+            out.append(d)
+            while n % d == 0:
+                n //= d
+        d += 1 if d == 2 else 2
+    if n > 1 and n <= bound * bound:
+        out.append(n)                 # no factor <= bound, and n <= bound^2: n is prime
+    return out
+
+
+def _height(r: Fraction) -> int:
+    return abs(r.numerator).bit_length() + r.denominator.bit_length()
+
+
+def detect_scale(data0: dict, grid=range(0, 4)) -> dict:
+    """From Weierstrass data at a low order: D = product of the primes dividing the denominators (each
+    < 10^12, found by trial division), and (m, n) minimizing the largest height of D^(m k + n j - n mu) times the
+    coefficient (j, k) of W and of every g_b.  Kept only when the largest height drops by at least 10 percent."""
+    W, g = data0["W"], data0["g"]
+    mu = len(W) - 1
+    coeffs = [(j, k, c) for j, r in enumerate(W) for k, c in enumerate(r) if c]
+    coeffs += [(j, k, c) for b in g for j, r in enumerate(g[b]) for k, c in enumerate(r) if c]
+    primes = set()
+    for _, _, c in coeffs:
+        if c.denominator > 1:
+            primes.update(_small_prime_factors(c.denominator))
+    base = max(_height(c) for _, _, c in coeffs)
+    if not primes:
+        return {"scale": None, "height": base, "reason": "no denominators"}
+    D = 1
+    for q in sorted(primes):
+        D *= q
+    best = (base, 0, 0)
+    for m in grid:
+        for nn in grid:
+            if m == 0 and nn == 0:
+                continue
+            h = max(_height(c * Fraction(D) ** (m * k + nn * j - nn * mu)) for j, k, c in coeffs)
+            if h < best[0]:
+                best = (h, m, nn)
+    if best[0] > 0.9 * base:
+        return {"scale": None, "D": D, "height": base, "best_height": best[0],
+                "reason": "rescaling lowers the heights by less than 10 percent"}
+    return {"scale": [D, best[1], best[2]], "D": D, "height": base, "scaled_height": best[0],
+            "primes": sorted(primes)}
+
+
+# ------------------------------------------------------------------- how many terms will step 3 need?
+
+def _root_mod_p(mp, p):
+    """A root of the minimal polynomial modulo p (Singular's factorization over F_p), or None."""
+    if any(Fraction(c).denominator % p == 0 for c in mp):
+        return None
+    f = "+".join("(%d)*c^%d" % (Fraction(c).numerator * pow(Fraction(c).denominator, -1, p) % p, i)
+                 for i, c in enumerate(mp) if c)
+    out = run_singular('ring r=%d,(c),dp; short=0; list L=factorize(%s); int i; for(i=1;i<=size(L[1]);i++){ '
+                       'if(deg(L[1][i])==1){ print(string(L[1][i])); } }' % (p, f), 120)
+    for ln in out.split("\n"):
+        ln = ln.strip()
+        if not ln:
+            continue
+        d = parse_nf(ln.replace("c", "@a"))
+        a1, a0 = d.get(1, Fraction(0)), d.get(0, Fraction(0))
+        if a1:
+            return int(-a0 * pow(int(a1) % p, -1, p)) % p if a0.denominator == 1 and a1.denominator == 1 else None
+    return None
+
+
+def _poly_deriv(f: Dict[tuple, Fraction], i: int):
+    out = {}
+    for e, c in f.items():
+        if e[i]:
+            ee = list(e)
+            ee[i] -= 1
+            out[tuple(ee)] = out.get(tuple(ee), 0) + Fraction(c) * e[i]
+    return out
+
+
+def hensel_orders(eqs, cand: dict, p_list=None):
+    """(m, e) of step 3's Hensel condition (T) m >= 2e + 1 (ps_lift) for a candidate (plain data): m = least
+    order in tau' of the equations along it, e = order of det(d f_i / d x_b) (b != a).  Computed modulo primes
+    at which the field's minimal polynomial has a root (an order can only rise modulo p; the least over two
+    primes is kept): a prediction of whether step 3 certifies the candidate as it stands.  None for an order
+    beyond the candidate's precision."""
+    n, a, L = cand["n"], cand["a"], cand["L"]
+    mp = [Fraction(x) for x in cand["minpoly"]] if cand.get("minpoly") else None
+    others = [b for b in range(n) if b != a]
+    P0 = min(len(v) for v in cand["series"].values())
+    if P0 < 2:
+        return None, None
+    P = 3 * P0          # the candidate padded with zeros, as step 3 evaluates it: F can vanish beyond P0
+    p_list = p_list or primes_below(1 << 28, 12)
+    best, bestm, used = None, None, 0
+    for p in p_list:
+        if mp is None:
+            r = 0
+        else:
+            r = _root_mod_p(mp, p)
+            if r is None:
+                continue
+
+        def red(x):
+            if isinstance(x, list):
+                acc = 0
+                for i, c in enumerate(x):
+                    c = Fraction(c)
+                    if c.denominator % p == 0:
+                        raise ZeroDivisionError
+                    acc += c.numerator * pow(c.denominator, -1, p) * pow(r, i, p)
+                return acc % p
+            c = Fraction(x)
+            if c.denominator % p == 0:
+                raise ZeroDivisionError
+            return c.numerator * pow(c.denominator, -1, p) % p
+
+        try:
+            X = {}
+            ca = red(cand["c"])
+            X[a] = [0] * P
+            if L < P:
+                X[a][L] = ca
+            for b in others:
+                X[b] = [red(x) for x in cand["series"][str(b)][:P0]] + [0] * (P - P0)
+        except ZeroDivisionError:
+            continue
+
+        def mul(u, w):
+            return _pmul(u, w, p, P)
+
+        pw = {i: [[1] + [0] * (P - 1)] for i in range(n)}
+
+        def power(i, k):
+            while len(pw[i]) <= k:
+                pw[i].append(mul(pw[i][-1], X[i]))
+            return pw[i][k]
+
+        def ev(f):
+            acc = [0] * P
+            for e, c in f.items():
+                t = [red(c)] + [0] * (P - 1)
+                for i, k in enumerate(e):
+                    if k:
+                        t = mul(t, power(i, k))
+                acc = [(u + w) % p for u, w in zip(acc, t)]
+            return acc
+
+        J = [[ev(_poly_deriv(f, b)) for b in others] for f in eqs]
+
+        def det(M):
+            if len(M) == 1:
+                return M[0][0]
+            acc = [0] * P
+            for j in range(len(M)):
+                minor = [row[:j] + row[j + 1:] for row in M[1:]]
+                t = mul(M[0][j], det(minor))
+                acc = [(u + (w if j % 2 == 0 else -w)) % p for u, w in zip(acc, t)]
+            return acc
+
+        d = det(J)
+        o = next((k for k, x in enumerate(d) if x), None)
+        if o is not None:
+            best = o if best is None else min(best, o)
+        m = min((next((k for k, x in enumerate(ev(f)) if x), P) for f in eqs), default=P)
+        bestm = m if bestm is None else min(bestm, m)
+        used += 1
+        if used >= 2:
+            break
+    return bestm, best
+
+
+class TruncationTooLow(ArithmeticError):
+    """Some root of W_K could not be isolated (root isolation check) up to K_max."""
+
+    def __init__(self, msg, checks):
+        super().__init__(msg)
+        self.checks = checks
+
+
+def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
+    """Branches and candidates from Weierstrass data (both signs of y), with the root isolation check of
+    every branch.  Returns (cands, records, isolation list)."""
+    K = data["K"]
+    cands, exps_all, isos = [], [], []
+    mu = len(data["W"]) - 1
     for sigma in (1, -1):
         try:
             recs = newton_branches(data, sigma)
         except NeedsPuiseux:
             recs = None
         if recs is not None:
-            for i, r in enumerate(recs):
+            if sum(r["field_degree"] for r in recs) != mu:
+                raise ArithmeticError("Newton route found %d roots of a W of degree %d"
+                                      % (sum(r["field_degree"] for r in recs), mu))
+            for r in recs:
+                iso = dict(r["isolation"], sigma=sigma, route="newton", slope=r["slope"],
+                           field_degree=r["field_degree"])
+                isos.append(iso)
+                rec = {"route": "newton", "sigma": sigma, "fr": 1, "slope": r["slope"],
+                       "minpoly": [str(x) for x in r["minpoly"]] if r["minpoly"] else None,
+                       "order_of_W_Y": max((c or {}).get("v", -1) for c in r["coords"].values()),
+                       "terms_kept": r["keep"], "isolation": iso}
+                exps_all.append(rec)
                 if any(c is None for c in r["coords"].values()):
                     continue
                 xs = {b: c["ser"] for b, c in r["coords"].items()}
@@ -959,16 +1402,120 @@ def candidates(gens: str, a_par: int, K: int, ell: Dict[int, int], a_out: int, l
                                                 a_out, n=n, complex_ok=(sigma == 1),
                                                 label="edge slope %d, field degree %d (y = %+d tau)"
                                                       % (r["slope"], r["field_degree"], sigma))
-                exps_all.append({"route": "newton", "sigma": sigma, "fr": 1, "slope": r["slope"],
-                                 "minpoly": [str(x) for x in r["minpoly"]] if r["minpoly"] else None,
-                                 "order_of_W_Y": max((c or {}).get("v", -1) for c in r["coords"].values()),
-                                 "terms_kept": r["keep"]})
             continue
         exps = puiseux_branches(data, sigma=sigma, maxdeg=maxdeg)
+        for e in exps:
+            iso = dict(isolation_of_expansion(e, data["W"], K), sigma=sigma, route="singular puiseux",
+                       minpoly=e["minpoly"])
+            isos.append(iso)
+            exps_all.append(dict({k: v for k, v in e.items() if k != "coords"}, route="singular puiseux",
+                                 order_of_W_Y=max((c or {}).get("v", -1) for c in e["coords"].values()),
+                                 isolation=iso))
         cands += candidates_from_expansions(exps, K, lam, a_par, a_out, n=n, complex_ok=(sigma == 1))
-        exps_all += [dict({k: v for k, v in e.items() if k != "coords"}, route="singular puiseux",
-                          order_of_W_Y=max((c or {}).get("v", -1) for c in e["coords"].values()))
-                     for e in exps]
+    return cands, exps_all, isos
+
+
+def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
+               ell: Optional[Dict[int, int]] = None, a_out: int = 0, lam=None, n: int = 4,
+               scale="auto", procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None,
+               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "reachable"):
+    """The whole of step 2.  Every choice can be given or left to the checks below (None / "auto"):
+
+    * the parameter y = sum lam_i x_i (lam, a_par): choose_parameter (transversal: dim O/(I + y) = e);
+    * the linear form l (ell): choose_linear_form (separates the fibre: disc W != 0 at the order checked);
+    * the rescaling (scale="auto"): detect_scale on order-8 data, kept only if it lowers the heights;
+    * the truncation order K: starts at max(K, ceil(disc order / mu) + min_terms + 1) and is raised until every
+      root passes isolation_check (no merged branches) and keeps >= min_terms terms (auto_K; K_max caps it).
+
+    Returns (candidates, branch records, data); data["checks"] records every choice and check.  Raises
+    TruncationTooLow when some root is still not isolated at K_max (or at K, with auto_K False)."""
+    checks = {"K_history": []}
+    if data is not None:
+        lam = lam if lam is not None else data.get("lam")
+        a_par = a_par if a_par is not None else data["a"]
+        ell = ell or data["ell"]
+        K = K or data["K"]
+    if lam is None and a_par is None:
+        par = choose_parameter(gens, n=n)
+        checks["parameter"] = par
+        lam, a_par = par["lam"], par["a"]
+        if log:
+            log("parameter: y = %s (local degree %d = multiplicity %d)" % (lam, par["mu"], par["multiplicity"]))
+    elif a_par is None:
+        a_par = max(i for i, c in enumerate(lam) if c == 1)
+    disc = None
+    if ell is None:
+        Kc = max(K or 16, 16)
+        while True:
+            ch = choose_linear_form(gens, a_par, Kc, lam, n=n)
+            if ch["ell"] is not None or Kc >= K_max:
+                break
+            Kc = min(K_max, (3 * Kc + 1) // 2)
+        checks["linear_form"] = ch
+        if ch["ell"] is None:
+            raise ArithmeticError("no separating linear form found up to order %d" % Kc)
+        ell, disc = ch["ell"], ch["disc_order"]
+        if log:
+            log("linear form: l = %s (discriminant order %d, seen at order %d)" % (ell, disc, Kc))
+    if K is None:
+        mu0 = checks.get("parameter", {}).get("mu") or checks.get("linear_form", {}).get("mu") or 1
+        K = max(16, (disc // mu0 if disc else 0) + min_terms + 1)
+    while True:
+        if data is None or data["K"] != K:
+            if scale == "auto":
+                d8 = weierstrass_data(gens, a_par, 8, ell, lam=lam, n=n, procs=procs)
+                sc = detect_scale(d8)
+                checks["scale"] = sc
+                scale = sc["scale"]
+                if log:
+                    log("rescaling: %s" % {k: v for k, v in sc.items() if k != "primes"})
+            data = weierstrass_data(gens, a_par, K, ell, lam=lam, n=n, procs=procs, scale=scale, log=log)
+        cands, exps_all, isos = _branches_at(data, lam, a_par, a_out, n, maxdeg)
+        bad = [i for i in isos if not i.get("ok")]
+        short = [i for i in isos if i.get("ok") and i["K"] * i["fr"] - i["v"] - 1 < min_terms]
+        jac_short = []
+        if eqs is not None and not bad:
+            seen = set()
+            for cd in cands:
+                key = (cd["label"].split(" tau<0")[0], cd.get("minpoly") and tuple(cd["minpoly"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                m, e = hensel_orders(eqs, cd)
+                terms = min(len(v) for v in cd["series"].values())
+                target = None if e is None else (2 * e + 1 if hensel == "strict" else e + 1)
+                if e is None or m is None or m < target:
+                    jac_short.append({"label": cd["label"], "m": m, "e": e, "terms": terms,
+                                      "missing": None if e is None or m is None else target - m})
+            checks.setdefault("jacobian", []).append({"K": K, "short": jac_short})
+        checks["K_history"].append({"K": K, "primes": data.get("primes"), "not_isolated": len(bad),
+                                    "too_few_terms": len(short), "roots_checked": len(isos),
+                                    "too_few_for_hensel": len(jac_short)})
+        if log:
+            log("K = %d: %d branch records, %d not isolated, %d with fewer than %d terms"
+                % (K, len(isos), len(bad), len(short), min_terms))
+        if not bad and not short and not jac_short:
+            break
+        if not auto_K or K >= K_max:
+            checks["isolation"] = isos
+            data["checks"] = checks
+            if bad:
+                raise TruncationTooLow("%d branch(es) not isolated at K = %d: %s"
+                                       % (len(bad), K, bad[0].get("reason")), checks)
+            break                                   # isolated, only short: return what there is
+        need = K
+        for i in bad + short:
+            v = i.get("v") or 0
+            dm = Fraction(i.get("d_max", "0"))
+            need = max(need, math.ceil((v + dm + 1) / i["fr"]) + 1, math.ceil((v + 1 + min_terms) / i["fr"]))
+        for j in jac_short:
+            need = max(need, K + (j["missing"] + 1 if j["missing"] is not None else j["terms"] + 2))
+        # the orders measured at this K give the order needed; a merged root (not isolated) gives no reliable
+        # estimate, so then K grows by at least a quarter
+        K = min(K_max, max(need, K + 1, (5 * K + 3) // 4 if bad else 0))
+    checks["isolation"] = isos
+    checks["all_isolated"] = all(i.get("ok") for i in isos)
+    data["checks"] = checks
     return cands, exps_all, data
 
 
@@ -977,6 +1524,7 @@ def data_to_json(data: dict) -> dict:
     d["W"] = [[str(x) for x in r] for r in data["W"]]
     d["g"] = {str(b): [[str(x) for x in r] for r in v] for b, v in data["g"].items()}
     d["ell"] = {str(k): v for k, v in data["ell"].items()}
+    d.pop("checks", None)
     return d
 
 

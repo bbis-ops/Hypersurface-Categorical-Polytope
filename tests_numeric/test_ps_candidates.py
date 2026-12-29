@@ -92,3 +92,56 @@ def test_newton_branches_simple_edges():
     recs = PC.newton_branches({"W": W, "g": {}, "K": K}, 1)
     got = sorted((r["slope"], r["field_degree"]) for r in recs)
     assert got == [(1, 1), (1, 1), (2, 2)]
+
+
+def test_isolation_check_contact():
+    # W = (Y - s)(Y - s - s^5): roots of contact 5.  The root phi = s of the truncation W_K is certified to
+    # belong to one true root only when K - v > d_max, v = 5 (order of W_Y at phi) and d_max = 5.
+    def W_of(K):
+        full = {(2, 0): 1, (1, 1): -2, (1, 5): -1, (0, 2): 1, (0, 6): 1}
+        return [[Fraction(full.get((j, k), 0)) for k in range(K)] for j in range(3)]
+    F = PC.NumberField(None)
+    phi = [F.zero, F.one] + [F.zero] * 20
+    assert not PC.isolation_check(W_of(8), F, phi, 1, 1, 8)["ok"]          # 8 - 5 = 3, not above 5
+    iso = PC.isolation_check(W_of(11), F, phi, 1, 1, 11)
+    assert iso["ok"] and iso["v"] == 5 and iso["d_max"] == "5" and iso["exact_terms_of_l"] == 6
+    assert not PC.isolation_check(W_of(4), F, phi, 1, 1, 4)["ok"]          # W_4 = (Y - s)^2: repeated
+
+
+def test_detect_scale():
+    D = 3 * 7
+    W = [[Fraction(1, D ** k) if k else Fraction(0) for k in range(6)] for _ in range(3)]
+    sc = PC.detect_scale({"W": W, "g": {}})
+    assert sc["scale"] is not None and sc["D"] == 21 and sc["scaled_height"] < sc["height"]
+    assert PC.detect_scale({"W": [[Fraction(1)] * 4] * 2, "g": {}})["scale"] is None
+
+
+@needs_singular
+def test_choose_parameter_and_form_seed4():
+    gens = _seed4_gens()
+    par = PC.choose_parameter(gens)
+    assert par["lam"] == [0, 0, 0, 1] and par["mu"] == 9 and par["multiplicity"] == 9
+    mats, B0, _ = PC.local_matrices(gens, 3, 36, PC.primes_below(1 << 28, 1)[0])
+    p = PC.primes_below(1 << 28, 1)[0]
+    assert PC.discriminant_order(mats, {1: 1, 2: 1}, p) == 102     # = sum over the 9 roots of ord W_Y
+    assert PC.discriminant_order(mats, {0: 1}, p) is None            # x1 does not separate the fibre
+
+
+@needs_singular
+def test_seed4_order16_merging_is_caught():
+    gens = _seed4_gens()
+    with pytest.raises(PC.TruncationTooLow):
+        PC.candidates(gens, 3, 16, {0: 1, 1: 2, 2: -3}, 0, lam=[0, 0, 0, 1], scale=None, procs=2,
+                      auto_K=False, maxdeg=16)
+
+
+@needs_singular
+def test_seed4_fully_automatic():
+    import families4d as F4
+    from ps_candidates_seeds import polar_minors
+    case = F4.random_case(4)
+    mins = polar_minors(case["D"], case["R"])
+    cands, exps, data = PC.candidates(_seed4_gens(), a_out=0, procs=2, eqs=[mins[2], mins[4], mins[5]])
+    ch = data["checks"]
+    assert ch["all_isolated"] and data["K"] >= 25 and len(cands) == 18
+    assert sorted({c["L"] for c in cands}) == [2]

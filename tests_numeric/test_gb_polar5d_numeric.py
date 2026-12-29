@@ -160,3 +160,14 @@ def test_ball_filter_powers_in_any_order():
     # x^3 is met before x^1 (the cache of powers must not reuse x^3 for x)
     assert not P4._certainly_off([{(3, 0): 1, (1, 1): -1}], xs, 8)
     assert P4._certainly_off([{(3, 0): 1, (1, 0): 1}], xs, 8)
+
+
+def test_non_polar_surface_piece():
+    # D does not involve x3, R = x1 x4 (x3 - 1): a two-equation piece found on the way is not polar, and its
+    # polar points off l = 0 are a curve (random cube germ 31: no verdict before; direct maximization and the
+    # exact arc bound both give B = 0.747409...)
+    CUBE = [(a, b, c, 1) for a in (1, -1) for b in (1, -1) for c in (1, -1)]
+    D = "(82/81)*x4^4-(2/9)*x2^2*x4^2+x2^4-(2/9)*x1^2*x4^2+2*x1^2*x2^2+x1^4"
+    R = "-x1*x4+x1*x3*x4"
+    r = P4.Germ4(D, R, CUBE, seed=1).decide()
+    assert str(r.q) == "1/2" and r.B_exact.decimal(12).startswith("0.7474093186")

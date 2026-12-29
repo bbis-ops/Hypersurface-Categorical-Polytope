@@ -247,6 +247,14 @@ the same exact signs and real algebraic numbers as the 3D engine).
   - every other combination is an arc of R⁴; in the open cone it gives a valid lower bound (superset principle),
     so the law is the maximum over all of them, as for any set of arcs containing those of Γ.
   A combination whose facet forms, F or G stay zero to the series cap gives UNDECIDED, never a law.
+  The least degree of an eliminant is found by rank tests modulo a prime on cached residues, in steps of
+  about a eighth of the degree bound, then bisection (a dependency at d persists at every larger degree), so
+  the normal forms are computed at most one step past the answer; the kernel at that degree is then
+  reconstructed and certified as before.
+- **Surface pieces that are not polar.** A piece V(f1, f2) of a two-equation surface on which some 2 × 2 minor of
+  [∇F; ∇G] does not vanish identically holds its polar points in V(f1, f2, minors). When that set still has
+  complex dimension 2 only through components inside {ℓ = 0} (ℓ the sum of the facet normals, > 0 on the cone
+  minus 0), it is taken with t·ℓ = 1 added, in five variables, by the coordinate-branch route.
 - **(H).** On every closed facet by the 3D `check_H`; in the open cone by Proposition H′, the same recursion with
   (ℓ, D) for ℓ the sum of the facet normals or one of five positive perturbations of it. On the positive orthant,
   when every coefficient of D is ≥ 0 and D has a pure power of every coordinate, by monomials (§6).
@@ -283,15 +291,22 @@ sometimes x_i⁴; R a short signed sum). Three runs: resultants only (240 s per 
 (240 s), and with the kernel, modular normal forms and the coordinate-branch route (400 s, then 900 s for
 those left).
 
-| | resultants only | with the kernel | with the branch route, 400 s | … and 900 s |
-| :--- | ---: | ---: | ---: | ---: |
-| decided | 63 | 75 | 85 | 88 |
-| power law with q < 1 | 43 | 54 | 63 | 65 |
-| q ≥ 1 (zero response, exact q and B) | 4 | 4 | 4 | 5 |
-| ρ = 0 | 16 | 17 | 18 | 18 |
-| UNDECIDED | 8 | 10 | 1 | 1 |
-| over the time limit | 29 | 15 | 14 | 11 |
-| wrong | 0 seen | 0 seen | 0 seen | 0 seen |
+| | resultants only | with the kernel | branch route, 400 s | … and 900 s | branch route v2, 400 s |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| decided | 63 | 75 | 85 | 88 | 87 |
+| power law with q < 1 | 43 | 54 | 63 | 65 | 64 |
+| q ≥ 1 (zero response, exact q and B) | 4 | 4 | 4 | 5 | 5 |
+| ρ = 0 | 16 | 17 | 18 | 18 | 18 |
+| UNDECIDED | 8 | 10 | 1 | 1 | 0 |
+| over the time limit | 29 | 15 | 14 | 11 | 13 |
+| wrong | 0 seen | 0 seen | 0 seen | 0 seen | 0 seen |
+
+"v2" adds the non-polar surface pieces and the faster eliminant search (below). Its 87 include every germ of the
+400 s branch-route run with the same q, B and verdict, plus seed 7 (now 176 s, was 590 s) and seed 31 (q = 1/2,
+B = 0.747409…, 3.8 s; UNDECIDED before). Seeds 17 and 75 still need more than 400 s (574 s and 540 s in the 900 s
+run). Taking the runs together, 89 of the 100 germs are decided: the 87 of v2, and 17 and 75 from the 900 s run.
+No run decides the other 11 (seeds 11, 22, 48, 51, 63, 81, 83, 92, 94, 96, 99), each over 900 s; seed 63 crashed
+once on a double overflow in the field compositum, now fixed. Times of the 87 decided in v2: median 1.25 s, 60 under 10 s, slowest 343 s.
 
 The branch-route run decides 11 germs that no earlier run decided: seeds 4 (q = 1/4, B = 1.984673…), 18 (1/4,
 0.624659…), 25 (3/4, 0.249270…), 32 (3/4, 0.184446…), 38 (1/4, 0.988086…), 68 (3/4, 1.870494…), 78 (3/4,
@@ -354,14 +369,15 @@ kernel and the branch route. (H) there is certified by monomials when every coef
 of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power along an axis shows that
 L = max k_i is exact); otherwise by Proposition H′.
 
-| | polar4d, kernel | polar4d, branch route | PR 73 (Theorem 3) |
-| :--- | ---: | ---: | ---: |
-| law with q < 1 | 9 | 14 | 18 |
-| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 12 (8 and 4) | 17 |
-| undecided ("base": (N1) fails, for PR 73) | 4 | 0 | 5 |
-| over 150 s | 17 | 14 | 0 (all under 0.5 s) |
+| | polar4d, kernel | polar4d, branch route | polar4d, branch route v2 | PR 73 (Theorem 3) |
+| :--- | ---: | ---: | ---: | ---: |
+| law with q < 1 | 9 | 14 | 15 | 18 |
+| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 12 (8 and 4) | 12 (8 and 4) | 17 |
+| undecided ("base": (N1) fails, for PR 73) | 4 | 0 | 0 | 5 |
+| over 150 s | 17 | 14 | 13 | 0 (all under 0.5 s) |
 
-With the branch route, both decide 24 germs and **agree on all 24**: q = 1/2 (five germs), 1/3 (three), 1/4 (two),
+With v2, both decide 25 germs and **agree on all 25**: the 24 below and seed 20 (q = 1/2, as Theorem 3 says);
+no other verdict moved. With the first branch route, both decided 24 germs and agreed on all 24: q = 1/2 (five germs), 1/3 (three), 1/4 (two),
 2/3 (two), 3/4, 1/6, and zero response with q = 3/2 (five), q = 1 (two) and ρ = 0 (three). It decides 7 germs that
 the kernel run did not (seeds 4: q = 2/3; 13: 3/4; 17: 1/3; 23: 1/2; 33: 1/3; 5 and 30: zero response), each as
 Theorem 3 says; two germs that were UNDECIDED before (21, 36) now run over 150 s. With the kernel only, both
@@ -391,14 +407,16 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
   engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
-  given by two equations, hypersurfaces, or sets split by factoring the equations. 12 of the 100 random cube
-  germs still end with no verdict within 900 s (11 over the limit, 1 a polar surface whose level sets were not cut
-  to a curve). The time now goes to the coordinate eliminants (exact normal forms of degree up to ~60) and to the
-  number of branch combinations; a faster modular eliminant, or a local (standard-basis) elimination at 0, is the
-  next step, and a decomposition of surfaces of any shape is the other.
+  given by two equations, hypersurfaces, or sets split by factoring the equations. 11 of the 100 random cube
+  germs still end with no verdict within 900 s (seed 31, a non-polar surface piece, is now decided). Their polar
+  curves have degree up to 75, and the coordinate eliminants need normal forms of over 60 000 terms even modulo
+  a prime; Singular's global elimination and its local and mixed orders did not finish them either. An
+  elimination local at 0 that is also certified (a standard basis in a local order, with the unit that relates
+  it to I) is the next step, and a decomposition of surfaces of any shape is the other.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
   critical set of sR − D in the open cone is a curve (3 of 10 random germs decided; the critical sets of the
-  others are curves too, and the time goes to their coordinate eliminants in six variables).
+  others are curves too, and the time goes to their coordinate eliminants in six variables: with 900 s, seed 0
+  still runs over and seed 1 stops at 837 s, UNDECIDED, as no coordinate gives every eliminant).
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

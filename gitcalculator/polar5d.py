@@ -174,13 +174,15 @@ class Germ5:
         G = self.R if G is None else G
         if G == 0 or all(pari.deriv(G, v) == 0 for v in XS5):
             return []
-        try:
-            return self._critical_arcs(F, G, N0)
-        except Undecided as e:
-            self.notes.append("critical set: %s; the polar set instead" % e)
-            first = e
+        # the polar curve first (fast when the polar set is a curve); the critical set of s G - F when the
+        # polar set is larger or its curve is out of reach
         try:
             return self._polar_arcs(F, G, N0)
+        except Undecided as e:
+            self.notes.append("polar set: %s; the critical set instead" % e)
+            first = e
+        try:
+            return self._critical_arcs(F, G, N0)
         except Undecided as e:
             raise Undecided("%s; %s" % (first, e))
 

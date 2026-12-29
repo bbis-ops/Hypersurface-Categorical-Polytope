@@ -198,6 +198,7 @@ def test_series_rational_times_field_and_powers():
     assert S.poly_at(rows, pw) == want
 
 
+@needs_singular
 def test_flip_sign_gives_the_roots_of_W_at_minus_s():
     # W = (Y - s - s^2)(Y^2 - 2 s^2): the roots of W(-s, Y) are phi(-s); the flipped records must be roots of
     # W(-s, Y) (isolation check with the same v and contact) and carry the series of x_b at -s

@@ -12,8 +12,8 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 7 named cases, 75 of 100 random germs decided, each law checked against direct maximization and an exact lower bound along its arc, and 17 of 17 overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 2 of 10 random germs, all agreeing with PR 73 |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 97 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour), each new law checked against direct maximization or an exact lower bound along its arc, and 25 of 25 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 3 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -305,8 +305,31 @@ those left).
 400 s branch-route run with the same q, B and verdict, plus seed 7 (now 176 s, was 590 s) and seed 31 (q = 1/2,
 B = 0.747409…, 3.8 s; UNDECIDED before). Seeds 17 and 75 still need more than 400 s (574 s and 540 s in the 900 s
 run). Taking the runs together, 89 of the 100 germs are decided: the 87 of v2, and 17 and 75 from the 900 s run.
-No run decides the other 11 (seeds 11, 22, 48, 51, 63, 81, 83, 92, 94, 96, 99), each over 900 s; seed 63 crashed
-once on a double overflow in the field compositum, now fixed. Times of the 87 decided in v2: median 1.25 s, 60 under 10 s, slowest 343 s.
+No 900 s run decides the other 11 (seeds 11, 22, 48, 51, 63, 81, 83, 92, 94, 96, 99); seed 63 crashed once on a
+double overflow in the field compositum, now fixed. Times of the 87 decided in v2: median 1.25 s, 60 under 10 s,
+slowest 343 s.
+
+**The 11 with up to one hour each** (the v2 code, three germs at a time, `families4d_v7_hour.jsonl`):
+
+| Seed | Verdict | q | B | Seconds | Check |
+| ---: | :--- | :--- | :--- | ---: | :--- |
+| 22 | zero response | 1 | 0.809016… = (1 + √5)/4 | 24 | (after the fix below) |
+| 48 | power | 1/4 | 0.993845… | 1144 | direct max / law: 0.99996, 0.99999, 0.99999 |
+| 51 | power | 1/6 | 1/4 | 2175 | direct: 1.00226, 1.00036, 0.99969 |
+| 63 | power | 1/2 | 1.414213… = √2 | 1146 | direct: 1.00011, 1.00001, 1.00000 |
+| 81 | power | 3/4 | 2.164357… | 1777 | arc bound / law: 0.6698, 0.99647, 0.99996, 0.9999996 |
+| 83 | power | 1/2 | 12.499411… | 1475 | arc: 0.2406, 0.8852, 0.99863, 1.0000003 |
+| 92 | power | 3/4 | 1.213566… | 946 | direct: 1.00146, 1.00015, 1.00001 |
+| 94 | power | 1/2 | 1.117598… | 823 | arc: 1.0986, 1.0081, 1.0008, 1.00008 |
+| 11, 96, 99 | over 3600 s | | | | |
+
+Direct maximization (s = 10⁻³, 10⁻⁴, 10⁻⁵) found nothing for 81 and stays near 0.56–0.88 and 0.80 for 83 and 94,
+whose maximizers lie in thin regions; for those three the exact arc of the law, followed in rational arithmetic
+at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸, gives a lower bound whose ratio to the law tends to 1. Seed 22 had crashed: the
+3D engine's test of which real embedding of a field extension is meant refined both isolating intervals by the
+same 8 halvings, and when the enclosure of the image a(w) is far wider than θ's interval that ratio never
+shrinks; w is now refined by the extra bits of that ratio (θ by 2), and a regression test runs seed 22. Over all
+runs, 97 of the 100 cube germs are decided; 11, 96 and 99 remain.
 
 The branch-route run decides 11 germs that no earlier run decided: seeds 4 (q = 1/4, B = 1.984673…), 18 (1/4,
 0.624659…), 25 (3/4, 0.249270…), 32 (3/4, 0.184446…), 38 (1/4, 0.988086…), 68 (3/4, 1.870494…), 78 (3/4,
@@ -407,8 +430,8 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
   engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
-  given by two equations, hypersurfaces, or sets split by factoring the equations. 11 of the 100 random cube
-  germs still end with no verdict within 900 s (seed 31, a non-polar surface piece, is now decided). Their polar
+  given by two equations, hypersurfaces, or sets split by factoring the equations. 3 of the 100 random cube
+  germs (11, 96, 99) still end with no verdict within an hour. Their polar
   curves have degree up to 75, and the coordinate eliminants need normal forms of over 60 000 terms even modulo
   a prime; Singular's global elimination and its local and mixed orders did not finish them either. An
   elimination local at 0 that is also certified (a standard basis in a local order, with the unit that relates

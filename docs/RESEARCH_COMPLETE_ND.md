@@ -12,7 +12,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 97 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour), each new law checked against direct maximization or an exact lower bound along its arc, and 25 of 25 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 98 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour, seed 96 by the power-series route), each new law checked against direct maximization or an exact lower bound along its arc, and 25 of 25 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
 | 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 3 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
@@ -264,8 +264,10 @@ the same exact signs and real algebraic numbers as the 3D engine).
   4. `ps_complete` ([RESEARCH_PS_COMPLETENESS.md](RESEARCH_PS_COMPLETENESS.md)): the certified orbits are
      distinct, and their weights Σ n_β [K:Q] add up to e, so no complex branch of V(g) at 0 is missing.
 
-  The route tries the two coordinates with the least e, truncation orders max(16, 2e + 2) and max(32, 4e + 4),
-  and two linear forms for the plane projection. Two details matter. When step 4 cannot certify two listed orbits
+  The route writes the branches with x_a = c t^L for the coordinate a with the least certified e, and leaves
+  step 2 to choose its parameter, linear form, rescaling and truncation order (raised until every root is
+  isolated and step 3's Hensel orders are in reach). It runs in a child process with a time limit per curve
+  (`PS_ROUTE_SECONDS`, 90 s by default), after which the engine goes on with its other routes. Two details matter. When step 4 cannot certify two listed orbits
   distinct (one ramified branch expanded twice, say over Q and over Q(ζ₃)), the second is left out. That can only
   lose completeness, never fake it: the left-out orbit is a certified branch, and if the rest are distinct with
   weights adding up to e, Lemma C (distinct branches weigh at most e) says it is one of them. Then, the orbits
@@ -275,7 +277,9 @@ the same exact signs and real algebraic numbers as the 3D engine).
   in the open cone they only give valid lower bounds (superset principle), so the best offer is unchanged. Seed
   4's degree-63 polar curve: e = 9 in x4, truncation 20 lists weight 6 (refused, correctly: at that order a
   rational branch and a complex pair are merged), truncation 40 gives orbits of degrees 6, 1 and 2, weight 9 = e,
-  and 6 real half-branches.
+  and 6 real half-branches; the law is the old one (q = 1/4, B = 1.984673…). Seed 96's degree-101 polar curve:
+  e = 3 in x2, one orbit, 2 real half-branches, certified in 75 s; the germ, never decided before, gets
+  q = 1/4, B = 3/337^{1/4} = 0.700186… (B⁴ = 81/337) in 145 s (§6).
 - **Surface pieces that are not polar.** A piece V(f1, f2) of a two-equation surface on which some 2 × 2 minor of
   [∇F; ∇G] does not vanish identically holds its polar points in V(f1, f2, minors). When that set still has
   complex dimension 2 only through components inside {ℓ = 0} (ℓ the sum of the facet normals, > 0 on the cone
@@ -347,6 +351,14 @@ slowest 343 s.
 | 92 | power | 3/4 | 1.213566… | 946 | direct: 1.00146, 1.00015, 1.00001 |
 | 94 | power | 1/2 | 1.117598… | 823 | arc: 1.0986, 1.0081, 1.0008, 1.00008 |
 | 11, 96, 99 | over 3600 s | | | | |
+
+With the power-series route (§5), seed 96 is decided: q = 1/4, B = 3/337^{1/4} = 0.700186… in 145 s; direct
+maximization gives 1.0363, 1.0166, 1.0064 of the law at s = 10⁻³, 10⁻⁴, 10⁻⁵, and the exact arc bound 1.0788,
+1.0166, 1.0035, 1.0008 at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸. Seeds 11 and 99 stay open: step 2's local standard basis
+(Singular) does not finish on their curves within the hour. A trial rerun of all 100 germs at 400 s with the
+route decided 88 with no law changed (seeds 22, 94 and 96 gained, 94 in 65 s; seeds 7 and 80 lost to a 150 s
+route limit); with 90 s per curve, 13 of the 14 germs that meet a curve of degree above 40 are decided in 400 s
+with the same laws, and seed 80 needs 441 s.
 
 Direct maximization (s = 10⁻³, 10⁻⁴, 10⁻⁵) found nothing for 81 and stays near 0.56–0.88 and 0.80 for 83 and 94,
 whose maximizers lie in thin regions; for those three the exact arc of the law, followed in rational arithmetic
@@ -455,12 +467,12 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
   engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
-  given by two equations, hypersurfaces, or sets split by factoring the equations. 3 of the 100 random cube
-  germs (11, 96, 99) still end with no verdict within an hour. Their polar
-  curves have degree up to 75, and the coordinate eliminants need normal forms of over 60 000 terms even modulo
-  a prime; Singular's global elimination and its local and mixed orders did not finish them either. An
-  elimination local at 0 that is also certified (a standard basis in a local order, with the unit that relates
-  it to I) is the next step, and a decomposition of surfaces of any shape is the other.
+  given by two equations, hypersurfaces, or sets split by factoring the equations. 2 of the 100 random cube
+  germs (11, 99) still end with no verdict within an hour; for both the power-series route stops in step 2's local
+  standard basis (seed 11's three local equations have e = 24, against 17 on its curve piece; seed 99's take
+  about 2 minutes per prime, and the reconstruction needs many primes). Their polar curves have degree 75 and
+  63, and the coordinate eliminants need normal forms of over 60 000 terms even modulo a prime. A faster local
+  standard basis for step 2 is the next step there, and a decomposition of surfaces of any shape is the other.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
   critical set of sR − D in the open cone is a curve (3 of 10 random germs decided; the critical sets of the
   others are curves too, and the time goes to their coordinate eliminants in six variables: with 900 s, seed 0

@@ -352,3 +352,67 @@ def test_ten_branches_mixed_fields_and_drop_each():
         rest = orbs[:i] + orbs[i + 1:]
         r = PC.check_completeness(rest, 10, equations=eqs)
         assert r.status == "incomplete" and r.missing_certified and r.deficit == o.weight
+
+
+# ------------------------------------------------------------- normal form (Lemma N): c in K, diagnosis
+
+S3 = (-3, 0, 1)      # alpha^2 = 3
+
+
+def test_c_in_the_field_normal_form():
+    # y^4 = 3 x^6: branches y^2 = +-sqrt3 x^3, one orbit over Q(sqrt 3) in normal form
+    # x = sqrt3 t^2, y = 3 t^3 (c = alpha is not rational); both embeddings are real branches; e = 4
+    h = poly((1, (0, 4)), (-3, (6, 0)))
+    eqs = lifted(h)
+    assert e_plane(h) == 4
+    b = lift_orbit(2, {3: 3}, minpoly=S3, c=[0, 1], label="y^2 = +-sqrt3 x^3")
+    r = PC.check_completeness([b], 4, equations=eqs)
+    assert r.complete and r.D == 4 and r.real_branches == 2
+
+
+def test_diagnosis_names_the_orbit_not_in_normal_form():
+    # step 3's case: x = t^2, y = sqrt2 t^3 over Q(sqrt 2) is one branch twice
+    h = poly((1, (0, 2)), (-2, (3, 0)))
+    bad = lift_orbit(2, {3: [0, 1]}, minpoly=(-2, 0, 1), label="sqrt2 form")
+    other = lift_orbit(1, {1: 1}, label="y = x")
+    r = PC.check_completeness([other, bad], 3)
+    assert r.status == "not_certified_distinct" and r.repeated_orbits == [1] and not r.clashing_pairs
+    assert "sqrt2 form" in r.reason
+
+
+def test_diagnosis_names_conjugates_listed_twice():
+    a = lift_orbit(1, {1: I}, minpoly=MI, label="i")
+    b = lift_orbit(1, {1: [0, -1]}, minpoly=MI, label="-i")
+    c = lift_orbit(1, {2: 1}, label="par")
+    r = PC.check_completeness([a, b, c], 5)
+    assert r.repeated_orbits == [] and r.clashing_pairs == [(0, 1)]
+
+
+def test_c_must_be_a_unit():
+    with pytest.raises(ValueError):
+        PC.BranchOrbit(a=0, n=1, minpoly=(0, -1, 1), c=[0, 1], series=[None, ser({1: 1}), ser({}), ser({})])
+    with pytest.raises(ValueError):
+        PC.BranchOrbit(a=0, n=1, c=0, series=[None, ser({1: 1}), ser({}), ser({})])
+    assert PC._kinv([F(1), F(1)], [F(-3), F(0), F(1)]) == [F(-1, 2), F(1, 2)]   # 1/(1 + sqrt3) = (sqrt3 - 1)/2
+
+
+def test_normal_form_rewrites_step_3s_orbit_over_q():
+    h = poly((1, (0, 2)), (-2, (3, 0)))
+    bad = lift_orbit(2, {3: [0, 1]}, minpoly=(-2, 0, 1))     # x = t^2, y = sqrt2 t^3
+    nf, rational = PC.normal_form(bad)
+    assert rational and nf.d == 1 and nf.c == [F(1, 2)]      # lambda = 1/sqrt2: x = s^2/2, y = s^3/2
+    assert nf.series[1][3] == [F(1, 2)]
+    r = PC.check_completeness([nf], 2, equations=lifted(h))
+    assert r.complete and r.real_branches == 1
+
+
+def test_normal_form_keeps_a_genuine_orbit():
+    b = lift_orbit(1, {1: I}, minpoly=MI)
+    nf, rational = PC.normal_form(b)
+    assert not rational and nf.d == 2
+    h = poly((1, (0, 2)), (1, (2, 0)))
+    assert PC.check_completeness([nf], 2, equations=lifted(h)).complete
+    # the canonical scaling does not depend on t -> -t (here n = 2: y = t^3 and y = -t^3)
+    a1, _ = PC.normal_form(lift_orbit(2, {3: 1, 4: 1}))
+    a2, _ = PC.normal_form(lift_orbit(2, {3: -1, 4: 1}))
+    assert a1.series == a2.series and a1.c == a2.c

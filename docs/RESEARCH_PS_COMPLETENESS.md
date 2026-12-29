@@ -16,6 +16,7 @@
 | Proposition (completeness): D = e proves that the list holds every complex branch, each reduced | proved (§4) |
 | Proposition O (obstruction): D < e with r = n − 1 and every listed branch reduced (Lemma R, a Jacobian minor ≢ 0 along it) proves that branches of total weight e − D are missing; otherwise D < e leaves three causes open | proved (§4) |
 | Real branches of a complete list: the orbits' real embeddings (real roots of their fields' polynomials) | proved (§4.2) |
+| Lemma N (normal form): every branch has a primitive parametrization over its field of definition k with x_a = c t^n, c ∈ k; the canonical scaling t = λs puts any primitive parametrization there; on such input, with enough terms, Lemma D succeeds for all but finitely many forms L | proved (§4.3) |
 | The implementation | checked: 23 tests on hand-made germs with known branches and e, among them a 10-branch germ over four fields (ord disc = 81 by hand, found 81), duplicates, reparametrizations, non-primitive and conjugate-repeated parametrizations, non-reduced and non-CM germs, 4 and 5 variables (§5) |
 | Integration into polar4d / polar5d (step 3's branches → orbits, e from step 1) | open: hook described in §6, left to the PR 83 thread |
 
@@ -30,8 +31,8 @@ dim A/p = 1; its normalization is C{t} and gives a primitive parametrization β(
 n_β = ord_t x_a(β(t)) = dim C{t}/(x_a∘β) (the intersection multiplicity of the branch with the hyperplane
 x_a = 0) and m_β = length A_p (1 exactly when V(g) is reduced along β).
 
-**Input from step 3** (`BranchOrbit`): a monic m ∈ Q[α] of degree d, K = Q[α]/(m), a rational c ≠ 0, n ≥ 1,
-and series x_j(t) ∈ K[t] exact modulo t^N with x_a = c t^n and x_j(0) = 0, such that substituting any complex
+**Input from step 3** (`BranchOrbit`): a monic m ∈ Q[α] of degree d, K = Q[α]/(m), n ≥ 1,
+and series x_j(t) ∈ K[t] exact modulo t^N with x_a = c t^n (c a unit of K, rational or not) and x_j(0) = 0, such that substituting any complex
 root of m for α gives a branch of V(g) at 0 (true for every root as soon as it is for one when m is
 irreducible: the g_i are rational). The orbit stands for those d parametrizations. Real and complex branches
 are handled alike. Membership in V(g) is step 3's certificate (Hensel lifting); this step only re-checks it
@@ -157,17 +158,66 @@ certified"; a genuine repeat never certifies, so cap the doubling.
 
 ### 4.2 Reading off the real branches
 
-Once Lemma D holds, the complex conjugate of the branch of (orbit, σ) is the branch of (orbit, σ̄) (c is
-rational), so it is real exactly when σ is a real embedding: the real branches are (orbit, real root of m),
-`real_roots(m)` gives isolating intervals, and each real branch has the real parametrization x_a = c t^n over
-t ∈ (−ε, ε), i.e. the engine's two half-branches t > 0 and t < 0. A real branch must be given in a real normal
-form (choose the sign of c; y² = −x³ is x = −t², y = t³). A form with non-real coefficients, such as x = t²,
-y = √2 t³ over Q(√2) for y² = 2x³, lists the branch once per embedding and is caught by Lemma D (test
+Once Lemma D holds, the complex conjugate of the branch of (orbit, σ) is the branch of (orbit, σ̄) (c and the
+coefficients lie in K, so conjugation acts on them through σ), so it is real exactly when σ is a real
+embedding: the real branches are (orbit, real root of m), `real_roots(m)` gives isolating intervals, and each
+real branch has the real parametrization x_a = σ(c) t^n over t ∈ (−ε, ε), i.e. the engine's two half-branches
+t > 0 and t < 0. Normal forms (§4.3) are real at real embeddings automatically (y² = −x³ is x = −t², y = t³).
+A form over a field larger than the field of definition, such as x = t², y = √2 t³ over Q(√2) for y² = 2x³,
+lists the branch once per embedding and is caught by Lemma D (test
 `test_ramified_branch_over_a_field_and_its_normal_form`).
+
+### 4.3 Lemma N: the normal form, and which step makes it
+
+Step 3 reported (29 Dec) that the cusp-type branch x = τ², y = √2 τ³ over Q(√2), as its lifting produces it,
+is refused here whatever e is: its two embeddings are the same branch (τ → −τ). The fix belongs to step 3,
+with two helpers from this side, for the reason in (iii).
+
+**Lemma N.** (i) Let β be a branch of V(g) at 0 and k its field of definition (the field fixed by the
+automorphisms of C that map β to itself; a number field, since the g_i are rational). Then β has a primitive
+parametrization over k with x_a = c t^n, c ∈ k^×, and its [k : Q] embeddings are pairwise distinct branches.
+(ii) For a primitive parametrization over any K with x_a = c t^n, choose exponents k_1, …, k_r with nonzero
+coefficients a_i (in any coordinates) and integers u_0, …, u_r with u_0 n + Σ u_i k_i = 1 (possible exactly
+because the parametrization is primitive), and put λ = c^{−u_0} Π a_i^{−u_i}, t = λ s. The scaled series do not
+depend on which of the n parametrizations t ↦ ζt was given; so their coefficients, and c λ^n, lie in k.
+(iii) On orbits given over their fields of definition this way, with enough terms, disc F ≠ 0 for all forms L
+outside a proper Zariski-closed set.
+
+*Proof.* (i) Let q be β's prime in C[[x]] and q_k = q ∩ k[[x]]; B = k[[x]]/q_k is a complete local domain of
+dimension 1 and its normalization B̄ is a complete discrete valuation ring with residue field k′ ⊇ k. Because
+normalization commutes with the separable extension k ⊂ C and β has a single point over 0, B̄ ⊗_k C is local, so
+k′ = k and B̄ = k[[s]]. Then x_a = u s^n with u = u_0(1 + …) a unit; s′ = s (u/u_0)^{1/n} ∈ k[[s]] (binomial
+series, characteristic 0) gives x_a = u_0 s′^n. The embeddings of k give distinct branches because k is the
+field of definition. (ii) Replacing t by ζt (ζ^n = 1) multiplies a_i by ζ^{k_i} and leaves c, so λ becomes
+λ ζ^{−Σ u_i k_i} = λ ζ^{u_0 n − 1} = λ ζ^{−1}, and a_k λ^k and c λ^n do not change. Two embeddings σ, σ′ that
+give the same branch give parametrizations that differ by such a ζ, so the scaled coefficients b satisfy
+σ(b) = σ′(b): b lies in the field fixed by β's stabilizer, which is k. (iii) The branches are distinct with
+primitive parametrizations (i), so the D roots are distinct series as soon as L separates them; two given roots
+coincide only for L on a proper linear subspace, and there are finitely many pairs. ∎ (**proved**)
+
+So the rejection of the √2 form is right (counting it as two branches would overcount, and the module cannot
+certify from truncations that two embeddings are the same branch, since equality of two infinite series is
+not decided by finitely many terms). Two ways were considered:
+
+- **This side counts distinct roots instead** (step 3's second suggestion): it would have to prove that two
+  roots are *equal*, which truncations cannot do without step 3's uniqueness order for each lift and explicit
+  automorphisms of K. Rejected.
+- **Step 3 emits normal forms** (its first suggestion, made general by Lemma N): chosen. To make it easy here:
+  * `BranchOrbit` now takes c ∈ K, not only rational (needed: y² = √3 x³ has normal form x = √3 t², y = 3 t³
+    over Q(√3), with no rational c); step 3's `orbit_data` can pass its c as it is and drop its
+    "c must be rational" refusal.
+  * `normal_form(orbit)` applies the canonical scaling (ii) and returns the orbit over Q when every scaled
+    coefficient is rational (the √2 form becomes x = s²/2, y = s³/2 over Q, which then checks complete with
+    e = 2). When the field of definition is a proper subfield other than Q, the scaled orbit comes back over K
+    and step 3 rewrites it over the subfield the scaled coefficients generate (PARI, `nfsubfields` or a
+    primitive element of the coefficients).
+  * When the check refuses a list, `repeated_orbits` names the orbits that fail on their own (not in normal
+    form, non-primitive, too few terms) and `clashing_pairs` the pairs that fail together (one branch listed
+    twice, such as conjugates as two orbits, or two branches agreeing past the precision).
 
 ## 5. Checks
 
-`python -m pytest -q tests/test_ps_complete.py`: 23 pass in 1.4 s. Germs are lifts of plane curves
+`python -m pytest -q tests/test_ps_complete.py`: 29 pass in 1.1 s. Germs are lifts of plane curves
 h(x_0, x_1) = 0 to C⁴ or C⁵ by graphs (x_2 = x_0x_1, x_3 = x_1, x_4 = x_0² + x_1), for which e = ord_y h(0, y)
 and the branches are the Puiseux branches of h, plus the monomial curve (t³, t⁴, t⁵, 0) (4 equations, CM,
 e = 3).
@@ -190,6 +240,12 @@ e = 3).
 | agreement up to x⁵ with N = 8 / 12 | not certified / ord 10 | as expected |
 | 10 branches: (y² + x²)(y³ − 2x²)(y − x)(y² − 3x⁴ − x⁵)(y² − x³ − x⁴) over Q, Q(i), Q(√3) | complete, e = 10, 5 real, ord disc 2 · 40.5 = 81 by hand; dropping each orbit leaves a certified gap of its weight | as expected (81) |
 | 40 random lists with injected t → −t duplicates | never certified when a duplicate is present | 0 false certificates |
+| y⁴ = 3x⁶ as one orbit x = √3 t², y = 3t³ over Q(√3) (c not rational) | complete, e = 4, 2 real | as expected |
+| step 3's x = t², y = √2 t³ next to y = x | refused; diagnosis names that orbit | as expected |
+| ±i as two orbits next to y = x² | refused; diagnosis names the pair | as expected |
+| `normal_form` of the √2 form | over Q: x = s²/2, y = s³/2; complete with e = 2 | as expected |
+| `normal_form` of y = ix over Q(i); of y = ±t³ + t⁴ (x = t²) | stays over Q(i), complete; both signs give the same scaled series | as expected |
+| c = α with m = α² − α; c = 0 | ValueError (not a unit) | as expected |
 
 Speed: the 10-branch check takes 0.02 s at N = 72; random orbits with D = 21 over fields of degree up to 4 and
 N = 150 take 2.5 s (pure Python).
@@ -197,10 +253,10 @@ N = 150 take 2.5 s (pure Python).
 ## 6. Hook for the PR 83 thread (not done here: shared files untouched)
 
 1. From step 1: the equations g (dicts exponent tuple → rational, n entries), the coordinate a and e.
-2. From step 3: for each candidate branch, the field polynomial (pari `K.mod`, made monic, coefficients lowest
-   first), c (the sign σ of the engine's x_a = σ τ^L, or the rational that makes the series real), n, and the
-   coefficient lists of the lifted series (pari polmods lifted to coefficient lists in α), all to one precision
-   N. Give each orbit over the field its coefficients generate.
+2. From step 3: for each branch in normal form (Lemma N, §4.3): the field polynomial (pari `K.mod`, made monic,
+   coefficients lowest first), c ∈ K, n, and the coefficient lists of the lifted series (pari polmods lifted to
+   coefficient lists in α), all to one precision N. `ps_complete.normal_form` does the scaling and the case of
+   a branch defined over Q.
 3. `r = ps_complete.check_completeness(orbits, e, equations=g)`.
    * `r.complete`: the real branches are (orbit, each of `real_roots(orbit.minpoly)`); match the engine's real
      embedding (`theta0`) to the isolating interval and evaluate them as today (`_eval_combo`-style). Extra

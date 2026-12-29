@@ -9,7 +9,8 @@ is finite (step 1 of the route computes it).  Step 3 hands over branches of V(g)
 series.  This module decides, exactly, whether those branches are *all* the branches of V(g) at 0:
 
   * a branch is given as a **Galois orbit** (`BranchOrbit`): series with coefficients in K = Q[alpha]/(m),
-    m monic, with x_a = c t^n (c a nonzero rational).  The orbit stands for the d = deg m complex branches
+    m monic, with x_a = c t^n (c a unit of K), in the normal form of Lemma N (over the branch's field of
+    definition; `normal_form` scales any primitive parametrization there and handles fields of definition Q).  The orbit stands for the d = deg m complex branches
     obtained by sending alpha to each complex root of m.  Real and complex branches are treated alike; the
     real ones are those from the real roots of m (`real_roots`).
   * Lemma D (distinctness): let L be a rational linear form in the coordinates other than x_a and F(x, y)
@@ -59,7 +60,7 @@ PRIMES = (2 ** 61 - 1, 2 ** 31 - 1, 1000000007, 998244353, 2 ** 127 - 1)
 class BranchOrbit:
     """Branches at 0 of a curve in C^nvars, given by series over K = Q[alpha]/(minpoly).
 
-    a        projection coordinate; along the branch x_a = c t^n exactly (c a nonzero rational).
+    a        projection coordinate; along the branch x_a = c t^n exactly (c a unit of K).
     n        ramification of x_a on the branch (n >= 1).
     series   one entry per coordinate: the coefficients of t^0, t^1, ... (each a rational or a list of d
              rationals: coefficients of 1, alpha, ..., alpha^(d-1)).  Entry a may be None (then c t^n).
@@ -67,9 +68,11 @@ class BranchOrbit:
     minpoly  monic, lowest degree first; default [0, 1] (alpha = 0, so K = Q).  Should be irreducible over Q
              (or at least the series must be branches at every root of minpoly): the orbit stands for one
              branch per complex root.
-    c        x_a = c t^n.  Use c of the right sign to make a real branch's series real (y^2 = 2 x^3:
-             x = 2 t^2, y = 4 t^3 over Q; x = t^2, y = sqrt(2) t^3 over Q(sqrt 2) would list the same branch
-             twice, which the distinctness test catches).
+    c        x_a = c t^n, a rational or an element of K (nonzero at every root of minpoly).  Give each
+             branch in its normal form (Lemma N of the note): over its field of definition, with c in that
+             field, which always exists.  y^2 = 2 x^3: x = 2 t^2, y = 4 t^3 over Q, not x = t^2,
+             y = sqrt(2) t^3 over Q(sqrt 2), whose two embeddings are one branch (t -> -t): the
+             distinctness test refuses that form, and `check_completeness` names the orbit.
     label    free text, carried into the result.
     """
     a: int
@@ -77,19 +80,18 @@ class BranchOrbit:
     series: Sequence[Optional[Sequence[Elem]]]
     prec: Optional[int] = None
     minpoly: Sequence = (0, 1)
-    c: Fraction = Q(1)
+    c: Elem = Q(1)
     label: str = ""
 
     def __post_init__(self):
         self.minpoly = [Q(x) for x in self.minpoly]
         if len(self.minpoly) < 2 or self.minpoly[-1] != 1:
             raise ValueError("minpoly must be monic of degree >= 1 (lowest degree first)")
-        self.c = Q(self.c)
-        if self.c == 0:
-            raise ValueError("c must be nonzero")
         if self.n < 1:
             raise ValueError("n must be >= 1")
         d = self.d
+        self.c = _as_elem(self.c, d)
+        self.cinv = _kinv(self.c, self.minpoly)      # raises unless c is a unit of K
         ser = []
         for j, s in enumerate(self.series):
             if j == self.a and s is None:
@@ -106,7 +108,7 @@ class BranchOrbit:
             raise ValueError("a series is shorter than prec")
         xa = [[Q(0)] * d for _ in range(N)]
         if self.n < N:
-            xa[self.n] = [self.c] + [Q(0)] * (d - 1)
+            xa[self.n] = list(self.c)
         if ser[self.a] is not None and [list(v) for v in ser[self.a][:N]] != xa:
             raise ValueError("series of x_a is not c t^n")
         ser[self.a] = xa
@@ -128,6 +130,25 @@ class BranchOrbit:
     def weight(self) -> int:
         """sum of n_beta over the complex branches of the orbit, when they are distinct: d n."""
         return self.d * self.n
+
+
+def _kinv(c: Sequence[Fraction], m: Sequence[Fraction]) -> List[Fraction]:
+    """1/c in Q[alpha]/(m), by the extended Euclidean algorithm over Q; ValueError if c is not a unit
+    (zero at some root of m)."""
+    d = len(m) - 1
+    r0, r1 = RA.trim(list(m)), RA.trim(list(c))
+    s0, s1 = [], [Q(1)]                     # Bezout coefficients of c: s_i c = r_i mod m
+    if not r1:
+        raise ValueError("c must be nonzero")
+    while len(r1) > 1:
+        qt, rem = RA.pdivmod(r0, r1)
+        r0, r1 = r1, RA.trim(rem)
+        s0, s1 = s1, RA.trim(RA.padd(s0, RA.pscale(RA.pmul(qt, s1), -1)))
+        if not r1:
+            raise ValueError("c is not a unit of K (it vanishes at a root of minpoly)")
+    inv = RA.pscale(s1, 1 / r1[0])
+    inv = RA.trim(RA.pdivmod(inv, RA.trim(list(m)))[1]) if len(inv) > d else inv
+    return [Q(x) for x in inv] + [Q(0)] * (d - len(inv))
 
 
 def _as_elem(x, d) -> List[Fraction]:
@@ -233,8 +254,8 @@ def _good_prime(orbits: Sequence[BranchOrbit], extra=(), start=0):
             for o in orbits:
                 for c in o.minpoly:
                     _red(c, p)
-                if _red(o.c, p) == 0:
-                    raise ZeroDivisionError
+                for c in list(o.c) + list(o.cinv):
+                    _red(c, p)
                 for s in o.series:
                     for v in s:
                         for c in v:
@@ -329,7 +350,7 @@ def det_pivots(H, M, p) -> Optional[List[int]]:
 def _power_sums(orbits, a, form, kmax, M, p):
     """P_k mod x^M (k = 0..kmax): power sums of the D roots of F (Puiseux series y = L(branch) over x = x_a).
     For one orbit, P_k = Tr_{K((t))/Q((x))}(psi^k) with psi = L(branch), t^n = x / c, and
-    Tr(t^j) = n (x/c)^(j/n) if n | j, else 0."""
+    Tr_{K((t))/K((x))}(b t^j) = n b c^(-j/n) x^(j/n) if n | j, else 0 (c in K, so c^(-i) is in K)."""
     P = [[0] * M for _ in range(kmax + 1)]
     for orb in orbits:
         K, ser = _orbit_mod_p(orb, p)
@@ -342,17 +363,20 @@ def _power_sums(orbits, a, form, kmax, M, p):
             lam = _red(form[j], p)
             for k in range(min(Nn, len(s))):
                 psi[k] = K.add(psi[k], K.scale(s[k], lam))
-        cinv = pow(_red(orb.c, p), -1, p)
-        cpow = [pow(cinv, i, p) for i in range(M)]
+        ci = [_red(x, p) for x in orb.cinv]
+        cpow = [K.one()]
+        for i in range(1, M):
+            cpow.append(K.mul(cpow[-1], ci))
         pw = [K.one()] + [K.zero() for _ in range(Nn - 1)]
         for k in range(kmax + 1):
             if k:
                 pw = _ser_mul(K, pw, psi, Nn)
             row = P[k]
             for i in range(M):
-                tr = K.trace(pw[n * i])
-                if tr:
-                    row[i] = (row[i] + n * cpow[i] * tr) % p
+                v = pw[n * i]
+                if any(v):
+                    tr = K.trace(K.mul(v, cpow[i]))
+                    row[i] = (row[i] + n * tr) % p
     return P
 
 
@@ -559,6 +583,101 @@ def certified_reduced(orb: BranchOrbit, equations: Sequence[Poly], p=None, max_m
     return False
 
 
+# ----------------------------------------------------------------------- Lemma N: canonical scaling
+
+def _kmul_exact(x, y, m):
+    d = len(m) - 1
+    r = [Q(0)] * (2 * d - 1)
+    for i, u in enumerate(x):
+        for j, v in enumerate(y):
+            r[i + j] += u * v
+    for k in range(2 * d - 2, d - 1, -1):
+        c = r[k]
+        if c:
+            for j in range(d):
+                r[k - d + j] -= c * m[j]
+    return r[:d]
+
+
+def _kpow_exact(x, e, m):
+    d = len(m) - 1
+    if e < 0:
+        x, e = _kinv(x, m), -e
+    out = [Q(1)] + [Q(0)] * (d - 1)
+    while e:
+        if e & 1:
+            out = _kmul_exact(out, x, m)
+        x = _kmul_exact(x, x, m)
+        e >>= 1
+    return out
+
+
+def _bezout(nums):
+    """Integers u with sum u_i nums_i = gcd(nums)."""
+    g, u = nums[0], [1] + [0] * (len(nums) - 1)
+    for i in range(1, len(nums)):
+        a, b = g, nums[i]
+        x0, x1, y0, y1 = 1, 0, 0, 1
+        while b:
+            q = a // b
+            a, b = b, a - q * b
+            x0, x1 = x1, x0 - q * x1
+            y0, y1 = y1, y0 - q * y1
+        u = [v * x0 for v in u]
+        u[i] = y0
+        g = a
+    return g, u
+
+
+def normal_form(orb: BranchOrbit) -> Tuple[BranchOrbit, bool]:
+    """Lemma N's canonical scaling t = lambda s of an orbit, and whether it came out over Q.
+
+    lambda = c^(-u_0) prod a_i^(-u_i), with a_i the coefficients of exponents k_i (first ones, in any
+    coordinate, until gcd(n, k_1, ...) = 1) and u_0 n + sum u_i k_i = 1.  The scaled series do not depend on
+    which of the n parametrizations t -> zeta t was given, so their coefficients lie in the branch's field of
+    definition.  When they are all rational the orbit is returned over Q (one branch, not d copies);
+    otherwise it is returned over K, scaled, and finding the smaller field is left to the caller (step 3 has
+    PARI).  Returns (orb, False) unchanged when the parametrization looks non-primitive below prec or a
+    coefficient used is not a unit of K."""
+    m, d, n, N = orb.minpoly, orb.d, orb.n, orb.prec
+    picks = []
+    g = n
+    for k in range(1, N):
+        if g == 1:
+            break
+        for j, s in enumerate(orb.series):
+            if j == orb.a or not any(s[k]):
+                continue
+            if math.gcd(g, k) < g:
+                picks.append((k, s[k]))
+                g = math.gcd(g, k)
+            break
+    if g != 1:
+        return orb, False
+    _, u = _bezout([n] + [k for k, _ in picks])
+    try:
+        lam = _kpow_exact(orb.c, -u[0], m)
+        for (k, a), ui in zip(picks, u[1:]):
+            lam = _kmul_exact(lam, _kpow_exact(a, -ui, m), m)
+    except ValueError:
+        return orb, False
+    lp = [[Q(1)] + [Q(0)] * (d - 1)]
+    for _ in range(1, N):
+        lp.append(_kmul_exact(lp[-1], lam, m))
+    ser = []
+    for j, s in enumerate(orb.series):
+        if j == orb.a:
+            ser.append(None)
+            continue
+        ser.append([_kmul_exact(v, lp[k], m) for k, v in enumerate(s)])
+    c2 = _kmul_exact(orb.c, _kpow_exact(lam, n, m), m)
+    rational = not any(x for x in c2[1:]) and all(not any(v[1:]) for s in ser if s is not None for v in s)
+    if rational:
+        return BranchOrbit(a=orb.a, n=n, prec=N, c=c2[0], label=orb.label,
+                           series=[None if s is None else [v[0] for v in s] for s in ser]), True
+    return BranchOrbit(a=orb.a, n=n, prec=N, c=c2, minpoly=m, label=orb.label, series=ser), False
+
+
 # ---------------------------------------------------------------------------------------- real branches
 
 def real_roots(m: Sequence) -> List[RA.RealAlg]:
@@ -594,6 +713,23 @@ def real_roots(m: Sequence) -> List[RA.RealAlg]:
 
 # ------------------------------------------------------------------------------- the completeness check
 
+def _diagnose(orbits, forms, tries, max_pairs=66):
+    """Which orbits fail Lemma D alone, and which pairs of individually certified orbits fail together."""
+    alone = [i for i, o in enumerate(orbits) if not distinct_branches([o], forms=forms, tries=tries).distinct]
+    good = [i for i in range(len(orbits)) if i not in alone]
+    pairs = []
+    count = 0
+    for x in range(len(good)):
+        for y in range(x + 1, len(good)):
+            count += 1
+            if count > max_pairs:
+                return alone, pairs
+            i, j = good[x], good[y]
+            if not distinct_branches([orbits[i], orbits[j]], forms=forms, tries=tries).distinct:
+                pairs.append((i, j))
+    return alone, pairs
+
+
 @dataclass
 class Completeness:
     status: str                    # "complete" | "incomplete" | "not_certified_distinct"
@@ -606,6 +742,8 @@ class Completeness:
     orbits: List[dict]
     real_branches: int             # number of real complex-branches among the listed ones
     reason: str
+    repeated_orbits: List[int] = field(default_factory=list)       # not certified distinct on their own
+    clashing_pairs: List[Tuple[int, int]] = field(default_factory=list)  # each fine alone, not together
 
 
 def check_completeness(orbits: Sequence[BranchOrbit], e: int, equations: Optional[Sequence[Poly]] = None,
@@ -634,10 +772,20 @@ def check_completeness(orbits: Sequence[BranchOrbit], e: int, equations: Optiona
         info.append({"label": o.label, "d": o.d, "n": o.n, "weight": o.weight, "real": rr, "prec": o.prec})
     D = dist.D
     if not dist.distinct:
-        return Completeness("not_certified_distinct", False, e, D, None, False, dist, info, nreal,
-                            "the listed branches are not certified distinct and primitive (a repeated branch, "
-                            "a non-primitive parametrization, or too few series terms: F is known modulo x^%d)"
-                            % dist.precision)
+        alone, pairs = _diagnose(orbits, forms, tries)
+        why = ("the listed branches are not certified distinct and primitive (F is known modulo x^%d)"
+               % dist.precision)
+        if alone:
+            why += ("; orbits %s fail on their own: an orbit not in normal form (over a field larger than its "
+                    "branch's field of definition, e.g. x = t^2, y = sqrt(2) t^3 over Q(sqrt 2) for "
+                    "x = 2 t^2, y = 4 t^3 over Q), a non-primitive parametrization, or too few terms"
+                    % [orbits[i].label or i for i in alone])
+        if pairs:
+            why += ("; pairs %s fail together: the same branch listed twice (e.g. Galois conjugates as two "
+                    "orbits), or two branches that agree beyond the precision"
+                    % [(orbits[i].label or i, orbits[j].label or j) for i, j in pairs])
+        return Completeness("not_certified_distinct", False, e, D, None, False, dist, info, nreal, why,
+                            alone, pairs)
     if D > e:
         raise ValueError("inconsistent inputs: %d distinct branch weights exceed the local multiplicity %d "
                          "(step 1's e or step 3's branches are wrong)" % (D, e))

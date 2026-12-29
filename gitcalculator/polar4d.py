@@ -255,13 +255,14 @@ def _common_field(Ks):
             K = Ki
             maps.append(None)
             continue
-        if Ki.mod == K.mod and abs(float(Ki.theta0 - K.theta0)) < 1e-30:
+        if Ki.mod == K.mod and pari.abs(Ki.theta0 - K.theta0) < pari("1e-30"):
             maps.append(None)
             continue
         best = None
         for R, a, b, k in pari.polcompositum(K.mod, Ki.mod, 1):
             g0 = Ki.theta0 + int(k) * K.theta0
-            val = abs(float(pari.subst(R, P3.W, g0)))
+            # |R(g0)| relative to the size of R's terms there (pari reals: no overflow to double)
+            val = pari.abs(pari.subst(R, P3.W, g0)) / (1 + pari.subst(pari.Pol([pari.abs(c) for c in pari.Vec(R)], P3.W), P3.W, pari.abs(g0)))
             if best is None or val < best[0]:
                 best = (val, R, a, b, g0)
         _, R, a, b, g0 = best

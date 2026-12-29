@@ -24,6 +24,7 @@ import itertools
 
 import flint
 import math
+import os
 import random
 from fractions import Fraction
 from typing import List, Optional, Sequence, Tuple
@@ -49,6 +50,7 @@ _Retry = P3._Retry
 
 GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
 GB_MODULAR = True              # when its exact normal forms grow too large, the same projection modulo primes (gbmod)
+PS_ROUTE_SECONDS = float(os.environ.get("PS_ROUTE_SECONDS", "150"))   # its time limit per curve (then the other routes)
 PS_ROUTE = True                # curves above SPLIT_DEGREE: the certified power-series route first (ps_route.py; needs Singular)
 SPLIT_DEGREE = 40              # curves of higher degree are first split by the components through 0 of a
                                # coordinate projection
@@ -489,7 +491,7 @@ def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0):
                 return None
             d[tuple(m[:n])] = Fraction(int(c))
         gens.append(d)
-    res = PR.certified_branches(gens, n)
+    res = PR.certified_branches_within(gens, n, PS_ROUTE_SECONDS)
     if res is None:
         return None
     out = []

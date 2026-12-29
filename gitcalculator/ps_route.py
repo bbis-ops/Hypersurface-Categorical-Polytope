@@ -28,6 +28,8 @@ raising, so that the engine falls back to its other routes.
 from __future__ import annotations
 
 import os
+import pickle
+import signal
 import time
 from fractions import Fraction
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -258,3 +260,47 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
                 say("certified: %d orbits, sum %d = e, %d real half-branches" % (len(branches), comp.D, len(halves)))
                 return RouteResult(halves, {"eqs": LC.how, "exact_ideal": LC.exact_ideal, "tried": tried})
     return None
+
+
+def certified_branches_within(gens: Sequence[Poly], n: int, seconds: Optional[float], **kw) -> Optional[RouteResult]:
+    """certified_branches in a child process (its own process group, with step 2's helper processes and
+    Singular), stopped after ``seconds``: then None, and the caller goes on with its other routes.
+    seconds None: no limit, in this process."""
+    if seconds is None:
+        return certified_branches(gens, n, **kw)
+    if not available():
+        return None
+    import multiprocessing as mp
+    ctx = mp.get_context("fork")
+    rd, wr = ctx.Pipe(duplex=False)
+
+    def child():
+        os.setsid()
+        try:
+            res = certified_branches(gens, n, **kw)
+            wr.send_bytes(pickle.dumps(res))
+        except BaseException as ex:          # noqa: BLE001 - reported to the parent as "no result"
+            try:
+                wr.send_bytes(pickle.dumps(None))
+            except BaseException:
+                pass
+        os._exit(0)
+
+    p = ctx.Process(target=child)
+    p.start()
+    wr.close()
+    out = None
+    try:
+        if rd.poll(seconds):
+            try:
+                out = pickle.loads(rd.recv_bytes())
+            except (EOFError, pickle.UnpicklingError):
+                out = None
+    finally:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        p.join(5)
+        rd.close()
+    return out

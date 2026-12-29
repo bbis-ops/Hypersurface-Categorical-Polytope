@@ -83,3 +83,16 @@ def test_arc_over_a_quadratic_field():
     assert len(offers) == 1
     q, Bv = offers[0]
     assert str(q) == "1/2" and abs(float(Bv) - (2 / 3) ** 0.5) < 1e-12
+
+
+def test_time_limit_returns_nothing_and_leaves_no_process():
+    import os
+    import time
+    gens = [{(0, 1, 0, 0): F(1), (2, 0, 0, 0): F(-1)},
+            {(0, 0, 2, 0): F(1), (3, 0, 0, 0): F(-1)},
+            {(0, 0, 0, 1): F(1), (1, 0, 1, 0): F(-1)}]
+    t = time.time()
+    assert PR.certified_branches_within(gens, 4, 0.05) is None
+    assert time.time() - t < 10
+    res = PR.certified_branches_within(gens, 4, 300)
+    assert res is not None and len(res.halves) == 2

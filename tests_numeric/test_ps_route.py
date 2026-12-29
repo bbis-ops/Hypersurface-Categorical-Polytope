@@ -61,3 +61,25 @@ def test_engine_law_through_the_route(monkeypatch, D, R, q, B):
     assert any(calls)
     assert str(r.q) == q
     assert r.B_exact.decimal(12).startswith(B)
+
+
+def test_arc_over_a_quadratic_field():
+    # the lines x2 = +-sqrt(2) x1 (x3 = x4 = 0) and the complex pair x2 = +-i x1: one orbit over Q(sqrt 2),
+    # two real branches, and their arcs in the engine's number fields
+    gens = [{(0, 0, 1, 0): F(1)}, {(0, 0, 0, 1): F(1)},
+            {(0, 4, 0, 0): F(1), (2, 2, 0, 0): F(-1), (4, 0, 0, 0): F(-2)}]
+    res = PR.certified_branches(gens, 4)
+    assert res is not None
+    assert len(res.halves) == 4
+    normals = [(1, 0, 0, 0)]                 # half-space x1 > 0
+    D = P4.pari("x1^2+x2^2+x3^2+x4^2")
+    R = P4.pari("x2")
+    offers = []
+    for h in res.halves:
+        arc = P4._ps_arc("test", h, 4, P4.XS, normals, D, R, 16)
+        if arc is not None and arc.offers():
+            offers.append(arc.offers())
+    # x1 = t, x2 = sqrt(2) t: D = 3 t^2, R = sqrt(2) t: q = 1/2, B = sqrt(2) / sqrt(3)
+    assert len(offers) == 1
+    q, Bv = offers[0]
+    assert str(q) == "1/2" and abs(float(Bv) - (2 / 3) ** 0.5) < 1e-12

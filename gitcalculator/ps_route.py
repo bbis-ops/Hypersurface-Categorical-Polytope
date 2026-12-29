@@ -27,6 +27,7 @@ raising, so that the engine falls back to its other routes.
 
 from __future__ import annotations
 
+import os
 import time
 from fractions import Fraction
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -135,14 +136,20 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
     from . import ps_candidates as PC
     from . import ps_lift as PL
     from . import ps_complete as PCOMP
-    say = log or (lambda s: None)
     t0 = time.time()
+    if log is None and os.environ.get("PS_ROUTE_LOG"):
+        def log(msg, _f=os.environ["PS_ROUTE_LOG"]):
+            with open(_f, "a") as fh:
+                fh.write("%d %.1f %s\n" % (os.getpid(), time.time() - t0, msg))
+    say = log or (lambda s: None)
+    say("start: %d generators" % len(gens))
     try:
         LC = P1.local_curve_equations(list(gens), n)
     except Exception as ex:          # caps, not a curve, ...
         say("step 1: %s" % ex)
         return None
     eqs = [P1.normalize(g, n) for g in LC.eqs]
+    say("step 1: %s; mu %s" % (LC.how[:80], {a: (L.mu if L else None) for a, L in LC.mu.items()}))
     coords = []
     for a in range(n):
         f = tuple(int(i == a) for i in range(n))
@@ -170,6 +177,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
                     rec["step2"] = "%s: %s" % (type(ex).__name__, str(ex)[:200])
                     say("step 2 (x%d, K %d): %s" % (a + 1, K, rec["step2"]))
                     continue
+                say("step 2 (x%d, K %d): %d candidates" % (a + 1, K, len(cands)))
                 if data.get("mu") != e:
                     rec["step2"] = "mu %s != e %d" % (data.get("mu"), e)
                     say("step 2: " + rec["step2"])

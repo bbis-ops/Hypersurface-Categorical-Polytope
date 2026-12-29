@@ -251,6 +251,31 @@ the same exact signs and real algebraic numbers as the 3D engine).
   about a eighth of the degree bound, then bisection (a dependency at d persists at every larger degree), so
   the normal forms are computed at most one step past the answer; the kernel at that degree is then
   reconstructed and certified as before.
+- **Curves of high degree: the certified power-series route** ([`gitcalculator/ps_route.py`](../gitcalculator/ps_route.py),
+  tried before `_curve_local` for every curve of degree above 40, and in 5 variables after the kernel on the
+  polar curve; it needs Singular, and returns nothing without it, so the other routes then run as before). It
+  puts together the four steps of the power-series route:
+  1. `ps_local` ([RESEARCH_PS_LOCAL.md](RESEARCH_PS_LOCAL.md)): n − 1 equations g in the ideal with V(g) a curve
+     germ at 0 containing V(I), and e = dim O/(g, x_a) exactly, for each coordinate;
+  2. `ps_candidates`: candidate branches at 0, real and complex, from the local Weierstrass polynomial of a
+     plane projection over x_a (discovery only; nothing is taken from it on trust);
+  3. `ps_lift`: each candidate certified a branch of V(g) by Hensel's lemma in K[[t]] (condition m ≥ 2e + 1),
+     or rejected;
+  4. `ps_complete` ([RESEARCH_PS_COMPLETENESS.md](RESEARCH_PS_COMPLETENESS.md)): the certified orbits are
+     distinct, and their weights Σ n_β [K:Q] add up to e, so no complex branch of V(g) at 0 is missing.
+
+  The route tries the two coordinates with the least e, truncation orders max(16, 2e + 2) and max(32, 4e + 4),
+  and two linear forms for the plane projection. Two details matter. When step 4 cannot certify two listed orbits
+  distinct (one ramified branch expanded twice, say over Q and over Q(ζ₃)), the second is left out. That can only
+  lose completeness, never fake it: the left-out orbit is a certified branch, and if the rest are distinct with
+  weights adding up to e, Lemma C (distinct branches weigh at most e) says it is one of them. Then, the orbits
+  being distinct, complex conjugation maps the branch at α to the branch at ᾱ, so the real branches are those at
+  the real roots of each orbit's minimal polynomial (isolated by Sturm sequences, not taken from step 2's
+  numerical labels), with t > 0 and t < 0. The arcs of V(g) that are not on V(I) are arcs of R⁴ all the same, and
+  in the open cone they only give valid lower bounds (superset principle), so the best offer is unchanged. Seed
+  4's degree-63 polar curve: e = 9 in x4, truncation 20 lists weight 6 (refused, correctly: at that order a
+  rational branch and a complex pair are merged), truncation 40 gives orbits of degrees 6, 1 and 2, weight 9 = e,
+  and 6 real half-branches.
 - **Surface pieces that are not polar.** A piece V(f1, f2) of a two-equation surface on which some 2 × 2 minor of
   [∇F; ∇G] does not vanish identically holds its polar points in V(f1, f2, minors). When that set still has
   complex dimension 2 only through components inside {ℓ = 0} (ℓ the sum of the facet normals, > 0 on the cone

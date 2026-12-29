@@ -513,7 +513,9 @@ def _ps_arc(label, h, n, xs, normals, F, G, N0):
         mod = list(Kf.mod)
         M = sum((pari(str(c)) * P3.W ** i for i, c in enumerate(mod)), pari(0))
         ra = RealAlg(mod, h.root.lo, h.root.hi)
-        K = P3.NF(M, _to_real((ra.lo + ra.hi) / 2), ra)
+        while ra.hi - ra.lo > Fraction(1, 2 ** 1000):     # theta0 (300 digits) is read off the interval
+            ra.refine(64)
+        K = P3.NF(M, P3._to_real((ra.lo + ra.hi) / 2), ra)
 
         def el(x):
             return pari.Mod(sum((pari(str(c)) * P3.W ** i for i, c in enumerate(x)), pari(0)), M)

@@ -61,3 +61,12 @@ def test_linear_test_of_H_in_4d():
     assert ok and L == F(4)
     ok, _, _ = P4.check_H4(P4.pari("(x1^2+x2^2+x3^2-x4^2/4)^2-x4^6"), CUBE, seed=1)
     assert not ok
+
+
+def test_embedding_of_an_extension_with_a_wide_image_enclosure():
+    # cube germ, seed 22: the 3D engine used to stop with "embedding of the extension not decided" when the
+    # enclosure of a(w) shrank much slower than theta's isolating interval; now w is refined faster
+    D = "5/4*x4^4-x1*x4^2+(x3^4+x3^2+(-2*x2-4*x1)*x3+(x2^4+x2^2+4*x1*x2+(x1^4+5*x1^2)))"
+    r = P4.Germ4(D, "x1*x4^2-x3^2", CUBE, seed=1).decide()
+    assert r.law == "power" and str(r.q) == "1"
+    assert r.B_exact.decimal(12).startswith("0.80901699437")   # (1 + sqrt 5)/4

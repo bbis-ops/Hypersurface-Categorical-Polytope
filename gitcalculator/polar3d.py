@@ -330,8 +330,12 @@ def real_roots_over(K: NF, phi):
                 if Up < tra.lo or Lo > tra.hi:
                     keep = False
                     break
-                rw.refine(8)
-                tra.refine(8)
+                # refine w's interval faster when the enclosure of a(w) is wider than theta's interval (a(w)
+                # can have large coefficients); equal steps on both would keep that ratio and never decide
+                ratio = (Up - Lo) / (tra.hi - tra.lo) if tra.hi > tra.lo else 1
+                extra = max(0, ratio.numerator.bit_length() - ratio.denominator.bit_length()) if ratio > 1 else 0
+                rw.refine(8 + extra)
+                tra.refine(2)
             if keep is None:
                 raise ArithmeticError("embedding of the extension not decided")
             if not keep:

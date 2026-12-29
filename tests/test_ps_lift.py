@@ -217,3 +217,15 @@ def test_lift_all_dedupes_and_sorts_outcomes():
              PL.Candidate(3, 0, 2, -1, QF, {1: [0, 0, 0, 1], 2: []}, exact_terms=7)]       # x = -t^2: y^2 = -t^6
     brs, rej, unc = PL.lift_all(CUSP, cands, N=10)
     assert len(brs) == 1 and len(rej) == 2 and not unc
+
+
+def test_orbit_data_for_step_4():
+    K = sqrt2()
+    br = PL.lift(SYS4, PL.Candidate(4, 0, 2, 1, K, {1: [0, 0, 1], 2: [0, 0, 0, [0, 1]], 3: []}, label="s2"))
+    od = PL.orbit_data(br, 12)
+    assert od["a"] == 0 and od["n"] == 2 and od["prec"] == 12 and od["minpoly"] == [-2, 0, 1]
+    assert od["series"][0] is None and od["series"][2][3] == [0, 1] and od["c"] == 1 and od["label"] == "s2"
+    # the same certificate holds at the other root (-sqrt 2): conjugate the series and substitute
+    Km = PL.Field([-2, 0, 1], ("real", -2, -1))
+    brm = PL.lift(SYS4, PL.Candidate(4, 0, 2, 1, Km, {1: [0, 0, 1], 2: [0, 0, 0, [0, 1]], 3: []}))
+    assert all_zero(substitute(SYS4, brm, 12))

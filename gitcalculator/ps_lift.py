@@ -1075,3 +1075,24 @@ def lift_all(eqs, cands: Sequence[Candidate], N: int = 0, **kw):
             continue
         branches.append(br)
     return branches, rejected, unc
+
+
+def orbit_data(br: LiftedBranch, N: Optional[int] = None) -> dict:
+    """Keyword arguments for step 4's ps_complete.BranchOrbit: a, n = L, series (entry a = None), prec,
+    minpoly (monic, lowest degree first), c (rational), label.
+
+    The certificate holds at every complex root of the modulus at once: it was checked in the ring
+    Q[w]/(mod), and every element found nonzero there was checked to be a unit (no common factor with mod),
+    so it stays nonzero at each root.  So the orbit (one branch per root) is certified as a whole."""
+    N = N or br.exact
+    if br.K.d > 1 and any(br.c[1:]):
+        raise ValueError("c must be rational for an orbit")
+    S = br.series(N)
+    ser = []
+    for b in range(br.n):
+        if b == br.a:
+            ser.append(None)
+        else:
+            ser.append([list(x) if br.K.d > 1 else x[0] for x in S[b]])
+    return {"a": br.a, "n": br.L, "series": ser, "prec": N, "minpoly": list(br.K.mod), "c": br.c[0],
+            "label": br.label}

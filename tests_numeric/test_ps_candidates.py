@@ -74,3 +74,21 @@ def test_seed4_candidates():
     assert all(c["a"] == 3 and c["L"] == 1 for c in cands)
     kinds = sorted((c["embedding"] or ["Q"])[0] for c in cands)
     assert kinds.count("complex") == 6 and kinds.count("real") == 4 and kinds.count("Q") == 2
+
+
+@needs_singular
+def test_newton_branches_simple_edges():
+    # W = (Y - s)(Y + 2 s)(Y^2 - 3 s^4)(Y - s - s^2): slopes 1 (factors c - 1, c + 2, c - 1?) -> repeated,
+    # so take (Y - s)(Y + 2 s)(Y^2 - 3 s^4): edge slope 1: (c - 1)(c + 2); slope 2: c^2 - 3
+    K = 12
+    def mul(a, b):
+        out = {}
+        for (j1, k1), c1 in a.items():
+            for (j2, k2), c2 in b.items():
+                out[(j1 + j2, k1 + k2)] = out.get((j1 + j2, k1 + k2), 0) + c1 * c2
+        return out
+    f = mul(mul({(1, 0): 1, (0, 1): -1}, {(1, 0): 1, (0, 1): 2}), {(2, 0): 1, (0, 4): -3})
+    W = [[Fraction(f.get((j, k), 0)) for k in range(K)] for j in range(5)]
+    recs = PC.newton_branches({"W": W, "g": {}, "K": K}, 1)
+    got = sorted((r["slope"], r["field_degree"]) for r in recs)
+    assert got == [(1, 1), (1, 1), (2, 2)]

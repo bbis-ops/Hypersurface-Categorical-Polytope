@@ -77,7 +77,7 @@ def main():
                                       maxdeg=a.maxdeg)
     meta = {"seed": a.seed, "piece": a.piece, "generators": gens, "K": a.K, "param": a.param, "lam": lam,
             "ell": ell, "mu": data["mu"], "primes": data.get("primes"), "out_coord": a.out_coord,
-            "expansions": [{k: v for k, v in e.items() if k != "coords"} | {"orders_of_W_Y": {str(b): (c or {}).get("v") for b, c in e["coords"].items()}} for e in exps],
+            "branches": exps,
             "seconds": time.time() - t0, "candidates": cands}
     json.dump(meta, open(a.out, "w"), indent=1)
     if not a.data:

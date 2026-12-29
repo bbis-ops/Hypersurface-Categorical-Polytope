@@ -30,7 +30,10 @@ Method
    modulo several primes and reconstructed over Q (CRT and rational reconstruction, stopped when two prime
    counts agree).  An optional rescaling (D, m, n) multiplies the coefficient of s^k Y^j by D^(m k + n j - n mu)
    before reconstruction (the germs' denominators are often powers of one constant).
-3. Branches.  Puiseux expansions of W at 0 (Singular, puiseuxexpansions.lib), for y = +tau^e and y = -tau^e:
+3. Branches.  When every Newton edge of W has an integer slope q and a squarefree edge polynomial (seed 11),
+   each root c of an edge factor lifts to Y = s^q Z(s), Z(0) = c, by Newton's method in Q(c)[[s]]
+   (newton_branches: seconds).  Otherwise Puiseux expansions of W at 0 (Singular, puiseuxexpansions.lib;
+   slow on large coefficients), for y = +tau^e and y = -tau^e:
    each gives l = phi(tau) over a number field Q(a), and x_b = g_b(sigma tau^e, phi) / W_Y(sigma tau^e, phi) as a
    series in tau (division in Q(a)[[tau]]; the order v of W_Y along the branch is lost to precision, so about
    K e - v - 1 terms are kept).
@@ -758,54 +761,181 @@ def candidates_from_expansions(exps, K_trunc: int, lam, a_par: int, a_out: int, 
             continue
         mp = minpoly_list(e["minpoly"])
         F = NumberField(mp)
-        S = _Ser(F, P)
         xs = {b: [F.elt(parse_nf(c["ser"].get(k, "0"))) for k in range(P)] for b, c in e["coords"].items()}
-        y = [F.zero] * P
-        if fr < P:
-            y[fr] = F.elt({0: Fraction(sigma)})
-        xa = list(y)
-        if lam is not None:
-            for i in range(n):
-                if i != a_par and lam[i]:
-                    xa = [F.sub(u, F.scal(Fraction(lam[i]), v)) for u, v in zip(xa, xs[i])]
-        xs[a_par] = xa
-        X = xs[a_out]
-        L = next((k for k, v in enumerate(X) if not F.is_zero(v)), None)
-        if L is None or L == 0 or L >= P - 2:
-            continue
-        c = X[L]
-        unit = [F.div(X[L + k], c) if L + k < P else F.zero for k in range(P)]
-        r = S.root(unit, L)                    # tau' = tau r(tau)
-        tau = [F.zero] * P
-        tau[1] = F.one
-        tp = list(tau)
-        for _ in range(P):
-            new = S.mul(tp, S.inv(S.compose(r, tau)))
-            if new == tau:
-                break
-            tau = new
-        Pout = P - L
-        series = {b: S.compose(xs[b], tau)[:Pout] for b in range(n) if b != a_out}
-
-        def enc(x):
-            return [str(q) for q in x] if F.d > 1 else str(x[0])
-
-        for emb in embeddings(mp):
-            if emb is not None and emb[0] == "complex" and not complex_ok:
-                continue
-            kind = "Q" if emb is None else emb[0]
-            emb_out = None if emb is None else [emb[0]] + [str(q) for q in emb[1:]]
-            base = {"n": n, "a": a_out, "L": L, "minpoly": [str(q) for q in mp] if mp else None,
-                    "embedding": emb_out, "exact_terms": None}
-            lab = "step2 %sexp %d (y = %+d tau^%d) %s" % (label, ix, sigma, fr, kind)
-            out.append(dict(base, c=enc(c), series={str(b): [enc(x) for x in s] for b, s in series.items()},
-                            label=lab))
-            if kind in ("Q", "real"):
-                sg = {str(b): [enc(x if k % 2 == 0 else F.neg(x)) for k, x in enumerate(s)]
-                      for b, s in series.items()}
-                out.append(dict(base, c=enc(c if L % 2 == 0 else F.neg(c)), series=sg,
-                                label=lab + " tau<0"))
+        out += candidates_from_series(F, mp, fr, sigma, xs, P, lam, a_par, a_out, n=n, complex_ok=complex_ok,
+                                      label="%sexp %d (y = %+d tau^%d)" % (label, ix, sigma, fr))
     return out
+
+
+def candidates_from_series(F: NumberField, mp, fr: int, sigma: int, xs: Dict[int, list], P: int, lam,
+                           a_par: int, a_out: int, n: int = 4, complex_ok: bool = True, label: str = "",
+                           yscale=1) -> List[dict]:
+    """Candidates from one branch given by the series xs[b] (b != a_par, coefficients of tau^0..tau^(P-1) in
+    F = Q(a)) with y = sigma * yscale * tau^fr; x_{a_out} is made c tau'^L by exact series reversion."""
+    out = []
+    S = _Ser(F, P)
+    xs = {b: list(v[:P]) + [F.zero] * max(0, P - len(v)) for b, v in xs.items()}
+    y = [F.zero] * P
+    if fr < P:
+        y[fr] = F.elt({0: Fraction(sigma) * Fraction(yscale)})
+    xa = list(y)
+    if lam is not None:
+        for i in range(n):
+            if i != a_par and lam[i]:
+                xa = [F.sub(u, F.scal(Fraction(lam[i]), v)) for u, v in zip(xa, xs[i])]
+    xs[a_par] = xa
+    X = xs[a_out]
+    L = next((k for k, v in enumerate(X) if not F.is_zero(v)), None)
+    if L is None or L == 0 or L >= P - 2:
+        return out
+    c = X[L]
+    unit = [F.div(X[L + k], c) if L + k < P else F.zero for k in range(P)]
+    r = S.root(unit, L)                    # tau' = tau r(tau)
+    tau = [F.zero] * P
+    tau[1] = F.one
+    tp = list(tau)
+    for _ in range(P):
+        new = S.mul(tp, S.inv(S.compose(r, tau)))
+        if new == tau:
+            break
+        tau = new
+    Pout = P - L
+    series = {b: S.compose(xs[b], tau)[:Pout] for b in range(n) if b != a_out}
+
+    def enc(x):
+        return [str(q) for q in x] if F.d > 1 else str(x[0])
+
+    for emb in embeddings(mp):
+        if emb is not None and emb[0] == "complex" and not complex_ok:
+            continue
+        kind = "Q" if emb is None else emb[0]
+        emb_out = None if emb is None else [emb[0]] + [str(q) for q in emb[1:]]
+        base = {"n": n, "a": a_out, "L": L, "minpoly": [str(q) for q in mp] if mp else None,
+                "embedding": emb_out, "exact_terms": None}
+        lab = "step2 %s %s" % (label, kind)
+        out.append(dict(base, c=enc(c), series={str(b): [enc(x) for x in s_] for b, s_ in series.items()},
+                        label=lab))
+        if kind in ("Q", "real"):
+            sg = {str(b): [enc(x if k % 2 == 0 else F.neg(x)) for k, x in enumerate(s_)]
+                  for b, s_ in series.items()}
+            out.append(dict(base, c=enc(c if L % 2 == 0 else F.neg(c)), series=sg, label=lab + " tau<0"))
+    return out
+
+
+
+# ------------------------------------------------------------------- Newton route (simple edge roots)
+
+class NeedsPuiseux(Exception):
+    """W has a Newton edge with fractional slope or a repeated edge factor: use puiseux_branches."""
+
+
+def _lower_hull(pts):
+    pts = sorted(pts)
+    hull = []
+    for p in pts:
+        while len(hull) >= 2 and (hull[-1][1] - hull[-2][1]) * (p[0] - hull[-2][0]) >= \
+                (p[1] - hull[-2][1]) * (hull[-1][0] - hull[-2][0]):
+            hull.pop()
+        hull.append(p)
+    return hull
+
+
+def _factor_q(coeffs, timeout=600):
+    """Irreducible factors over Q (Singular) of a univariate polynomial (coefficients lowest first)."""
+    f = "+".join("(%s)*c^%d" % (c, i) for i, c in enumerate(coeffs) if c)
+    out = run_singular('ring r=0,(c),dp; short=0; list L=factorize(%s); int i; for(i=1;i<=size(L[1]);i++){ '
+                       'if(deg(L[1][i])>0){ print(string(L[2][i])+"|"+string(L[1][i])); } }' % f, timeout)
+    res = []
+    for ln in out.strip().split("\n"):
+        if "|" not in ln:
+            continue
+        m, p = ln.split("|", 1)
+        d = parse_nf(p.replace("c", "@a"))
+        res.append(([d.get(k, Fraction(0)) for k in range(max(d) + 1)], int(m)))
+    return res
+
+
+def newton_branches(data: dict, sigma: int = 1) -> List[dict]:
+    """Branches of W(sigma s, Y) at 0 when every edge of its Newton polygon (Y-degree against s-order) has an
+    integer slope q and a squarefree edge polynomial: each root c of an irreducible edge factor lifts to the
+    unique Y = s^q Z(s), Z(0) = c, by Newton's method in Q(c)[[s]] (W(s, s^q Z) / s^v0 has c as a simple root
+    at s = 0).  Then x_b = g_b / W_Y along it.  No field extension beyond Q(c) and no ramification (fr = 1).
+    Raises NeedsPuiseux otherwise.  Coefficients of s^0 .. s^(K - v - 2) are kept (v = order of W_Y)."""
+    W, g, K = data["W"], data["g"], data["K"]
+    mu = len(W) - 1
+    if sigma == -1:
+        W = [[c * (-1) ** k for k, c in enumerate(r)] for r in W]
+        g = {b: [[c * (-1) ** k for k, c in enumerate(r)] for r in v] for b, v in g.items()}
+    pts = [(j, next(k for k, c in enumerate(r) if c)) for j, r in enumerate(W) if any(r)]
+    if pts[0][0] != 0:
+        raise NeedsPuiseux("W(s, 0) vanishes to the truncation order")
+    hull = _lower_hull(pts)
+    recs = []
+    for (j0, k0), (j1, k1) in zip(hull, hull[1:]):
+        if (k0 - k1) % (j1 - j0):
+            raise NeedsPuiseux("edge of fractional slope")
+        q = (k0 - k1) // (j1 - j0)
+        v0 = k0 + q * j0
+        edge = [W[j][v0 - q * j] if 0 <= v0 - q * j < K else Fraction(0) for j in range(j0, j1 + 1)]
+        for fac, mult in _factor_q(edge):
+            if mult != 1:
+                raise NeedsPuiseux("repeated edge factor")
+            if len(fac) == 2:
+                F, mp, c0 = NumberField(None), None, (-fac[0] / fac[1],)
+            else:
+                F, mp = NumberField(fac), fac
+                c0 = F.elt({1: Fraction(1)})
+            P = K - v0 + 2
+            S = _Ser(F, P)
+            Wh = []
+            for j in range(mu + 1):
+                row = [F.zero] * P
+                for k, c in enumerate(W[j]):
+                    e = k + q * j - v0
+                    if 0 <= e < P and c:
+                        row[e] = F.add(row[e], F.scal(c, F.one))
+                Wh.append(row)
+
+            def ev(Z, rows):
+                acc = [F.zero] * P
+                for r in reversed(rows):
+                    acc = S.mul(acc, Z)
+                    acc = [F.add(a, b) for a, b in zip(acc, r)]
+                return acc
+
+            dWh = [[F.scal(Fraction(j), x) for x in Wh[j]] for j in range(1, mu + 1)]
+            Z = [c0] + [F.zero] * (P - 1)
+            for _ in range(max(2, P.bit_length() + 1)):
+                Z = [F.sub(a, b) for a, b in zip(Z, S.mul(ev(Z, Wh), S.inv(ev(Z, dWh))))]
+            Pf = K + 40
+            S2 = _Ser(F, Pf)
+            phi = [F.zero] * Pf
+            for k, z in enumerate(Z):
+                if k + q < K:
+                    phi[k + q] = z
+
+            def evp(rows):
+                acc = [F.zero] * Pf
+                for r in reversed(rows):
+                    acc = S2.mul(acc, phi)
+                    rr = [F.scal(c, F.one) for c in r] + [F.zero] * (Pf - len(r))
+                    acc = [F.add(a, b) for a, b in zip(acc, rr)]
+                return acc
+
+            WY = evp([[Fraction(j) * c for c in W[j]] for j in range(1, mu + 1)])
+            v = next(k for k, x in enumerate(WY) if not F.is_zero(x))
+            coords = {}
+            Sx = _Ser(F, K)
+            for b, gb in g.items():
+                G = evp(gb)
+                vg = next((k for k, x in enumerate(G) if not F.is_zero(x)), Pf)
+                if vg < v:
+                    coords[b] = None
+                    continue
+                coords[b] = {"v": v, "ser": Sx.mul(G[v:v + K], Sx.inv(WY[v:v + K]))}
+            recs.append({"fr": 1, "sigma": sigma, "slope": q, "minpoly": mp, "field": F, "coords": coords,
+                         "field_degree": len(fac) - 1, "keep": K - v - 1})
+    return recs
 
 
 def candidates(gens: str, a_par: int, K: int, ell: Dict[int, int], a_out: int, lam=None, n: int = 4,
@@ -816,9 +946,29 @@ def candidates(gens: str, a_par: int, K: int, ell: Dict[int, int], a_out: int, l
         data = weierstrass_data(gens, a_par, K, ell, lam=lam, n=n, procs=procs, scale=scale, log=log)
     cands, exps_all = [], []
     for sigma in (1, -1):
+        try:
+            recs = newton_branches(data, sigma)
+        except NeedsPuiseux:
+            recs = None
+        if recs is not None:
+            for i, r in enumerate(recs):
+                if any(c is None for c in r["coords"].values()):
+                    continue
+                xs = {b: c["ser"] for b, c in r["coords"].items()}
+                cands += candidates_from_series(r["field"], r["minpoly"], 1, sigma, xs, r["keep"], lam, a_par,
+                                                a_out, n=n, complex_ok=(sigma == 1),
+                                                label="edge slope %d, field degree %d (y = %+d tau)"
+                                                      % (r["slope"], r["field_degree"], sigma))
+                exps_all.append({"route": "newton", "sigma": sigma, "fr": 1, "slope": r["slope"],
+                                 "minpoly": [str(x) for x in r["minpoly"]] if r["minpoly"] else None,
+                                 "order_of_W_Y": max((c or {}).get("v", -1) for c in r["coords"].values()),
+                                 "terms_kept": r["keep"]})
+            continue
         exps = puiseux_branches(data, sigma=sigma, maxdeg=maxdeg)
-        exps_all += exps
         cands += candidates_from_expansions(exps, K, lam, a_par, a_out, n=n, complex_ok=(sigma == 1))
+        exps_all += [dict({k: v for k, v in e.items() if k != "coords"}, route="singular puiseux",
+                          order_of_W_Y=max((c or {}).get("v", -1) for c in e["coords"].values()))
+                     for e in exps]
     return cands, exps_all, data
 
 

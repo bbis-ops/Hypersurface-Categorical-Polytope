@@ -123,9 +123,121 @@ def _orbits(branches, N, PL, PCOMP):
         c = list(br.c) if d > 1 else br.c[0]
         mp = list(br.K.mod) if d > 1 else [Fraction(0), Fraction(1)]
         orb = PCOMP.BranchOrbit(a=br.a, n=br.L, series=ser, prec=N, minpoly=mp, c=c, label=br.label)
-        orb2, _ = PCOMP.normal_form(orb)
+        orb2, rational = PCOMP.normal_form(orb)
+        if not rational and orb2.d > 1:
+            orb3 = _descend(orb2, PCOMP)
+            if orb3 is not None:
+                orb2 = orb3
         out.append(orb2)
     return out
+
+
+def _solve_q(cols, v):
+    """Exact solution b of sum_j b_j cols[j] = v over Q (cols: vectors of length d), or None."""
+    d, k = len(v), len(cols)
+    M = [[Fraction(cols[j][i]) for j in range(k)] + [Fraction(v[i])] for i in range(d)]
+    piv, r = [], 0
+    for c in range(k):
+        p = next((i for i in range(r, d) if M[i][c] != 0), None)
+        if p is None:
+            continue
+        M[r], M[p] = M[p], M[r]
+        inv = 1 / M[r][c]
+        M[r] = [x * inv for x in M[r]]
+        for i in range(d):
+            if i != r and M[i][c] != 0:
+                f = M[i][c]
+                M[i] = [a - f * b for a, b in zip(M[i], M[r])]
+        piv.append(c)
+        r += 1
+    if any(M[i][k] != 0 for i in range(r, d)):
+        return None
+    b = [Fraction(0)] * k
+    for i, c in enumerate(piv):
+        b[c] = M[i][k]
+    return b
+
+
+def _descend(orb, PCOMP, tries=6):
+    """An orbit in normal form whose coefficients lie in a proper subfield Q(beta) of K = Q(alpha): the same
+    branches written over Q(beta), each listed once.  beta is a small integer combination of coefficients;
+    its minimal polynomial is the squarefree part of its characteristic polynomial over Q when that part
+    is irreducible (checked by PARI), and every coefficient is written exactly as a polynomial in beta (an
+    exact linear solve over Q, then checked).  None when no such beta is found: the orbit stays as it is,
+    and step 4 then does not certify the list."""
+    import random
+    import cypari2
+    pari = cypari2.Pari()
+    m = orb.minpoly
+    d = orb.d
+    coeffs = [list(v) for s in orb.series if s is not None for v in s if any(v)] + [list(orb.c)]
+    if not coeffs:
+        return None
+    rng = random.Random(2027)
+    W = pari("w")
+    M = sum((pari(str(c)) * W ** i for i, c in enumerate(m)), pari(0))
+
+    def to_pari(v):
+        return pari.Mod(sum((pari(str(c)) * W ** i for i, c in enumerate(v)), pari(0)), M)
+
+    def vec(x):
+        x = pari.lift(x)
+        out = [Fraction(0)] * d
+        if x == 0:
+            return out
+        for i in range(int(pari.poldegree(x, W)) + 1):
+            c = pari.polcoef(x, i, W)
+            out[i] = Fraction(int(pari.numerator(c)), int(pari.denominator(c)))
+        return out
+
+    for t in range(tries):
+        picks = coeffs[: 3 + t]
+        beta = sum((rng.randint(-3, 3) or 1) * to_pari(v) for v in picks)
+        cp = pari.charpoly(beta)
+        fac = pari.factor(cp)
+        if int(pari.matsize(fac)[0]) != 1:
+            continue
+        mp = fac[0, 0]
+        e = int(pari.poldegree(mp))
+        if e >= d or e < 1:
+            continue
+        pw = [vec(beta ** j) for j in range(e)]
+
+        def express(v):
+            b = _solve_q(pw, v)
+            if b is None:
+                return None
+            back = [sum(b[j] * pw[j][i] for j in range(e)) for i in range(d)]
+            return b if back == [Fraction(x) for x in v] else None
+
+        ser, ok = [], True
+        for s in orb.series:
+            if s is None:
+                ser.append(None)
+                continue
+            row = []
+            for v in s:
+                b = express(v)
+                if b is None:
+                    ok = False
+                    break
+                row.append(b)
+            if not ok:
+                break
+            ser.append(row)
+        cb = express(list(orb.c)) if ok else None
+        if not ok or cb is None:
+            continue
+        lc = pari.pollead(mp)
+        mono = [Fraction(int(pari.numerator(pari.polcoef(mp, i) / lc)), int(pari.denominator(pari.polcoef(mp, i) / lc)))
+                for i in range(e + 1)]
+        ser[orb.a] = None
+        try:
+            return PCOMP.BranchOrbit(a=orb.a, n=orb.n, series=ser, prec=orb.prec, minpoly=mono, c=cb,
+                                     label=orb.label + " (over a subfield of degree %d)" % e)
+        except ValueError:
+            continue
+    return None
 
 
 def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Optional[float] = None, log=None,

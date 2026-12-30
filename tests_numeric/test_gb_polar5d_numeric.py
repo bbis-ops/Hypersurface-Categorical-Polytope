@@ -171,3 +171,11 @@ def test_non_polar_surface_piece():
     R = "-x1*x4+x1*x3*x4"
     r = P4.Germ4(D, R, CUBE, seed=1).decide()
     assert str(r.q) == "1/2" and r.B_exact.decimal(12).startswith("0.7474093186")
+
+
+def test_5d_lift_with_a_pole_along_a_facet_branch():
+    # random 5D orthant germ 2 (experiments/complete_4d/run5d.py): on a facet, the 4D kernel's lift z1 had a
+    # denominator with no nonzero term below the series precision, and PARI's series division failed; the
+    # precision is now raised (or the component retried).  PR 73's Theorem 3: zero response.
+    r = P5.Germ5("x1^2+3*x4*x2^2*x1+(x2^2+(x3^6+(x4^6+x5^4)))", "-x5^2*x2^2*x1", ORTH5, seed=1).decide()
+    assert r.law == "zero"

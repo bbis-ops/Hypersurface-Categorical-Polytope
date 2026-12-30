@@ -12,8 +12,8 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 98 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour, seed 96 by the power-series route), each new law checked against direct maximization or an exact lower bound along its arc, and 25 of 25 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 3 of 10 random germs, all agreeing with PR 73 |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 98 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour, seed 96 by the power-series route), each new law checked against direct maximization or an exact lower bound along its arc, and 26 of 26 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 4 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -320,15 +320,15 @@ sometimes x_i⁴; R a short signed sum). Three runs: resultants only (240 s per 
 (240 s), and with the kernel, modular normal forms and the coordinate-branch route (400 s, then 900 s for
 those left).
 
-| | resultants only | with the kernel | branch route, 400 s | … and 900 s | branch route v2, 400 s |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| decided | 63 | 75 | 85 | 88 | 87 |
-| power law with q < 1 | 43 | 54 | 63 | 65 | 64 |
-| q ≥ 1 (zero response, exact q and B) | 4 | 4 | 4 | 5 | 5 |
-| ρ = 0 | 16 | 17 | 18 | 18 | 18 |
-| UNDECIDED | 8 | 10 | 1 | 1 | 0 |
-| over the time limit | 29 | 15 | 14 | 11 | 13 |
-| wrong | 0 seen | 0 seen | 0 seen | 0 seen | 0 seen |
+| | resultants only | with the kernel | branch route, 400 s | … and 900 s | branch route v2, 400 s | power-series route, 400 s |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| decided | 63 | 75 | 85 | 88 | 87 | 91 |
+| power law with q < 1 | 43 | 54 | 63 | 65 | 64 | 67 |
+| q ≥ 1 (zero response, exact q and B) | 4 | 4 | 4 | 5 | 5 | 6 |
+| ρ = 0 | 16 | 17 | 18 | 18 | 18 | 18 |
+| UNDECIDED | 8 | 10 | 1 | 1 | 0 | 0 |
+| over the time limit | 29 | 15 | 14 | 11 | 13 | 9 |
+| wrong | 0 seen | 0 seen | 0 seen | 0 seen | 0 seen | 0 seen |
 
 "v2" adds the non-polar surface pieces and the faster eliminant search (below). Its 87 include every germ of the
 400 s branch-route run with the same q, B and verdict, plus seed 7 (now 176 s, was 590 s) and seed 31 (q = 1/2,
@@ -358,7 +358,11 @@ maximization gives 1.0363, 1.0166, 1.0064 of the law at s = 10⁻³, 10⁻⁴, 1
 (Singular) does not finish on their curves within the hour. A trial rerun of all 100 germs at 400 s with the
 route decided 88 with no law changed (seeds 22, 94 and 96 gained, 94 in 65 s; seeds 7 and 80 lost to a 150 s
 route limit); with 90 s per curve, 13 of the 14 germs that meet a curve of degree above 40 are decided in 400 s
-with the same laws, and seed 80 needs 441 s.
+with the same laws, and seed 80 needs 441 s. The full rerun at the pushed head (90 s per curve, the last column
+of the table above) decides 91 in 400 s with no law changed against v2: it gains seeds 22 (108 s), 81 (59 s, 1777 s
+in the hour run), 94 (34 s) and 96 (110 s), and runs over 400 s on 11, 17, 48, 51, 63, 75, 83, 92 and 99 (all but 11
+and 99 decided in the longer runs). Times of the 91: median 1.47 s, 60 under 10 s, slowest 352 s. Over all runs,
+98 of the 100 are decided.
 
 Direct maximization (s = 10⁻³, 10⁻⁴, 10⁻⁵) found nothing for 81 and stays near 0.56–0.88 and 0.80 for 83 and 94,
 whose maximizers lie in thin regions; for those three the exact arc of the law, followed in rational arithmetic
@@ -429,14 +433,17 @@ kernel and the branch route. (H) there is certified by monomials when every coef
 of D is ≥ 0 (each monomial is ≥ 0 on the orthant, D ≥ Σ c_i x_i^{k_i}, and the pure power along an axis shows that
 L = max k_i is exact); otherwise by Proposition H′.
 
-| | polar4d, kernel | polar4d, branch route | polar4d, branch route v2 | PR 73 (Theorem 3) |
-| :--- | ---: | ---: | ---: | ---: |
-| law with q < 1 | 9 | 14 | 15 | 18 |
-| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 12 (8 and 4) | 12 (8 and 4) | 17 |
-| undecided ("base": (N1) fails, for PR 73) | 4 | 0 | 0 | 5 |
-| over 150 s | 17 | 14 | 13 | 0 (all under 0.5 s) |
+| | polar4d, kernel | polar4d, branch route | polar4d, branch route v2 | polar4d, power-series route, 400 s | PR 73 (Theorem 3) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| law with q < 1 | 9 | 14 | 15 | 15 | 18 |
+| zero response (q ≥ 1, or ρ = 0) | 10 (8 and 2) | 12 (8 and 4) | 12 (8 and 4) | 14 (9 and 5) | 17 |
+| undecided ("base": (N1) fails, for PR 73) | 4 | 0 | 0 | 1 | 5 |
+| over the time limit (150 s; last run 400 s) | 17 | 14 | 13 | 10 | 0 (all under 0.5 s) |
 
-With v2, both decide 25 germs and **agree on all 25**: the 24 below and seed 20 (q = 1/2, as Theorem 3 says);
+With the power-series route and 400 s per germ, both decide 26 germs and **agree on all 26** (the 25 below and
+seed 21, ρ = 0, as Theorem 3 says). polar4d also decides seed 12 (zero response, q = 9/4), where Theorem 3 does not
+apply ((N1) fails), and seed 1 now ends UNDECIDED (over 150 s before; Theorem 3: zero response). With v2, both
+decide 25 germs and **agree on all 25**: the 24 below and seed 20 (q = 1/2, as Theorem 3 says);
 no other verdict moved. With the first branch route, both decided 24 germs and agreed on all 24: q = 1/2 (five germs), 1/3 (three), 1/4 (two),
 2/3 (two), 3/4, 1/6, and zero response with q = 3/2 (five), q = 1 (two) and ρ = 0 (three). It decides 7 germs that
 the kernel run did not (seeds 4: q = 2/3; 13: 3/4; 17: 1/3; 23: 1/2; 33: 1/3; 5 and 30: zero response), each as
@@ -460,7 +467,11 @@ orthant (q = 1/2, B = √5); x1² + x2² + x3² + x4² + x5⁴ with R = x5 on th
 4-cube (q = 1/4, B = 1); x1² + x2² + x3⁴ + x4⁴ + x5⁶ with R = x1x5 + x3 on the orthant (q = 1/4, B = 1). 10 random
 orthant germs, 600 s each: 3 decided, all agreeing with PR 73 (seed 4: q = 1/6, B = 1; seed 9: q = 1/4, B = 2;
 seed 8, whose polar set has dimension 3: q = 3/2, B = 0.384900…, zero response, which Theorem 3 also gives); the
-other 7 run over 600 s. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
+other 7 run over 600 s. The rerun with the power-series route (600 s each) gives the same three and stopped on
+seed 2 with a PARI error: on a facet, the 4D kernel's lift z1 had a denominator with no nonzero term below the
+series precision. The precision is now raised there (or the component retried when that denominator vanishes on
+it exactly), and seed 2 is decided in 181 s: zero response, as Theorem 3 says. So 4 of the 10 are decided, all
+agreeing with PR 73; seeds 0, 1, 3, 5, 6 and 7 run over 600 s. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
 limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 ## 7. What stays open
@@ -474,7 +485,7 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   63, and the coordinate eliminants need normal forms of over 60 000 terms even modulo a prime. A faster local
   standard basis for step 2 is the next step there, and a decomposition of surfaces of any shape is the other.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
-  critical set of sR − D in the open cone is a curve (3 of 10 random germs decided; the critical sets of the
+  critical set of sR − D in the open cone is a curve (4 of 10 random germs decided; the critical sets of the
   others are curves too, and the time goes to their coordinate eliminants in six variables: with 900 s, seed 0
   still runs over and seed 1 stops at 837 s, UNDECIDED, as no coordinate gives every eliminant).
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been

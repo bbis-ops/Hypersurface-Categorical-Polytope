@@ -23,6 +23,7 @@ from __future__ import annotations
 import itertools
 
 import flint
+from cypari2.handle_error import PariError
 import math
 import os
 import random
@@ -1298,7 +1299,14 @@ class Germ4:
             def at(expr):
                 return pari.substvec(expr, [P1, P2], [y1, y2])
 
-            z1s = at(point[2])
+            try:
+                z1s = at(point[2])
+            except PariError:
+                # the lift's denominator has no nonzero term below the precision along this half-branch
+                if _is_zero_mod(pari.numerator(pari.simplify(pari.denominator(point[2]))), hi):
+                    raise _Retry("the Z1 lift has a pole along a component")
+                N *= 2
+                continue
             d2s = pari.substvec(d2, [P1, P2, Zv], [y1, y2, z1s])
             if lead(d2s, K) is None:
                 if _is_zero_mod(pari.numerator(pari.simplify(pari.subst(d2, Zv, point[2]))), hi):

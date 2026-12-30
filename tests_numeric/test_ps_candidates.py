@@ -415,3 +415,36 @@ def test_parameter_without_a_standard_basis_of_I_seed99():
     t = time.time()
     par = PC.choose_parameter(gens)
     assert par["mu"] == 9 and time.time() - t < 30
+
+
+@needs_singular
+def test_modular_route_matches_the_exact_route():
+    # the 5D test curve: W over Q (exact route) and the modular route (roots and coordinates modulo primes,
+    # only the coordinates reconstructed) give the same candidates
+    eqs = _ci5()
+    gens = ",".join(PC.poly_to_singular(f) for f in eqs)
+    c_mod, e_mod, d_mod = PC.candidates(gens, n=5, procs=2, K=20, auto_K=False, lam=[1, 0, 0, 0, 0],
+                                        ell={1: 1, 4: 1}, route="modular")
+    c_ex, e_ex, d_ex = PC.candidates(gens, n=5, procs=2, K=20, auto_K=False, lam=[1, 0, 0, 0, 0],
+                                     ell={1: 1, 4: 1}, route="exact", scale=None)
+    assert d_mod["route"] == "modular" and "W" in d_ex
+    assert len(c_mod) == 12 and c_mod == c_ex
+
+
+@needs_singular
+def test_5d_seed0_facet_curve_after_saturation():
+    # run5d's 5D seed 0 on the facet x3 = 0: the 4D polar curve's nonlinear piece has local degree 24, most of
+    # it in coordinate hyperplanes; saturated by x1 x2 x3 x4 it has local degree 8, and step 2 is quick
+    import run5d
+    from ps_candidates_seeds import polar_minors, nonlinear_piece
+    D, R = run5d.case(0)
+    Df = {e[:2] + e[3:]: c for e, c in D.items() if e[2] == 0}
+    Rf = {e[:2] + e[3:]: c for e, c in R.items() if e[2] == 0}
+    gens = nonlinear_piece([m for m in polar_minors(Df, Rf) if m])
+    assert PC.choose_parameter(",".join(gens))["mu"] == 24
+    out = PC.run_singular('LIB "elim.lib"; ring r0=0,(x1,x2,x3,x4),dp; ideal I=%s; def SS=sat(I, x1*x2*x3*x4); '
+                          'ideal S; if(typeof(SS)=="list"){ S=SS[1]; } else { S=SS; } S=simplify(S,2); int i; '
+                          'for(i=1;i<=size(S);i++){ print(S[i]); print("@"); }' % ",".join(gens), 300)
+    sat = [x.strip() for x in out.split("@") if x.strip()]
+    cands, exps, data = PC.candidates(",".join(sat), procs=2)
+    assert data["mu"] == 8 and data["checks"]["all_isolated"] and len(cands) == 8

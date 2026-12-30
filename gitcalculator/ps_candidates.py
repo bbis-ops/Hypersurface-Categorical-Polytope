@@ -76,6 +76,14 @@ Method
    the powers of each root between W_Y and every g_b (rational rows times powers), doubles its precision, and
    gets y < 0 from y > 0 by s -> -s.  Seed 11 (nonlinear piece): 2204 s before, 107 s now; seed 99: 37 s.
 
+9. Modular route (modular_branches, the default when the Newton route applies).  W over Q is never formed: W
+   and the g_b modulo each prime give the Newton polygon and the edge polynomials (its lowest coefficients,
+   reconstructed over Q and factored), then the roots and x_b = g_b / W_Y are computed modulo p in
+   F_p[c]/(edge factor) inside the worker processes, and only the coordinates are reconstructed.  The branches'
+   coefficients are far smaller than W's (seed 11's combined equations: W's coefficients pass 6000 bits and
+   240 primes do not reconstruct them; the coordinates need 144 primes at order 34).  The isolation estimate
+   is then modulo p (orders can only rise there); the certificate is step 3 with completeness_check.
+
 8. Ramified cycles (Singular route).  Precisions are counted in tau (y = tau^fr): W is known mod s^K =
    tau^(K fr), and the coordinates x_b = g_b(phi) / W_Y(phi) need W_Y's order v < K fr (run5d's case 17 in five
    variables: fr = 3, v = 70, which a precision of K = 32 in s had cut off).  Several embeddings of one
@@ -285,90 +293,109 @@ class LocalNF:
         NF(x_a^t u) = s^t NF(u) (A_K is a module over F_p[x_a] = F_p[s]/s^K).  Only the x_a-free monomials u are
         reduced, with NF(u) kept as a K x mu array (one row per power of s): NF(u) = -sum c' s^t' NF(u'), where
         q m' = x_a^t' u'.  The terms with t' = 0 are smaller than u, so each power of s is solved by one sweep in
-        increasing order, using the lower powers for t' > 0.  About K times less work than nf_monomials."""
+        increasing order, using the lower powers for t' > 0.  About K times less work than nf_monomials.
+        The reduction terms are kept in flat integer arrays (not Python tuples): 5D case 17 at K = 44 has tens of
+        millions of them, which as tuples took about 5 GB per worker."""
+        from array import array
         p, mu = self.p, len(B0)
         t0 = time.time()
         b0pos = {m: j for j, m in enumerate(B0)}
-
-        def split(m):
-            t = m[a]
-            if not t:
-                return m, 0
-            u = list(m)
-            u[a] = 0
-            return tuple(u), t
-
-        need = {}
+        ids: Dict[tuple, int] = {}
+        mons: List[tuple] = []
+        std = array("b")
+        own, tv, tt, tc = array("q"), array("q"), array("q"), array("q")
         todo = []
+
+        def getid(u):
+            i = ids.get(u)
+            if i is None:
+                i = len(mons)
+                ids[u] = i
+                mons.append(u)
+                std.append(1 if u in b0pos else 0)
+                if u not in b0pos:
+                    todo.append(i)
+            return i
+
         for m in targets:
-            if not self.below(m):
-                u, t = split(m)
-                if t < K:
-                    todo.append(u)
+            if not self.below(m) and m[a] < K:
+                u = list(m)
+                u[a] = 0
+                getid(tuple(u))
         while todo:
-            u = todo.pop()
-            if u in need:
-                continue
-            if u in b0pos:
-                need[u] = None
-                continue
+            i = todo.pop()
+            u = mons[i]
             d = self.divisor(u)
             if d is None:
                 raise ArithmeticError("standard monomial outside the product basis: %s" % (u,))
             lm, g = d
             q = tuple(x - y for x, y in zip(u, lm))
-            terms = []
             for mg, cg in g.items():
                 mm = tuple(x + y for x, y in zip(q, mg))
                 if mm == u or self.below(mm):
                     continue
-                v, t = split(mm)
+                t = mm[a]
                 if t >= K:
                     continue
-                terms.append((v, t, (-cg) % p))
-                if v not in need:
-                    todo.append(v)
-            need[u] = terms
+                if t:
+                    mm = mm[:a] + (0,) + mm[a + 1:]
+                j = getid(mm)
+                own.append(i)
+                tv.append(j)
+                tt.append(t)
+                tc.append((-cg) % p)
+        self._div.clear()
         t1 = time.time()
-        order = sorted(need, key=ds_key, reverse=True)
-        pos = {m: i for i, m in enumerate(order)}
-        for u in order:                     # a t' = 0 term must come earlier (it is a smaller monomial)
-            for v, t, _ in need[u] or ():
-                if t == 0 and pos[v] >= pos[u]:
-                    raise ArithmeticError("reduction does not decrease the monomial")
-        V = np.zeros((len(order), K, mu), dtype=np.int64)
-        level = np.zeros(len(order), dtype=np.int64)
-        rows_by_level: Dict[int, list] = {}
-        for i, u in enumerate(order):
-            terms = need[u]
-            if terms is None:
-                V[i, 0, b0pos[u]] = 1
+        nm = len(mons)
+        order = sorted(range(nm), key=lambda i: ds_key(mons[i]), reverse=True)    # smallest monomials first
+        pos = np.empty(nm, dtype=np.int64)
+        pos[np.array(order, dtype=np.int64)] = np.arange(nm, dtype=np.int64)
+        own = np.frombuffer(own, dtype=np.int64)
+        tv = np.frombuffer(tv, dtype=np.int64)
+        tt = np.frombuffer(tt, dtype=np.int64)
+        tc = np.frombuffer(tc, dtype=np.int64)
+        R_own, R_v = pos[own], pos[tv]
+        if len(R_own) and np.any((tt == 0) & (R_v >= R_own)):
+            raise ArithmeticError("reduction does not decrease the monomial")
+        # level of a monomial: 1 + the largest level among its t' = 0 terms (standard monomials: 0), by rank
+        srt = np.lexsort((R_own,))
+        R_own_s, R_v_s, tt_s, tc_s = R_own[srt], R_v[srt], tt[srt], tc[srt]
+        starts = np.searchsorted(R_own_s, np.arange(nm + 1))
+        level = np.zeros(nm, dtype=np.int64)
+        stdr = np.zeros(nm, dtype=bool)
+        stdr[pos[np.flatnonzero(np.frombuffer(std, dtype=np.int8))]] = True
+        for r in range(nm):
+            if stdr[r]:
                 continue
-            lv = 1 + max((level[pos[v]] for v, t, _ in terms if t == 0), default=0)
-            level[i] = lv
-            rows_by_level.setdefault(int(lv), []).append(i)
-        packed = []
-        for lv in sorted(rows_by_level):
-            r_, c_, t_, k_ = [], [], [], []
-            for i in rows_by_level[lv]:
-                for v, t, c in need[order[i]]:
-                    r_.append(i)
-                    c_.append(pos[v])
-                    t_.append(t)
-                    k_.append(c)
-            packed.append(tuple(np.array(x, dtype=np.int64) for x in (r_, c_, t_, k_)))
+            s0, s1 = starts[r], starts[r + 1]
+            zv = R_v_s[s0:s1][tt_s[s0:s1] == 0]
+            level[r] = 1 + (int(level[zv].max()) if len(zv) else 0)
+        V = np.zeros((nm, K, mu), dtype=np.int32)       # entries < p < 2^28
+        for i in np.flatnonzero(np.frombuffer(std, dtype=np.int8)):
+            V[pos[i], 0, b0pos[mons[i]]] = 1
+        lev_t = level[R_own_s]
+        order_t = np.lexsort((R_own_s, lev_t))
+        R_own_s, R_v_s, tt_s, tc_s, lev_t = R_own_s[order_t], R_v_s[order_t], tt_s[order_t], tc_s[order_t], lev_t[order_t]
+        lv_starts = np.flatnonzero(np.r_[True, lev_t[1:] != lev_t[:-1]]) if len(lev_t) else np.array([], dtype=np.int64)
+        lv_bounds = list(lv_starts) + [len(lev_t)]
+        packed = [(R_own_s[x:y], R_v_s[x:y], tt_s[x:y], tc_s[x:y]) for x, y in zip(lv_bounds[:-1], lv_bounds[1:])]
+        chunk = max(1, 2_000_000 // max(mu, 1))
         for k in range(K):
-            for rr, cc, tt, kk in packed:
-                ok = tt <= k
+            for rr, cc, ttl, kk in packed:
+                ok = ttl <= k
                 if not ok.all():
-                    rr, cc, tt, kk = rr[ok], cc[ok], tt[ok], kk[ok]
+                    rr, cc, ttl, kk = rr[ok], cc[ok], ttl[ok], kk[ok]
                 if not len(rr):
                     continue
-                prod = (kk[:, None] * V[cc, k - tt]) % p
-                starts = np.flatnonzero(np.r_[True, rr[1:] != rr[:-1]])
-                V[rr[starts], k] = np.add.reduceat(prod, starts, axis=0) % p
-        self.last_stats = {"monomials": len(order), "levels": len(rows_by_level),
-                           "terms": sum(len(t) for t in need.values() if t), "closure_s": t1 - t0,
+                for s0 in range(0, len(rr), chunk):
+                    s1 = min(len(rr), s0 + chunk)
+                    while s1 < len(rr) and rr[s1] == rr[s1 - 1]:
+                        s1 += 1
+                    r2, c2, t2, k2 = rr[s0:s1], cc[s0:s1], ttl[s0:s1], kk[s0:s1]
+                    prod = (k2[:, None] * V[c2, k - t2].astype(np.int64)) % p
+                    st = np.flatnonzero(np.r_[True, r2[1:] != r2[:-1]])
+                    V[r2[st], k] = np.add.reduceat(prod, st, axis=0) % p
+        self.last_stats = {"monomials": nm, "levels": len(packed), "terms": int(len(own)), "closure_s": t1 - t0,
                            "solve_s": time.time() - t1, "route": "x_a-free"}
         N = len(idx)
         col = np.zeros((K, mu), dtype=np.int64)
@@ -380,12 +407,13 @@ class LocalNF:
         out = {}
         for m in targets:
             vec = np.zeros(N, dtype=np.int64)
-            if not self.below(m):
-                u, t = split(m)
-                if t < K:
-                    vec[col[t:].ravel()] = V[pos[u], :K - t].ravel()
+            if not self.below(m) and m[a] < K:
+                t = m[a]
+                u = m[:a] + (0,) + m[a + 1:]
+                vec[col[t:].ravel()] = V[pos[ids[u]], :K - t].ravel().astype(np.int64)
             out[m] = vec
         return out
+
 
 # ------------------------------------------------------------------- linear algebra over F_p[s]/(s^K)
 
@@ -620,6 +648,25 @@ def primes_below(N: int, count: int) -> List[int]:
     return out
 
 
+_PRIME_CACHE: Dict[tuple, tuple] = {}         # (gens, a, K, p, lam, ell, n) -> _one_prime's result
+
+
+def _cached_map(pool, args_list):
+    """pool.map(_one_prime, ...) through _PRIME_CACHE: the modular route and weierstrass_data use the same
+    primes, so W and g modulo p computed by one are not computed again by the other (case 17: the modular route
+    stops at a fractional Newton slope after its first batch, and the exact route then needs those primes)."""
+    def key(t):
+        gens, a, K, p, lam, ell, n = t
+        return (gens, a, K, p, tuple(lam) if lam is not None else None, tuple(sorted(ell.items())), n)
+    todo = [t for t in args_list if key(t) not in _PRIME_CACHE]
+    for t, r in zip(todo, pool.map(_one_prime, todo) if todo else []):
+        _PRIME_CACHE[key(t)] = r
+    out = [_PRIME_CACHE[key(t)] for t in args_list]
+    if len(_PRIME_CACHE) > 4000:
+        _PRIME_CACHE.clear()
+    return out
+
+
 def _one_prime(args):
     gens, a, K, p, lam, ell, n = args
     t0 = time.time()
@@ -640,7 +687,7 @@ def weierstrass_data(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
     with Pool(procs) as pool:
         for start in range(0, len(P), procs):
             batch = P[start:start + procs]
-            for p, B0p, flat, bsp, dt in pool.map(_one_prime, [(gens, a, K, q, lam, ell, n) for q in batch]):
+            for p, B0p, flat, bsp, dt in _cached_map(pool, [(gens, a, K, q, lam, ell, n) for q in batch]):
                 if B0 is None:
                     B0, bs = B0p, bsp
                 elif B0p != B0:
@@ -1311,6 +1358,459 @@ def newton_branches(data: dict, sigma: int = 1, base: Optional[List[dict]] = Non
     return recs
 
 
+# ------------------------------------------------------------------- modular Newton route
+
+class _ModRing:
+    """F_p[c]/(f), f the reduction of a rational minimal polynomial (monic after dividing by its leading
+    coefficient); series are numpy int64 arrays of shape (P, d).  Products are exact: the factor is split into
+    14-bit halves, so every convolution sum stays below 2^63 (p < 2^28, P d < 2^9)."""
+
+    def __init__(self, p: int, fq):
+        self.p = p
+        if fq is None:
+            fq = [Fraction(0), Fraction(1)]
+        fq = [Fraction(x) for x in fq]
+        lc = fq[-1]
+        if any(x.denominator % p == 0 for x in fq) or lc.numerator % p == 0:
+            raise ZeroDivisionError
+        inv = pow(lc.numerator * pow(lc.denominator, -1, p) % p, -1, p)
+        self.f = [x.numerator * pow(x.denominator, -1, p) * inv % p for x in fq]
+        self.d = d = len(self.f) - 1
+        self.W = 2 * d - 1
+        R = np.zeros((self.W, d), dtype=np.int64)       # c^k reduced mod f, k < 2d - 1
+        cur = [0] * d
+        for k in range(self.W):
+            if k < d:
+                cur = [0] * d
+                cur[k] = 1
+            else:
+                top = cur[-1]
+                cur = [0] + cur[:-1]
+                cur = [(cur[i] - top * self.f[i]) % p for i in range(d)]
+            R[k] = cur
+        self.R = R
+
+    def red(self, x):
+        p = self.p
+        if isinstance(x, Fraction):
+            if x.denominator % p == 0:
+                raise ZeroDivisionError
+            return x.numerator * pow(x.denominator, -1, p) % p
+        return int(x) % p
+
+    def mul(self, A, B, P):
+        p, d, Wd = self.p, self.d, self.W
+        A = A[:P]
+        B = B[:P]
+        fa = np.zeros(len(A) * Wd, dtype=np.int64)
+        fb = np.zeros(len(B) * Wd, dtype=np.int64)
+        for t in range(d):
+            fa[t::Wd][:len(A)] = A[:, t]
+            fb[t::Wd][:len(B)] = B[:, t]
+        lo = fb & 0x3FFF
+        hi = fb >> 14
+        c = (np.convolve(fa, lo) % p + (np.convolve(fa, hi) % p) * (1 << 14)) % p
+        need = P * Wd
+        if len(c) < need:
+            c = np.concatenate([c, np.zeros(need - len(c), dtype=np.int64)])
+        C = c[:need].reshape(P, Wd)
+        return (C @ self.R) % p
+
+    def mul_row(self, r, B, P):
+        """(rational series r, as ints mod p) times B."""
+        A = np.zeros((min(len(r), P), self.d), dtype=np.int64)
+        A[:, 0] = r[:P]
+        return self.mul(A, B, P)
+
+    def elt_inv(self, x):
+        """Inverse of an element of F_p[c]/(f) (extended Euclid); ZeroDivisionError if not a unit."""
+        p = self.p
+
+        def trim(a):
+            a = [int(v) % p for v in a]
+            while a and a[-1] == 0:
+                a.pop()
+            return a
+
+        def divmod_(a, b):
+            a = list(a)
+            q = [0] * max(1, len(a) - len(b) + 1)
+            ib = pow(b[-1], -1, p)
+            while len(a) >= len(b) and a:
+                fct = a[-1] * ib % p
+                k = len(a) - len(b)
+                q[k] = fct
+                for i, cc in enumerate(b):
+                    a[k + i] = (a[k + i] - fct * cc) % p
+                a = trim(a)
+            return trim(q), a
+
+        def pmul(a, b):
+            if not a or not b:
+                return []
+            out = [0] * (len(a) + len(b) - 1)
+            for i, u in enumerate(a):
+                for j, v in enumerate(b):
+                    out[i + j] = (out[i + j] + u * v) % p
+            return trim(out)
+
+        r0, r1 = trim(self.f), trim(list(x))
+        s0, s1 = [], [1]
+        while r1:
+            q, r = divmod_(r0, r1)
+            r0, r1 = r1, r
+            n_ = max(len(s0), len(pmul(q, s1)))
+            qs = pmul(q, s1)
+            s0, s1 = s1, trim([(s0[i] if i < len(s0) else 0) - (qs[i] if i < len(qs) else 0) for i in range(n_)])
+        if len(r0) != 1:
+            raise ZeroDivisionError
+        ic = pow(r0[0], -1, p)
+        out = np.zeros(self.d, dtype=np.int64)
+        for i, v in enumerate(s0[:self.d]):
+            out[i] = v * ic % p
+        if len(s0) > self.d:                      # reduce (cannot happen: deg s0 < deg f)
+            raise ArithmeticError("inverse of too high degree")
+        return out
+
+    def inv(self, A, P):
+        a0 = self.elt_inv(A[0])
+        B = np.zeros((1, self.d), dtype=np.int64)
+        B[0] = a0
+        prec = 1
+        while prec < P:
+            prec = min(P, 2 * prec)
+            Bp = np.zeros((prec, self.d), dtype=np.int64)
+            Bp[:len(B)] = B
+            AB = self.mul(A, Bp, prec)
+            corr = (-AB) % self.p
+            corr[0, 0] = (corr[0, 0] + 2) % self.p
+            B = self.mul(Bp, corr, prec)
+        return B
+
+    def order(self, A):
+        nz = np.flatnonzero(A.any(axis=1))
+        return int(nz[0]) if len(nz) else None
+
+
+def _newton_mod_p(Wp, gp, K, q, v0, fac, p):
+    """The root Y = s^q Z of W(s, Y) (W, g_b modulo p: lists of rows of ints) with Z(0) a root of the edge
+    factor fac (rational), computed in F_p[c]/(fac) as in newton_branches, and x_b = g_b(phi) / W_Y(phi).
+    Returns (v, keep, {b: (K - v - 1) x d array}, orders of the c_j for the isolation estimate) or None at a
+    prime where fac is not squarefree / a needed element is not a unit."""
+    R = _ModRing(p, fac)
+    d = R.d
+    mu = len(Wp) - 1
+    P = K + 4 - q
+    Wq = []
+    for j in range(mu + 1):
+        row = np.zeros(P, dtype=np.int64)
+        for k, cval in enumerate(Wp[j]):
+            e = k + q * j - v0
+            if 0 <= e < P and cval:
+                row[e] = (row[e] + cval) % p
+        Wq.append(row)
+    dWq = [(j * Wq[j]) % p for j in range(1, mu + 1)]
+    Z = np.zeros((1, d), dtype=np.int64)
+    if d == 1:
+        Z[0, 0] = (-R.red(Fraction(fac[0])) * pow(R.red(Fraction(fac[1])), -1, p)) % p
+    else:
+        Z[0, 1] = 1
+    prec = 1
+    try:
+        while prec < P:
+            prec = min(P, 2 * prec)
+            Zp = np.zeros((prec, d), dtype=np.int64)
+            Zp[:len(Z)] = Z[:prec]
+            pw = [None] * (mu + 1)
+            pw[0] = np.zeros((prec, d), dtype=np.int64)
+            pw[0][0, 0] = 1
+            for j in range(1, mu + 1):
+                pw[j] = R.mul(pw[j - 1], Zp, prec)
+            f0 = np.zeros((prec, d), dtype=np.int64)
+            f1 = np.zeros((prec, d), dtype=np.int64)
+            for j in range(mu + 1):
+                if Wq[j][:prec].any():
+                    f0 = (f0 + R.mul_row(Wq[j], pw[j], prec)) % p
+            for j in range(1, mu + 1):
+                if dWq[j - 1][:prec].any():
+                    f1 = (f1 + R.mul_row(dWq[j - 1], pw[j - 1], prec)) % p
+            Z = (Zp - R.mul(f0, R.inv(f1, prec), prec)) % p
+        Pf = K + mu + 4
+        while True:
+            phi = np.zeros((Pf, d), dtype=np.int64)
+            n_ = min(len(Z), Pf - q)
+            phi[q:q + n_] = Z[:n_]
+            pw = [np.zeros((Pf, d), dtype=np.int64)]
+            pw[0][0, 0] = 1
+            for j in range(1, mu + 1):
+                pw.append(R.mul(pw[-1], phi, Pf))
+            WY = np.zeros((Pf, d), dtype=np.int64)
+            for j in range(1, mu + 1):
+                r = np.array([(j * x) % p for x in Wp[j]] + [0] * max(0, Pf - len(Wp[j])), dtype=np.int64)
+                if r.any():
+                    WY = (WY + R.mul_row(r, pw[j - 1], Pf)) % p
+            v = R.order(WY)
+            if v is not None and v + K <= Pf:
+                break
+            Pf = (v if v is not None else Pf) + K + 4
+            if Pf > 8 * (K + mu + 4):
+                return None
+        coords = {}
+        iWY = R.inv(WY[v:v + K], K)
+        for b, gb in gp.items():
+            G = np.zeros((Pf, d), dtype=np.int64)
+            for j in range(len(gb)):
+                r = np.array(list(gb[j]) + [0] * max(0, Pf - len(gb[j])), dtype=np.int64)
+                if r.any():
+                    G = (G + R.mul_row(r, pw[j], Pf)) % p
+            vg = R.order(G)
+            if vg is not None and vg < v:
+                return None
+            coords[b] = R.mul(G[v:v + K], iWY, K)
+    except ZeroDivisionError:
+        return None
+    keep = K - v - 1
+    return v, keep, {b: c[:keep] for b, c in coords.items()}, pw
+
+
+def _isolation_mod_p(Wp, pw, K, p, v):
+    """The isolation estimate of isolation_check from the powers of phi modulo p: orders of the Taylor
+    coefficients c_j (j >= 2) below v, hence d_max.  Orders can only rise modulo p, so this is a discovery
+    estimate (the certificate is step 3 plus completeness_check)."""
+    mu = len(Wp) - 1
+    P = K + 4
+    d = pw[0].shape[1]
+    dmax = Fraction(0)
+    orders = {1: v}
+    for j in range(2, mu + 1):
+        best = None
+        for k in range(min(v, P)):
+            acc = np.zeros(d, dtype=np.int64)
+            for i in range(j, mu + 1):
+                bc = math.comb(i, j) % p
+                for a_ in range(k + 1):
+                    if a_ < len(Wp[i]) and Wp[i][a_]:
+                        acc = (acc + bc * Wp[i][a_] % p * pw[i - j][k - a_]) % p
+            if acc.any():
+                best = k
+                break
+        orders[j] = best if best is not None else ">= %d" % v
+        if best is not None and best < v:
+            dmax = max(dmax, Fraction(v - best, j - 1))
+    return {"K": K, "fr": 1, "v": v, "orders": orders, "d_max": str(dmax), "exact_terms_of_l": K - v,
+            "ok": K - v > dmax, "modular": True,
+            "reason": None if K - v > dmax else "K - v = %d is not above the contact %s" % (K - v, dmax)}
+
+
+def _accumulate(acc, orbits, p, res):
+    for oi, r in enumerate(res):
+        st = acc.setdefault(oi, {"res": None, "mod": 1, "prev": None, "v": None, "iso": None, "primes": 0})
+        if r is None:
+            continue
+        v, keep, coords, iso = r
+        if st["v"] is None or v < st["v"]:
+            if st["v"] is not None:          # a lower order: the earlier primes were bad for this root
+                st.update(res=None, mod=1, prev=None, primes=0, iso=None)
+            st["v"], st["keep"] = v, keep
+        if v != st["v"]:
+            continue
+        if iso is not None and st["iso"] is None:
+            st["iso"] = iso
+        flat = [x for b in sorted(coords) for row in coords[b] for x in row]
+        if st["res"] is None:
+            st["res"], st["mod"] = flat, p
+            st["shape"] = {b: (len(coords[b]), len(coords[b][0]) if coords[b] else 0) for b in coords}
+        else:
+            m = st["mod"]
+            st["res"] = [rr + m * ((x - rr) * pow(m, -1, p) % p) for rr, x in zip(st["res"], flat)]
+            st["mod"] = m * p
+        st["primes"] += 1
+
+
+def _try_reconstruct(acc, orbits):
+    ok_all = True
+    for oi in range(len(orbits)):
+        st = acc.get(oi)
+        if st is None or st["res"] is None:
+            ok_all = False
+            continue
+        rec = [ratrec(x, st["mod"]) for x in st["res"]]
+        good = all(r is not None for r in rec)
+        if good and rec == st["prev"]:
+            st["rec"] = rec
+        else:
+            st["prev"] = rec if good else None
+            st.pop("rec", None)
+            ok_all = False
+    return ok_all
+
+
+def _newton_task(args):
+    """Worker: the coordinates along every edge factor modulo one prime (from W, g modulo p)."""
+    Wp, gp, K, orbits, p, want_iso = args
+    out = []
+    for o, wi in zip(orbits, want_iso):
+        r = _newton_mod_p(Wp, gp, K, o["q"], o["v0"], o["fac"], p)
+        if r is None:
+            out.append(None)
+            continue
+        v, keep, coords, pw = r
+        iso = _isolation_mod_p(Wp, pw, K, p, v) if wi else None
+        out.append((v, keep, {b: c.tolist() for b, c in coords.items()}, iso))
+    return p, out
+
+
+def _one_prime_branches(args):
+    """Worker: local matrices, W and g modulo p, then the coordinates along every edge factor."""
+    gens, a, K, p, lam, ell, n, orbits, B0 = args
+    mats, B0p, info = local_matrices(gens, a, K, p, n=n, lam=lam)
+    if B0p != B0:
+        return p, None
+    w, g = rur_mod_p(mats, ell, p)
+    return _newton_task((w, g, K, orbits, p, [False] * len(orbits)))
+
+
+def modular_branches(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n: int = 4, procs: int = 4,
+                     max_primes: int = 400, batch: int = 8, log=None) -> dict:
+    """The Newton route without W over Q.  W and the g_b are computed modulo each prime only (local_matrices,
+    rur_mod_p); the Newton polygon and the edge polynomials (W's lowest coefficients, small) are reconstructed
+    over Q and factored; then for every prime the roots and the coordinates x_b = g_b / W_Y along them are
+    computed in F_p[c]/(edge factor), and only these coordinates are reconstructed (CRT and rational
+    reconstruction, coefficient by coefficient in the basis 1, c, ..., c^(d-1)), until two prime counts agree.
+
+    Worth it because W's coefficients grow far faster than the branches': seed 11's combined equations
+    (local degree 22) have W coefficients of about 2300 bits at order 10 and a third of that by order 30 short
+    of reconstruction with 240 primes, while the branches' coefficients stay near the heights of their own
+    fields.  Raises NeedsPuiseux like newton_branches (fractional slope, repeated edge factor).  Returns
+    {"records": [...], "primes", "mu", "seconds", ...}: records as newton_branches (sigma = +1) with exact
+    coordinates in Q(c)."""
+    from multiprocessing import Pool
+    P_all = primes_below(1 << 28, max_primes)
+    t0 = time.time()
+    per = []                         # (p, Wrows, g dict) for every prime used
+    B0 = None
+    hull = edges = None
+    acc = {}                         # orbit index -> (accumulated residues, modulus, previous reconstruction)
+    orbits = None
+    done = 0
+    skipped = 0
+    with Pool(procs) as pool:
+        for start in range(0, len(P_all), batch):
+            ps = P_all[start:start + batch]
+            if orbits is not None:
+                # phase 2: everything modulo p in the workers; only the coordinates come back
+                results = pool.map(_one_prime_branches, [(gens, a, K, q, lam, ell, n, orbits, B0) for q in ps])
+                for p, res in results:
+                    if res is None:
+                        skipped += 1
+                        continue
+                    done += 1
+                    _accumulate(acc, orbits, p, res)
+                ok_all = _try_reconstruct(acc, orbits)
+                if log:
+                    log("modular route: %d primes (%d bits), %.0fs: %s" % (
+                        done, max((acc[i]["mod"].bit_length() for i in acc), default=0), time.time() - t0,
+                        "reconstructed" if ok_all else "not yet"))
+                if ok_all:
+                    break
+                continue
+            for p, B0p, flat, bs, dt in _cached_map(pool, [(gens, a, K, q, lam, ell, n) for q in ps]):
+                if B0 is None:
+                    B0, bsl = B0p, bs
+                elif B0p != B0:
+                    skipped += 1
+                    continue
+                mu = len(B0)
+                Wp = [flat[i * K:(i + 1) * K] for i in range(mu + 1)]
+                off, gp = (mu + 1) * K, {}
+                for b in bs:
+                    gp[b] = [flat[off + i * K: off + (i + 1) * K] for i in range(mu)]
+                    off += mu * K
+                per.append((p, Wp, gp))
+                done += 1
+            mu = len(B0)
+            if orbits is None:
+                # Newton polygon from the orders modulo the primes (the least order seen is the true one for
+                # all but finitely many primes), edge coefficients by CRT and rational reconstruction
+                ords = []
+                for j in range(mu + 1):
+                    o = [next((k for k, c in enumerate(Wp_[j]) if c), None) for _, Wp_, _ in per]
+                    o = [x for x in o if x is not None]
+                    ords.append(min(o) if o else None)
+                pts = [(j, o) for j, o in enumerate(ords) if o is not None]
+                if not pts or pts[0][0] != 0:
+                    raise NeedsPuiseux("W(s, 0) vanishes to the truncation order")
+                hull = _lower_hull(pts)
+                need = set()
+                eds = []
+                for (j0, k0), (j1, k1) in zip(hull, hull[1:]):
+                    if (k0 - k1) % (j1 - j0):
+                        raise NeedsPuiseux("edge of fractional slope")
+                    q = (k0 - k1) // (j1 - j0)
+                    v0 = k0 + q * j0
+                    eds.append((j0, j1, q, v0))
+                    for j in range(j0, j1 + 1):
+                        if 0 <= v0 - q * j < K:
+                            need.add((j, v0 - q * j))
+                need = sorted(need)
+                mod = 1
+                res = {jk: 0 for jk in need}
+                for p, Wp_, _ in per:
+                    for jk in need:
+                        x = Wp_[jk[0]][jk[1]]
+                        res[jk] = res[jk] + mod * ((x - res[jk]) * pow(mod, -1, p) % p)
+                    mod *= p
+                rec = {jk: ratrec(res[jk], mod) for jk in need}
+                if any(r is None for r in rec.values()) or mod.bit_length() < 8 * max(
+                        [_height(r) for r in rec.values() if r is not None] + [1]):
+                    continue                  # more primes for the edge coefficients
+                orbits = []
+                for (j0, j1, q, v0) in eds:
+                    edge = [rec.get((j, v0 - q * j), Fraction(0)) for j in range(j0, j1 + 1)]
+                    for fac, mult in _factor_q(edge):
+                        if mult != 1:
+                            raise NeedsPuiseux("repeated edge factor")
+                        orbits.append({"q": q, "v0": v0, "fac": fac})
+                if log:
+                    log("modular route: %d edge factors (degrees %s) from %d primes"
+                        % (len(orbits), [len(o["fac"]) - 1 for o in orbits], done))
+                results = pool.map(_newton_task, [(Wp_, gp_, K, orbits, p, [i < 2 for _ in orbits])
+                                                   for i, (p, Wp_, gp_) in enumerate(per)])
+                for p, res in results:
+                    _accumulate(acc, orbits, p, res)
+                ok_all = _try_reconstruct(acc, orbits)
+                per = []
+            else:
+                continue
+            if log:
+                log("modular route: %d primes (%d bits), %.0fs: %s" % (
+                    done, max((acc[i]["mod"].bit_length() for i in acc), default=0), time.time() - t0,
+                    "reconstructed" if ok_all and orbits else "not yet"))
+            if orbits is not None and ok_all:
+                break
+        else:
+            raise ArithmeticError("no stable reconstruction of the branches with %d primes" % len(P_all))
+    records = []
+    for oi, o in enumerate(orbits):
+        st = acc[oi]
+        fac = o["fac"]
+        F = NumberField(fac) if len(fac) > 2 else NumberField(None)
+        mp = fac if len(fac) > 2 else None
+        d = F.d
+        rec = st["rec"]
+        coords, off = {}, 0
+        for b in sorted(st["shape"]):
+            rows, dd = st["shape"][b]
+            vals = rec[off:off + rows * dd]
+            off += rows * dd
+            coords[b] = {"v": st["v"], "ser": [tuple(vals[i * dd:(i + 1) * dd]) for i in range(rows)]}
+        records.append({"fr": 1, "sigma": 1, "slope": o["q"], "minpoly": mp, "field": F, "coords": coords,
+                        "field_degree": len(fac) - 1, "keep": st["keep"], "isolation": st["iso"],
+                        "primes": st["primes"], "modular": True})
+    return {"records": records, "primes": done, "skipped": skipped, "mu": len(B0), "B0": B0,
+            "seconds": time.time() - t0, "W_lowest": None, "K": K, "a": a, "ell": ell, "lam": lam}
+
+
 # ------------------------------------------------------------------- automatic choices
 
 def _forms(idx: Sequence[int], n: int, rng_seed: int = 7, extra: int = 12):
@@ -1973,13 +2473,16 @@ def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
     every branch.  Returns (cands, records, isolation list)."""
     K = data["K"]
     cands, exps_all, isos = [], [], []
-    mu = len(data["W"]) - 1
-    base = None
+    mu = data["mu"] if "W" not in data else len(data["W"]) - 1
+    base = data.get("_newton_records")
     for sigma in (1, -1):
         try:
-            recs = newton_branches(data, sigma, base=base)
-            if sigma == 1:
-                base = recs
+            if base is not None:
+                recs = base if sigma == 1 else _flip_sign(base, -1)
+            else:
+                recs = newton_branches(data, sigma, base=base)
+                if sigma == 1:
+                    base = recs
         except NeedsPuiseux:
             recs = None
         if recs is not None:
@@ -2018,7 +2521,8 @@ def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
 def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                ell: Optional[Dict[int, int]] = None, a_out: int = 0, lam=None, n: int = 4,
                scale="auto", procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None,
-               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "simulate"):
+               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "simulate",
+               route: str = "auto"):
     """The whole of step 2.  Every choice can be given or left to the checks below (None / "auto"):
 
     * the parameter y = sum lam_i x_i (lam, a_par): choose_parameter (transversal: dim O/(I + y) = e);
@@ -2028,12 +2532,15 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
       root passes isolation_check (no merged branches) and keeps >= min_terms terms (auto_K; K_max caps it).
     * with eqs (step 1's n - 1 equations): K is also raised until hensel_simulate predicts that step 3
       certifies every candidate (hensel="simulate"; "reachable" and "strict" are the older rules).
+    * route: "auto" (modular_branches when every Newton edge is simple, else W over Q), "modular", "exact"
+      (W over Q always, the earlier behaviour).
 
     Returns (candidates, branch records, data); data["checks"] records every choice and check.  Raises
     TruncationTooLow when some root is still not isolated at K_max (or at K, with auto_K False)."""
     checks = {"K_history": [], "seconds": {}}
     sec = checks["seconds"]
     tstart = time.time()
+    data_given = data
     if data is not None:
         lam = lam if lam is not None else data.get("lam")
         a_par = a_par if a_par is not None else data["a"]
@@ -2069,7 +2576,24 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
         mu0 = checks.get("parameter", {}).get("mu") or checks.get("linear_form", {}).get("mu") or 1
         K = max(16, (disc // mu0 if disc else 0) + min_terms + 1)
     while True:
-        if data is None or data["K"] != K:
+        modular_done = False
+        if (data is None or data["K"] != K) and route in ("auto", "modular") and data_given is None:
+            t0 = time.time()
+            try:
+                md = modular_branches(gens, a_par, K, ell, lam=lam, n=n, procs=procs, log=log)
+                data = {"a": a_par, "K": K, "ell": ell, "lam": lam, "mu": md["mu"], "B0": md["B0"],
+                        "primes": md["primes"], "route": "modular", "_newton_records": md["records"],
+                        "self_check": {"local_degree_bound": md["mu"], "primes_with_that_degree": md["primes"],
+                                       "primes_skipped": md["skipped"],
+                                       "fresh_primes_agreeing": "last batch of %d" % 8}}
+                modular_done = True
+            except NeedsPuiseux as ex:
+                if route == "modular":
+                    raise
+                checks.setdefault("route_notes", []).append("K = %d: %s, exact W instead" % (K, ex))
+            sec["modular_K%d" % K] = time.time() - t0
+            checks["self_check"] = data.get("self_check") if modular_done else checks.get("self_check")
+        if not modular_done and (data is None or data["K"] != K or "W" not in data):
             if scale == "auto":
                 t0 = time.time()
                 d8 = weierstrass_data(gens, a_par, 8, ell, lam=lam, n=n, procs=procs)
@@ -2103,8 +2627,9 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                     if not sim["ok"]:
                         m, e = sim.get("m"), sim.get("e")
                         # one more term of the candidate raises m by about one, and each Newton step at
-                        # most doubles m - e: a quarter of the shortfall, at least 2 (one more round if short)
-                        miss = None if e is None or m is None else max(2, (2 * e + 1 - m) // 4 + 1)
+                        # most doubles m - e: half of the shortfall, at least 2 (one more round if short;
+                        # a quarter took four rounds on 5D seed 6's facet curve)
+                        miss = None if e is None or m is None else max(2, (2 * e + 1 - m) // 2 + 1)
                         jac_short.append({"label": cd["label"], "m": m, "e": e, "terms": terms,
                                           "missing": miss, "reason": sim.get("reason")})
                     continue
@@ -2149,6 +2674,11 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
 
 def data_to_json(data: dict) -> dict:
     d = dict(data)
+    d.pop("_newton_records", None)
+    if "W" not in data:                       # modular route: W was never formed over Q
+        d["ell"] = {str(k): v for k, v in data["ell"].items()}
+        d.pop("checks", None)
+        return d
     d["W"] = [[str(x) for x in r] for r in data["W"]]
     d["g"] = {str(b): [[str(x) for x in r] for r in v] for b, v in data["g"].items()}
     d["ell"] = {str(k): v for k, v in data["ell"].items()}

@@ -12,7 +12,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 98 of 100 random cube germs decided over all runs (87 within 400 s each, 7 more within an hour, seed 96 by the power-series route), each new law checked against direct maximization or an exact lower bound along its arc, and 26 of 26 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 99 of 100 random cube germs decided over all runs (91 within 400 s each with the power-series route; seed 99 with it in 948 s), each new law checked against direct maximization or an exact lower bound along its arc, and 26 of 26 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
 | 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 4 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
@@ -364,6 +364,15 @@ in the hour run), 94 (34 s) and 96 (110 s), and runs over 400 s on 11, 17, 48, 5
 and 99 decided in the longer runs). Times of the 91: median 1.47 s, 60 under 10 s, slowest 352 s. Over all runs,
 98 of the 100 are decided.
 
+With step 2's fifth patch (the parameter is chosen without a standard basis of I), seed 99 goes through the
+route too, but not within 90 s: step 1 takes 33 s and step 2 167 s (12 candidates, order 17), and the lifting of
+its one orbit (degree 9, coefficients of about 300 bits) brings the proof of completeness (weight 9 = e) at
+933 s. With `PS_ROUTE_SECONDS=2400` seed 99 is decided for the first time, in 948 s: q = 1/4,
+B = (256/481)^{1/4} = 0.854129… (481 B⁴ = 256). The exact arc bound gives 0.99956, 0.99985, 0.9999917 and
+0.9999996 of the law at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸, and direct maximization 0.9985, 0.9991, 0.9992 at
+s = 10⁻³, 10⁻⁴, 10⁻⁵. So 99 of the 100 cube germs are decided over all runs; seed 11 remains (its three local
+equations have e = 24, and step 2's parameter choice does not finish on them).
+
 Direct maximization (s = 10⁻³, 10⁻⁴, 10⁻⁵) found nothing for 81 and stays near 0.56–0.88 and 0.80 for 83 and 94,
 whose maximizers lie in thin regions; for those three the exact arc of the law, followed in rational arithmetic
 at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸, gives a lower bound whose ratio to the law tends to 1. Seed 22 had crashed: the
@@ -471,18 +480,21 @@ other 7 run over 600 s. The rerun with the power-series route (600 s each) gives
 seed 2 with a PARI error: on a facet, the 4D kernel's lift z1 had a denominator with no nonzero term below the
 series precision. The precision is now raised there (or the component retried when that denominator vanishes on
 it exactly), and seed 2 is decided in 181 s: zero response, as Theorem 3 says. So 4 of the 10 are decided, all
-agreeing with PR 73; seeds 0, 1, 3, 5, 6 and 7 run over 600 s. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
+agreeing with PR 73; seeds 0, 1, 3, 5, 6 and 7 run over 600 s. Case 17 (`run5d.case(17)`), whose polar curve has a
+ramified cycle, does not go through the route as wired: its 5D polar curve has 19 generators, step 1 takes 331 s
+and its four combined equations have e = 27 in x4 (the step 2 thread's own choice, four generic combinations of
+the 9 saturated generators, has 12), and step 2's Singular call on them stops at its 10-minute cap; through the
+whole engine the germ runs over 50 minutes. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
 limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 ## 7. What stays open
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
   engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
-  given by two equations, hypersurfaces, or sets split by factoring the equations. 2 of the 100 random cube
-  germs (11, 99) still end with no verdict within an hour; for both the power-series route stops in step 2's local
-  standard basis (seed 11's three local equations have e = 24, against 17 on its curve piece; seed 99's take
-  about 2 minutes per prime, and the reconstruction needs many primes). Their polar curves have degree 75 and
-  63, and the coordinate eliminants need normal forms of over 60 000 terms even modulo a prime. A faster local
+  given by two equations, hypersurfaces, or sets split by factoring the equations. 1 of the 100 random cube
+  germs (11) still ends with no verdict within an hour; the power-series route stops in step 2 on its three local
+  equations (e = 24, against 17 on its curve piece). Seed 99 needs the route for about 15 minutes, past its 90 s
+  default. Seed 11's polar curve has degree 75, and the coordinate eliminants need normal forms of over 60 000 terms even modulo a prime. A faster local
   standard basis for step 2 is the next step there, and a decomposition of surfaces of any shape is the other.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
   critical set of sR − D in the open cone is a curve (4 of 10 random germs decided; the critical sets of the

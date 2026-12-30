@@ -260,7 +260,9 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
     try:
         # rows = (grad F, grad G) when gens are the 2 x 2 minors of [grad F; grad G]: step 1 then takes the n - 1
         # minors with a column that is a unit at 0, which generate the ideal of all minors at 0 (Pluecker)
-        LC = P1.local_curve_equations(list(gens), n, rows=rows)
+        # in five variables the Macaulay matrices of high degree are costly, and a coordinate whose
+        # multiplicity is infinite runs to the cap: a lower cap there (multiplicities up to 23)
+        LC = P1.local_curve_equations(list(gens), n, rows=rows, kmax=40 if n <= 4 else 24)
     except Exception as ex:          # caps, not a curve, ...
         say("step 1: %s" % ex)
         return None

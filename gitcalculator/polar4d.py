@@ -478,10 +478,59 @@ def _common_root(a, b, v, h, subst=None):
 # ---------------------------------------------------------------------------------- the engine
 
 
-def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0):
+def _saturate_positive(gens, Gb, n, pos, seconds=300):
+    """Generators of (gens) : (prod_{k in pos} x_k)^infinity, from Singular, each certified to lie in the
+    saturation: x^N s reduces to 0 modulo the Groebner basis Gb of (gens) for some N <= 40.  Every arc of the
+    open cone has x_k > 0 for k in pos, so it lies on V(saturation) whenever it lies on V(gens); the branches
+    dropped are inside coordinate hyperplanes that do not meet the open cone.  None when Singular does not
+    finish or a generator is not certified."""
+    from . import ps_candidates as PC
+    from . import ps_route as PR
+    xs = ["x%d" % (k + 1) for k in range(n)]
+    prod = "*".join(xs[k] for k in sorted(pos))
+    sc = ('LIB "elim.lib"; ring r0=0,(%s),dp; ideal I=%s; def SS=sat(I, %s); ideal S; '
+          'if(typeof(SS)=="list"){ S=SS[1]; } else { S=SS; } S=simplify(S,2); int i; poly q; '
+          'for(i=1;i<=size(S);i++){ q=S[i]; while(q!=0){ print("T "+string(leadexp(q))+" "+string(leadcoef(q))); '
+          'q=q-lead(q); } print("@"); }') % (",".join(xs), PR._gens_singular(gens), prod)
+    try:
+        out = PC.run_singular(sc, seconds)
+    except Exception:
+        return None
+    S, cur = [], {}
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("T "):
+            _, e, c = line.split(" ", 2)
+            cur[tuple(int(v) for v in e.split(","))[:n]] = Fraction(c)
+        elif line == "@":
+            if cur:
+                S.append(cur)
+            cur = {}
+    if not S:
+        return None
+    ctx = Gb[0].context()
+    nv = ctx.nvars()
+    mono = ctx.from_dict({tuple(1 if k in pos else 0 for k in range(n)) + (0,) * (nv - n): 1})
+    for sd in S:
+        den = 1
+        for c in sd.values():
+            den = den * c.denominator // math.gcd(den, c.denominator)
+        f = ctx.from_dict({tuple(e) + (0,) * (nv - n): int(c * den) for e, c in sd.items()})
+        for _ in range(41):
+            if f.is_zero() or f.reduction_primitive_part(Gb).is_zero():
+                break
+            f = f * mono
+        else:
+            return None
+    return S
+
+
+def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0, rays=None):
     """The arcs of the certified power-series route (ps_route.certified_branches) for the curve V(Gb) in n
     variables xs (flint polynomials whose extra variables, if any, do not occur), as ArcData; None when
-    the route is not available or certifies nothing."""
+    the route is not available or certifies nothing.  With the cone's rays, the coordinates positive on
+    the open cone are first saturated away (_saturate_positive), which drops only branches that no arc of
+    the open cone follows."""
     from . import ps_route as PR
     if not PR.available():
         return None
@@ -493,6 +542,12 @@ def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0):
                 return None
             d[tuple(m[:n])] = Fraction(int(c))
         gens.append(d)
+    if rays is not None:
+        pos = {k for k in range(n) if all(r[k] >= 0 for r in rays) and any(r[k] > 0 for r in rays)}
+        if pos:
+            S = _saturate_positive(gens, Gb, n, pos, seconds=min(300, PS_ROUTE_SECONDS))
+            if S is not None:
+                gens = S
     res = PR.certified_branches_within(gens, n, PS_ROUTE_SECONDS)
     if res is None:
         return None
@@ -950,7 +1005,7 @@ class Germ4:
         missing (gitcalculator/ps_route.py); None when that route is not available or certifies nothing.
         Arcs of V(g) off V(Gb) are arcs of R^4 all the same: in the open cone they only give valid lower
         bounds (superset principle), so the best offer over the list is the law's."""
-        return ps_route_arcs(label, Gb, 4, XS, self.cone.normals, F, G, N0)
+        return ps_route_arcs(label, Gb, 4, XS, self.cone.normals, F, G, N0, rays=self.cone.rays)
 
     def _curve_local(self, label, Gb, F, G, N0, delta):
         """The arcs at 0 of the curve V(Gb) from coordinate eliminants only, with no lift relations.

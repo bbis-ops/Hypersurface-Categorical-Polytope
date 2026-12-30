@@ -234,7 +234,8 @@ class Germ5:
                         break
         if P4.PS_ROUTE:
             # the certified power-series route (gitcalculator/ps_route.py) when the kernel did not finish
-            arcs = P4.ps_route_arcs("5D polar curve", Gb, 5, XS5, self.cone.normals, F, G, N0)
+            arcs = P4.ps_route_arcs("5D polar curve", Gb, 5, XS5, self.cone.normals, F, G, N0,
+                                     rays=self.cone.rays)
             if arcs is not None:
                 return arcs
         raise Undecided("5D polar curve: %s" % last)

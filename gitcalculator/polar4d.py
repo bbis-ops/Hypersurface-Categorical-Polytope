@@ -52,6 +52,7 @@ _Retry = P3._Retry
 GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
 GB_MODULAR = True              # when its exact normal forms grow too large, the same projection modulo primes (gbmod)
 PS_ROUTE_SECONDS = float(os.environ.get("PS_ROUTE_SECONDS", "90"))   # its time limit per curve (then the other routes)
+PS_LOCAL_POLAR_SECONDS = float(os.environ.get("PS_LOCAL_POLAR_SECONDS", "600"))  # the local polar germ (5D, grad G(0) != 0)
 PS_ROUTE = True                # curves above SPLIT_DEGREE: the certified power-series route first (ps_route.py; needs Singular; PS_ROUTE_SECONDS per curve, then the other routes)
 SPLIT_DEGREE = 40              # curves of higher degree are first split by the components through 0 of a
                                # coordinate projection
@@ -501,6 +502,92 @@ def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0):
         if arc is not None:
             out.append(arc)
     return out
+
+
+def pari_to_dict(f, xs) -> dict:
+    """A polynomial in xs (PARI) as {exponent tuple: Fraction}."""
+    out = {}
+
+    def rec(q, k, exps):
+        if k == len(xs):
+            q = pari.simplify(q)
+            if q != 0:
+                out[tuple(exps)] = P3._frac(q)
+            return
+        q = pari.simplify(q)
+        if P3.ty(q) != "t_POL" or pari.poldegree(q, xs[k]) <= 0:
+            rec(q if P3.ty(q) != "t_POL" else pari.polcoef(q, 0, xs[k]), k + 1, exps + [0])
+            return
+        for e in range(int(pari.poldegree(q, xs[k])) + 1):
+            c = pari.polcoef(q, e, xs[k])
+            if c != 0:
+                rec(c, k + 1, exps + [e])
+
+    rec(f, 0, [])
+    return out
+
+
+def _strip_monomial(f: dict, ks) -> dict:
+    """f divided by the largest monomial in the variables ks that divides it."""
+    if not f:
+        return f
+    low = [min(e[k] for e in f) if k in ks else 0 for k in range(len(next(iter(f))))]
+    return {tuple(e[k] - low[k] for k in range(len(e))): c for e, c in f.items()}
+
+
+def ps_route_local_polar(label, F, G, n, xs, normals, N0, rays=None):
+    """The polar arcs near 0 through the power-series route, for a column j of grad G that is a unit at 0, or a
+    monomial c x^m in coordinates that are positive on the open cone.
+
+    Every arc of Gamma in the open cone lies in the polar set, so the minors F_i G_j - F_j G_i vanish along it;
+    near 0 a unit G_j is nonzero, and along an arc of the open cone x^m is nonzero, so the minors (divided by
+    their largest monomial factor in those coordinates) vanish along it too; with a unit G_j these n - 1
+    minors generate the ideal of all minors at 0 (Pluecker).  These n - 1 equations g are taken as they are: step 1 certifies
+    that their germ at 0 is a curve (a finite local multiplicity), steps 2 to 4 give all its branches, and the
+    arcs of V(g) that are not polar only give valid lower bounds in the open cone (superset principle).  The
+    global polar set may have larger components (where grad G = 0, or away from 0): they do not matter
+    here.  None when no column qualifies or the route certifies nothing."""
+    from . import ps_route as PR
+    if not PR.available():
+        return None
+    gF = [pari.deriv(F, v) for v in xs]
+    gG = [pari.deriv(G, v) for v in xs]
+    dF = [pari_to_dict(g, xs) for g in gF]
+    dG = [pari_to_dict(g, xs) for g in gG]
+    pos = set()
+    if rays is not None:
+        pos = {k for k in range(n) if all(r[k] >= 0 for r in rays) and any(r[k] > 0 for r in rays)}
+    cols = []
+    for j in range(n):
+        if dG[j].get((0,) * n):
+            cols.append((0, j, set()))          # a unit at 0: nonzero near 0
+            continue
+        if len(dG[j]) != 1:
+            continue
+        (m, c), = dG[j].items()
+        ks = {k for k in range(n) if m[k]}
+        if not ks <= pos:
+            continue
+        cols.append((sum(m), j, ks))
+    for _, j, ks in sorted(cols):
+        eqs = []
+        for i in range(n):
+            if i == j:
+                continue
+            f = pari_to_dict(gF[i] * gG[j] - gF[j] * gG[i], xs)
+            eqs.append(_strip_monomial(f, ks))
+        if any(not f for f in eqs):
+            continue
+        res = PR.certified_branches_within(eqs, n, PS_LOCAL_POLAR_SECONDS)
+        if res is None:
+            continue
+        out = []
+        for h in res.halves:
+            arc = _ps_arc(label + " (power series, polar germ, column %d)" % (j + 1), h, n, xs, normals, F, G, N0)
+            if arc is not None:
+                out.append(arc)
+        return out
+    return None
 
 
 def _ps_arc(label, h, n, xs, normals, F, G, N0):

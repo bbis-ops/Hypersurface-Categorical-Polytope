@@ -201,10 +201,22 @@ class Germ5:
             Gb = RING.basis([RING.from_pari(e, pari, XS5) for e in eqs])
             dim = RING.dimension(Gb)
         except GBFail as e:
+            if P4.PS_ROUTE:
+                # no global basis, but near 0 and off a unit or monomial column of grad G a curve germ
+                arcs = P4.ps_route_local_polar("5D polar curve", F, G, 5, XS5, self.cone.normals, N0,
+                                               rays=self.cone.rays)
+                if arcs is not None:
+                    return arcs
             raise Undecided("5D polar set: %s" % e)
         if dim <= 0:
             return []
         if dim >= 2:
+            if P4.PS_ROUTE:
+                # the global polar set is larger, but near 0 and off a monomial column of grad G it can be a curve
+                arcs = P4.ps_route_local_polar("5D polar curve", F, G, 5, XS5, self.cone.normals, N0,
+                                                   rays=self.cone.rays)
+                if arcs is not None:
+                    return arcs
             raise Undecided("5D polar set of dimension %d" % dim)
         rng = random.Random(self.seed + 5)
         last = None

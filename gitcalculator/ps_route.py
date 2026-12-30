@@ -128,7 +128,7 @@ def _orbits(branches, N, PL, PCOMP):
     return out
 
 
-def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float] = None, log=None,
+def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Optional[float] = None, log=None,
                        Ks=None, ells=None, procs: int = 4) -> Optional[RouteResult]:
     """All real half-branches at 0 of a curve germ V(g) containing (V(gens), 0), with the completeness
     proof of step 4; None when the route is not available or does not certify within the deadline."""
@@ -146,7 +146,9 @@ def certified_branches(gens: Sequence[Poly], n: int, *, deadline: Optional[float
     say = log or (lambda s: None)
     say("start: %d generators" % len(gens))
     try:
-        LC = P1.local_curve_equations(list(gens), n)
+        # rows = (grad F, grad G) when gens are the 2 x 2 minors of [grad F; grad G]: step 1 then takes the n - 1
+        # minors with a column that is a unit at 0, which generate the ideal of all minors at 0 (Pluecker)
+        LC = P1.local_curve_equations(list(gens), n, rows=rows)
     except Exception as ex:          # caps, not a curve, ...
         say("step 1: %s" % ex)
         return None

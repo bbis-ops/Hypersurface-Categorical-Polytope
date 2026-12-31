@@ -165,6 +165,37 @@ def _extend_all(branches, N, procs):
     return out
 
 
+def _galois_disjoint(comp, orbs, e, PCOMP):
+    """Step 4's Lemma D for the whole list, from its tests on single orbits and on pairs (ps_complete._diagnose)
+    and one more fact.  When each orbit alone is certified (its d conjugate branches distinct, each
+    parametrization primitive), the orbit is the full Galois orbit over Q of any of its branches (a branch
+    over K = Q(alpha) has all its conjugates among its d images, and these are d distinct branches), and its
+    branches all have multiplicity n = L for the projection to x_a.  Two Galois orbits are equal or disjoint,
+    and equal orbits have the same number d of branches and the same n.  So a pair with different (d, n)
+    is disjoint without any computation, and a pair that passes the pairwise test is disjoint; when every
+    pair is one or the other, the branches of all orbits are distinct and primitive, and the count
+    D = sum d n against e is step 4's proof as before (Lemma C).  Cube seed 11: orbits of (d, n) = (2, 2),
+    (3, 1), (4, 1), (6, 1) and (7, 1), whose pairwise Hankel tests need far more precision.  Otherwise comp
+    is returned as it is."""
+    if comp.status != "not_certified_distinct" or comp.repeated_orbits:
+        return comp
+    k = len(orbs)
+    if k * (k - 1) // 2 > 66:                  # _diagnose stops after 66 pairs: its list is not exhaustive
+        return comp
+    if any((orbs[i].d, orbs[i].n) == (orbs[j].d, orbs[j].n) for i, j in comp.clashing_pairs):
+        return comp
+    D = sum(o.weight for o in orbs)
+    if D != e:
+        return comp
+    import dataclasses
+    return dataclasses.replace(
+        comp, status="complete", complete=True, D=D, deficit=0, clashing_pairs=[],
+        reason="sum of n over %d distinct complex branches = local multiplicity %d (each orbit certified alone; "
+               "pairs %s disjoint as Galois orbits of different size or multiplicity; the others by the pairwise "
+               "test): no branch is missing and every branch is reduced (Lemma C)"
+               % (sum(o.d for o in orbs), e, [(orbs[i].label[:24], orbs[j].label[:24]) for i, j in comp.clashing_pairs]))
+
+
 def _orbits(branches, N, PL, PCOMP):
     out = []
     for br in branches:
@@ -477,6 +508,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 say("step 3: %d branches certified (%d not branches, %d not certified); precision %d"
                     % (len(branches), rejected, unc, N))
                 comp = None
+                Ncap = 4 * N                    # br.exact grows as the branches are lifted further
                 keep = list(range(len(branches)))
                 dropped = 0
                 for _ in range(6):
@@ -484,15 +516,16 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                         branches = _extend_all(branches, N, procs)
                         orbs = _orbits([branches[i] for i in keep], N, PL, PCOMP)
                         comp = PCOMP.check_completeness(orbs, e, eqs)
+                        comp = _galois_disjoint(comp, orbs, e, PCOMP)
                     except ValueError as ex:
                         rec["step4"] = str(ex)[:200]
                         comp = None
                         break
                     if comp.status != "not_certified_distinct":
                         break
-                    if N < 4 * max([br.exact for br in branches] + [8]):
+                    if N < Ncap:
                         N *= 2
-                        say("step 4: not yet certified distinct; precision %d" % N)
+                        say("step 4: not yet certified distinct (%s); precision %d" % (comp.reason[:160], N))
                         continue
                     # the same branch listed twice (e.g. one expansion over Q and one over a field with
                     # roots of unity), or an orbit not in normal form: leave such orbits out.  This can

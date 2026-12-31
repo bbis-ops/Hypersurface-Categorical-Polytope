@@ -96,3 +96,21 @@ def test_time_limit_returns_nothing_and_leaves_no_process():
     assert time.time() - t < 10
     res = PR.certified_branches_within(gens, 4, 300)
     assert res is not None and len(res.halves) == 2
+
+
+def test_galois_orbits_of_different_size_are_disjoint():
+    """Step 4's pairwise test can need far more precision than the branches carry (cube seed 11); a pair of
+    individually certified orbits with different (d, n) is disjoint as Galois orbits, a pair with the same
+    (d, n) still needs the test."""
+    from types import SimpleNamespace as NS
+    from gitcalculator import ps_complete as PCOMP
+    orbs = [NS(d=2, n=2, weight=4, label="A"), NS(d=4, n=1, weight=4, label="B")]
+    dist = PCOMP.Distinctness(False, 8, precision=10)
+    comp = PCOMP.Completeness("not_certified_distinct", False, 8, 8, None, False, dist, [], 0, "x", [], [(0, 1)])
+    out = PR._galois_disjoint(comp, orbs, 8, PCOMP)
+    assert out.complete and out.status == "complete" and out.D == 8
+    assert not PR._galois_disjoint(comp, orbs, 9, PCOMP).complete            # D != e: unchanged
+    same = [NS(d=4, n=1, weight=4, label="A"), NS(d=4, n=1, weight=4, label="B")]
+    assert not PR._galois_disjoint(comp, same, 8, PCOMP).complete
+    alone = PCOMP.Completeness("not_certified_distinct", False, 8, 8, None, False, dist, [], 0, "x", [0], [])
+    assert not PR._galois_disjoint(alone, orbs, 8, PCOMP).complete

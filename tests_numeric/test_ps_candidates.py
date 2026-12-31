@@ -341,6 +341,24 @@ def test_normal_forms_across_chunk_boundaries(monkeypatch):
     assert all(np.array_equal(small[0][b], big[0][b]) for b in big[0])
 
 
+
+@needs_singular
+def test_cached_normal_form_structure_across_primes():
+    # the closure of nf_monomials_free depends only on the supports of the standard basis, so it is kept from
+    # one prime to the next; the matrices with the cached structure are those computed afresh
+    import numpy as np
+    gens = _seed4_gens()
+    p1, p2 = PC.primes_below(1 << 28, 2)
+    PC._FREE_CACHE.clear()
+    PC.local_matrices(gens, 3, 10, p1)
+    S1 = PC._FREE_CACHE["struct"]
+    m2, _, _ = PC.local_matrices(gens, 3, 10, p2)               # with p1's structure
+    assert PC._FREE_CACHE["struct"] is S1
+    PC._FREE_CACHE.clear()
+    m2f, _, _ = PC.local_matrices(gens, 3, 10, p2)              # afresh
+    assert all(np.array_equal(m2[b], m2f[b]) for b in m2f)
+    PC._FREE_CACHE.clear()
+
 @needs_singular
 def test_parameter_as_the_last_variable_gives_the_product_basis():
     # ci5 with y = x1: in x1..x5 the standard monomials of I + x1^K are not x1^k times those of I + x1, with x1

@@ -157,6 +157,8 @@ def ds_key(e):
 # terms of one monomial are never split across chunks.  The tests lower them to cross many chunk boundaries.
 _NF_CHUNK = 4_000_000
 _NF_FREE_CHUNK = 2_000_000
+# the last structure of LocalNF.nf_monomials_free (its key: parameter, order, B0, corner, targets, supports)
+_FREE_CACHE: dict = {}
 
 
 class LocalNF:
@@ -296,22 +298,22 @@ class LocalNF:
         zero = np.zeros(N, dtype=np.int64)
         return {m: (V[pos[m]] if m in pos else zero) for m in targets}
 
-    def nf_monomials_free(self, targets, idx: Dict[tuple, int], a: int, B0, K: int) -> Dict[tuple, "np.ndarray"]:
-        """nf_monomials when the standard monomials are x_a^k m_j (k < K, m_j in B0; the product basis), so that
-        NF(x_a^t u) = s^t NF(u) (A_K is a module over F_p[x_a] = F_p[s]/s^K).  Only the x_a-free monomials u are
-        reduced, with NF(u) kept as a K x mu array (one row per power of s): NF(u) = -sum c' s^t' NF(u'), where
-        q m' = x_a^t' u'.  The terms with t' = 0 are smaller than u, so each power of s is solved by one sweep in
-        increasing order, using the lower powers for t' > 0.  About K times less work than nf_monomials.
-        The reduction terms are kept in flat integer arrays (not Python tuples): 5D case 17 at K = 44 has tens of
-        millions of them, which as tuples took about 5 GB per worker."""
+    def _free_structure(self, targets, a: int, b0pos, K: int):
+        """The closure of nf_monomials_free and its ordering into levels: which monomials are reduced, by which
+        terms, in which order.  It depends only on the supports of the basis elements (not on their
+        coefficients), so it is the same for every prime with the same standard basis shape; the last one is
+        kept (_FREE_CACHE) and each term records the position of its coefficient (in self.G, each element's
+        monomials sorted) in place of the coefficient."""
         from array import array
-        p, mu = self.p, len(B0)
-        t0 = time.time()
-        b0pos = {m: j for j, m in enumerate(B0)}
+        gterms = {}
+        off = 0
+        for lm, g in self.G:
+            gterms[id(g)] = [(mg, off + i) for i, mg in enumerate(sorted(g))]
+            off += len(g)
         ids: Dict[tuple, int] = {}
         mons: List[tuple] = []
         std = array("b")
-        own, tv, tt, tc = array("i"), array("i"), array("h"), array("i")   # compact: 14 bytes a term
+        own, tv, tt, gs = array("i"), array("i"), array("h"), array("i")   # compact: 14 bytes a term
         todo = []
 
         def getid(u):
@@ -338,7 +340,7 @@ class LocalNF:
                 raise ArithmeticError("standard monomial outside the product basis: %s" % (u,))
             lm, g = d
             q = tuple(x - y for x, y in zip(u, lm))
-            for mg, cg in g.items():
+            for mg, src in gterms[id(g)]:
                 mm = tuple(x + y for x, y in zip(q, mg))
                 if mm == u or self.below(mm):
                     continue
@@ -351,9 +353,8 @@ class LocalNF:
                 own.append(i)
                 tv.append(j)
                 tt.append(t)
-                tc.append((-cg) % p)
+                gs.append(src)                              # which coefficient of which basis element
         self._div.clear()
-        t1 = time.time()
         nm = len(mons)
         order = sorted(range(nm), key=lambda i: ds_key(mons[i]), reverse=True)    # smallest monomials first
         if nm >= 1 << 31 or K >= 1 << 15:
@@ -367,15 +368,15 @@ class LocalNF:
         own = np.frombuffer(own, dtype=np.int32)
         tv = np.frombuffer(tv, dtype=np.int32)
         tt = np.frombuffer(tt, dtype=np.int16)
-        tc = np.frombuffer(tc, dtype=np.int32)
+        gsrc = np.frombuffer(gs, dtype=np.int32)
         R_own, R_v = pos[own], pos[tv]
         del own, tv
         if len(R_own) and np.any((tt == 0) & (R_v >= R_own)):
             raise ArithmeticError("reduction does not decrease the monomial")
         # level of a monomial: 1 + the largest level among its t' = 0 terms (standard monomials: 0), by rank
         srt = np.argsort(R_own, kind="stable")
-        R_own_s, R_v_s, tt_s, tc_s = R_own[srt], R_v[srt], tt[srt], tc[srt]
-        del R_own, R_v, tt, tc, srt
+        R_own_s, R_v_s, tt_s, gs_s = R_own[srt], R_v[srt], tt[srt], gsrc[srt]
+        del R_own, R_v, tt, gsrc, srt
         starts = np.searchsorted(R_own_s, np.arange(nm + 1))
         level = np.zeros(nm, dtype=np.int64)
         stdr = np.zeros(nm, dtype=bool)
@@ -386,17 +387,43 @@ class LocalNF:
             s0, s1 = starts[r], starts[r + 1]
             zv = R_v_s[s0:s1][tt_s[s0:s1] == 0]
             level[r] = 1 + (int(level[zv].max()) if len(zv) else 0)
-        V = np.zeros((nm, K, mu), dtype=np.int32)       # entries < p < 2^28
-        for i in np.flatnonzero(np.frombuffer(std, dtype=np.int8)):
-            V[pos[i], 0, b0pos[mons[i]]] = 1
         del starts
         lev_t = level[R_own_s].astype(np.int32)
         order_t = np.argsort(lev_t, kind="stable")     # by level, and by rank within a level (already sorted)
-        R_own_s, R_v_s, tt_s, tc_s, lev_t = R_own_s[order_t], R_v_s[order_t], tt_s[order_t], tc_s[order_t], lev_t[order_t]
+        R_own_s, R_v_s, tt_s, gs_s, lev_t = R_own_s[order_t], R_v_s[order_t], tt_s[order_t], gs_s[order_t], lev_t[order_t]
         del order_t
         lv_starts = np.flatnonzero(np.r_[True, lev_t[1:] != lev_t[:-1]]) if len(lev_t) else np.array([], dtype=np.int64)
         lv_bounds = list(lv_starts) + [len(lev_t)]
-        packed = [(R_own_s[x:y], R_v_s[x:y], tt_s[x:y], tc_s[x:y]) for x, y in zip(lv_bounds[:-1], lv_bounds[1:])]
+        packed = [(R_own_s[x:y], R_v_s[x:y], tt_s[x:y], gs_s[x:y]) for x, y in zip(lv_bounds[:-1], lv_bounds[1:])]
+        return {"ids": ids, "mons": mons, "std": np.frombuffer(std, dtype=np.int8).copy(), "pos": pos, "nm": nm,
+                "nterms": nterms, "packed": packed}
+
+    def nf_monomials_free(self, targets, idx: Dict[tuple, int], a: int, B0, K: int) -> Dict[tuple, "np.ndarray"]:
+        """nf_monomials when the standard monomials are x_a^k m_j (k < K, m_j in B0; the product basis), so that
+        NF(x_a^t u) = s^t NF(u) (A_K is a module over F_p[x_a] = F_p[s]/s^K).  Only the x_a-free monomials u are
+        reduced, with NF(u) kept as a K x mu array (one row per power of s): NF(u) = -sum c' s^t' NF(u'), where
+        q m' = x_a^t' u'.  The terms with t' = 0 are smaller than u, so each power of s is solved by one sweep in
+        increasing order, using the lower powers for t' > 0.  About K times less work than nf_monomials.
+        The reduction terms are kept in flat integer arrays (not Python tuples): 5D case 17 at K = 44 has tens of
+        millions of them, which as tuples took about 5 GB per worker."""
+        p, mu = self.p, len(B0)
+        t0 = time.time()
+        b0pos = {m: j for j, m in enumerate(B0)}
+        coef = np.array([g[m] for lm, g in self.G for m in sorted(g)], dtype=np.int64)
+        key = (a, K, tuple(B0), self.hckey, tuple(targets), tuple((lm, tuple(sorted(g))) for lm, g in self.G))
+        cached = _FREE_CACHE.get("key") == key
+        if cached:
+            S = _FREE_CACHE["struct"]
+        else:
+            _FREE_CACHE.clear()                             # free the old structure before building the new one
+            S = self._free_structure(targets, a, b0pos, K)
+            _FREE_CACHE.update(key=key, struct=S)
+        t1 = time.time()
+        ids, mons, pos, nm, nterms = S["ids"], S["mons"], S["pos"], S["nm"], S["nterms"]
+        V = np.zeros((nm, K, mu), dtype=np.int32)       # entries < p < 2^28
+        for i in np.flatnonzero(S["std"]):
+            V[pos[i], 0, b0pos[mons[i]]] = 1
+        packed = [(rr, cc, ttl, ((-coef[gs]) % p).astype(np.int32)) for rr, cc, ttl, gs in S["packed"]]
         chunk = max(1, _NF_FREE_CHUNK // max(mu, 1))
         for k in range(K):
             for rr, cc, ttl, kk in packed:
@@ -416,7 +443,7 @@ class LocalNF:
                     st = np.flatnonzero(np.r_[True, r2[1:] != r2[:-1]])
                     V[r2[st], k] = np.add.reduceat(prod, st, axis=0) % p
         self.last_stats = {"monomials": nm, "levels": len(packed), "terms": nterms, "closure_s": t1 - t0,
-                           "solve_s": time.time() - t1, "route": "x_a-free"}
+                           "solve_s": time.time() - t1, "route": "x_a-free", "structure_cached": cached}
         N = len(idx)
         col = np.zeros((K, mu), dtype=np.int64)
         for j, m in enumerate(B0):

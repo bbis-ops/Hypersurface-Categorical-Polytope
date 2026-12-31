@@ -526,6 +526,28 @@ def _saturate_positive(gens, Gb, n, pos, seconds=300):
     return S
 
 
+def saturate_staged(gens, Gb, n, pos, seconds=300, stage=60):
+    """(gens) saturated by the coordinates in pos: first by all of them at once (within ``stage`` seconds),
+    else one coordinate at a time (each within ``stage`` seconds, a stage that does not finish is skipped),
+    each generator certified as in _saturate_positive against the product of the coordinates used so far.
+    Any partial saturation is sound in the same way (every arc of the open cone has those coordinates > 0),
+    so the result is the most that finished; None when nothing did.  5D seed 7: by all five at once 403 s,
+    by x5 alone 1.4 s."""
+    t0 = time.time()
+    S = _saturate_positive(gens, Gb, n, pos, seconds=min(stage, seconds))
+    if S is not None:
+        return S
+    cur, used = None, set()
+    for k in sorted(pos):
+        left = seconds - (time.time() - t0)
+        if left < 5:
+            break
+        S = _saturate_positive(cur if cur is not None else gens, Gb, n, used | {k}, seconds=min(stage, left))
+        if S is not None:
+            cur, used = S, used | {k}
+    return cur
+
+
 def saturated_basis(gens, Gb, n, rays, ring, seconds=300):
     """A Groebner basis (ring.basis) of (gens) : (prod x_k)^infinity over the coordinates x_k that are >= 0 on
     every ray and > 0 on some ray, each generator certified by _saturate_positive; None when there is no such
@@ -534,7 +556,7 @@ def saturated_basis(gens, Gb, n, rays, ring, seconds=300):
     pos = {k for k in range(n) if all(r[k] >= 0 for r in rays) and any(r[k] > 0 for r in rays)}
     if not pos:
         return None
-    S = _saturate_positive(gens, Gb, n, pos, seconds=seconds)
+    S = saturate_staged(gens, Gb, n, pos, seconds=seconds)
     if S is None:
         return None
     ctx = Gb[0].context()
@@ -571,7 +593,7 @@ def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0, rays=None):
     if rays is not None:
         pos = {k for k in range(n) if all(r[k] >= 0 for r in rays) and any(r[k] > 0 for r in rays)}
         if pos:
-            S = _saturate_positive(gens, Gb, n, pos, seconds=min(300, PS_ROUTE_SECONDS))
+            S = saturate_staged(gens, Gb, n, pos, seconds=min(300, PS_ROUTE_SECONDS))
             if S is not None:
                 gens = S
     res = PR.certified_branches_within(gens, n, PS_ROUTE_SECONDS)
@@ -579,7 +601,7 @@ def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0, rays=None):
         return None
     out = []
     for h in res.halves:
-        arc = _ps_arc(label + " (power series)", h, n, xs, normals, F, G, N0)
+        arc = _ps_arc(label + " (power series)", h, n, xs, normals, F, G, N0, gens=gens)
         if arc is not None:
             out.append(arc)
     return out
@@ -675,9 +697,13 @@ def ps_route_local_polar(label, F, G, n, xs, normals, N0, rays=None):
     return None
 
 
-def _ps_arc(label, h, n, xs, normals, F, G, N0):
+def _ps_arc(label, h, n, xs, normals, F, G, N0, gens=None):
     """One certified real half-branch (ps_route.RealHalfBranch) as an arc of the open cone; None when it
-    leaves the open cone, or F <= 0 along it (then, by (H), it is not an arc of the cone's Gamma)."""
+    leaves the open cone, or F <= 0 along it (then, by (H), it is not an arc of the cone's Gamma), or, with
+    ``gens`` (generators of the ideal whose curve the route was asked for), when some generator has an exactly
+    nonzero coefficient along it: the route certifies branches of V(g) for n - 1 equations g in that ideal,
+    and such a branch is not on V(gens), so no arc of Gamma follows it.  Without that test a branch of V(g)
+    inside a coordinate hyperplane (5D seed 7) never shows a facet normal's leading term."""
     Kf = h.field
     if Kf.d == 1:
         K = P3.NF()
@@ -695,16 +721,28 @@ def _ps_arc(label, h, n, xs, normals, F, G, N0):
         def el(x):
             return pari.Mod(sum((pari(str(c)) * P3.W ** i for i, c in enumerate(x)), pari(0)), M)
     N = max(N0, 2 * h.L + 8)
+    pg = None
+    if gens is not None:
+        def mono(m):
+            r = pari(1)
+            for k, e in enumerate(m):
+                if e:
+                    r = r * xs[k] ** e
+            return r
+        pg = [sum((pari(str(c)) * mono(m) for m, c in g.items()), pari(0)) for g in gens]
     for _ in range(9):
         S = h.series(N)
         x = [sum((el(c) * T ** k for k, c in enumerate(S[b]) if any(c)), pari(0)) + pari("O(t^%d)" % N)
              for b in range(n)]
+        if pg is not None and any(lead(pari.substvec(q, xs, x), K) is not None for q in pg):
+            return None                  # not on V(gens): not a polar arc
         inside, redo = True, False
+        why = None
         for nu in normals:
             Lf = sum((pari(str(nu[k])) * xs[k] for k in range(n)), pari(0))
             ll = lead(pari.substvec(Lf, xs, x), K)
             if ll is None:
-                redo = True
+                redo, why = True, "facet normal %s" % (list(nu),)
                 break
             if K.sign(ll[1]) <= 0:
                 inside = False
@@ -716,16 +754,16 @@ def _ps_arc(label, h, n, xs, normals, F, G, N0):
             return None
         ld = lead(pari.substvec(F, xs, x), K)
         if ld is None:
-            N *= 2
+            N, why = N * 2, "D"
             continue
         if K.sign(ld[1]) <= 0:
             return None
         lr = lead(pari.substvec(G, xs, x), K)
         if lr is None:
-            N *= 2
+            N, why = N * 2, "R"
             continue
         return ArcData("interior", ld[0], ld[1], lr[0], lr[1], K, h.L, h.label + "; " + label, x=x)
-    raise Undecided("%s: series precision cap" % label)
+    raise Undecided("%s: series precision cap (%s vanishes to order %d along %s)" % (label, why, N, h.label[:60]))
 
 class Germ4:
     def __init__(self, D, R, rays, seed=12345):

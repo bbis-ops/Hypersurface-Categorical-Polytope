@@ -280,6 +280,46 @@ the same exact signs and real algebraic numbers as the 3D engine).
   and 6 real half-branches; the law is the old one (q = 1/4, B = 1.984673…). Seed 96's degree-101 polar curve:
   e = 3 in x2, one orbit, 2 real half-branches, certified in 75 s; the germ, never decided before, gets
   q = 1/4, B = 3/337^{1/4} = 0.700186… (B⁴ = 81/337) in 145 s (§6).
+
+  Six more pieces decide cube seed 11, 5D case 17 and 5D seed 3 (§6), each sound on its own:
+  1. *Saturation by the positive coordinates.* Before step 1, the generators are replaced by those of
+     (I : (Π x_k)^∞) over the coordinates x_k that are ≥ 0 on every ray and > 0 on some ray (so x_k > 0 on the
+     open cone). Each Singular generator s is certified by x^N s ∈ I (reduction to 0 modulo the Gröbner
+     basis, N ≤ 40). Every arc of the open cone has x_k > 0 there, so it stays on the smaller set; what is
+     dropped lies in coordinate hyperplanes that do not meet the open cone. Coordinates that vanish on a ray
+     are never used: a branch inside x_k = 0 can then be an arc of a facet, which the facet's own engine
+     takes. The step 2 thread's runs on the facet curves of 5D seeds 0 and 6 saturated by all four
+     coordinates of the facet; on the orthant each of them is positive on the facet's open cone, so that is
+     the same rule, and the branches it drops lie in lower faces, which their own engines take.
+  2. *Sparse equations.* Step 1's random combinations of all generators are dense. The route also tries
+     n − 1 of the sparsest generators themselves, then sums of two of the 2(n − 1) sparsest (every pairing),
+     and takes the first set whose multiplicity equals step 1's in every coordinate where step 1's is finite
+     (checked modulo p with that cap, then certified exactly by step 1). Any n − 1 elements of I give
+     V(g) ⊇ V(I), and step 4 counts against the e of these very equations, so the choice affects only the
+     cost. Matching every coordinate keeps out sets with extra or non-reduced components in a coordinate
+     hyperplane: three of seed 11's generators (8, 9 and 14 terms) have e = 24 in x1 but no separating linear
+     form for step 2. The search has 20 s; when the sparse equations give no certificate, the route runs
+     again on step 1's own combinations.
+  3. *A ramified cycle over its own field.* An orbit in normal form whose coefficients lie in a proper
+     subfield Q(β) of K is written over Q(β) exactly (β a small integer combination of coefficients, its
+     minimal polynomial from PARI's factorization of its characteristic polynomial, each coefficient
+     solved for exactly as a polynomial in β and checked). Case 17's τ³ cycle came out of step 2 over a
+     field twice too large, and step 4 refused it.
+  4. *Galois orbits of different size are disjoint.* When each orbit alone passes Lemma D (its d conjugate
+     branches distinct, each parametrization primitive), it is the full Galois orbit over Q of any of its
+     branches, all with multiplicity n = L. Two Galois orbits are equal or disjoint, and equal ones have the
+     same d and n. So a pair of orbits with different (d, n) is disjoint with no computation, and the list is
+     distinct when every other pair passes the pairwise test. Seed 11's five orbits have (d, n) = (2, 2),
+     (3, 1), (4, 1), (6, 1) and (7, 1); the pairwise Hankel tests still failed at 152 terms, while each orbit
+     alone passes at 19.
+  5. *Parallel lifts.* Step 3's lifts, and every precision that step 4 asks for, run in forked processes
+     (four by default). Seed 11's lifts took over an hour one after another.
+  6. *The 5D polar germ near 0.* When polar5d's global polar set has dimension ≥ 2, or its Gröbner basis is
+     out of reach, the route runs on the local polar germ: a column j of ∇R that is a unit at 0, or a
+     monomial in positive coordinates, and the n − 1 minors (i, j) with that monomial divided out
+     (`polar4d.ps_route_local_polar`, `PS_LOCAL_POLAR_SECONDS`, 120 s by default for all columns together, so that the critical set still runs after it). Every arc of Γ in the open
+     cone lies on these minors, so V(g) holds all of them (superset principle again). In five variables
+     step 1's degree cap is 24.
 - **Surface pieces that are not polar.** A piece V(f1, f2) of a two-equation surface on which some 2 × 2 minor of
   [∇F; ∇G] does not vanish identically holds its polar points in V(f1, f2, minors). When that set still has
   complex dimension 2 only through components inside {ℓ = 0} (ℓ the sum of the facet normals, > 0 on the cone

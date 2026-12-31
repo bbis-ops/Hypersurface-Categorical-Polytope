@@ -27,6 +27,7 @@ from cypari2.handle_error import PariError
 import math
 import os
 import random
+import time
 from fractions import Fraction
 from typing import List, Optional, Sequence, Tuple
 
@@ -52,7 +53,7 @@ _Retry = P3._Retry
 GB_KERNEL = True               # try the Groebner kernel (gb4) before resultants for every curve
 GB_MODULAR = True              # when its exact normal forms grow too large, the same projection modulo primes (gbmod)
 PS_ROUTE_SECONDS = float(os.environ.get("PS_ROUTE_SECONDS", "90"))   # its time limit per curve (then the other routes)
-PS_LOCAL_POLAR_SECONDS = float(os.environ.get("PS_LOCAL_POLAR_SECONDS", "600"))  # the local polar germ (5D, grad G(0) != 0)
+PS_LOCAL_POLAR_SECONDS = float(os.environ.get("PS_LOCAL_POLAR_SECONDS", "120"))  # the local polar germ (5D, grad G(0) != 0)
 PS_ROUTE = True                # curves above SPLIT_DEGREE: the certified power-series route first (ps_route.py; needs Singular; PS_ROUTE_SECONDS per curve, then the other routes)
 SPLIT_DEGREE = 40              # curves of higher degree are first split by the components through 0 of a
                                # coordinate projection
@@ -624,6 +625,7 @@ def ps_route_local_polar(label, F, G, n, xs, normals, N0, rays=None):
         if not ks <= pos:
             continue
         cols.append((sum(m), j, ks))
+    t_start = time.time()           # one budget for all columns: the critical set still has to run after
     for _, j, ks in sorted(cols):
         eqs = []
         for i in range(n):
@@ -633,7 +635,10 @@ def ps_route_local_polar(label, F, G, n, xs, normals, N0, rays=None):
             eqs.append(_strip_monomial(f, ks))
         if any(not f for f in eqs):
             continue
-        res = PR.certified_branches_within(eqs, n, PS_LOCAL_POLAR_SECONDS)
+        left = PS_LOCAL_POLAR_SECONDS - (time.time() - t_start)
+        if left < 5:
+            break
+        res = PR.certified_branches_within(eqs, n, left)
         if res is None:
             continue
         out = []

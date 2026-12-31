@@ -12,8 +12,8 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, 99 of 100 random cube germs decided over all runs (91 within 400 s each with the power-series route; seed 99 with it in 948 s), each new law checked against direct maximization or an exact lower bound along its arc, and 26 of 26 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases and 4 of 10 random germs, all agreeing with PR 73 |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 26 of 26 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 5 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -413,6 +413,26 @@ B = (256/481)^{1/4} = 0.854129… (481 B⁴ = 256). The exact arc bound gives 0.
 s = 10⁻³, 10⁻⁴, 10⁻⁵. So 99 of the 100 cube germs are decided over all runs; seed 11 remains (its three local
 equations have e = 24, and step 2's parameter choice does not finish on them).
 
+With step 2's sixth patch (the modular branch route) and the six pieces of §5, seed 11 is decided too, so **all
+100 cube germs are decided over all runs**. With `PS_ROUTE_SECONDS=10000` and nothing else running, its curve
+piece is saturated by x4 (12 generators, e = 24 in x1), the sparse equations are the sums 0 + 1, 2 + 3, 4 + 5 of
+its six sparsest generators (12, 23 and 38 terms; step 1's own combinations are dense, and step 2 had not finished
+on them after two hours), step 2 gives 52 candidates at order 36 in 245 s, step 3 certifies 5 orbits by 293 s,
+and step 4 proves them complete (weights 4 + 3 + 4 + 6 + 7 = 24 = e, as Galois orbits of different size or
+multiplicity, §5) with 20 real half-branches. The germ: **q = 3/2, zero response**, B = 0.0172364…, a root of
+994552703883 B⁴ − 516927312 B² + 65792, in 327 s. Direct maximization gives 0 at s = 10⁻³, 10⁻⁴ and 10⁻⁵, as it
+should for q ≥ 1 (there is no arc bound to check for a zero response). Step 2's thread had reached the same germ
+with three equations of 25, 35 and 40 terms (sums of the curve piece's own generators); Singular confirms that
+all three lie in the saturated ideal used here.
+
+The full rerun with all of this (`families4d_v10_all.jsonl`, 400 s per germ, two at a time, 90 s per curve)
+decides 90: every verdict and law as in the last run, and one germ less, seed 80 (q = 1/2, B = 8.506854…). Seed 80
+took 352 s of its 400 s last time; alone it decides in 435 s with the same law, through the Gröbner kernel and not
+the power-series route, so the loss is load: in that rerun the route's child processes of germs that had hit their
+limit kept running and took cores from later germs. The route's child now ends its whole process group when its
+parent is gone. Total time on the decided germs fell from 2467 s to 2163 s. Seeds 11 and 99 need a longer route
+limit than the 90 s default; 17, 48, 51, 63, 75, 83 and 92 still run over 400 s (all decided in the longer runs).
+
 Direct maximization (s = 10⁻³, 10⁻⁴, 10⁻⁵) found nothing for 81 and stays near 0.56–0.88 and 0.80 for 83 and 94,
 whose maximizers lie in thin regions; for those three the exact arc of the law, followed in rational arithmetic
 at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸, gives a lower bound whose ratio to the law tends to 1. Seed 22 had crashed: the
@@ -520,26 +540,39 @@ other 7 run over 600 s. The rerun with the power-series route (600 s each) gives
 seed 2 with a PARI error: on a facet, the 4D kernel's lift z1 had a denominator with no nonzero term below the
 series precision. The precision is now raised there (or the component retried when that denominator vanishes on
 it exactly), and seed 2 is decided in 181 s: zero response, as Theorem 3 says. So 4 of the 10 are decided, all
-agreeing with PR 73; seeds 0, 1, 3, 5, 6 and 7 run over 600 s. Case 17 (`run5d.case(17)`), whose polar curve has a
-ramified cycle, does not go through the route as wired: its 5D polar curve has 19 generators, step 1 takes 331 s
-and its four combined equations have e = 27 in x4 (the step 2 thread's own choice, four generic combinations of
-the 9 saturated generators, has 12), and step 2's Singular call on them stops at its 10-minute cap; through the
-whole engine the germ runs over 50 minutes. The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
+agreeing with PR 73; seeds 0, 1, 3, 5, 6 and 7 ran over 600 s. With the six pieces of §5 the rerun
+(`orthant5d_v5b.jsonl`, 600 s each) decides **5 of the 10, all agreeing with PR 73**: seed 3 for the first time
+(zero response, 51 s: once saturated by the five coordinates, all positive on the orthant, its polar curve's 34
+generators have a unit at 0, so the polar curve misses 0), and seeds 2 (zero, 333 s), 4 (q = 1/6), 8 (q = 3/2) and
+9 (q = 1/4) as before. Seed 2 first ran over 600 s in this rerun: the local polar germ had 600 s per column before
+the critical set, which is what decides it; it now has one 120 s budget for all columns. Seeds 0, 1, 5, 6 and 7 stay
+undecided with longer limits too (up to 4500 s per curve): every facet curve is proved complete (seed 6's hardest,
+weight 10, in 1578 s; seed 0's, weight 8, in 45 s), but their 5D polar germs are out of reach. Seed 6's two local
+polar germs have multiplicity 75 and 150 in x4, and step 2 stops at its own 600 s cap on a Singular call; seed 5's
+has multiplicity 100; seed 0's has no multiplicity below degree 24 in either column (about 30 minutes each); seeds 1
+and 7 have saturated polar curves of 35 and 115 generators, whose step 1 needs over 10 GB (no set of three or four
+sparse generators of seed 1's matched step 1's multiplicities). Case 17 (`run5d.case(17)`), whose polar curve has
+a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
+and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
+which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one
+orbit complete (weight 12, 4 real half-branches). Before, its 5D polar curve had 19 generators, step 1 took 331 s
+and its four combined equations had e = 27, and step 2's Singular call stopped at its 10-minute cap.
+The first run (120 s, polar curves only) decided 2 and left 5 UNDECIDED and 3 over the
 limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
 
 ## 7. What stays open
 
 - **The general engine.** The recursion of §3 needs the components of algebraic sets of any dimension. The 4D
   engine finds them when they are curves (by the Gröbner kernel, or locally by coordinate branches), surfaces
-  given by two equations, hypersurfaces, or sets split by factoring the equations. 1 of the 100 random cube
-  germs (11) still ends with no verdict within an hour; the power-series route stops in step 2 on its three local
-  equations (e = 24, against 17 on its curve piece). Seed 99 needs the route for about 15 minutes, past its 90 s
-  default. Seed 11's polar curve has degree 75, and the coordinate eliminants need normal forms of over 60 000 terms even modulo a prime. A faster local
-  standard basis for step 2 is the next step there, and a decomposition of surfaces of any shape is the other.
+  given by two equations, hypersurfaces, or sets split by factoring the equations. All 100 random cube
+  germs are decided over all runs, but seeds 99 and 11 need the power-series route for about 15 and 5 minutes,
+  past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
-  critical set of sR − D in the open cone is a curve (4 of 10 random germs decided; the critical sets of the
-  others are curves too, and the time goes to their coordinate eliminants in six variables: with 900 s, seed 0
-  still runs over and seed 1 stops at 837 s, UNDECIDED, as no coordinate gives every eliminant).
+  critical set of sR − D in the open cone is a curve (5 of 10 random germs and case 17 decided). For seeds 0, 1,
+  5, 6 and 7 the facets are done and the 5D polar germ is the obstacle: multiplicities of 75 to 150 (seeds 5 and
+  6), none below degree 24 (seed 0), or saturated curves of 35 and 115 generators whose step 1 needs over 10 GB
+  (seeds 1 and 7). Step 1 that chooses sparse equations in five variables, and a step 2 for multiplicities in the
+  hundreds, are what these need.
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

@@ -317,6 +317,47 @@ def _ci5():
     ]
 
 
+
+@needs_singular
+def test_normal_forms_across_chunk_boundaries(monkeypatch):
+    # the batched normal forms gather a chunk of terms at a time; a monomial whose terms were split across two
+    # chunks used to get only the second part (5D seed 0: 75 of 256 normal forms wrong at K = 16, so the change
+    # of basis came out singular).  With chunks of a few terms every boundary falls inside some monomial.
+    import numpy as np
+    gens = _seed4_gens()
+    p = PC.primes_below(1 << 28, 1)[0]
+    mats_ref, B0_ref, _ = PC.local_matrices(gens, 3, 10, p)
+    monkeypatch.setattr(PC, "_NF_CHUNK", 7)
+    monkeypatch.setattr(PC, "_NF_FREE_CHUNK", 5)
+    mats, B0, info = PC.local_matrices(gens, 3, 10, p)
+    assert info["product_basis"] and B0 == B0_ref
+    assert all(np.array_equal(mats[b], mats_ref[b]) for b in mats)
+    eqs = _ci5()
+    g5 = ",".join(PC.poly_to_singular(f) for f in eqs)
+    small = PC.local_matrices(g5, 0, 10, p, n=5, order=list(range(5)))      # the all-monomial route
+    monkeypatch.setattr(PC, "_NF_CHUNK", 4_000_000)
+    big = PC.local_matrices(g5, 0, 10, p, n=5, order=list(range(5)))
+    assert not small[2]["product_basis"]
+    assert all(np.array_equal(small[0][b], big[0][b]) for b in big[0])
+
+
+@needs_singular
+def test_parameter_as_the_last_variable_gives_the_product_basis():
+    # ci5 with y = x1: in x1..x5 the standard monomials of I + x1^K are not x1^k times those of I + x1, with x1
+    # last they are; local_matrices then reorders, maps back to x1..x5, and W = det(Y - M_l) is unchanged
+    eqs = _ci5()
+    g5 = ",".join(PC.poly_to_singular(f) for f in eqs)
+    p = PC.primes_below(1 << 28, 1)[0]
+    slow = PC.local_matrices(g5, 0, 10, p, n=5, order=list(range(5)))
+    fast = PC.local_matrices(g5, 0, 10, p, n=5)
+    assert not slow[2]["product_basis"] and fast[2]["product_basis"] and fast[2]["order"] == [1, 2, 3, 4, 0]
+    assert sorted(fast[0]) == [1, 2, 3, 4] and all(m[0] == 0 for m in fast[1])
+    for ell in ({1: 1, 2: 3, 3: 2, 4: 5}, {2: 1, 4: 1}):
+        w1, _ = PC.rur_mod_p(slow[0], ell, p)
+        w2, _ = PC.rur_mod_p(fast[0], ell, p)
+        assert [list(map(int, c)) for c in w1] == [list(map(int, c)) for c in w2]
+    assert PC.local_matrices(g5, 4, 10, p, n=5)[2].get("order") is None     # x5 is last already
+
 @needs_singular
 def test_five_variables_complete_intersection():
     # a curve in C^5 cut out by 4 equations: x2^3 = 2 x1^3 - x1^2 x3, x3 = x1^2 + x2^2, x4 = x1 x2 + x3^2,

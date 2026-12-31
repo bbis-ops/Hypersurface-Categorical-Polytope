@@ -153,6 +153,12 @@ def ds_key(e):
     return (sum(e), tuple(reversed(e)))
 
 
+# entries of the vectors gathered at once by LocalNF.nf_monomials and nf_monomials_free (memory per chunk); the
+# terms of one monomial are never split across chunks.  The tests lower them to cross many chunk boundaries.
+_NF_CHUNK = 4_000_000
+_NF_FREE_CHUNK = 2_000_000
+
+
 class LocalNF:
     """Normal forms mod p with respect to a local standard basis G (ds) that has a highest corner HC.
 
@@ -262,7 +268,7 @@ class LocalNF:
             lv = 1 + max((level[pos[mm]] for mm, _ in terms), default=0)
             level[i] = lv
             rows_by_level.setdefault(int(lv), []).append(i)
-        chunk = max(1, 4_000_000 // max(N, 1))
+        chunk = max(1, _NF_CHUNK // max(N, 1))
         for lv in sorted(rows_by_level):
             rows = rows_by_level[lv]
             r_, c_, k_ = [], [], []
@@ -274,11 +280,13 @@ class LocalNF:
             r_ = np.array(r_, dtype=np.int64)
             c_ = np.array(c_, dtype=np.int64)
             k_ = np.array(k_, dtype=np.int64)
-            for s0 in range(0, len(r_), chunk):
+            s0 = 0
+            while s0 < len(r_):
                 s1 = s0 + chunk
                 while s1 < len(r_) and r_[s1] == r_[s1 - 1]:
                     s1 += 1                                 # keep the terms of one monomial together
                 rr, cc, kk = r_[s0:s1], c_[s0:s1], k_[s0:s1]
+                s0 = s1                                     # the next chunk starts where this one ended
                 prod = (kk[:, None] * V[cc]) % p
                 starts = np.flatnonzero(np.r_[True, rr[1:] != rr[:-1]])
                 V[rr[starts]] = np.add.reduceat(prod, starts, axis=0) % p
@@ -303,7 +311,7 @@ class LocalNF:
         ids: Dict[tuple, int] = {}
         mons: List[tuple] = []
         std = array("b")
-        own, tv, tt, tc = array("q"), array("q"), array("q"), array("q")
+        own, tv, tt, tc = array("i"), array("i"), array("h"), array("i")   # compact: 14 bytes a term
         todo = []
 
         def getid(u):
@@ -348,18 +356,26 @@ class LocalNF:
         t1 = time.time()
         nm = len(mons)
         order = sorted(range(nm), key=lambda i: ds_key(mons[i]), reverse=True)    # smallest monomials first
-        pos = np.empty(nm, dtype=np.int64)
-        pos[np.array(order, dtype=np.int64)] = np.arange(nm, dtype=np.int64)
-        own = np.frombuffer(own, dtype=np.int64)
-        tv = np.frombuffer(tv, dtype=np.int64)
-        tt = np.frombuffer(tt, dtype=np.int64)
-        tc = np.frombuffer(tc, dtype=np.int64)
+        if nm >= 1 << 31 or K >= 1 << 15:
+            raise ValueError("too many monomials for the compact arrays")
+        pos = np.empty(nm, dtype=np.int32)
+        pos[np.array(order, dtype=np.int64)] = np.arange(nm, dtype=np.int32)
+        del order
+        # the term arrays are the bulk of the memory (seed 1 of the 5D germs: 18 million terms at K = 36), so
+        # they are kept in 32- and 16-bit integers and each copy is dropped as soon as it has been used
+        nterms = len(own)
+        own = np.frombuffer(own, dtype=np.int32)
+        tv = np.frombuffer(tv, dtype=np.int32)
+        tt = np.frombuffer(tt, dtype=np.int16)
+        tc = np.frombuffer(tc, dtype=np.int32)
         R_own, R_v = pos[own], pos[tv]
+        del own, tv
         if len(R_own) and np.any((tt == 0) & (R_v >= R_own)):
             raise ArithmeticError("reduction does not decrease the monomial")
         # level of a monomial: 1 + the largest level among its t' = 0 terms (standard monomials: 0), by rank
-        srt = np.lexsort((R_own,))
+        srt = np.argsort(R_own, kind="stable")
         R_own_s, R_v_s, tt_s, tc_s = R_own[srt], R_v[srt], tt[srt], tc[srt]
+        del R_own, R_v, tt, tc, srt
         starts = np.searchsorted(R_own_s, np.arange(nm + 1))
         level = np.zeros(nm, dtype=np.int64)
         stdr = np.zeros(nm, dtype=bool)
@@ -373,13 +389,15 @@ class LocalNF:
         V = np.zeros((nm, K, mu), dtype=np.int32)       # entries < p < 2^28
         for i in np.flatnonzero(np.frombuffer(std, dtype=np.int8)):
             V[pos[i], 0, b0pos[mons[i]]] = 1
-        lev_t = level[R_own_s]
-        order_t = np.lexsort((R_own_s, lev_t))
+        del starts
+        lev_t = level[R_own_s].astype(np.int32)
+        order_t = np.argsort(lev_t, kind="stable")     # by level, and by rank within a level (already sorted)
         R_own_s, R_v_s, tt_s, tc_s, lev_t = R_own_s[order_t], R_v_s[order_t], tt_s[order_t], tc_s[order_t], lev_t[order_t]
+        del order_t
         lv_starts = np.flatnonzero(np.r_[True, lev_t[1:] != lev_t[:-1]]) if len(lev_t) else np.array([], dtype=np.int64)
         lv_bounds = list(lv_starts) + [len(lev_t)]
         packed = [(R_own_s[x:y], R_v_s[x:y], tt_s[x:y], tc_s[x:y]) for x, y in zip(lv_bounds[:-1], lv_bounds[1:])]
-        chunk = max(1, 2_000_000 // max(mu, 1))
+        chunk = max(1, _NF_FREE_CHUNK // max(mu, 1))
         for k in range(K):
             for rr, cc, ttl, kk in packed:
                 ok = ttl <= k
@@ -387,15 +405,17 @@ class LocalNF:
                     rr, cc, ttl, kk = rr[ok], cc[ok], ttl[ok], kk[ok]
                 if not len(rr):
                     continue
-                for s0 in range(0, len(rr), chunk):
+                s0 = 0
+                while s0 < len(rr):
                     s1 = min(len(rr), s0 + chunk)
                     while s1 < len(rr) and rr[s1] == rr[s1 - 1]:
-                        s1 += 1
+                        s1 += 1                             # keep the terms of one monomial together
                     r2, c2, t2, k2 = rr[s0:s1], cc[s0:s1], ttl[s0:s1], kk[s0:s1]
+                    s0 = s1                                 # the next chunk starts where this one ended
                     prod = (k2[:, None] * V[c2, k - t2].astype(np.int64)) % p
                     st = np.flatnonzero(np.r_[True, r2[1:] != r2[:-1]])
                     V[r2[st], k] = np.add.reduceat(prod, st, axis=0) % p
-        self.last_stats = {"monomials": nm, "levels": len(packed), "terms": int(len(own)), "closure_s": t1 - t0,
+        self.last_stats = {"monomials": nm, "levels": len(packed), "terms": nterms, "closure_s": t1 - t0,
                            "solve_s": time.time() - t1, "route": "x_a-free"}
         N = len(idx)
         col = np.zeros((K, mu), dtype=np.int64)
@@ -474,11 +494,51 @@ _DUMP = r'''proc dumppoly(poly f) { poly g=f; string s=""; while(g!=0){ s=s+stri
 '''
 
 
-def local_matrices(gens: str, a: int, K: int, p: int, n: int = 4, lam=None, timeout: float = 1800):
+def local_matrices(gens: str, a: int, K: int, p: int, n: int = 4, lam=None, timeout: float = 1800,
+                   order=None, product_only: bool = False):
     """Multiplication matrices of x_b (b != a) on A_K = O/(I + y^K) over F_p[s]/(s^K), y = sum lam_i x_i
     (lam = None: y = x_a).  gens: Singular string of the generators of I in x1..xn.  Returns (mats, B0, info),
-    mats[b] of shape (mu, mu, K) with mats[b][i, j, k] the coefficient of s^k m_i in x_b m_j."""
+    mats[b] of shape (mu, mu, K) with mats[b][i, j, k] the coefficient of s^k m_i in x_b m_j.
+
+    order: the ring's variables, as a permutation of range(n) (None: x1..xn).  When the standard monomials of
+    I + y^K in x1..xn are not the product basis {x_a^k m_j} (the slow path below: the normal forms of every
+    monomial met, as dense vectors), the computation is redone with x_a as the last variable, where ds puts
+    the powers of x_a last among the monomials of one degree and the basis is often a product (5D seed 0:
+    352 of 384 standard monomials outside the product at K = 24 in x1..x5, none with x1 last; the slow path
+    took 7 GB and 457 s there).  product_only: None unless the basis is a product.  The matrices and B0 are returned in x1..xn either way: the same module up to
+    the choice of basis B0, so W = det(Y - M_l) and everything computed from it is unchanged."""
     xs = ["x%d" % (i + 1) for i in range(n)]
+    perm = list(range(n)) if order is None else list(order)
+    if sorted(perm) != list(range(n)):
+        raise ValueError("order must be a permutation of range(n)")
+    if perm != list(range(n)):
+        # work in the ring's own coordinates (position r holds x_{perm[r]}), then map back
+        ra = perm.index(a)
+        rlam = None if lam is None else [lam[perm[r]] for r in range(n)]
+        names = [xs[i] for i in perm]
+        r = _local_matrices_in(gens, ra, K, p, n, rlam, timeout, names, product_only)
+        if r is None:
+            return None
+        mats_r, B0_r, info = r
+        back = lambda e: tuple(e[perm.index(i)] for i in range(n))
+        mats = {perm[rb]: M for rb, M in mats_r.items()}
+        info = dict(info, order=perm)
+        return mats, [back(e) for e in B0_r], info
+    if order is None and a != n - 1:
+        # the product basis in x1..xn first, then with x_a last, then the slow path in x1..xn (the bases are
+        # read before any normal form is computed, so the first two tries cost one Singular call each)
+        r = _local_matrices_in(gens, a, K, p, n, lam, timeout, xs, True)
+        if r is None:
+            r = local_matrices(gens, a, K, p, n=n, lam=lam, timeout=timeout,
+                               order=[i for i in range(n) if i != a] + [a], product_only=True)
+        if r is not None:
+            return r
+    return _local_matrices_in(gens, a, K, p, n, lam, timeout, xs, product_only)
+
+
+def _local_matrices_in(gens, a, K, p, n, lam, timeout, xs, product_only=False):
+    """local_matrices with the ring's variables named xs in that order (a and lam in the ring's positions).
+    product_only: return None, before any normal form, when the basis is not the product basis."""
     others = [b for b in range(n) if b != a]
     sub = ""
     if lam is not None:
@@ -541,6 +601,8 @@ def local_matrices(gens: str, a: int, K: int, p: int, n: int = 4, lam=None, time
 
     t0 = time.time()
     product = all(shift(m, a, k) in idx for m in B0 for k in range(K))
+    if product_only and not product:
+        return None
     targets = [shift(m, b) for m in B0 for b in others]
     if not product:
         targets += [shift(e, a) for e in B]

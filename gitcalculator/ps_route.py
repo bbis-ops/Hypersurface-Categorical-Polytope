@@ -138,6 +138,33 @@ def _lift_all(eqs, cands, PL, procs):
         return [_lift_one(eqs, c, PL) for c in cands]
 
 
+def _extend_one(br, N):
+    br.series(N)
+    return br
+
+
+def _extend_all(branches, N, procs):
+    """Each certified branch lifted to N exact coefficients (step 4 compares them at a common precision), in
+    up to ``procs`` forked processes; the Field objects are restored afterwards (cube seed 11: this was the
+    slow part once step 3 ran in parallel)."""
+    if procs <= 1 or len(branches) <= 1:
+        for br in branches:
+            br.series(N)
+        return branches
+    import multiprocessing as mp
+    try:
+        with mp.get_context("fork").Pool(min(procs, len(branches))) as pool:
+            out = pool.starmap(_extend_one, [(br, N) for br in branches], chunksize=1)
+    except Exception as ex:        # noqa: BLE001 - one after another
+        _LIFT_FALLBACK.append(repr(ex)[:200])
+        for br in branches:
+            br.series(N)
+        return branches
+    for old, new in zip(branches, out):
+        new.K = old.K
+    return out
+
+
 def _orbits(branches, N, PL, PCOMP):
     out = []
     for br in branches:
@@ -447,6 +474,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 rec.update(candidates=len(cands), orbits=len(reps), lifted=len(branches), rejected=rejected,
                            uncertified=unc)
                 N = max([br.exact for br in branches] + [8])
+                branches = _extend_all(branches, N, procs)
                 comp = None
                 keep = list(range(len(branches)))
                 dropped = 0

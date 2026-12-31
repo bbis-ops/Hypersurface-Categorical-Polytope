@@ -181,6 +181,24 @@ def test_5d_lift_with_a_pole_along_a_facet_branch():
     assert r.law == "zero"
 
 
+
+def test_dividing_out_monomial_factors_of_the_basis():
+    """x4 times the curve (x2 - x1^2, x3 - x1, x5 - x1, x4 - x1^3) has the hyperplane x4 = 0 as a component; every
+    basis element has the factor x4, and dividing it out leaves the curve (5D seed 6: 4 of 117 elements carry
+    x4 or x5, dimension 2 -> 1).  Without x4 among the positive coordinates nothing changes."""
+    R5 = P5.RING
+    pari = P5.pari
+    xs = P5.XS5
+    curve = [xs[1] - xs[0] ** 2, xs[2] - xs[0], xs[4] - xs[0], xs[3] - xs[0] ** 3]
+    Gb = R5.basis([R5.from_pari(xs[3] * c, pari, xs) for c in curve])
+    assert R5.dimension(Gb) == 4
+    D = P4.divide_monomial_factors(Gb, 5, {0, 1, 2, 3, 4}, R5)
+    assert R5.dimension(D) == 1
+    assert P4.divide_monomial_factors(Gb, 5, {0, 1, 2, 4}, R5) is Gb
+    # a curve inside x3 = 0 is not on the open cone: dividing x3 x4 out of x3 x4 gives the unit ideal
+    Gb0 = R5.basis([R5.from_pari(xs[3] * c, pari, xs) for c in [xs[1] - xs[0] ** 2, xs[2], xs[4] - xs[0]]])
+    assert R5.dimension(P4.divide_monomial_factors(Gb0, 5, {0, 1, 2, 3, 4}, R5)) == -1
+
 def test_saturation_by_the_coordinates_positive_on_the_cone():
     """(x1 x3, x1 x4, x1 x5, x2 - x3) has a component {x1 = 0, x2 = x3} of dimension 3; on a cone where only x1
     is positive on every ray, saturating by x1 leaves the x1-axis: dimension 1 (5D seed 5: 3, then 1)."""

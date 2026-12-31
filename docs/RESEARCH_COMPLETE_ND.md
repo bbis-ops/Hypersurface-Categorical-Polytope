@@ -615,8 +615,8 @@ these out, recomputes the basis, and repeats while the dimension is above 1, bef
 to a curve (113 elements, 426 s), where Singular's saturation never finished. Seed 6 now gets past both facet
 curves (the weight-10 one in 2703 s: 1 orbit, 4 real half-branches) and stops at the 5D polar curve, whose step 1
 crawls because the curve still has branches inside some coordinate hyperplanes (the local length in those
-coordinates grows by 15 per order up to its cap), and at the 5D critical curve (elimination too large: 12376
-monomials). Seed 0 needs K ≥ 54 with μ = 16, about 6 GB per worker and an hour per prime before the cache. Case 17 (`run5d.case(17)`), whose polar curve has
+coordinates grows by 15 per order up to its cap, and after 2744 s no coordinate has a certified local
+multiplicity), and at the 5D critical curve (elimination too large: 12376 monomials). Seed 0 needs K ≥ 54 with μ = 16, about 6 GB per worker and an hour per prime before the cache. Case 17 (`run5d.case(17)`), whose polar curve has
 a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
 and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
 which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one

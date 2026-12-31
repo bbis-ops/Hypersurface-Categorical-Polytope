@@ -240,6 +240,36 @@ def _descend(orb, PCOMP, tries=6):
     return None
 
 
+def _sparse_subset(gens, n, a, e, P1, say, tries: int = 60, seconds: float = 60.0):
+    """n - 1 of the generators themselves with the same local multiplicity e in x_a as step 1's equations
+    (checked modulo p with the cap e, so a set that is not a curve germ, or has a larger e, stops early), the
+    sparsest such set among the first ``tries`` in order of their total number of terms.  Any n - 1 elements
+    of the ideal give V(g) containing V(gens); step 1 then certifies e for them exactly and step 4 counts
+    against it, so the choice affects only the cost: sparse equations keep steps 2 and 3 small (cube seed 11:
+    8, 9 and 14 terms with e = 24 in x1, where random combinations of the 12 generators are dense).  None when
+    there are only n - 1 generators or no set qualifies within the time given."""
+    import itertools
+    gens = [P1.normalize(g, n) for g in gens if g]
+    if len(gens) <= n - 1:
+        return None
+    t0 = time.time()
+    ell = tuple(int(i == a) for i in range(n))
+    subs = sorted(itertools.combinations(range(len(gens)), n - 1), key=lambda s: (sum(len(gens[i]) for i in s), s))
+    for k, s in enumerate(subs[:tries]):
+        if time.time() - t0 > seconds:
+            break
+        eqs = [gens[i] for i in s]
+        try:
+            L = P1.local_length(eqs, n, ell, kmax=e + 1, exact=False, mu_cap=e)
+        except Exception:
+            continue
+        if L.mu == e:
+            say("step 1: sparse generators %s (%s terms) with e = %d in x%d modulo p (set %d, %.0f s)"
+                % (list(s), [len(gens[i]) for i in s], e, a + 1, k + 1, time.time() - t0))
+            return eqs
+    return None
+
+
 def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Optional[float] = None, log=None,
                        Ks=None, ells=None, procs: int = 4) -> Optional[RouteResult]:
     """All real half-branches at 0 of a curve germ V(g) containing (V(gens), 0), with the completeness
@@ -257,6 +287,9 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 fh.write("%d %.1f %s\n" % (os.getpid(), time.time() - t0, msg))
     say = log or (lambda s: None)
     say("start: %d generators" % len(gens))
+    if os.environ.get("PS_ROUTE_DUMP"):          # for diagnosis: the generators handed to step 1
+        with open(os.path.join(os.environ["PS_ROUTE_DUMP"], "gens_%d_%d.pkl" % (os.getpid(), int(time.time()))), "wb") as fh:
+            pickle.dump({"n": n, "gens": list(gens), "rows": rows}, fh)
     try:
         # rows = (grad F, grad G) when gens are the 2 x 2 minors of [grad F; grad G]: step 1 then takes the n - 1
         # minors with a column that is a unit at 0, which generate the ideal of all minors at 0 (Pluecker)
@@ -278,7 +311,26 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
     if not coords:
         say("step 1: no coordinate with a certified local multiplicity")
         return None
+    if rows is None:
+        sub = _sparse_subset(list(gens), n, coords[0][1], coords[0][0], P1, say)
+        if sub is not None and sum(map(len, sub)) < sum(map(len, eqs)):
+            try:
+                LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24)
+                Lm = LC2.mu.get(tuple(int(i == coords[0][1]) for i in range(n)))
+                if Lm is not None and Lm.exact and Lm.mu == coords[0][0]:
+                    LC = LC2
+                    eqs = [P1.normalize(g, n) for g in LC.eqs]
+                    coords = sorted((L.mu, b) for b in range(n)
+                                    for L in [LC.mu.get(tuple(int(i == b) for i in range(n)))]
+                                    if L is not None and L.exact)
+                    say("step 1: using the sparse generators (%s terms; exact e = %d)"
+                        % ([len(g) for g in eqs], coords[0][0]))
+            except Exception as ex:
+                say("step 1: sparse generators not used (%s)" % str(ex)[:80])
     gstr = _gens_singular(eqs)
+    if os.environ.get("PS_ROUTE_DUMP"):          # for diagnosis: the curve germ handed to step 2
+        with open(os.path.join(os.environ["PS_ROUTE_DUMP"], "germ_%d_%d.pkl" % (os.getpid(), int(time.time()))), "wb") as fh:
+            pickle.dump({"n": n, "gens": list(gens), "eqs": eqs, "gstr": gstr, "coords": coords}, fh)
     tried = []
     # step 2 chooses its parameter, linear form, rescaling and truncation order itself (and raises the order
     # until every root is isolated and step 3's Hensel orders are in reach); the candidates are written with

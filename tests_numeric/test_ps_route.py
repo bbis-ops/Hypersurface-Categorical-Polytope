@@ -30,6 +30,26 @@ def test_cusp_curve_in_4_variables():
         assert lead3 == 3 and h.L == 2 and h.a == 0
 
 
+
+def test_upper_bound_multiplicity_is_enough(monkeypatch):
+    # when step 1 has only mod-p upper bounds for e (the exact kernel lift did not finish), the route still
+    # certifies: branches summing to an upper bound of e are all of them (5D seed 6, e <= 75 in x4)
+    from gitcalculator import ps_local as P1
+    real = P1.local_curve_equations
+
+    def bounds_only(*a, **k):
+        LC = real(*a, **k)
+        for L in LC.mu.values():
+            if L is not None:
+                L.exact = False
+        return LC
+    monkeypatch.setattr(P1, "local_curve_equations", bounds_only)
+    gens = [{(0, 1, 0, 0): F(1), (2, 0, 0, 0): F(-1)},
+            {(0, 0, 2, 0): F(1), (3, 0, 0, 0): F(-1)},
+            {(0, 0, 0, 1): F(1), (1, 0, 1, 0): F(-1)}]
+    res = PR.certified_branches(gens, 4)
+    assert res is not None and len(res.halves) == 2
+
 def test_two_lines_and_a_complex_pair():
     # x2 = x3 = x4 = 0 is cut by x1 (x1^2 + x2^2)... : the curve x3 = x4 = 0, x2 (x2^2 + x1^2) = 0 has
     # three branches over C (x2 = 0, x2 = +-i x1), one of them real

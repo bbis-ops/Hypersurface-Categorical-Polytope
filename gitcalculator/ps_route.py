@@ -442,32 +442,36 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
         return None
     eqs = [P1.normalize(g, n) for g in LC.eqs]
     say("step 1: %s; mu %s" % (LC.how[:80], {a: (L.mu if L else None) for a, L in LC.mu.items()}))
+    # e for a coordinate: exact, or a mod-p upper bound (ps_local: the mod-p rank is at most the rational one).
+    # Step 4 needs only an upper bound: certified distinct branches whose multiplicities sum to a bound of e
+    # are all of them, since they cannot sum past the true e (5D seed 6: e <= 75 in x4 mod p, where the exact
+    # kernel lift does not finish).  The least value is used, an exact one first on a tie.
     coords = []
     for a in range(n):
         f = tuple(int(i == a) for i in range(n))
         Lm = LC.mu.get(f)
-        if Lm is not None and Lm.exact:
-            coords.append((Lm.mu, a))
-    coords.sort()
+        if Lm is not None:
+            coords.append((Lm.mu, not Lm.exact, a))
+    coords = [(mu, a) for mu, _, a in sorted(coords)]
     if not coords:
-        say("step 1: no coordinate with a certified local multiplicity")
+        say("step 1: no coordinate with a finite local multiplicity")
         return None
     sparse_used = False
     if rows is None and sparse:
-        target = {f: L.mu for f, L in LC.mu.items() if L is not None and L.exact and sum(f) == 1}
+        target = {f: L.mu for f, L in LC.mu.items() if L is not None and sum(f) == 1}
         sub = _sparse_subset(list(gens), n, target, P1, say)
         if sub is not None and sum(map(len, sub)) < sum(map(len, eqs)):
             try:
                 LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24, ideal=False)
                 Lm = LC2.mu.get(tuple(int(i == coords[0][1]) for i in range(n)))
-                if Lm is not None and Lm.exact and Lm.mu == coords[0][0]:
+                if Lm is not None and Lm.mu == coords[0][0]:
                     LC = LC2
                     eqs = [P1.normalize(g, n) for g in LC.eqs]
-                    coords = sorted((L.mu, b) for b in range(n)
-                                    for L in [LC.mu.get(tuple(int(i == b) for i in range(n)))]
-                                    if L is not None and L.exact)
-                    say("step 1: using the sparse generators (%s terms; exact e = %d)"
-                        % ([len(g) for g in eqs], coords[0][0]))
+                    coords = [(mu, b) for mu, _, b in sorted(
+                        (L.mu, not L.exact, b) for b in range(n)
+                        for L in [LC.mu.get(tuple(int(i == b) for i in range(n)))] if L is not None)]
+                    say("step 1: using the sparse generators (%s terms; %s e = %d)"
+                        % ([len(g) for g in eqs], "exact" if Lm.exact else "upper bound mod p of", coords[0][0]))
                     sparse_used = True
             except Exception as ex:
                 say("step 1: sparse generators not used (%s)" % str(ex)[:80])

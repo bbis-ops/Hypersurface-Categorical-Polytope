@@ -493,11 +493,11 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                     else:
                         cands, exps, data = PC.candidates(gstr, a, K, ell, a, n=n, procs=procs, eqs=eqs)
                 except Exception as ex:
-                    rec["step2"] = "%s: %s" % (type(ex).__name__, str(ex)[:200])
-                finally:
                     PC._FREE_CACHE.clear()                  # step 2's cached normal-form structure
+                    rec["step2"] = "%s: %s" % (type(ex).__name__, str(ex)[:200])
                     say("step 2 (x%d): %s" % (a + 1, rec["step2"]))
                     continue
+                PC._FREE_CACHE.clear()
                 say("step 2 (x%d, order %s): %d candidates" % (a + 1, data.get("K"), len(cands)))
                 if data.get("a") == a and data.get("lam") is None and data.get("mu") != e:
                     rec["step2"] = "mu %s != e %d" % (data.get("mu"), e)

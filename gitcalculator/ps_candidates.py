@@ -2610,7 +2610,7 @@ def _branches_at(data: dict, lam, a_par: int, a_out: int, n: int, maxdeg):
 def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                ell: Optional[Dict[int, int]] = None, a_out: int = 0, lam=None, n: int = 4,
                scale="auto", procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None,
-               auto_K: bool = True, K_max: int = 96, min_terms: int = 8, eqs=None, hensel: str = "simulate",
+               auto_K: bool = True, K_max: int = 160, min_terms: int = 8, eqs=None, hensel: str = "simulate",
                route: str = "auto"):
     """The whole of step 2.  Every choice can be given or left to the checks below (None / "auto"):
 
@@ -2618,7 +2618,9 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
     * the linear form l (ell): choose_linear_form (separates the fibre: disc W != 0 at the order checked);
     * the rescaling (scale="auto"): detect_scale on order-8 data, kept only if it lowers the heights;
     * the truncation order K: starts at max(K, ceil(disc order / mu) + min_terms + 1) and is raised until every
-      root passes isolation_check (no merged branches) and keeps >= min_terms terms (auto_K; K_max caps it).
+      root passes isolation_check (no merged branches) and keeps >= min_terms terms (auto_K; K_max caps it, and
+      the search for the linear form; 5D seed 6's 4-variable facet curve separates its 10 points only between
+      orders 81 and 128, discriminant order 440).
     * with eqs (step 1's n - 1 equations): K is also raised until hensel_simulate predicts that step 3
       certifies every candidate (hensel="simulate"; "reachable" and "strict" are the older rules).
     * route: "auto" (modular_branches when every Newton edge is simple, else W over Q), "modular", "exact"

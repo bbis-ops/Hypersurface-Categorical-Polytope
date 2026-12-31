@@ -13,7 +13,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
 | 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 29 of 29 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 6 of 10 random germs, all agreeing with PR 73 |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 7 of 10 random germs, all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -562,16 +562,36 @@ open cone has those coordinates positive, so it lies on the saturation; a satura
 such arc. The rerun with it (`orthant5d_v6.jsonl`, 600 s each) decides **6 of the 10, all agreeing with PR 73**:
 seeds 2 (zero, 104 s), 3 (zero, 59 s), 4 (q = 1/6), 5 (q = 5/12, 163 s), 8 (q = 3/2, now 0.5 s, 118 s before: its
 polar set of dimension 3 saturates to a curve, and the critical set is no longer needed) and 9 (q = 1/4). Seed 2 first ran over 600 s in this rerun: the local polar germ had 600 s per column before
-the critical set, which is what decides it; it now has one 120 s budget for all columns. Seeds 0, 1, 6 and 7 stay
-undecided with longer limits too (up to 4500 s per curve): every facet curve is proved complete (seed 6's hardest,
-weight 10, in 1578 s; seed 0's, weight 8, in 45 s), but their 5D polar sets are out of reach. Seed 0's polar set has
-dimension 3, and 1 after saturation (56 generators), but step 1 on that curve does not finish within 25 minutes;
-seeds 1 and 7 have saturated polar curves of 35 and 115 generators, whose step 1 needs over 10 GB (on the 10
-sparsest of seed 1's 35 generators alone it does not finish in 25 minutes; the time is in step 1's modular row
-reduction of local Macaulay matrices up to degree 24 in five variables); seed 6's polar set has dimension 2
-(Gröbner basis of 117 elements in 3 to 4 minutes), and Singular's saturation does not finish in 15 to 20 minutes,
-by all five coordinates at once or by x1 alone. Its local polar germs have multiplicity 75 and 150 in x4, where
-step 2 stops at its own 600 s cap on a Singular call. Case 17 (`run5d.case(17)`), whose polar curve has
+the critical set, which is what decides it; it now has one 120 s budget for all columns. Seed 7 is decided too, after three
+changes. (1) Step 1 in five variables: the local length searched from the degree Π(order of g_i) + 2, a lower
+bound for e rather than for the degree k0 where the Hilbert function stops (26 for orders 2, 2, 2, 3, against
+the Macaulay degree Σ(order − 1) + 2 = 5), and the route also paid for step 1's whole-ideal diagnostics (the
+local length of all generators, and whether the germ is the point 0 alone), which it never uses. Now the search
+starts at the Macaulay degree and grows (the same k0, h and e for any start) and the route skips the
+diagnostics: seed 1's saturated polar curve of 35 generators takes 0.9 s and 42 MB in step 1, where it took 319 s
+and 10 GB; seed 7's 115 generators take 8 s, where step 1 ran out of memory. The sparse search also tries random
+combinations of only the k sparsest generators for growing k (the 27 to 33 sparsest give the same multiplicities
+with about half the terms). (2) Saturation coordinate by coordinate: seed 7's polar curve saturates by all five
+coordinates in 403 s, past the route's 300 s, and by x5 alone in 1.4 s; when all at once does not finish in 60 s,
+the coordinates are now taken one at a time and a stage that does not finish is skipped (any partial saturation
+is sound in the same way). (3) A certified branch of V(g) on which some generator of the polar ideal is exactly
+nonzero is dropped: g is a set of n − 1 elements of the ideal, such a branch is not on the polar set, and no arc
+of Γ follows it (before, a branch of seed 7's g inside x5 = 0 left the precision cap with no verdict; the cap now
+says which function vanished). Seed 7: its polar curve has no arc in the open cone, and the germ is **q = 1/4,
+B = 1, in 139 s**, as Theorem 3 says (q = 1/4). Direct maximization on the open orthant (`direct_orthant5d.py`,
+which knows nothing of polar curves) gives 1.005, 1.001 and 1.0002 of the law at s = 10⁻³, 10⁻⁴, 10⁻⁵; for seed 5
+it gives 0.56, 0.66, 0.75, 0.81, 0.86 and 0.90 at s = 10⁻³ to 10⁻⁸, rising toward 1.
+
+Seeds 0, 1 and 6 stay undecided. Every facet curve is proved complete (seed 6's hardest, weight 10, in 1578 s;
+seed 0's, weight 8, in 45 s). Seed 0's polar set has dimension 3, and 1 after saturation (56 generators); step 1
+now gives e = 16 in x1 in 10 s, but step 2's local normal forms break on the equations: "singular matrix mod p"
+(the powers of the parameter times the basis of A/(x1)) for four different random combinations, and
+"multiplication matrices do not commute" with a generic parameter. Seed 1's polar curve (e = 6 in x5) needs over
+6 GB in step 2's table of normal forms of the monomials above the local standard basis's highest corner. Seed 6's
+polar set has dimension 2 (Gröbner basis of 117 elements in 3 to 4 minutes); its 2-dimensional part lies in x4 = 0
+or x5 = 0 (adding x4 or x5 keeps dimension 2, adding x1, x2 or x3 gives 1), but Singular's saturation does not
+finish in 10 to 20 minutes by all five coordinates, by x4 alone or by x5 alone. Its local polar germs have
+multiplicity 75 and 150 in x4, where step 2 stops at its own 600 s cap on a Singular call. Case 17 (`run5d.case(17)`), whose polar curve has
 a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
 and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
 which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one
@@ -588,11 +608,10 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   germs are decided over all runs, but seeds 99 and 11 need the power-series route for about 15 and 5 minutes,
   past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
-  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (6 of 10
-  random germs and case 17 decided). For seeds 0, 1, 6 and 7 the facets are done and the 5D polar set is the
-  obstacle: step 1 on saturated curves of 35 to 115 generators (seeds 0, 1, 7: its local Macaulay matrices up to
-  degree 24 in five variables are too large), or a saturation that Singular does not finish (seed 6). A step 1
-  whose cost does not grow with the Macaulay matrices of all monomials up to degree 24 is what these need.
+  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (7 of 10
+  random germs and case 17 decided). For seeds 0, 1 and 6 the facets are done and the 5D polar set is the
+  obstacle, now in step 2 (seed 0: its local normal forms break on the equations; seed 1: over 6 GB in them) or in
+  a saturation that Singular does not finish (seed 6).
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

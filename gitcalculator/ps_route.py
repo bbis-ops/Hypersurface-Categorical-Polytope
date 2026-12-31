@@ -563,6 +563,24 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
     return None
 
 
+def _watch_parent(parent):
+    """In the route's child (its own process group, for Singular and step 2's and 3's workers): when the
+    parent is gone (killed by a caller's time limit, say), end the whole group, so nothing keeps running
+    orphaned and taking the cores of later germs."""
+    import threading
+
+    def watch():
+        while True:
+            time.sleep(1.0)
+            if os.getppid() != parent:
+                try:
+                    os.killpg(os.getpgid(0), signal.SIGKILL)
+                except OSError:
+                    os._exit(1)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def certified_branches_within(gens: Sequence[Poly], n: int, seconds: Optional[float], **kw) -> Optional[RouteResult]:
     """certified_branches in a child process (its own process group, with step 2's helper processes and
     Singular), stopped after ``seconds``: then None, and the caller goes on with its other routes.
@@ -575,8 +593,11 @@ def certified_branches_within(gens: Sequence[Poly], n: int, seconds: Optional[fl
     ctx = mp.get_context("fork")
     rd, wr = ctx.Pipe(duplex=False)
 
+    parent = os.getpid()
+
     def child():
         os.setsid()
+        _watch_parent(parent)
         try:
             res = certified_branches(gens, n, **kw)
             wr.send_bytes(pickle.dumps(res))

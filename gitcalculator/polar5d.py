@@ -211,6 +211,21 @@ class Germ5:
         if dim <= 0:
             return []
         if dim >= 2:
+            # components inside coordinate hyperplanes that do not meet the open cone can make the polar set
+            # larger than a curve: saturate by the coordinates positive on the open cone (each generator
+            # certified).  Every arc of Gamma in the open cone has those coordinates > 0, so it lies on the
+            # saturation; when that is finite there is no such arc, when it is a curve the curve routes go on
+            # with it (5D seed 5: dimension 3, and 1 after saturation by x1..x5)
+            Gb2 = P4.saturated_basis([P4.pari_to_dict(e, XS5) for e in eqs], Gb, 5, self.cone.rays, RING)
+            if Gb2 is not None:
+                dim2 = RING.dimension(Gb2)
+                self.notes.append("5D polar set: dimension %d, %d after saturation by the positive coordinates"
+                                  % (dim, dim2))
+                if dim2 <= 0:
+                    return []
+                if dim2 == 1:
+                    Gb, dim = Gb2, 1
+        if dim >= 2:
             if P4.PS_ROUTE:
                 # the global polar set is larger, but near 0 and off a monomial column of grad G it can be a curve
                 arcs = P4.ps_route_local_polar("5D polar curve", F, G, 5, XS5, self.cone.normals, N0,

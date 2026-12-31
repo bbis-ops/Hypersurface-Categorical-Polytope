@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', '..'))
 
-from families4d import random_case, to_pari_str, CUBE  # noqa: E402
+from families4d import random_case, random_orthant_case, to_pari_str, CUBE, ORTHANT  # noqa: E402
 from direct4d import exact_eval  # noqa: E402
 from gitcalculator import polar4d as P4  # noqa: E402
 
@@ -49,9 +49,10 @@ def arc_polys(arc):
 def check(seed, svals):
     import flint
     flint.ctx.prec = 800
-    c = random_case(seed)
+    orth = os.environ.get("ARC_FAMILY") == "orthant"       # ARC_FAMILY=orthant: the orthant family
+    c = random_orthant_case(seed) if orth else random_case(seed)
     D, R = to_pari_str(c['D']), to_pari_str(c['R'])
-    g = P4.Germ4(D, R, CUBE, seed=1)
+    g = P4.Germ4(D, R, ORTHANT if orth else CUBE, seed=1)
     red = P4.reduce_to_3d(g.D, g.R, g.cone)
     r = g.decide()
     if r.q is None or r.q >= 1:

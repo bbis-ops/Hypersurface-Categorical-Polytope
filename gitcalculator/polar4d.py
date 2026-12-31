@@ -526,6 +526,31 @@ def _saturate_positive(gens, Gb, n, pos, seconds=300):
     return S
 
 
+def saturated_basis(gens, Gb, n, rays, ring, seconds=300):
+    """A Groebner basis (ring.basis) of (gens) : (prod x_k)^infinity over the coordinates x_k that are >= 0 on
+    every ray and > 0 on some ray, each generator certified by _saturate_positive; None when there is no such
+    coordinate or the saturation is not certified within the time given."""
+    import math as _m
+    pos = {k for k in range(n) if all(r[k] >= 0 for r in rays) and any(r[k] > 0 for r in rays)}
+    if not pos:
+        return None
+    S = _saturate_positive(gens, Gb, n, pos, seconds=seconds)
+    if S is None:
+        return None
+    ctx = Gb[0].context()
+    nv = ctx.nvars()
+    ps = []
+    for sd in S:
+        den = 1
+        for c in sd.values():
+            den = den * c.denominator // _m.gcd(den, c.denominator)
+        ps.append(ctx.from_dict({tuple(e) + (0,) * (nv - n): int(c * den) for e, c in sd.items()}))
+    try:
+        return ring.basis(ps)
+    except GB.GBFail:
+        return None
+
+
 def ps_route_arcs(label, Gb, n, xs, normals, F, G, N0, rays=None):
     """The arcs of the certified power-series route (ps_route.certified_branches) for the curve V(Gb) in n
     variables xs (flint polynomials whose extra variables, if any, do not occur), as ArcData; None when

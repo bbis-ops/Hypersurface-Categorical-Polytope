@@ -179,3 +179,22 @@ def test_5d_lift_with_a_pole_along_a_facet_branch():
     # precision is now raised (or the component retried).  PR 73's Theorem 3: zero response.
     r = P5.Germ5("x1^2+3*x4*x2^2*x1+(x2^2+(x3^6+(x4^6+x5^4)))", "-x5^2*x2^2*x1", ORTH5, seed=1).decide()
     assert r.law == "zero"
+
+
+def test_saturation_by_the_coordinates_positive_on_the_cone():
+    """(x1 x3, x1 x4, x1 x5, x2 - x3) has a component {x1 = 0, x2 = x3} of dimension 3; on a cone where only x1
+    is positive on every ray, saturating by x1 leaves the x1-axis: dimension 1 (5D seed 5: 3, then 1)."""
+    from gitcalculator import ps_route as PR
+    if not PR.available():
+        pytest.skip("needs Singular")
+    R5 = P5.RING
+    pari = P5.pari
+    xs = P5.XS5
+    eqs = [xs[0] * xs[2], xs[0] * xs[3], xs[0] * xs[4], xs[1] - xs[2]]
+    Gb = R5.basis([R5.from_pari(e, pari, xs) for e in eqs])
+    assert R5.dimension(Gb) == 3
+    rays = [(1, 0, 0, 0, 0), (1, 1, 1, 1, 1), (1, -1, -1, -1, -1)]
+    S = P4.saturated_basis([P4.pari_to_dict(e, xs) for e in eqs], Gb, 5, rays, R5)
+    assert S is not None and R5.dimension(S) == 1
+    assert P4.saturated_basis([P4.pari_to_dict(e, xs) for e in eqs], Gb, 5,
+                              [(1, -1, 0, 0, 0), (-1, 1, 0, 0, 0)], R5) is None      # no positive coordinate

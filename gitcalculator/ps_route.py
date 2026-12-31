@@ -109,6 +109,35 @@ def _to_candidate(c, PL, fields):
                         c.get("label", ""))
 
 
+def _lift_one(eqs, cand, PL=None):
+    if PL is None:
+        from . import ps_lift as PL
+    try:
+        return PL.lift(eqs, cand, 0)
+    except PL.NotABranch:
+        return "not a branch"
+    except (PL.NotCertified, ValueError, ArithmeticError, ZeroDivisionError):
+        return "uncertified"
+
+
+_LIFT_FALLBACK: List[str] = []
+
+
+def _lift_all(eqs, cands, PL, procs):
+    """Step 3 on every candidate, in up to ``procs`` forked processes (each lift is independent; cube seed
+    11's 26 orbit representatives took over an hour one after another); in this process when there is one
+    candidate, one process, or the results cannot be passed back."""
+    if procs <= 1 or len(cands) <= 1:
+        return [_lift_one(eqs, c, PL) for c in cands]
+    import multiprocessing as mp
+    try:
+        with mp.get_context("fork").Pool(min(procs, len(cands))) as pool:
+            return pool.starmap(_lift_one, [(eqs, c) for c in cands], chunksize=1)
+    except Exception as ex:        # noqa: BLE001 - e.g. a result that does not pickle: one after another
+        _LIFT_FALLBACK.append(repr(ex)[:200])
+        return [_lift_one(eqs, c, PL) for c in cands]
+
+
 def _orbits(branches, N, PL, PCOMP):
     out = []
     for br in branches:
@@ -402,15 +431,16 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                         reps[k] = c
                 branches, rejected, unc = [], 0, 0
                 fields = {}
-                for c in reps.values():
-                    try:
-                        br = PL.lift(eqs, _to_candidate(c, PL, fields), 0)
-                    except PL.NotABranch:
+                cl = [_to_candidate(c, PL, fields) for c in reps.values()]
+                for cand, out in zip(cl, _lift_all(eqs, cl, PL, procs)):
+                    if out == "not a branch":
                         rejected += 1
                         continue
-                    except (PL.NotCertified, ValueError, ArithmeticError, ZeroDivisionError) as ex:
+                    if out == "uncertified":
                         unc += 1
                         continue
+                    br = out
+                    br.K = cand.K               # the shared Field object (ps_lift.same_branch compares by identity)
                     if any(PL.same_branch(o, br) for o in branches if o.K.mod == br.K.mod):
                         continue
                     branches.append(br)

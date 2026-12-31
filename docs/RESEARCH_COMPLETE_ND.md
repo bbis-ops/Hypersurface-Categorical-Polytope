@@ -13,7 +13,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
 | 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 29 of 29 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 7 of 10 random germs, all agreeing with PR 73 |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 8 of 10 random germs (seed 1 past 600 s), all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -582,16 +582,41 @@ B = 1, in 139 s**, as Theorem 3 says (q = 1/4). Direct maximization on the open 
 which knows nothing of polar curves) gives 1.005, 1.001 and 1.0002 of the law at s = 10⁻³, 10⁻⁴, 10⁻⁵; for seed 5
 it gives 0.56, 0.66, 0.75, 0.81, 0.86 and 0.90 at s = 10⁻³ to 10⁻⁸, rising toward 1.
 
-Seeds 0, 1 and 6 stay undecided. Every facet curve is proved complete (seed 6's hardest, weight 10, in 1578 s;
-seed 0's, weight 8, in 45 s). Seed 0's polar set has dimension 3, and 1 after saturation (56 generators); step 1
-now gives e = 16 in x1 in 10 s, but step 2's local normal forms break on the equations: "singular matrix mod p"
-(the powers of the parameter times the basis of A/(x1)) for four different random combinations, and
-"multiplication matrices do not commute" with a generic parameter. Seed 1's polar curve (e = 6 in x5) needs over
-6 GB in step 2's table of normal forms of the monomials above the local standard basis's highest corner. Seed 6's
-polar set has dimension 2 (Gröbner basis of 117 elements in 3 to 4 minutes); its 2-dimensional part lies in x4 = 0
-or x5 = 0 (adding x4 or x5 keeps dimension 2, adding x1, x2 or x3 gives 1), but Singular's saturation does not
-finish in 10 to 20 minutes by all five coordinates, by x4 alone or by x5 alone. Its local polar germs have
-multiplicity 75 and 150 in x4, where step 2 stops at its own 600 s cap on a Singular call. Case 17 (`run5d.case(17)`), whose polar curve has
+Seed 1 is decided, and seeds 0 and 6 are past their first obstacle; four changes to step 2 and one to the
+saturation did it. (1) **A bug in step 2's batched normal forms.** They gather the reduction terms of one level
+in chunks, and a chunk is extended so that a monomial's terms stay together, but the next chunk still started
+at the fixed offset, so a monomial whose terms crossed a boundary was overwritten with the sum of its second
+part only. This is what broke seed 0: at K = 16, 75 of the 256 normal forms x1 · m were wrong, the change of
+basis came out of rank 246 instead of 256, and step 2 said "singular matrix mod p", where Singular's own
+reductions show A_K free of rank 16 over F_p[s]/s^K with the expected basis. It only shows when a level has more
+terms than one chunk, which is why the 4D germs never met it (step 3 would have refused a wrong candidate, so no
+verdict rested on it). (2) **The parameter as the last variable.** When the standard monomials of I + y^K are
+not x_a^k times those of I + y (seed 0 with y = x1: 352 of 384 outside at K = 24), step 2 reduced every monomial
+it met with a dense vector of length μK (7 GB and 457 s per worker at K = 24). With x_a the last ring variable, ds
+puts the powers of x_a last within each degree and the basis is a product (0.0 s in Singular), so step 2 now
+reads both bases before any normal form, reorders when that gives a product basis, and maps the result back:
+53 s and 0.9 GB at K = 24, the same W = det(Y − M_l) (checked at K = 16). (3) **Compact term arrays** in the
+product case (32- and 16-bit integers: seed 1 at K = 36 in 0.9 GB instead of 2.7 GB), and (4) the structure of the
+reduction (which monomials, which terms, which order), which depends only on the supports of the standard basis,
+is **kept from one prime to the next**: a later prime costs 7 s instead of 19 s for seed 1 at K = 24, with the
+same matrices. The real difficulty of these germs is then visible: **their branches are reduced but agree to
+very high order.** The trace form tr(l^(i+j)) over F_p[s]/s^K has exact invariants (elimination with pivots of
+least order keeps the precision), and they keep appearing as K grows: seed 1 separates 2, 3, 4 of its 6 points at
+K = 16, 24, 36 and all 6 at K = 54 (discriminant order 150); seed 0 separates 8, 10, 14 of 16 at K = 16, 24, 36 and
+all 16 at K = 54 (discriminant order 296, 2626 s and 6.3 GB in one process); seed 6's 4-variable facet curve of
+weight 10 separates 2, 5, 6, 9 at K = 16, 36, 54, 81 and all 10 at K = 128 (discriminant order 440), so step 2's
+cap on the order goes from 96 to 160. **Seed 1: q = 1/2, B = 2, in 2764 s**, as Theorem 3 says (q = 1/2): its
+5D polar germ (e = 6 in x5) gets 24 candidates at K = 57, step 3 certifies 2 branches and step 4 proves 2 orbits
+complete (sum 6 = e, 12 real half-branches, 3533 s for the germ alone); direct maximization gives exactly the law
+(ratio 1.0000 at s = 10⁻³ to 10⁻⁶). (5) **Monomial factors out of the basis.** A basis element x^c h with x^c a
+monomial in the coordinates positive on the open cone gives h in the saturation; saturated_basis now divides
+these out, recomputes the basis, and repeats while the dimension is above 1, before Singular's saturation. Seed
+6's polar basis of 117 elements has 4 with a factor x4 or x5, and one round brings the polar set from dimension 2
+to a curve (113 elements, 426 s), where Singular's saturation never finished. Seed 6 now gets past both facet
+curves (the weight-10 one in 2703 s: 1 orbit, 4 real half-branches) and stops at the 5D polar curve, whose step 1
+crawls because the curve still has branches inside some coordinate hyperplanes (the local length in those
+coordinates grows by 15 per order up to its cap), and at the 5D critical curve (elimination too large: 12376
+monomials). Seed 0 needs K ≥ 54 with μ = 16, about 6 GB per worker and an hour per prime before the cache. Case 17 (`run5d.case(17)`), whose polar curve has
 a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
 and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
 which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one
@@ -608,10 +633,10 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   germs are decided over all runs, but seeds 99 and 11 need the power-series route for about 15 and 5 minutes,
   past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
-  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (7 of 10
-  random germs and case 17 decided). For seeds 0, 1 and 6 the facets are done and the 5D polar set is the
-  obstacle, now in step 2 (seed 0: its local normal forms break on the equations; seed 1: over 6 GB in them) or in
-  a saturation that Singular does not finish (seed 6).
+  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (8 of 10
+  random germs, seed 1 with a longer limit, and case 17 decided). For seeds 0 and 6 the 5D polar curve is the
+  obstacle: its branches agree to very high order (seed 0 needs order 54 in step 2, with 16 points), and seed 6's
+  curve keeps branches inside coordinate hyperplanes, which slows step 1.
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

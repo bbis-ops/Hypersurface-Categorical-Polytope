@@ -252,7 +252,7 @@ def _matchings(idx):
             yield [(a, idx[k])] + m
 
 
-def _sparse_subset(gens, n, target, P1, say, seconds: float = 120.0):
+def _sparse_subset(gens, n, target, P1, say, seconds: float = 20.0):
     """n - 1 sparse elements of the ideal with the same local multiplicities as step 1's equations in every
     coordinate where those are finite (``target``: {direction: e}, checked modulo p with cap e, so a set that
     is not a curve germ, or has a larger e, stops early).  Tried in order: sets of n - 1 of the sparsest

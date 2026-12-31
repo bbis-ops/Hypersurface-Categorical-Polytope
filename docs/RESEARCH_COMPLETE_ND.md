@@ -570,8 +570,8 @@ local length of all generators, and whether the germ is the point 0 alone), whic
 starts at the Macaulay degree and grows (the same k0, h and e for any start) and the route skips the
 diagnostics: seed 1's saturated polar curve of 35 generators takes 0.9 s and 42 MB in step 1, where it took 319 s
 and 10 GB; seed 7's 115 generators take 8 s, where step 1 ran out of memory. The sparse search also tries random
-combinations of only the k sparsest generators for growing k (the 27 to 33 sparsest give the same multiplicities
-with about half the terms). (2) Saturation coordinate by coordinate: seed 7's polar curve saturates by all five
+combinations of only the k sparsest generators for growing k (seed 1: the 27 sparsest of 35 give the same
+multiplicities with about half the terms). (2) Saturation coordinate by coordinate: seed 7's polar curve saturates by all five
 coordinates in 403 s, past the route's 300 s, and by x5 alone in 1.4 s; when all at once does not finish in 60 s,
 the coordinates are now taken one at a time and a stage that does not finish is skipped (any partial saturation
 is sound in the same way). (3) A certified branch of V(g) on which some generator of the polar ideal is exactly

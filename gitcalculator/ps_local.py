@@ -550,13 +550,15 @@ def local_length(eqs: Sequence[Poly], n: int, ell: Sequence[int], *, kmax: int =
             return [integer_primitive({e: c for e, c in g.items() if sum(e) < K1}) for g in eqs]
         return restrict_to_hyperplane(eqs, n, ell, K1)
     if k_start is None:
+        # m^k0 is inside (g, l) from k0 = sum of (order - 1) + 1 on when the initial forms are a regular sequence
+        # (Macaulay), and k0 <= mu always; the product of the orders (a lower bound for mu) can be far larger
+        # (five variables: orders 2, 2, 2, 3 give 26 against 5), and the cost of M_K grows like K^m, so the
+        # search starts at the Macaulay degree and grows; any start gives the same k0, h and mu
         ords = sorted(order(g) for g in eqs if g)
-        prod = kmax
+        start = kmax
         if len(ords) >= m:
-            prod = 1
-            for o in ords[:m]:
-                prod *= o
-        k_start = max(4, min(kmax, prod + 2))
+            start = sum(o - 1 for o in ords[:m]) + 2
+        k_start = max(4, min(kmax, start))
     K = k_start
     while True:
         eqs_l = restrict(K + 1)

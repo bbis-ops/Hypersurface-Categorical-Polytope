@@ -412,7 +412,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
         # minors with a column that is a unit at 0, which generate the ideal of all minors at 0 (Pluecker)
         # in five variables the Macaulay matrices of high degree are costly, and a coordinate whose
         # multiplicity is infinite runs to the cap: a lower cap there (multiplicities up to 23)
-        LC = P1.local_curve_equations(list(gens), n, rows=rows, kmax=40 if n <= 4 else 24)
+        LC = P1.local_curve_equations(list(gens), n, rows=rows, kmax=40 if n <= 4 else 24, ideal=False)
     except Exception as ex:          # caps, not a curve, ...
         say("step 1: %s" % ex)
         return None
@@ -434,7 +434,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
         sub = _sparse_subset(list(gens), n, target, P1, say)
         if sub is not None and sum(map(len, sub)) < sum(map(len, eqs)):
             try:
-                LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24)
+                LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24, ideal=False)
                 Lm = LC2.mu.get(tuple(int(i == coords[0][1]) for i in range(n)))
                 if Lm is not None and Lm.exact and Lm.mu == coords[0][0]:
                     LC = LC2

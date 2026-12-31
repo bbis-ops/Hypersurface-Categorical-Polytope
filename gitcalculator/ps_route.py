@@ -474,12 +474,14 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 rec.update(candidates=len(cands), orbits=len(reps), lifted=len(branches), rejected=rejected,
                            uncertified=unc)
                 N = max([br.exact for br in branches] + [8])
-                branches = _extend_all(branches, N, procs)
+                say("step 3: %d branches certified (%d not branches, %d not certified); precision %d"
+                    % (len(branches), rejected, unc, N))
                 comp = None
                 keep = list(range(len(branches)))
                 dropped = 0
                 for _ in range(6):
                     try:
+                        branches = _extend_all(branches, N, procs)
                         orbs = _orbits([branches[i] for i in keep], N, PL, PCOMP)
                         comp = PCOMP.check_completeness(orbs, e, eqs)
                     except ValueError as ex:
@@ -490,6 +492,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                         break
                     if N < 4 * max([br.exact for br in branches] + [8]):
                         N *= 2
+                        say("step 4: not yet certified distinct; precision %d" % N)
                         continue
                     # the same branch listed twice (e.g. one expansion over Q and one over a field with
                     # roots of unity), or an orbit not in normal form: leave such orbits out.  This can

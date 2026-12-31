@@ -559,7 +559,9 @@ coordinates positive on the open cone (each generator certified as for the route
 (Gröbner basis of 79 elements in 0 s), and after saturation by x1, …, x5 (97 generators, 2 s) dimension 1, so the
 curve routes take it: **q = 5/12, B = 0.755465…, in 140 s**, as Theorem 3 says (q = 5/12). Every arc of Γ in the
 open cone has those coordinates positive, so it lies on the saturation; a saturation of dimension ≤ 0 leaves no
-such arc. Seed 2 first ran over 600 s in this rerun: the local polar germ had 600 s per column before
+such arc. The rerun with it (`orthant5d_v6.jsonl`, 600 s each) decides **6 of the 10, all agreeing with PR 73**:
+seeds 2 (zero, 104 s), 3 (zero, 59 s), 4 (q = 1/6), 5 (q = 5/12, 163 s), 8 (q = 3/2, now 0.5 s, 118 s before: its
+polar set of dimension 3 saturates to a curve, and the critical set is no longer needed) and 9 (q = 1/4). Seed 2 first ran over 600 s in this rerun: the local polar germ had 600 s per column before
 the critical set, which is what decides it; it now has one 120 s budget for all columns. Seeds 0, 1, 6 and 7 stay
 undecided with longer limits too (up to 4500 s per curve): every facet curve is proved complete (seed 6's hardest,
 weight 10, in 1578 s; seed 0's, weight 8, in 45 s), but their 5D polar sets are out of reach. Seed 0's polar set has

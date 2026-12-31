@@ -383,6 +383,30 @@ def _sparse_subset(gens, n, target, P1, say, seconds: float = 20.0):
             say("step 1: sparse equations, %s of the generators by size (%s terms), e as step 1's in every "
                 "coordinate modulo p (set %d, %.0f s)" % (name, [len(g) for g in eqs], k + 1, time.time() - t0))
             return eqs
+    # random combinations of the k sparsest generators only, for growing k (5D seed 1's polar curve: the 26
+    # sparsest of its 35 generators already cut out the same germ, with half the terms of combinations of all)
+    import random
+    rng = random.Random(2027)
+    k = 2 * (n - 1)
+    while k < len(gens) and time.time() - t0 <= seconds:
+        sub = gens[:k]
+        for _ in range(2):
+            eqs = []
+            for _r in range(n - 1):
+                f = {}
+                for g in sub:
+                    c = rng.randint(-3, 3)
+                    if c:
+                        f = P1.padd(f, g, c)
+                eqs.append(f)
+            if any(not g for g in eqs):
+                continue
+            if ok(eqs):
+                say("step 1: sparse equations, combinations of the %d sparsest of the %d generators (%s terms), e as "
+                    "step 1's in every coordinate modulo p (%.0f s)" % (k, len(gens), [len(g) for g in eqs],
+                                                                       time.time() - t0))
+                return eqs
+        k = k + max(2, k // 4)
     say("step 1: no sparse equations with step 1's multiplicities (%.0f s)" % (time.time() - t0))
     return None
 

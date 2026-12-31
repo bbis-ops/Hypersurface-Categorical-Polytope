@@ -240,38 +240,68 @@ def _descend(orb, PCOMP, tries=6):
     return None
 
 
-def _sparse_subset(gens, n, a, e, P1, say, tries: int = 60, seconds: float = 60.0):
-    """n - 1 of the generators themselves with the same local multiplicity e in x_a as step 1's equations
-    (checked modulo p with the cap e, so a set that is not a curve germ, or has a larger e, stops early), the
-    sparsest such set among the first ``tries`` in order of their total number of terms.  Any n - 1 elements
-    of the ideal give V(g) containing V(gens); step 1 then certifies e for them exactly and step 4 counts
-    against it, so the choice affects only the cost: sparse equations keep steps 2 and 3 small (cube seed 11:
-    8, 9 and 14 terms with e = 24 in x1, where random combinations of the 12 generators are dense).  None when
-    there are only n - 1 generators or no set qualifies within the time given."""
+def _matchings(idx):
+    """All ways to split the list idx (even length) into pairs."""
+    if not idx:
+        yield []
+        return
+    a = idx[0]
+    for k in range(1, len(idx)):
+        rest = idx[1:k] + idx[k + 1:]
+        for m in _matchings(rest):
+            yield [(a, idx[k])] + m
+
+
+def _sparse_subset(gens, n, target, P1, say, seconds: float = 120.0):
+    """n - 1 sparse elements of the ideal with the same local multiplicities as step 1's equations in every
+    coordinate where those are finite (``target``: {direction: e}, checked modulo p with cap e, so a set that
+    is not a curve germ, or has a larger e, stops early).  Tried in order: sets of n - 1 of the sparsest
+    generators themselves, then sums of two of the 2(n - 1) sparsest generators (every pairing).  Any n - 1
+    elements of the ideal give V(g) containing V(gens); step 1 then certifies e for them exactly and step 4
+    counts against it, so the choice affects only the cost.  Matching e in every coordinate keeps out sets
+    with extra components or non-reduced structure in a coordinate hyperplane, which step 2 cannot separate
+    (cube seed 11: three of its generators have e = 24 in x1 but no separating linear form; the sums of pairs
+    of sparse generators 0 + 3, 1 + 4, 6 + 5 decide it).  None when no set qualifies within the time given."""
     import itertools
-    gens = [P1.normalize(g, n) for g in gens if g]
-    if len(gens) <= n - 1:
+    gens = sorted((P1.normalize(g, n) for g in gens if g), key=len)
+    if len(gens) <= n - 1 or not target:
         return None
     t0 = time.time()
-    ell = tuple(int(i == a) for i in range(n))
-    subs = sorted(itertools.combinations(range(len(gens)), n - 1), key=lambda s: (sum(len(gens[i]) for i in s), s))
-    for k, s in enumerate(subs[:tries]):
+    tgt = sorted(target.items(), key=lambda kv: kv[1])
+
+    def ok(eqs):
+        for ell, e in tgt:
+            if time.time() - t0 > seconds:
+                return False
+            try:
+                L = P1.local_length(eqs, n, ell, kmax=e + 1, exact=False, mu_cap=e)
+            except Exception:
+                return False
+            if L.mu != e:
+                return False
+        return True
+
+    sets = [("generators %s" % list(c), [gens[i] for i in c])
+            for c in itertools.islice(itertools.combinations(range(min(len(gens), n + 2)), n - 1), 10)]
+    m = 2 * (n - 1)
+    if len(gens) >= m:
+        for mt in itertools.islice(_matchings(list(range(m))), 30):
+            sets.append(("sums %s" % ["%d+%d" % pr for pr in mt], [P1.padd(gens[a], gens[b]) for a, b in mt]))
+    for k, (name, eqs) in enumerate(sets):
         if time.time() - t0 > seconds:
             break
-        eqs = [gens[i] for i in s]
-        try:
-            L = P1.local_length(eqs, n, ell, kmax=e + 1, exact=False, mu_cap=e)
-        except Exception:
+        if any(not g for g in eqs):
             continue
-        if L.mu == e:
-            say("step 1: sparse generators %s (%s terms) with e = %d in x%d modulo p (set %d, %.0f s)"
-                % (list(s), [len(gens[i]) for i in s], e, a + 1, k + 1, time.time() - t0))
+        if ok(eqs):
+            say("step 1: sparse equations, %s of the generators by size (%s terms), e as step 1's in every "
+                "coordinate modulo p (set %d, %.0f s)" % (name, [len(g) for g in eqs], k + 1, time.time() - t0))
             return eqs
+    say("step 1: no sparse equations with step 1's multiplicities (%.0f s)" % (time.time() - t0))
     return None
 
 
 def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Optional[float] = None, log=None,
-                       Ks=None, ells=None, procs: int = 4) -> Optional[RouteResult]:
+                       Ks=None, ells=None, procs: int = 4, sparse: bool = True) -> Optional[RouteResult]:
     """All real half-branches at 0 of a curve germ V(g) containing (V(gens), 0), with the completeness
     proof of step 4; None when the route is not available or does not certify within the deadline."""
     if not available():
@@ -311,8 +341,10 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
     if not coords:
         say("step 1: no coordinate with a certified local multiplicity")
         return None
-    if rows is None:
-        sub = _sparse_subset(list(gens), n, coords[0][1], coords[0][0], P1, say)
+    sparse_used = False
+    if rows is None and sparse:
+        target = {f: L.mu for f, L in LC.mu.items() if L is not None and L.exact and sum(f) == 1}
+        sub = _sparse_subset(list(gens), n, target, P1, say)
         if sub is not None and sum(map(len, sub)) < sum(map(len, eqs)):
             try:
                 LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24)
@@ -325,6 +357,7 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                                     if L is not None and L.exact)
                     say("step 1: using the sparse generators (%s terms; exact e = %d)"
                         % ([len(g) for g in eqs], coords[0][0]))
+                    sparse_used = True
             except Exception as ex:
                 say("step 1: sparse generators not used (%s)" % str(ex)[:80])
     gstr = _gens_singular(eqs)
@@ -427,6 +460,12 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 rec.update(complete=True, D=comp.D, real=len(halves), seconds=round(time.time() - t0, 2))
                 say("certified: %d orbits, sum %d = e, %d real half-branches" % (len(branches), comp.D, len(halves)))
                 return RouteResult(halves, {"eqs": LC.how, "exact_ideal": LC.exact_ideal, "tried": tried})
+    if sparse_used and (deadline is None or time.time() < deadline):
+        # the sparse generators can cut out a larger (e.g. non-reduced) germ that step 2 cannot separate:
+        # step 1's own combinations then
+        say("sparse generators gave no certificate: step 1's combinations")
+        return certified_branches(gens, n, rows=rows, deadline=deadline, log=log, Ks=Ks, ells=ells, procs=procs,
+                                  sparse=False)
     return None
 
 

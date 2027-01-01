@@ -13,7 +13,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
 | 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 30 of 30 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
-| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 8 of 10 random germs (seed 1 past 600 s), all agreeing with PR 73 |
+| 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 9 of 10 random germs (seeds 0 and 1 past 600 s), all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
 No obstruction was found: the induction closes in every dimension. What 3D had that n ≥ 4 does not is that a
@@ -625,7 +625,9 @@ coordinates grows by 15 per order up to its cap, and after 2744 s no coordinate 
 multiplicity), and at the 5D critical curve (elimination too large: 12376 monomials). Seed 0's 5D polar germ is certified by the route: step 2 finds its linear form at order 54, takes the exact
 route (a Newton edge of W is not simple: Singular's Puiseux expansions of W over Q) at orders 27 and 42, and
 gives 16 candidates; step 3 certifies 3 branches and step 4 proves 3 Galois orbits complete (sum 16 = e) with
-**no real half-branch**, so no arc of its polar curve lies in the open cone (15999 s with one worker). Two more
+**no real half-branch**, so no arc of its polar curve lies in the open cone (15999 s with one worker). The whole
+germ: **seed 0 is zero response (q = 1, B = 1), in 16581 s** with one step 2 worker, as Theorem 3 says (zero);
+direct maximization gives exactly 0 at s = 10⁻³ to 10⁻⁶. Two more
 route changes: step 1's multiplicity mod p is an upper bound of e, which is all step 4 needs (certified distinct
 branches summing to a bound of e are all of them), so the route no longer requires the exact value (seed 6's e ≤
 75 in x4, whose exact kernel lift does not finish); and step 2 no longer tries as its parameter a form in the
@@ -648,9 +650,8 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   germs are decided over all runs, but seeds 99 and 11 need the power-series route for about 15 and 5 minutes,
   past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
-  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (8 of 10
-  random germs, seed 1 with a longer limit, and case 17 decided). Seed 0's 5D polar curve is certified (no real
-  branch; its branches agree to very high order, so step 2 needs order 54 and about 4.5 hours); seed 6's polar curve
+  critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (9 of 10
+  random germs, seeds 0 and 1 with longer limits (4.6 and 0.8 hours), and case 17 decided). Seed 6's polar curve
   has 75 points in step 2, past 15 GB at the order its branches need.
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.

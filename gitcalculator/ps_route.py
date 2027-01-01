@@ -544,7 +544,11 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
     sparse_used = False
     if rows is None and sparse:
         target = {f: L.mu for f, L in LC.mu.items() if L is not None and sum(f) == 1}
-        sub = _sparse_subset(list(gens), n, target, P1, say)
+        # a longer search when step 1's equations are large (5D seed 6: combinations of all 113 generators have
+        # about 26,400 terms each and step 2 ran out of memory at order 36; combinations of the 15 sparsest, found
+        # after 193 s, have 84 to 97 terms, and order 16 takes 34 s instead of 887 s)
+        big = sum(map(len, eqs)) > 20000
+        sub = _sparse_subset(list(gens), n, target, P1, say, seconds=900.0 if big else 20.0)
         if sub is not None and sum(map(len, sub)) < sum(map(len, eqs)):
             try:
                 LC2 = P1.local_curve_equations(sub, n, kmax=40 if n <= 4 else 24, ideal=False)

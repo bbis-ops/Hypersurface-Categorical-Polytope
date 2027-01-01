@@ -412,11 +412,16 @@ def _sparse_subset(gens, n, target, P1, say, seconds: float = 20.0):
 
 
 def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Optional[float] = None, log=None,
-                       Ks=None, ells=None, procs: int = 4, sparse: bool = True) -> Optional[RouteResult]:
+                       Ks=None, ells=None, procs: Optional[int] = None,
+                       sparse: bool = True) -> Optional[RouteResult]:
     """All real half-branches at 0 of a curve germ V(g) containing (V(gens), 0), with the completeness
     proof of step 4; None when the route is not available or does not certify within the deadline."""
     if not available():
         return None
+    if procs is None:
+        # step 2's worker processes (PS_ROUTE_PROCS, default 4): each holds the normal forms of one prime,
+        # about 6 GB for 5D seed 0 at order 54, so a large germ may need fewer
+        procs = max(1, int(os.environ.get("PS_ROUTE_PROCS", "4")))
     from . import ps_local as P1
     from . import ps_candidates as PC
     from . import ps_lift as PL

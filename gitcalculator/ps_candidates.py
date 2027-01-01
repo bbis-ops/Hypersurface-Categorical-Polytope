@@ -1926,7 +1926,7 @@ def _forms(idx: Sequence[int], n: int, rng_seed: int = 7, extra: int = 12):
     return out
 
 
-def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: float = 600) -> dict:
+def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: float = 600, avoid=()) -> dict:
     """A linear parameter y = sum lam_i x_i that is transversal to C at 0: dim O/(I + y) equals the
     multiplicity e of O/I (Hilbert-Samuel, from a local standard basis).  Forms are tried sparsest first (a
     sparse y keeps the normal forms cheap) and the first transversal one is kept (the search stops there; std(I)
@@ -1936,6 +1936,11 @@ def choose_parameter(gens: str, n: int = 4, p: Optional[int] = None, timeout: fl
     p = p or primes_below(1 << 28, 1)[0]
     xs = ["x%d" % (i + 1) for i in range(n)]
     forms = _forms(list(range(n)), n)
+    # avoid: coordinates x_i with O/(I + x_i) not finite (from step 1): a form in those alone is skipped, since
+    # a local standard basis of such a non-zero-dimensional ideal has no highest corner and can run for hours
+    # (5D seed 6: step 2's 600 s went to x1 before x4, the one coordinate with finite length, was tried)
+    if avoid:
+        forms = [v for v in forms if any(c and i not in avoid for i, c in enumerate(v))] or forms
     # one Singular run: std(I) once, then each form against that standard basis, stopping at the first
     # transversal one (the forms come sparsest first)
     # e = dim O/(I + y) for a dense random y: the generic local degree (= the multiplicity e(O/I) when O/I is
@@ -2611,7 +2616,7 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
                ell: Optional[Dict[int, int]] = None, a_out: int = 0, lam=None, n: int = 4,
                scale="auto", procs: int = 4, log=None, data: Optional[dict] = None, maxdeg=None,
                auto_K: bool = True, K_max: int = 160, min_terms: int = 8, eqs=None, hensel: str = "simulate",
-               route: str = "auto"):
+               route: str = "auto", avoid=()):
     """The whole of step 2.  Every choice can be given or left to the checks below (None / "auto"):
 
     * the parameter y = sum lam_i x_i (lam, a_par): choose_parameter (transversal: dim O/(I + y) = e);
@@ -2639,7 +2644,7 @@ def candidates(gens: str, a_par: Optional[int] = None, K: Optional[int] = None,
         K = K or data["K"]
     if lam is None and a_par is None:
         t0 = time.time()
-        par = choose_parameter(gens, n=n)
+        par = choose_parameter(gens, n=n, avoid=tuple(avoid))
         sec["parameter"] = time.time() - t0
         checks["parameter"] = par
         lam, a_par = par["lam"], par["a"]

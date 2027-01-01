@@ -480,6 +480,8 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
         with open(os.path.join(os.environ["PS_ROUTE_DUMP"], "germ_%d_%d.pkl" % (os.getpid(), int(time.time()))), "wb") as fh:
             pickle.dump({"n": n, "gens": list(gens), "eqs": eqs, "gstr": gstr, "coords": coords}, fh)
     tried = []
+    # coordinates where step 1 found no finite e: step 2 does not try them (alone or together) as the parameter
+    infinite = tuple(b for b in range(n) if LC.mu.get(tuple(int(i == b) for i in range(n))) is None)
     # step 2 chooses its parameter, linear form, rescaling and truncation order itself (and raises the order
     # until every root is isolated and step 3's Hensel orders are in reach); the candidates are written with
     # x_a = c t^L for the coordinate a with the least certified e, which vanishes on no branch (e finite)
@@ -493,7 +495,8 @@ def certified_branches(gens: Sequence[Poly], n: int, *, rows=None, deadline: Opt
                 tried.append(rec)
                 try:
                     if K is None and ell is None:
-                        cands, exps, data = PC.candidates(gstr, a_out=a, n=n, procs=procs, eqs=eqs)
+                        cands, exps, data = PC.candidates(gstr, a_out=a, n=n, procs=procs, eqs=eqs,
+                                                          avoid=infinite)
                     else:
                         cands, exps, data = PC.candidates(gstr, a, K, ell, a, n=n, procs=procs, eqs=eqs)
                 except Exception as ex:

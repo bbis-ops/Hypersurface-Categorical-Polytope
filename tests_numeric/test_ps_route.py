@@ -50,6 +50,21 @@ def test_upper_bound_multiplicity_is_enough(monkeypatch):
     res = PR.certified_branches(gens, 4)
     assert res is not None and len(res.halves) == 2
 
+def test_parameter_axis_on_the_curve_is_split_off():
+    # x2^2 (x2 - x1) = 0, x3 = x1 x2, x4 = x2: the x1-axis with length 2 (non-reduced) and the branch
+    # (t, t, t^2, t); x2, x3, x4 vanish on the axis, so only x1 has a finite e = 3.  W = Y^2 (Y - l(branch))
+    # has no separating linear form at any order; with the axis split off (W / Y^2) the route certifies the
+    # branch, step 4 counts it against e - 2 = 1, and the axis itself is listed with it
+    gens = [{(1, 2, 0, 0): F(-1), (0, 3, 0, 0): F(1)},
+            {(0, 0, 1, 0): F(1), (1, 1, 0, 0): F(-1)},
+            {(0, 0, 0, 1): F(1), (0, 1, 0, 0): F(-1)}]
+    res = PR.certified_branches(gens, 4)
+    assert res is not None and res.info.get("axis") == 2
+    assert len(res.halves) == 4                      # the branch and the axis, t > 0 and t < 0 of each
+    lead3 = sorted(next((k for k, c in enumerate(h.series(6)[2]) if any(c)), None) or 0 for h in res.halves)
+    assert lead3 == [0, 0, 2, 2]                     # x3 = t^2 on the branch, x3 = 0 on the axis
+
+
 def test_two_lines_and_a_complex_pair():
     # x2 = x3 = x4 = 0 is cut by x1 (x1^2 + x2^2)... : the curve x3 = x4 = 0, x2 (x2^2 + x1^2) = 0 has
     # three branches over C (x2 = 0, x2 = +-i x1), one of them real

@@ -157,6 +157,29 @@ def ds_key(e):
 # terms of one monomial are never split across chunks.  The tests lower them to cross many chunk boundaries.
 _NF_CHUNK = 4_000_000
 _NF_FREE_CHUNK = 2_000_000
+# The parameter's own axis {x_b = 0, b != a} on V(I) (set by ps_route, inherited by forked workers): when it
+# lies on the curve with length m there (possibly non-reduced), every x_b is nilpotent on its block of A_K, so
+# W = Y^m W_t and g_b = Y^m g_t exactly (the block adds nothing to the traces tr(x_b l^k)).  With
+# _STRIP_AXIS = m, rur_mod_p returns W_t and g_t, the RUR of the other mu - m points, and step 4 counts against
+# e - m.  5D seed 6: the x4-axis has length 25 in the route's 4 equations, of their 75 points, and made every
+# discriminant vanish.
+_STRIP_AXIS = 0
+
+
+def _mu_of(B0) -> int:
+    return len(B0) - _STRIP_AXIS
+
+
+def strip_axis_factor(w, g, m: int):
+    """(W / Y^m, g / Y^m).  ArithmeticError when Y^m does not divide W and every g_b modulo s^K (the axis
+    block is smaller at this prime than m: then m is not the axis length there)."""
+    def low(rows):
+        return next((j for j, c in enumerate(rows) if any(int(x) for x in c)), len(rows))
+    if min([low(w)] + [low(gb) for gb in g.values()]) < m:
+        raise ArithmeticError("Y^%d does not divide W and g: the axis block is smaller than %d" % (m, m))
+    return w[m:], {b: gb[m:] for b, gb in g.items()}
+
+
 # the last structure of LocalNF.nf_monomials_free (its key: parameter, order, B0, corner, targets, supports)
 _FREE_CACHE: dict = {}
 
@@ -708,6 +731,8 @@ def rur_mod_p(mats, ell: Dict[int, int], p: int):
                 t = _pmul(w[k], trb[b][j], p, K)
                 gb[k - 1 - j] = [(x + y) % p for x, y in zip(gb[k - 1 - j], t)]
         g[b] = gb
+    if _STRIP_AXIS:
+        w, g = strip_axis_factor(w, g, _STRIP_AXIS)
     return w, g
 
 
@@ -746,7 +771,7 @@ def _cached_map(pool, args_list):
     stops at a fractional Newton slope after its first batch, and the exact route then needs those primes)."""
     def key(t):
         gens, a, K, p, lam, ell, n = t
-        return (gens, a, K, p, tuple(lam) if lam is not None else None, tuple(sorted(ell.items())), n)
+        return (gens, a, K, p, tuple(lam) if lam is not None else None, tuple(sorted(ell.items())), n, _STRIP_AXIS)
     todo = [t for t in args_list if key(t) not in _PRIME_CACHE]
     for t, r in zip(todo, pool.map(_one_prime, todo) if todo else []):
         _PRIME_CACHE[key(t)] = r
@@ -788,7 +813,7 @@ def weierstrass_data(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
                     acc = [r + mod * ((x - r) * pow(mod, -1, p) % p) for r, x in zip(acc, flat)]
                     mod *= p
                 done += 1
-            mu = len(B0)
+            mu = _mu_of(B0)
             if scale:
                 D, m, nn = scale
                 ex = [m * k + nn * j - nn * mu for j in range(mu + 1) for k in range(K)]
@@ -1809,7 +1834,7 @@ def modular_branches(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
                 elif B0p != B0:
                     skipped += 1
                     continue
-                mu = len(B0)
+                mu = _mu_of(B0)
                 Wp = [flat[i * K:(i + 1) * K] for i in range(mu + 1)]
                 off, gp = (mu + 1) * K, {}
                 for b in bs:
@@ -1817,7 +1842,7 @@ def modular_branches(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
                     off += mu * K
                 per.append((p, Wp, gp))
                 done += 1
-            mu = len(B0)
+            mu = _mu_of(B0)
             if orbits is None:
                 # Newton polygon from the orders modulo the primes (the least order seen is the true one for
                 # all but finitely many primes), edge coefficients by CRT and rational reconstruction
@@ -1896,7 +1921,7 @@ def modular_branches(gens: str, a: int, K: int, ell: Dict[int, int], lam=None, n
         records.append({"fr": 1, "sigma": 1, "slope": o["q"], "minpoly": mp, "field": F, "coords": coords,
                         "field_degree": len(fac) - 1, "keep": st["keep"], "isolation": st["iso"],
                         "primes": st["primes"], "modular": True})
-    return {"records": records, "primes": done, "skipped": skipped, "mu": len(B0), "B0": B0,
+    return {"records": records, "primes": done, "skipped": skipped, "mu": _mu_of(B0), "B0": B0,
             "seconds": time.time() - t0, "W_lowest": None, "K": K, "a": a, "ell": ell, "lam": lam}
 
 
@@ -1996,24 +2021,28 @@ def _series_div_unit(a, u, p, prec):
     return _pmul(a, inv, p, prec)
 
 
-def discriminant_order(mats, ell: Dict[int, int], p: int) -> Optional[int]:
+def discriminant_order(mats, ell: Dict[int, int], p: int, drop: int = 0) -> Optional[int]:
     """Order in s of disc(W), W = det(Y - M_l), from the Hermite matrix H_ij = tr(l^(i+j)) (det H = disc W),
     over F_p[s]/(s^K) by elimination with pivots of least order (exact in the DVR: every pivot row has all its
     entries of order >= the pivot's, so the precision K is kept).  None: det H = 0 mod s^K (l does not separate
-    the fibre, or K is too small to see it)."""
+    the fibre, or K is too small to see it).  drop: the dimension of a block where l is nilpotent (the stripped
+    axis): the Hermite matrix of W_t = W / Y^drop is that of the power sums tr(l^k), k >= 1, with p_0 = mu - drop."""
     b0 = next(iter(mats))
-    mu, _, K = mats[b0].shape
+    mu_all, _, K = mats[b0].shape
+    mu = mu_all - drop
     Ml = np.zeros_like(mats[b0])
     for b, c in ell.items():
         Ml = (Ml + int(c) % p * mats[b]) % p
     P = np.zeros_like(Ml)
-    for i in range(mu):
+    for i in range(mu_all):
         P[i, i, 0] = 1
     tr = []
     for k in range(2 * mu - 1):
         tr.append([int(x) for x in np.trace(P, axis1=0, axis2=1) % p])
         if k < 2 * mu - 2:
             P = matmul_trunc(P, Ml, p)
+    if drop:
+        tr[0] = [mu % p] + [0] * (K - 1)
     H = [[list(tr[i + j]) for j in range(mu)] for i in range(mu)]
 
     def order(x):
@@ -2060,19 +2089,20 @@ def choose_linear_form(gens: str, a: int, K: int, lam, n: int = 4, p: Optional[i
     mats, B0, _ = local_matrices(gens, a, K, p, n=n, lam=lam)
     others = [b for b in range(n) if b != a]
     forms = candidates or [{b: v[b] for b in others if v[b]} for v in _forms(others, n)]
+    drop = _STRIP_AXIS
     found = []
     tried = []
     for ell in forms:
-        d = discriminant_order(mats, ell, p)
+        d = discriminant_order(mats, ell, p, drop=drop)
         tried.append((ell, d))
         if d is not None:
             found.append((d, len(ell), ell))
             if len(found) >= tries:
                 break
     if not found:
-        return {"ell": None, "disc_order": None, "K": K, "tried": len(tried)}
+        return {"ell": None, "disc_order": None, "K": K, "tried": len(tried), "axis_stripped": drop}
     d, _, ell = min(found, key=lambda t: (t[0], t[1]))
-    return {"ell": ell, "disc_order": d, "K": K, "mu": len(B0), "tried": len(tried)}
+    return {"ell": ell, "disc_order": d, "K": K, "mu": _mu_of(B0), "tried": len(tried), "axis_stripped": drop}
 
 
 def _small_prime_factors(n: int, bound: int = 10 ** 6):

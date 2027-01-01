@@ -12,7 +12,7 @@ hand, not reviewed by anyone), **checked**, **open**.
 | The recursion that produces Γ: faces → polar sets → level sets → singular loci, each step lowering the dimension (§3) | proved |
 | Lemma Sₙ, which replaces Lemma S: on a polar component W of dimension ≥ 2, every level component of D carries R as a constant and reaches a point of a relative polar curve of a generic linear form, of Sing W, or of a lower face (§2.2) | proved |
 | Lemma G: for a linear form ℓ outside a proper Zariski-closed set, the relative polar set of (D, ℓ) on W, off the critical points of D on W, has dimension ≤ 1 (§2.3) | proved |
-| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 29 of 29 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
+| 4 variables: an engine that computes Γ when every set in the recursion is a curve, a surface of two equations, a hypersurface or empty, and says UNDECIDED otherwise; curves by an exact Gröbner kernel (§5) | implemented; checked: 8 named cases, all 100 random cube germs decided over all runs (90 or 91 within 400 s each with the power-series route; seeds 99 and 11 with it in 948 s and 327 s), each new law checked against direct maximization or an exact lower bound along its arc, and 30 of 30 orthant overlaps agreeing with PR 73's exact Theorem 3 test (§6) |
 | 5 variables, where the polar set of the open cone is a curve (§6) | implemented; 4 named cases, case 17, and 8 of 10 random germs (seed 1 past 600 s), all agreeing with PR 73 |
 | The general engine (decomposition of arbitrary algebraic sets into components, without Gröbner bases) | open |
 
@@ -518,6 +518,12 @@ recomputes the best value exactly, and `ARC_FAMILY=orthant arc_lower4d.py`): see
 exact arc bound are both at ratio 1.0000 from s = 10⁻² to 10⁻⁸; seed 11's arc bound gives 0.0995, 0.320, 0.979 and
 0.9994 at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸ (direct maximization 0.87, 0.87, 0.43 at s = 10⁻³, 10⁻⁴, 10⁻⁵, a lower bound
 that misses the thin region where the maximum lives); seeds 29 and 36 give 0, as a zero response should.
+After the step 2 changes of §6 (`orthant4d_v10_open.jsonl`: the 7 open germs, 1800 s each, the route 900 s),
+**seed 14 is decided too: q = 3/4, B = 1.240806…, in 475 s**, as Theorem 3 says (q = 3/4), so both decide 30
+and agree on all 30, and polar4d decides 34 of the 40. Direct maximization gives 1.0295, 1.0092 and 1.0029 of the
+law at s = 10⁻³, 10⁻⁴, 10⁻⁵, and the exact arc bound (the arc inside the cone at every s) 1.0977, 1.0092,
+1.00092 and 1.000092 at s = 10⁻², 10⁻⁴, 10⁻⁶, 10⁻⁸. Seed 1 stays UNDECIDED (its elimination is too large) and
+seeds 19, 22, 24, 32 and 38 run past 1800 s.
 
 With the power-series route and 400 s per germ, both decide 26 germs and **agree on all 26** (the 25 below and
 seed 21, ρ = 0, as Theorem 3 says). polar4d also decides seed 12 (zero response, q = 9/4), where Theorem 3 does not
@@ -616,7 +622,16 @@ to a curve (113 elements, 426 s), where Singular's saturation never finished. Se
 curves (the weight-10 one in 2703 s: 1 orbit, 4 real half-branches) and stops at the 5D polar curve, whose step 1
 crawls because the curve still has branches inside some coordinate hyperplanes (the local length in those
 coordinates grows by 15 per order up to its cap, and after 2744 s no coordinate has a certified local
-multiplicity), and at the 5D critical curve (elimination too large: 12376 monomials). Seed 0 needs K ≥ 54 with μ = 16, about 6 GB per worker and an hour per prime before the cache. Case 17 (`run5d.case(17)`), whose polar curve has
+multiplicity), and at the 5D critical curve (elimination too large: 12376 monomials). Seed 0's 5D polar germ is certified by the route: step 2 finds its linear form at order 54, takes the exact
+route (a Newton edge of W is not simple: Singular's Puiseux expansions of W over Q) at orders 27 and 42, and
+gives 16 candidates; step 3 certifies 3 branches and step 4 proves 3 Galois orbits complete (sum 16 = e) with
+**no real half-branch**, so no arc of its polar curve lies in the open cone (15999 s with one worker). Two more
+route changes: step 1's multiplicity mod p is an upper bound of e, which is all step 4 needs (certified distinct
+branches summing to a bound of e are all of them), so the route no longer requires the exact value (seed 6's e ≤
+75 in x4, whose exact kernel lift does not finish); and step 2 no longer tries as its parameter a form in the
+coordinates where step 1 found no finite e (seed 6 spent its 600 s on x1, whose local standard basis has no
+highest corner). Seed 6 then reaches step 2 with 75 points, at 7.7 GB at order 36 with no separation yet, past
+what fits in 15 GB at order 54. Case 17 (`run5d.case(17)`), whose polar curve has
 a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
 and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
 which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one
@@ -634,9 +649,9 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
   critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (8 of 10
-  random germs, seed 1 with a longer limit, and case 17 decided). For seeds 0 and 6 the 5D polar curve is the
-  obstacle: its branches agree to very high order (seed 0 needs order 54 in step 2, with 16 points), and seed 6's
-  curve keeps branches inside coordinate hyperplanes, which slows step 1.
+  random germs, seed 1 with a longer limit, and case 17 decided). Seed 0's 5D polar curve is certified (no real
+  branch; its branches agree to very high order, so step 2 needs order 54 and about 4.5 hours); seed 6's polar curve
+  has 75 points in step 2, past 15 GB at the order its branches need.
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 

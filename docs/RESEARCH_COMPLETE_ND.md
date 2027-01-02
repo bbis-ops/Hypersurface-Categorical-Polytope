@@ -633,7 +633,33 @@ branches summing to a bound of e are all of them), so the route no longer requir
 75 in x4, whose exact kernel lift does not finish); and step 2 no longer tries as its parameter a form in the
 coordinates where step 1 found no finite e (seed 6 spent its 600 s on x1, whose local standard basis has no
 highest corner). Seed 6 then reaches step 2 with 75 points, at 7.7 GB at order 36 with no separation yet, past
-what fits in 15 GB at order 54. Case 17 (`run5d.case(17)`), whose polar curve has
+what fits in 15 GB at order 54. **Seed 6 stays open, with this obstruction.** (a) *A non-reduced axis.* The
+x4-axis lies on its 113-element polar curve with length 24 over Q(t) (Singular at the generic axis point, local
+order in x1, x2, x3, x5), and the curve needs 5 generators there, so it is not a complete intersection and step
+1's four equations, combinations of the generators, have length at least 25 there (25 mod p). So W = Y^25 W_t and
+every g_b = Y^25 g_t exactly, and no linear form separates the fibre at any order. Step 2 now divides the factor
+off when the parameter's axis is non-reduced (m ≥ 2) and that certified lower bound equals the length mod p, step
+4 counts the other branches against e − m, and the axis is listed with the branches (`_axis_length`,
+`ps_candidates._STRIP_AXIS`; the test `test_parameter_axis_on_the_curve_is_split_off` fails on the old code with no
+separating form up to order 160). (b) *Sparse equations.* Step 1's combinations of all 113 generators have about
+26,400 terms each (order 16 in 887 s, out of memory at order 36); combinations of the 15 sparsest, found after 193
+s, have 84 to 97 terms with the same e = 75 and axis length 25 mod p (orders 16, 24, 36 in 34, 132, 639 s), so
+the sparse search now gets 900 s when step 1's equations have more than 20,000 terms. (c) *Clustering.* The other
+50 points still do not separate at orders 16, 24, 36: the Newton polygon of W_t has slope 4 from the start
+(e_2, e_4, e_6, e_8 at orders 8, 16, 24, 32), so all 50 lie within s^4 of the axis (x1, x2 of order 4, x3 and x5
+about 8), tr(l^k) has order at least 4k, and the Hermite matrix is singular modulo s^K unless K is above about
+196 (cap 160). (d) *What was tried beyond that, none of which finished.* The chart x_b = x4^4 y_b by saturation
+in x4 (mod p, global in y, local in x4: 20 min); the weighted initial ideal (weights 4,4,4,1,4, local: 22 min,
+and 12 min with x4^40); removing the axis by local quotient or global saturation with the axis ideal (40 min
+each); the chart's fibre algebra as the span of y_b = x_b/x4^4 inside step 2's x-algebra, whose span grows for
+8 rounds on the axis block at order 36, 4 orders a round (the axis block has nilpotency 9 for both a generic form
+and the maximal ideal, so order 60 or more is needed, and the x-algebra has 61,549 and 115,639 monomials at orders
+24 and 30, about K^2.9: order 54 needs about 10 GB and ran out of memory twice, order 70 about 28 GB); x3
+eliminated exactly by the implicit function theorem (one equation has the term 2 x3), after which the weighted
+standard basis of the other three equations takes 0.6 s at weight 24 and shows the branches meeting the first
+chart only at x1 = 0 and x1 = ±√8 x4^4, bunching again there, but gives no answer in 10 min at weight 32 or 18 min
+at weight 40; local elimination to a plane curve in x4 and a generic form cut at x4^60 (30 min, 6.8 GB).
+Direct maximization gives 0.0 at s = 10⁻³ to 10⁻⁵, as PR 73's zero response says, which is not a proof. Case 17 (`run5d.case(17)`), whose polar curve has
 a ramified cycle, is decided: **zero response (q = 1, B = 1) in 1676 s**, as Theorem 3 says. Its facets go through,
 and its 5D polar curve, saturated to 9 generators, has e = 12 in x4; step 2 gives 18 candidates, and the τ³ cycle,
 which step 2 wrote over a field twice too large, is rewritten over its own field (§5), so step 4 proves the one
@@ -651,8 +677,12 @@ limit. PR 73 decides all 10 (6 zero response, 4 laws) in under a second each.
   past its 90 s default, and seven more run over 400 s. A decomposition of surfaces of any shape is the next step.
 - **Five or more variables.** Theorem PCₙ is proved for every n; polar5d codes n = 5 where the polar set or the
   critical set of sR − D in the open cone is a curve, after saturation by the positive coordinates (9 of 10
-  random germs, seeds 0 and 1 with longer limits (4.6 and 0.8 hours), and case 17 decided). Seed 6's polar curve
-  has 75 points in step 2, past 15 GB at the order its branches need.
+  random germs, seeds 0 and 1 with longer limits (4.6 and 0.8 hours), and case 17 decided). Seed 6 is open (§6):
+  after its non-reduced axis (length 25) is split off, its other 50 polar points lie within s^4 of the axis, and
+  separating them needs either step 2 at order about 200 (or the chart's lattice at order 60 to 80, about 28 GB)
+  or weighted standard bases at each meeting point of repeated weighted blow-ups, which Singular does not finish
+  past weight 24. A weighted standard-basis step of the engine's own, one meeting point at a time, is the next
+  step.
 - **Review.** Theorem PCₙ, Lemmas Mₙ, Sₙ and G, the Gröbner kernel and the 4D and 5D engines have not been
   reviewed by anyone else.
 
